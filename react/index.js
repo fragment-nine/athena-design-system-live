@@ -306,7 +306,7 @@ function usePlacement(open, anchor, floating, placement, within) {
       top = Math.round(vh * 0.12);
       left = (vw - fw) / 2;
     } else if (placement === "side") {
-      const shown = a.width > 0 || a.height > 0;
+      const shown = a.width > 0 || a.height > 0 || !!anchor?.current?.classList.contains("ad-menu__at");
       const right = a.right + gap, before = a.left - gap - fw;
       left = !shown ? vw - fw - edge : right + fw <= vw - edge ? right : before >= edge ? before : vw - fw - edge;
       top = Math.min(a.top, floor - fh - edge);
@@ -2222,6 +2222,7 @@ var InlineEdit = forwardRef2(function InlineEdit2(props, ref) {
 var InlineWords = forwardRef2(function InlineWords2({ value, onCommit, ariaLabel, placeholder, size = "body", onType, onLeaveDown, disabled, wrap, className, mono, error, end, onKeyDown: onKeyDown2, onFocus, ...rest }, ref) {
   const errorId = useId4();
   const [draft, setDraft] = useState6(value);
+  const [boxed, setBoxed] = useState6(false);
   const editing = useRef6(false);
   const cancelled = useRef6(false);
   useEffect4(() => {
@@ -2229,6 +2230,7 @@ var InlineWords = forwardRef2(function InlineWords2({ value, onCommit, ariaLabel
   }, [value]);
   const commit = () => {
     editing.current = false;
+    setBoxed(false);
     if (cancelled.current) {
       cancelled.current = false;
       setDraft(value);
@@ -2248,6 +2250,7 @@ var InlineWords = forwardRef2(function InlineWords2({ value, onCommit, ariaLabel
     "aria-describedby": error != null ? errorId : void 0,
     onFocus: () => {
       editing.current = true;
+      setBoxed(!draft);
       onFocus?.();
     },
     onChange: (e) => {
@@ -2270,7 +2273,7 @@ var InlineWords = forwardRef2(function InlineWords2({ value, onCommit, ariaLabel
         e.currentTarget.blur();
       }
     },
-    className: cx("ad-inline-edit", `ad-inline-edit--${size}`, mono && "ad-inline-edit--mono", !draft && !placeholder && "ad-inline-edit--empty", !draft && "ad-inline-edit--blank", className, wrap && "ad-inline-edit--wrap")
+    className: cx("ad-inline-edit", `ad-inline-edit--${size}`, mono && "ad-inline-edit--mono", !draft && !placeholder && "ad-inline-edit--empty", !draft && "ad-inline-edit--blank", (!draft || boxed) && "ad-inline-edit--boxed", className, wrap && "ad-inline-edit--wrap")
   };
   return inlineFrame(wrap ? /* @__PURE__ */ jsx10("textarea", { ref, rows: 1, ...shared }) : /* @__PURE__ */ jsx10("input", { ref, ...shared }), end, error, errorId, !draft && !placeholder);
 });

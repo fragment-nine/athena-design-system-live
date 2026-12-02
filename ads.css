@@ -60,7 +60,7 @@
   --pick-teal: #5aa0a0;
   --pick-green: var(--status-good);
   --pick-amber: var(--status-warn);
-  --pick-orange: #e16d48;
+  --pick-orange: var(--accent);
   --pick-red: var(--status-error);
   --pick-purple: #9a6db0;
   --pick-white: #f2f2f0;
@@ -195,7 +195,7 @@
   --pick-teal: #498383;
   --pick-green: var(--status-good);
   --pick-amber: var(--status-warn);
-  --pick-orange: #d34d23;
+  --pick-orange: var(--accent);
   --pick-red: var(--status-error);
   --pick-purple: #805296;
   --pick-white: #3f3f46;
@@ -1180,7 +1180,12 @@ button.ad-year__day:focus-visible { outline: none; }
 /* A name typed in place keeps the plain name's box: no field padding or pull-out margin inside a day. */
 .ad-day-cell__label .ad-inline-edit { margin: 0; padding: 0; text-align: inherit; }
 .ad-day-cell--compact { flex-flow: row wrap; align-content: flex-start; align-items: baseline; justify-content: center; gap: var(--space-hair) var(--space-1); padding-top: var(--space-1); }
-.ad-day-cell--compact .ad-day-cell__number { width: auto; height: auto; }
+.ad-day-cell--compact .ad-day-cell__number { width: auto; height: auto; font: var(--type-heading); text-transform: uppercase; letter-spacing: var(--track-caps); }
+/* A compact day is its own rounded card, a hair apart from the next, so a row of days reads apart as calendar days do elsewhere. */
+.ad-day-cell--compact { margin-inline: var(--space-hair); border: var(--border-w) solid var(--border); background-color: var(--bg-surface); }
+.ad-day-cell--compact.ad-day-cell--today { background-color: var(--bg-raised); }
+.ad-day-cell--compact.ad-day-cell--ground { background: linear-gradient(color-mix(in srgb, var(--ad-ground) var(--tint-presence-wash), transparent), color-mix(in srgb, var(--ad-ground) var(--tint-presence-wash), transparent)), var(--bg-surface); }
+.ad-day-cell--compact.ad-day-cell--ground.ad-day-cell--today { background: linear-gradient(color-mix(in srgb, var(--ad-ground) var(--tint-presence-wash), transparent), color-mix(in srgb, var(--ad-ground) var(--tint-presence-wash), transparent)), var(--bg-raised); }
 .ad-day-cell--compact .ad-day-cell__where { flex: 0 0 100%; }
 .ad-day-cell--compact .ad-day-cell__where:not([data-where]) { display: none; }
 .ad-day-cell--compact .ad-day-cell__label { flex: 0 0 100%; min-width: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
@@ -1749,9 +1754,9 @@ button.ad-card__name:focus-visible { outline: none; }
 .ad-inline-edit--title { font: var(--type-title); line-height: var(--lh-tight); padding-block: var(--space-1); }
 /* A typed code in a table reads as the table's codes: mono, small, grey. */
 .ad-inline-edit--mono { font: var(--type-data); font-size: var(--text-xs); line-height: var(--h-field); color: var(--text-secondary); }
-/* Empty, a place to type draws the field's fill at rest (2026-11-19); a page's title, a table's cell, a card's fact (its own empty look) and a read-only one stay bare. */
-.ad-inline-edit--blank:where(:not(:disabled, .ad-inline-edit--page, .ad-table *, .ad-inline-edit__box > *, .ad-popover--framed .ad-field-row--beside:not(.ad-setting) *)) { background: var(--bg-raised); }
-.ad-inline-edit__box:where(:has(> .ad-inline-edit--blank:not(:disabled)):not(.ad-table *, .ad-popover--framed .ad-field-row--beside:not(.ad-setting) *)) { background: var(--bg-raised); }
+/* Empty, a place to type draws the field's fill at rest (2026-11-19), a line typed inside a table's row included; a page's title, a table cell's own value, a card's fact (its own empty look) and a read-only one stay bare. */
+.ad-inline-edit--blank:where(:not(:disabled, .ad-inline-edit--page, .ad-table :is(td, th, .ad-table__name-row, .ad-table__line) > *, .ad-inline-edit__box > *, .ad-popover--framed .ad-field-row--beside:not(.ad-setting) *)) { background: var(--bg-raised); }
+.ad-inline-edit__box:where(:has(> .ad-inline-edit--blank:not(:disabled)):not(.ad-table :is(td, th, .ad-table__name-row, .ad-table__line) > *, .ad-popover--framed .ad-field-row--beside:not(.ad-setting) *)) { background: var(--bg-raised); }
 .ad-inline-edit:hover { background: var(--bg-raised); }
 .ad-inline-edit:focus { background: var(--bg-hover); }
 :where(:root:not([data-ad-pointer])) .ad-inline-edit:focus-visible { box-shadow: var(--ring-select); }
@@ -1765,6 +1770,9 @@ button.ad-card__name:focus-visible { outline: none; }
 .ad-inline-edit__box:hover { background: var(--bg-raised); }
 .ad-inline-edit__box:focus-within { background: var(--bg-hover); }
 :where(:root:not([data-ad-pointer])) .ad-inline-edit__box:has(> .ad-inline-edit:focus-visible) { box-shadow: var(--ring-select); }
+/* An empty place to type keeps its fill inside its column, the words inset in it, never bleeding past what is beside it (2026-12-02); typed into, it keeps that place until it is left. */
+.ad-inline-edit--boxed:where(:not(:disabled, .ad-inline-edit--page, .ad-inline-edit--figure, .ad-table :is(td, th, .ad-table__name-row, .ad-table__line) > *, .ad-inline-edit__box > *, .ad-popover--framed .ad-field-row--beside:not(.ad-setting) *)) { margin-inline: 0; }
+.ad-inline-edit__box:where(:has(> .ad-inline-edit--boxed:not(:disabled)):not(.ad-table :is(td, th, .ad-table__name-row, .ad-table__line) > *, .ad-popover--framed .ad-field-row--beside:not(.ad-setting) *)) { margin-inline: 0; }
 .ad-inline-edit__end { display: inline-flex; align-items: center; flex: none; }
 /* Its refusal: the field's refusal line, close under the words. */
 .ad-inline-edit__error { display: block; margin-top: var(--space-1); }
