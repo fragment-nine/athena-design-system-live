@@ -1,0 +1,17 @@
+import { reactDom as m } from './react-all.js';
+const x = m.default ?? m;
+export default x;
+export const __DOM_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE = x.__DOM_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE;
+export const createPortal = x.createPortal;
+export const flushSync = x.flushSync;
+export const preconnect = x.preconnect;
+export const prefetchDNS = x.prefetchDNS;
+export const preinit = x.preinit;
+export const preinitModule = x.preinitModule;
+export const preload = x.preload;
+export const preloadModule = x.preloadModule;
+export const requestFormReset = x.requestFormReset;
+export const unstable_batchedUpdates = x.unstable_batchedUpdates;
+export const useFormState = x.useFormState;
+export const useFormStatus = x.useFormStatus;
+export const version = x.version;

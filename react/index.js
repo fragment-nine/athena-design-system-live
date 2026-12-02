@@ -555,7 +555,7 @@ import { Fragment, jsx as jsx2, jsxs } from "react/jsx-runtime";
 function useTooltip(text, { describes = true } = {}) {
   const doc = useFloatingDocument();
   const id = useId();
-  const timer = useRef3();
+  const timer = useRef3(void 0);
   const tip = useRef3(null);
   const [at, setAt] = useState3(null);
   const [placed, setPlaced] = useState3(null);
@@ -2615,8 +2615,8 @@ function TextScramble({
 }) {
   const elRef = useRef9(null);
   const innerRef = useRef9(null);
-  const frameRef = useRef9();
-  const timeoutRef = useRef9();
+  const frameRef = useRef9(void 0);
+  const timeoutRef = useRef9(void 0);
   const startedRef = useRef9(false);
   const [inView, setInView] = useState7(false);
   const [display, setDisplay] = useState7(text);
