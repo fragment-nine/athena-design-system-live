@@ -2457,7 +2457,7 @@ button.ad-steps__press:focus-visible { outline: none; }
 .ad-datefield--compact .ad-field { height: var(--h-btn-row); padding: 0 var(--space-1); background: transparent; }
 .ad-datefield--compact .ad-field:hover, .ad-datefield--compact .ad-field:focus-within { background: var(--bg-raised); }
 .ad-datefield--compact .ad-field__input { min-width: calc(var(--check-size) * 4); }
-.ad-datefield .ad-field__input { field-sizing: content; min-width: var(--w-col-sm); padding-inline-end: var(--space-hair); }
+.ad-datefield .ad-field__input, .ad-timefield .ad-field__input { field-sizing: content; min-width: var(--w-col-sm); padding-inline-end: var(--space-hair); }
 .ad-datefield__field--late .ad-field__input { color: var(--date-late); }
 /* The repeat mark after a repeating date's words, in the date's own ink (red with a late date). */
 .ad-field__end:has(> .ad-datefield__repeat) { color: inherit; }
