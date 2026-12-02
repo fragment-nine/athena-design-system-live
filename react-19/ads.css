@@ -2540,6 +2540,9 @@ button.ad-steps__press:focus-visible { outline: none; }
 .ad-popover { min-width: min-content; padding: var(--space-4) var(--space-4) var(--space-4); max-height: calc(100vh - var(--space-4)); overflow-x: hidden; overflow-y: auto; }
 .ad-popover--card { width: var(--w-card); }
 .ad-popover--card .ad-row { contain: inline-size; }
+/* A pick of many names in a card stays one line, cut inside the card, never widening it past its one width (2026-12-02): its control
+   takes the room the row leaves it, not the room its words ask for. */
+.ad-popover--card .ad-field-row__control:has(> .ad-pick-field) { contain: inline-size; }
 .ad-popover--wide { width: var(--w-wide); }
 .ad-popover--menu { width: var(--w-menu); }
 .ad-popover--menu[style*="--ad-trigger-w"] { min-width: var(--ad-trigger-w); }
