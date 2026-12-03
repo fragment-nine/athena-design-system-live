@@ -1,5 +1,21 @@
 {
   "version": "0.19.1",
-  "fingerprint": "1473e20e9c83",
-  "react": "19.2.9"
+  "fingerprint": "bb5ae5bb0a25",
+  "react": "19.2.9",
+  "modules": [
+    "chunk-WZUPHMQT.js",
+    "chunk-Y7FCI2EB.js",
+    "language/index.js",
+    "react/index.js",
+    "vendor/react-all.js",
+    "vendor/react-dom-client.js",
+    "vendor/react-dom.js",
+    "vendor/react-jsx-dev-runtime.js",
+    "vendor/react-jsx-runtime.js",
+    "vendor/react.js"
+  ],
+  "loader": {
+    "file": "loader/index.js",
+    "sha256": "96f0e3993e69d44a16dd3db043fedd53866c472011fc4cb67bf38eb09f9dec69"
+  }
 }

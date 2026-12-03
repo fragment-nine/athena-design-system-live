@@ -1,5 +1,21 @@
 {
   "version": "0.19.1",
-  "fingerprint": "d85128732839",
-  "react": "18.3.1"
+  "fingerprint": "b87d4f3c8c93",
+  "react": "18.3.1",
+  "modules": [
+    "chunk-WZUPHMQT.js",
+    "chunk-Y7FCI2EB.js",
+    "language/index.js",
+    "react/index.js",
+    "vendor/react-all.js",
+    "vendor/react-dom-client.js",
+    "vendor/react-dom.js",
+    "vendor/react-jsx-dev-runtime.js",
+    "vendor/react-jsx-runtime.js",
+    "vendor/react.js"
+  ],
+  "loader": {
+    "file": "loader/index.js",
+    "sha256": "96f0e3993e69d44a16dd3db043fedd53866c472011fc4cb67bf38eb09f9dec69"
+  }
 }
