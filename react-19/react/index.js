@@ -6818,6 +6818,15 @@ function Ruler({ start, days, dayWidth, locale = "en-US", pinned, holdLeft, end,
     };
   }, [hasEnd, days, dayWidth]);
   const at = (i) => new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+  const shadeWeekends = useShow().weekendShading;
+  const weekendRuns = [];
+  if (shadeWeekends) for (let i = 0; i < days; i++) {
+    const wd = at(i).getDay();
+    if (wd !== 0 && wd !== 6) continue;
+    const last = weekendRuns[weekendRuns.length - 1];
+    if (last && last.x + last.w === i * dayWidth) last.w += dayWidth;
+    else weekendRuns.push({ x: i * dayWidth, w: dayWidth });
+  }
   const months = [];
   const ticks = [];
   const numberRoom = tokenPx("--space-6", 24);
@@ -6860,6 +6869,7 @@ function Ruler({ start, days, dayWidth, locale = "en-US", pinned, holdLeft, end,
     m.end = n + 1 < months.length ? months[n + 1].x : days * dayWidth;
   });
   return /* @__PURE__ */ jsxs41("div", { ref: root, className: cx("ad-ruler", pinned && "ad-ruler--pinned", className), style: { width: days * dayWidth, ["--ad-day-w"]: `${dayWidth}px`, ...holdLeft ? { ["--ad-hold-left"]: `${holdLeft}px` } : {} }, children: [
+    weekendRuns.length > 0 && /* @__PURE__ */ jsx45("div", { className: "ad-ruler__weekends", "aria-hidden": "true", children: weekendRuns.map((r) => /* @__PURE__ */ jsx45("span", { className: "ad-ruler__weekend ad-weekend", style: { left: r.x, width: r.w } }, r.x)) }),
     /* @__PURE__ */ jsx45("div", { className: "ad-ruler__months", "aria-hidden": "true", children: months.map((m) => /* @__PURE__ */ jsx45("span", { className: "ad-ruler__span", style: { left: m.x, width: (m.end ?? m.x) - m.x }, children: /* @__PURE__ */ jsx45("span", { className: "ad-ruler__month", children: m.label }) }, m.x)) }),
     end != null && /* @__PURE__ */ jsx45("div", { ref: corner, className: "ad-ruler__end", children: end }),
     /* @__PURE__ */ jsx45("div", { className: "ad-ruler__ticks", "aria-hidden": "true", children: ticks.map((t) => /* @__PURE__ */ jsx45("span", { className: cx("ad-ruler__tick", t.major && "ad-ruler__tick--major"), style: { left: t.x }, children: t.label && /* @__PURE__ */ jsx45("span", { className: "ad-ruler__day", children: t.label }) }, t.x)) }),
@@ -7308,7 +7318,7 @@ function DayCell({ day, today, where, whereLabel, away, travel, letter, ground, 
       "data-picked": picked ? "" : void 0,
       style: wash ? { ["--ad-ground"]: wash } : void 0,
       children: [
-        /* @__PURE__ */ jsx46("span", { className: "ad-day-cell__letter ad-type-heading", "aria-hidden": "true", children: letter ?? ENGLISH.weekdayLetters[day.getDay()] }),
+        /* @__PURE__ */ jsx46("span", { className: "ad-day-cell__letter", "aria-hidden": "true", children: letter ?? ENGLISH.weekdayLetters[day.getDay()] }),
         /* @__PURE__ */ jsx46("span", { className: "ad-day-cell__number", "aria-hidden": "true", children: day.getDate() }),
         /* @__PURE__ */ jsx46("span", { className: "ad-day-cell__where", "aria-hidden": "true", style: colour ? { ["--ad-where"]: colour } : void 0, "data-where": colour ? true : void 0 }),
         label != null && label !== false && /* @__PURE__ */ jsx46("span", { className: "ad-day-cell__label", title: compact && typeof label === "string" ? label : void 0, "aria-hidden": typeof label === "string" ? true : void 0, children: label }),

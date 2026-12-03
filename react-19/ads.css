@@ -58,8 +58,8 @@
   --pick-grey: var(--status-neutral);
   --pick-blue: #4e88b4;
   --pick-teal: #5aa0a0;
-  --pick-green: var(--status-good);
-  --pick-amber: var(--status-warn);
+  --pick-green: #3cba55;
+  --pick-amber: #fa9a1b;
   --pick-orange: var(--accent);
   --pick-red: var(--status-error);
   --pick-purple: #9a6db0;
@@ -191,13 +191,13 @@
   --day-ink-dark: #8f137a;
   --day-ink-unbilled: #9f0e02;
   --pick-grey: var(--status-neutral);
-  --pick-blue: #4880aa;
-  --pick-teal: #498383;
-  --pick-green: var(--status-good);
-  --pick-amber: var(--status-warn);
+  --pick-blue: #4e88b4;
+  --pick-teal: #5aa0a0;
+  --pick-green: #3cba55;
+  --pick-amber: #fa9a1b;
   --pick-orange: var(--accent);
   --pick-red: var(--status-error);
-  --pick-purple: #805296;
+  --pick-purple: #9a6db0;
   --pick-white: #3f3f46;
   --pick-black: #18181b;
   --priority-p1: #e96d61;
@@ -758,7 +758,7 @@
    page's black, nothing inside a card darker than the card (tests/look: no-black-in-cards). A section and a widget set
    theirs, the fill laid solid, where they draw the fill. */
 .ad-card:not(.ad-card--widget) { --ad-under: var(--bg-held); --ad-inset: var(--bg-surface); }
-/* Hatched: not certain yet. Solid: confirmed. Dashed outline: deal. Dotted outline: backup. Fine hatch: weekends and time off; the past is plain. */
+/* Hatched: not certain yet. Solid: confirmed. Dashed outline: deal. Dotted outline: backup. Fine hatch: time off; a weekend is the deepest plane, solid; the past is plain. */
 .ad-hatched { background-image: var(--hatch); }
 .ad-hatched-fine { background-image: var(--hatch-fine); }
 .ad-hatched-ink { background-image: var(--hatch-ink); }
@@ -1000,7 +1000,7 @@ a.ad-icon-button { text-decoration: none; }
 /* MonthCalendar, Booking, NowMarker, WeekendShade, TimeGrid, as the Calendar card draws them */
 .ad-month { --ad-lanes: 3; --ad-cols: 7; font: var(--type-name); color: var(--text-primary); border-top: var(--border-w) solid var(--border); border-left: var(--border-w) solid var(--border); }
 .ad-month__dows { display: grid; grid-template-columns: repeat(var(--ad-cols), minmax(0, 1fr)); }
-.ad-month__dow { padding: var(--space-1) var(--space-2); border-right: var(--border-w) solid var(--border); border-bottom: var(--border-w) solid var(--border); font: var(--type-data); font-size: var(--text-xs); text-transform: uppercase; color: var(--text-muted); }
+.ad-month__dow { padding: var(--space-1) var(--space-2); border-right: var(--border-w) solid var(--border); border-bottom: var(--border-w) solid var(--border); font: var(--type-data); font-size: var(--text-xs); color: var(--text-muted); }
 .ad-month__week {
   position: relative; display: grid; grid-template-columns: repeat(var(--ad-cols), minmax(0, 1fr)); grid-template-rows: var(--space-6) repeat(var(--ad-lanes), var(--h-bar)) 1fr;
   row-gap: var(--space-1); min-height: var(--cal-cell);
@@ -1021,7 +1021,7 @@ a.ad-icon-button { text-decoration: none; }
 .ad-month__content .ad-row > :not(.ad-row__body) { display: flex; align-items: center; min-height: calc(var(--text-xs) * var(--lh-tight)); }
 .ad-month__content { grid-row: -2 / -1; z-index: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 var(--space-1) var(--space-1); }
 .ad-month__cell { grid-row: 1 / -1; display: flex; flex-direction: column; justify-content: space-between; padding: var(--space-1) var(--space-1); border-right: var(--border-w) solid var(--border); border-bottom: var(--border-w) solid var(--border); }
-.ad-month__cell[data-weekend] { background-image: var(--hatch-fine); }
+.ad-month__cell[data-weekend] { background-color: var(--bg-inset); }
 /* Today's cell, and a cell the app rings (a drop target), wear Athena's 2px white ring, drawn over its neighbours' hairlines. */
 .ad-month__cell[data-ring] { position: relative; z-index: 1; box-shadow: var(--ring-today); }
 .ad-month__cell[data-outside] .ad-month__num { color: var(--text-muted); }
@@ -1087,7 +1087,8 @@ button.ad-booking:focus-visible { outline: none; }
 /* Now: the time in mono, white, and the dot sitting on the grid's left edge. */
 .ad-now { z-index: 1; display: inline-flex; align-items: center; gap: var(--space-1); font: var(--type-data); font-size: var(--text-xs); color: var(--text-primary); }
 .ad-now__dot { width: var(--dot-size); height: var(--dot-size); margin-right: calc(var(--dot-size) / -2); border-radius: var(--radius-round); background: var(--text-primary); }
-.ad-weekend { background-image: var(--hatch-fine); }
+/* A weekend: the deepest plane, solid, never a hatch (Jeremy, 2026-12-02: "Don't do weekend shading as a hatch. Just do it as a solid darker bar build wide."). */
+.ad-weekend { background-color: var(--bg-inset); }
 /* The time grid: hours down the left in mono, each day a column under its mono heading, hour hairlines across. */
 .ad-time-grid { --ad-hour: var(--h-hour); display: grid; grid-auto-flow: column; grid-template-columns: max-content; grid-auto-columns: minmax(0, 1fr); padding-top: var(--space-6); font: var(--type-name); }
 .ad-time-grid { --ad-hours: 24; }
@@ -1096,7 +1097,7 @@ button.ad-booking:focus-visible { outline: none; }
 /* The first hour hangs from its line, so the held headings over it never cut it in half. */
 .ad-time-grid__hour-label--first { transform: none; }
 .ad-time-grid__column { position: relative; border-left: var(--border-w) solid var(--border); }
-.ad-time-grid__day { position: absolute; bottom: 100%; left: var(--space-2); padding-bottom: var(--space-1); font: var(--type-data); font-size: var(--text-xs); text-transform: uppercase; color: var(--text-secondary); white-space: nowrap; }
+.ad-time-grid__day { position: absolute; bottom: 100%; left: var(--space-2); padding-bottom: var(--space-1); font: var(--type-data); font-size: var(--text-xs); color: var(--text-secondary); white-space: nowrap; }
 .ad-time-grid__body { position: relative; height: calc(var(--ad-hour) * var(--ad-hours)); }
 .ad-time-grid__hour { box-sizing: border-box; height: var(--ad-hour); border-top: var(--border-w) solid var(--border); }
 .ad-time-grid__slot { position: absolute; left: var(--space-1); right: var(--space-1); display: flex; }
@@ -1181,7 +1182,9 @@ button.ad-year__day:focus-visible { outline: none; }
 /* A name typed in place keeps the plain name's box: no field padding or pull-out margin inside a day. */
 .ad-day-cell__label .ad-inline-edit { margin: 0; padding: 0; text-align: inherit; }
 .ad-day-cell--compact { flex-flow: row wrap; align-content: flex-start; align-items: baseline; justify-content: center; gap: var(--space-hair) var(--space-1); padding-top: var(--space-1); }
-.ad-day-cell--compact .ad-day-cell__number { width: auto; height: auto; font: var(--type-heading); text-transform: uppercase; letter-spacing: var(--track-caps); }
+/* A weekday's name reads as the Ruler's does ("Mon 30"), never caps (Jeremy, 2026-12-02: "The daysheet calendar is using caps for its calendar, other calendars do not. make this consistent" · "make it a rule"). */
+.ad-day-cell__letter { font: var(--type-data); font-size: var(--text-xs); color: var(--text-secondary); }
+.ad-day-cell--compact .ad-day-cell__number { width: auto; height: auto; font: var(--type-data); font-size: var(--text-xs); }
 /* A compact day is its own rounded card, a hair apart from the next, so a row of days reads apart as calendar days do elsewhere. */
 .ad-day-cell--compact { margin-inline: var(--space-hair); border: var(--border-w) solid var(--border); background-color: var(--bg-surface); }
 .ad-day-cell--compact.ad-day-cell--today { background-color: var(--bg-raised); }
@@ -3363,6 +3366,9 @@ button.ad-row__name:focus-visible { outline: none; }
 /* A month's span runs from its first day to the next month's; its name is held at the visible left inside it while it is in view. */
 .ad-ruler__span { position: absolute; top: 0; bottom: 0; }
 .ad-ruler__month { position: sticky; left: var(--ad-hold-left); display: inline-block; padding-left: var(--space-1); color: var(--text-primary); white-space: nowrap; }
+/* A weekend while Weekend shading is on: its solid ground from the rule up behind the day's label, under the months' names (Jeremy, 2026-12-02: "Don't do weekend shading as a hatch. Just do it as a solid darker bar build wide."). */
+.ad-ruler__weekends { position: absolute; left: 0; right: 0; top: var(--space-4); bottom: 0; }
+.ad-ruler__weekend { position: absolute; top: 0; bottom: 0; }
 .ad-ruler__ticks { position: absolute; left: 0; right: 0; bottom: 0; height: var(--space-4); }
 .ad-ruler__tick { position: absolute; bottom: 0; width: var(--border-w); height: var(--space-1); background: var(--line-strong); }
 .ad-ruler__tick--major { height: var(--space-2); }
