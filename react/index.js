@@ -3251,7 +3251,7 @@ import { useRef as useRef12, useState as useState11 } from "react";
 import { createContext as createContext6, useContext as useContext6, useEffect as useEffect7, useId as useId6, useRef as useRef11, useState as useState10 } from "react";
 
 // src/components/Navigation/Navigation.tsx
-import { useState as useState9 } from "react";
+import { useMemo as useMemo2, useState as useState9 } from "react";
 
 // src/components/dropLine.ts
 function dropLineProps(at, axis = "y") {
@@ -3435,10 +3435,15 @@ function SideMenu({ foot = [], screens, projects, views = [], current, onSelect,
     ] })
   ] });
 }
-function PageList({ ariaLabel, head, search, groups, current, onPick, onReorder, inline, onToggle, lead, foot = [], onSettings, labels: l = {} }) {
+function PageList({ ariaLabel, head, search, groups: given, current, onPick, onReorder, order, inline, onToggle, lead, foot = [], onSettings, labels: l = {} }) {
   const searching = !!search && search.value.trim() !== "" && search.results != null;
   const top = !!onToggle || !!lead;
   const L = { fold: "Fold the menu", settings: "Settings", ...l };
+  const groups = useMemo2(() => {
+    if (!order || order.length === 0) return given;
+    const rank = new Map(order.map((id, i) => [id, i]));
+    return given.map((g) => ({ ...g, pages: [...g.pages.filter((p) => rank.has(p.id)).sort((a, b) => rank.get(a.id) - rank.get(b.id)), ...g.pages.filter((p) => !rank.has(p.id))] }));
+  }, [given, order]);
   const movable = useMenuDrag(onReorder ? (group, ids) => onReorder(groups.flatMap((g, i) => String(i) === group ? ids : g.pages.map((p) => p.id))) : void 0);
   return /* @__PURE__ */ jsxs16("nav", { className: cx("ad-side ad-page-list", inline && "ad-page-list--inline", top && "ad-page-list--menu"), "aria-label": ariaLabel, children: [
     top && /* @__PURE__ */ jsxs16("div", { className: "ad-page-list__top", children: [
@@ -5561,7 +5566,7 @@ function FieldPopover({ label, words: words2, placeholder, icon, title, children
 }
 
 // src/components/Pickers/DatePicker.tsx
-import { useContext as useContext13, useEffect as useEffect16, useId as useId15, useMemo as useMemo2, useRef as useRef25, useState as useState21 } from "react";
+import { useContext as useContext13, useEffect as useEffect16, useId as useId15, useMemo as useMemo3, useRef as useRef25, useState as useState21 } from "react";
 import { Fragment as Fragment17, jsx as jsx35, jsxs as jsxs32 } from "react/jsx-runtime";
 var EN = { today: "Today", tomorrow: "Tomorrow", nextWeek: "Next week", inTwoWeeks: "In two weeks", previousMonth: "Previous month", nextMonth: "Next month", previousYear: "Previous year", nextYear: "Next year", noDate: "No date", repeat: "Repeat" };
 function DroppedDatePicker({ open, anchor, onClose, repeatEditor, backLabel, ...picker }) {
@@ -5608,7 +5613,7 @@ function DatePickerBody({ value, onChange, today: todayIn, weekStart = 1, locale
   const lead = (first.getDay() - weekStart + 7) % 7;
   const start = addDays(first, -lead);
   const weeks = 6;
-  const days = useMemo2(() => Array.from({ length: weeks * 7 }, (_, i) => addDays(start, i)), [formatISO(start), weeks]);
+  const days = useMemo3(() => Array.from({ length: weeks * 7 }, (_, i) => addDays(start, i)), [formatISO(start), weeks]);
   const weekdays = days.slice(0, 7).map((d) => ({ short: d.toLocaleDateString(locale, { weekday: "narrow" }), long: d.toLocaleDateString(locale, { weekday: "long" }) }));
   const monthName = first.toLocaleDateString(locale, { month: "long", year: "numeric" });
   useEffect16(() => {
@@ -8564,7 +8569,7 @@ function PhaseBand({ label, color, unconfirmed }) {
 }
 
 // src/components/Map/Map.tsx
-import { useEffect as useEffect24, useMemo as useMemo3, useRef as useRef41, useState as useState33 } from "react";
+import { useEffect as useEffect24, useMemo as useMemo4, useRef as useRef41, useState as useState33 } from "react";
 
 // src/components/Map/worldGeo.ts
 var GEO_LAT_MAX = 84;
@@ -8634,7 +8639,7 @@ var LABEL_SOME_FROM = 380;
 var PICKS = new Set(pickColours);
 function WorldMap({ pins, at, ariaLabel, onPin, hoverCard, pinProps }) {
   const [hover, setHover] = useState33(null);
-  const night = useMemo3(() => nightPath(at), [at]);
+  const night = useMemo4(() => nightPath(at), [at]);
   const wrap = useRef41(null);
   const [w, setW] = useState33(0);
   useEffect24(() => {
@@ -9270,7 +9275,7 @@ function Ground({ children, className, style }) {
 }
 
 // src/runtime/AdsProvider.tsx
-import { useContext as useContext14, useEffect as useEffect27, useMemo as useMemo4 } from "react";
+import { useContext as useContext14, useEffect as useEffect27, useMemo as useMemo5 } from "react";
 import { jsx as jsx63 } from "react/jsx-runtime";
 var MODE = typeof process !== "undefined" && process.env && process.env.NODE_ENV || "development";
 var pending = [];
@@ -9319,14 +9324,14 @@ function AdsProvider({ strict = false, show, children }) {
   const project = o.projectColours === true;
   const item = o.itemColours === true;
   const department = o.departmentColours === true;
-  const value = useMemo4(() => ({ project, item, department, inProject: outer.inProject }), [project, item, department, outer.inProject]);
+  const value = useMemo5(() => ({ project, item, department, inProject: outer.inProject }), [project, item, department, outer.inProject]);
   const key = JSON.stringify(o);
-  const options = useMemo4(() => o, [key]);
+  const options = useMemo5(() => o, [key]);
   return /* @__PURE__ */ jsx63(HueSwitches.Provider, { value, children: /* @__PURE__ */ jsx63(Show.Provider, { value: options, children }) });
 }
 function AdsScope({ project, children }) {
   const outer = useContext14(HueSwitches);
-  const value = useMemo4(() => ({ ...outer, inProject: true }), [outer]);
+  const value = useMemo5(() => ({ ...outer, inProject: true }), [outer]);
   return /* @__PURE__ */ jsx63(HueSwitches.Provider, { value, children: /* @__PURE__ */ jsx63("div", { "data-ads-project": project, style: { display: "contents" }, children }) });
 }
 
