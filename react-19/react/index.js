@@ -6452,6 +6452,7 @@ function Table({ columns: named, rows: given, rowId, caption, sort, onSort, pick
   let stripe = 0;
   const all = rows.length > 0 && rows.every((r) => picked?.has(rowId(r)));
   const nameAt = Math.max(0, nameColumn ? columns.findIndex((c) => c.id === nameColumn) : 0);
+  const bare = !onPickedChange && columns.every((c) => c.labelHidden);
   const headRow = useRef32(null);
   const [held, setHeld] = useState26({});
   const heldKey = columns.filter((c) => c.frozen === "start").map((c) => c.id).join(" ");
@@ -6552,7 +6553,7 @@ function Table({ columns: named, rows: given, rowId, caption, sort, onSort, pick
   return /* @__PURE__ */ jsxs40("div", { ref: wrap, "data-wide": wide || void 0, "data-snug": snug || void 0, className: cx("ad-table-wrap", inserts && "ad-table-wrap--inserts", className), onPointerMove: inserts ? findNear : void 0, onPointerLeave: inserts ? () => setNear(null) : void 0, children: [
     /* @__PURE__ */ jsxs40("table", { ref: sheetTable, className: cx("ad-table", fixed && "ad-table--fixed", columnLines && "ad-table--column-lines", sheet && "ad-table--sheet"), children: [
       /* @__PURE__ */ jsx44("caption", { className: "ad-sr", children: caption }),
-      /* @__PURE__ */ jsx44("thead", { children: /* @__PURE__ */ jsxs40("tr", { ref: headRow, children: [
+      bare ? /* @__PURE__ */ jsx44("colgroup", { children: columns.map((c) => /* @__PURE__ */ jsx44("col", { style: c.width ? { width: c.width } : void 0 }, c.id)) }) : /* @__PURE__ */ jsx44("thead", { children: /* @__PURE__ */ jsxs40("tr", { ref: headRow, children: [
         onPickedChange && /* @__PURE__ */ jsx44("th", { scope: "col", className: "ad-table__pick", children: /* @__PURE__ */ jsx44(Checkbox, { "aria-label": pickAllLabel, checked: all, onChange: (on) => onPickAllChange?.(on) }) }),
         columns.map((c) => {
           const sorted = now?.id === c.id ? now.direction : void 0;
