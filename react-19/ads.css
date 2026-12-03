@@ -3617,8 +3617,11 @@ button.ad-row__name:focus-visible { outline: none; }
 .ad-figures--rail.ad-figures--display .ad-figures__item:not(:has(.ad-figures__graphic)) { grid-template-columns: minmax(0, 1fr); }
 .ad-figures--rail.ad-figures--display .ad-figures__graphic { grid-column: 1; grid-row: 1 / span 3; order: 0; width: var(--w-figure-graphic); height: auto; align-self: center; display: grid; place-items: center; overflow: hidden; }
 .ad-figures--rail.ad-figures--display .ad-figures__label { grid-column: -2; grid-row: 1; text-align: left; }
-.ad-figures--rail.ad-figures--display .ad-figures__value:not(.ad-sr) { grid-column: -2; grid-row: 2; order: 0; height: auto; display: block; font: var(--type-title); line-height: var(--lh-tight); }
-.ad-figures--rail.ad-figures--display .ad-figures__note { grid-column: -2; grid-row: 3; }
+.ad-figures--rail.ad-figures--display .ad-figures__value:not(.ad-sr) { grid-column: -2; grid-row: 2; order: 0; height: auto; min-height: 0; /* a display reading's value is its own line, no slot under it (Jeremy, 2026-12-03: "You need to condense the info, not make the bar taller") */ display: block; font: var(--type-title); line-height: var(--lh-tight); }
+.ad-figures--rail.ad-figures--display .ad-figures__note { grid-column: -2; grid-row: 3; white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* A display reading's note is one line; a button in it is a row's button, so the line keeps its height (Jeremy, 2026-12-03: "You need to condense the info, not make the bar taller"). */
+.ad-figures--rail.ad-figures--display .ad-figures__note .ad-button { height: var(--h-btn-row); padding: 0 var(--space-2); }
+.ad-figures--rail.ad-figures--display .ad-figures__note .ad-icon-button { width: var(--h-btn-row); height: var(--h-btn-row); }
 
 /* One-line values (Figures valueLines={1}): a value in words keeps one line and ends in "…"; an amount is never cut (its unit drops under). */
 /* In the display face a value and its unit share a line with a gap between them; with no room the unit drops under the number, flush with it. */
