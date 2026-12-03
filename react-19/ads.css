@@ -3363,6 +3363,8 @@ button.ad-row__name:focus-visible { outline: none; }
  days), day numbers mono muted in the middle of their day, the ticks on the line where it starts. The zoom cluster sits in the chart's top-right corner. */
 .ad-ruler { --ad-day-w: 0px; --ad-hold-left: 0px; position: relative; height: var(--h-row); border-bottom: var(--border-w) solid var(--line-strong); font: var(--type-data); font-size: var(--text-xs); color: var(--text-secondary); }
 /* Day spacing is geometry, never rounded to a different scale or dropped with the ruler's labels. */
+/* DayLines: a table's column line where each day starts, down the whole chart; geometry, never rounded or dropped with the ruler's labels. */
+.ad-day-lines { --ad-day-w: var(--space-6); position: absolute; top: 0; bottom: 0; left: 0; pointer-events: none; background-image: linear-gradient(to right, var(--border) var(--border-w), transparent var(--border-w)); background-size: var(--ad-day-w) 100%; background-repeat: repeat-x; }
 .ad-ruler__months { position: relative; height: var(--space-6); }
 /* A month's span runs from its first day to the next month's; its name is held at the visible left inside it while it is in view. */
 .ad-ruler__span { position: absolute; top: 0; bottom: 0; }

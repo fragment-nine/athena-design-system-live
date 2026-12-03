@@ -6775,8 +6775,9 @@ function SelectionBarRoom() {
 // src/components/Timeline/Ruler.tsx
 import { useEffect as useEffect18, useRef as useRef33, useState as useState27 } from "react";
 import { jsx as jsx45, jsxs as jsxs41 } from "react/jsx-runtime";
-function DayLines(_) {
-  return null;
+function DayLines({ days, dayWidth }) {
+  if (!Number.isFinite(days) || !Number.isFinite(dayWidth) || days <= 0 || dayWidth <= 0) return null;
+  return /* @__PURE__ */ jsx45("div", { "aria-hidden": "true", className: "ad-day-lines", style: { width: days * dayWidth, ["--ad-day-w"]: `${dayWidth}px` } });
 }
 function Ruler({ start, days, dayWidth, locale = "en-US", pinned, holdLeft, end, marks, className }) {
   const root = useRef33(null);
