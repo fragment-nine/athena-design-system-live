@@ -2523,6 +2523,8 @@ button.ad-steps__press:focus-visible { outline: none; }
 .ad-pick-field__more { font: var(--type-name); color: var(--text-muted); }
 .ad-pick-field__trigger { display: inline-flex; }
 /* PickField compact (a table cell): the pick alone, no box and no caret until the pointer is on it; its words never cut. */
+/* The small box: a table cell's own 24 outside a table, its words at the detail size, its caret and + as the regular box (2026-12-02). */
+.ad-field.ad-pick-field--small { --h-field: var(--h-btn-row); padding: 0 var(--space-2); font: var(--type-detail); }
 .ad-field.ad-pick-field--compact { height: var(--h-btn-row); padding: 0 var(--space-1); gap: var(--space-1); background: transparent; max-width: none; }
 .ad-pick-field--compact .ad-pick-field__words { flex: none; overflow: visible; text-overflow: clip; white-space: nowrap; }
 .ad-pick-field--compact .ad-pick-field__caret { visibility: hidden; }

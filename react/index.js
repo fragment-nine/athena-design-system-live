@@ -4371,7 +4371,7 @@ function StatusPicker({ statuses, noSearch = true, open, anchor, onClose, header
   }), anchor, ariaLabel: rest.searchLabel, items: statuses.map((s) => ({ id: s.id, label: s.label, dot: s.tone ?? "neutral", checked: s.id === rest.value, onSelect: () => rest.onPick(s.id) })) });
   return /* @__PURE__ */ jsx28(PickList, { ...rest, noSearch, options: statuses.map((s) => ({ id: s.id, label: s.label, lead: /* @__PURE__ */ jsx28(Dot, { tone: s.tone }), hint: s.hint })) });
 }
-function PickField({ options: given, value, onPick: pickGiven, label, header, icon, disabled, className, trigger, marks, footer, typed, onTyped, compact, fill, onAdd, addLabel, onClear, clearLabel, sign, readOnly, fallback }) {
+function PickField({ options: given, value, onPick: pickGiven, label, header, icon, disabled, className, trigger, marks, footer, typed, onTyped, compact, small, fill, onAdd, addLabel, onClear, clearLabel, sign, readOnly, fallback }) {
   const clearing = !!onClear && !Array.isArray(value);
   const options = clearing ? [{ id: CLEAR_ROW, label: clearLabel ?? `No ${label.toLowerCase()}` }, ...given] : given;
   const listValue = clearing && value == null ? CLEAR_ROW : value;
@@ -4441,7 +4441,7 @@ function PickField({ options: given, value, onPick: pickGiven, label, header, ic
     const words22 = draft ?? words2;
     const narrowed = draft ? searchOptions(options, draft) : options;
     return /* @__PURE__ */ jsxs25(Fragment14, { children: [
-      /* @__PURE__ */ jsxs25("span", { ref: anchor, className: cx("ad-field", "ad-pick-field", "ad-pick-field--typed", compact && "ad-pick-field--compact", fill && "ad-field--fill", disabled && "ad-field--disabled", className), children: [
+      /* @__PURE__ */ jsxs25("span", { ref: anchor, className: cx("ad-field", "ad-pick-field", "ad-pick-field--typed", compact && "ad-pick-field--compact", small && "ad-pick-field--small", fill && "ad-field--fill", disabled && "ad-field--disabled", className), children: [
         icon && /* @__PURE__ */ jsx28(Icon, { job: icon, size: "md", className: "ad-pick-field__icon" }),
         /* @__PURE__ */ jsx28(
           "input",
@@ -4550,7 +4550,7 @@ function PickField({ options: given, value, onPick: pickGiven, label, header, ic
             setOpen(true);
           }
         } : void 0,
-        className: cx("ad-field", "ad-pick-field", compact && "ad-pick-field--compact", fill && "ad-field--fill", disabled && "ad-field--disabled", readOnly && "ad-pick-field--read", className),
+        className: cx("ad-field", "ad-pick-field", compact && "ad-pick-field--compact", small && "ad-pick-field--small", fill && "ad-field--fill", disabled && "ad-field--disabled", readOnly && "ad-pick-field--read", className),
         title: compact && words2 ? words2 : void 0,
         children: [
           icon && /* @__PURE__ */ jsx28(Icon, { job: icon, size: "md", className: "ad-pick-field__icon" }),
