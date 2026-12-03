@@ -2755,7 +2755,7 @@ function FormActions({ main, onCancel, cancelLabel = "Cancel", destroy, extras }
 }
 var OverlayTextArea = forwardRef2(function OverlayTextArea2({ value, onChange, mirror, placeholder, ...rest }, ref) {
   return /* @__PURE__ */ jsxs8("span", { className: "ad-overlay-text", children: [
-    /* @__PURE__ */ jsxs8("span", { "aria-hidden": "true", className: "ad-overlay-text__mirror", children: [
+    /* @__PURE__ */ jsxs8("span", { "aria-hidden": "true", className: "ad-overlay-text__mirror", "data-collision-ok": "", children: [
       value ? mirror : /* @__PURE__ */ jsx10("span", { className: "ad-overlay-text__placeholder", children: placeholder }),
       "\u200B"
     ] }),
@@ -3210,7 +3210,7 @@ function Department({ dept: given, name, glyphOnly, onPress, pressLabel }) {
     onPress();
   } : void 0, className: cx("ad-dept", tint && "ad-dept--coloured", onPress && "ad-dept--press"), style: tint ? { ["--ad-dept"]: tint } : void 0, children: [
     /* @__PURE__ */ jsx16(Icon, { job: definition?.iconJob ?? "tag", size: "sm" }),
-    glyphOnly ? /* @__PURE__ */ jsx16("span", { className: "ad-sr", children: String(name) }) : /* @__PURE__ */ jsx16("span", { className: "ad-dept__name", children: String(name) })
+    glyphOnly ? /* @__PURE__ */ jsx16("span", { className: "ad-sr", children: String(name) }) : /* @__PURE__ */ jsx16("span", { className: "ad-dept__name ad-clamp-line", children: String(name) })
   ] });
 }
 
@@ -7333,13 +7333,13 @@ function TodayLine({ cap: cap2 = true, word, style, label = "Today" }) {
       window.removeEventListener("resize", read2);
     };
   }, [word, style?.left]);
-  return /* @__PURE__ */ jsxs47("div", { className: "ad-today", style, role: "img", "aria-label": label, children: [
+  return /* @__PURE__ */ jsxs47("div", { className: "ad-today", style, role: "img", "aria-label": label, "data-collision-ok": "line", children: [
     word && /* @__PURE__ */ jsx51("span", { ref: wordRef, className: "ad-today__word", "aria-hidden": "true", children: word }),
     cap2 && /* @__PURE__ */ jsx51(RegMark, {})
   ] });
 }
 function RegMark() {
-  return /* @__PURE__ */ jsxs47("svg", { className: "ad-regmark", viewBox: "0 0 16 16", "aria-hidden": "true", children: [
+  return /* @__PURE__ */ jsxs47("svg", { className: "ad-regmark", viewBox: "0 0 16 16", "aria-hidden": "true", "data-collision-ok": "", children: [
     /* @__PURE__ */ jsx51("circle", { cx: "8", cy: "8", r: "5", fill: "none", stroke: "currentColor", strokeWidth: "1" }),
     /* @__PURE__ */ jsx51("path", { d: "M8 0v16M0 8h16", stroke: "currentColor", strokeWidth: "1" })
   ] });
@@ -8203,6 +8203,25 @@ function Booking({ name, time, unconfirmed, color, stripe, style, onOpen, bookin
   const hue = useHue(color);
   const kind = useNamedColour(stripe);
   const hooks = hooksOf3(bookingProps);
+  const boxRef = useRef40(null);
+  const [gone, setGone] = useState32(0);
+  useLayoutEffect14(() => {
+    const el = boxRef.current;
+    if (!el) return;
+    const read2 = () => {
+      const room = el.clientHeight - parseFloat(getComputedStyle(el).paddingBottom);
+      let g = 0;
+      [["ad-booking__time", 1], ["ad-booking__meta", 2]].forEach(([cls, bit]) => {
+        const c = el.querySelector(`:scope > .${cls}`);
+        if (c && c.textContent?.trim() && c.offsetTop + c.offsetHeight > room + 0.5) g |= bit;
+      });
+      setGone((p) => p === g ? p : g);
+    };
+    read2();
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(read2) : null;
+    ro?.observe(el);
+    return () => ro?.disconnect();
+  }, [name, time, meta, fit, narrow, labelOutside]);
   const grip = (side, h) => h && /* @__PURE__ */ jsx55("span", { role: h["aria-label"] ? "button" : void 0, "aria-hidden": h["aria-label"] ? void 0 : true, ...hooksOf3(h), className: `ad-booking__grip ad-booking__grip--${side}` });
   const inControl = (t) => !!t.closest(".ad-booking__grip, .ad-booking__actions");
   const beside = !!onOpen && !asButton;
@@ -8215,6 +8234,9 @@ function Booking({ name, time, unconfirmed, color, stripe, style, onOpen, bookin
     Tag2,
     {
       ...hooks,
+      ref: (n) => {
+        boxRef.current = n;
+      },
       type: asButton ? "button" : void 0,
       role: onOpen && !asButton ? "button" : hooks.role,
       tabIndex: onOpen && !asButton ? 0 : hooks.tabIndex,
@@ -8242,8 +8264,8 @@ function Booking({ name, time, unconfirmed, color, stripe, style, onOpen, bookin
           /* @__PURE__ */ jsx55(DeptGlyph, { hue: color }),
           name
         ] }),
-        !labelOutside && !fit && /* @__PURE__ */ jsx55("span", { className: "ad-booking__time", children: time }),
-        meta != null && !fit && !narrow && /* @__PURE__ */ jsx55("span", { className: "ad-booking__meta", children: meta }),
+        !labelOutside && !fit && /* @__PURE__ */ jsx55("span", { className: "ad-booking__time", "data-gone": gone & 1 ? "" : void 0, children: time }),
+        meta != null && !fit && !narrow && /* @__PURE__ */ jsx55("span", { className: "ad-booking__meta", "data-gone": gone & 2 ? "" : void 0, children: meta }),
         mark != null && mark !== false && /* @__PURE__ */ jsx55("span", { className: "ad-booking__mark", children: mark }),
         !beside && actions != null && /* @__PURE__ */ jsx55("span", { className: "ad-booking__actions", children: /* @__PURE__ */ jsx55(ButtonSizeScope, { size: "row", children: actions }) }),
         !beside && grip("end", ends?.end)
@@ -8474,7 +8496,7 @@ function TimeGrid({ headerEnd, startHour, endHour, bookings = [], columns, now, 
             m.onPress();
           }, children: inner }, i) : /* @__PURE__ */ jsx55("span", { className: cls, style, title: asideWidth === "narrow" && words2 ? words2 : void 0, children: inner }, i);
         }) }),
-        Array.from({ length: hours }, (_, i) => /* @__PURE__ */ jsx55("div", { className: cx("ad-time-grid__hour", bandHours && i % 2 === 1 && "ad-time-grid__hour--band"), "aria-hidden": "true" }, i)),
+        Array.from({ length: hours }, (_, i) => /* @__PURE__ */ jsx55("div", { className: cx("ad-time-grid__hour", bandHours && i % 2 === 1 && "ad-time-grid__hour--band"), "aria-hidden": "true", "data-collision-ok": "line" }, i)),
         c.bookings.map(({ id, start, end, ...b }) => /* @__PURE__ */ jsx55("div", { className: "ad-time-grid__slot", style: { top: at(start), height: `calc(${at(end)} - ${at(start)})` }, children: /* @__PURE__ */ jsx55(Booking, { ...b, style: { height: "100%" } }) }, id))
       ] })
     ] }, c.id))

@@ -379,7 +379,7 @@
   --h-res-load-strip: 9px;
   --h-res-load-strip-box: 7px;
   --h-res-nrow: 30px;
-  --h-res-nline: var(--h-btn-bar);
+  --h-res-nline: 29px;
   --h-res-nkind: var(--h-btn-bar);
   --w-res-names: 285px;
   --w-res-edge: 6px;
@@ -898,7 +898,7 @@ tr[data-ad-drop="after"] > :is(td, th) { box-shadow: inset 0 calc(var(--bw-selec
 
 /* src/components/Avatar/Avatar.css */
 /* Avatar, AvatarStack, Person */
-.ad-avatar { display: inline-flex; align-items: center; justify-content: center; flex: none; overflow: hidden; border-radius: var(--radius-control); background: var(--bg-hover); color: var(--text-secondary); font: var(--type-data); font-size: var(--text-xs); line-height: var(--lh-none); }
+.ad-avatar { display: inline-flex; align-items: center; justify-content: center; flex: none; overflow: hidden; border-radius: var(--radius-control); background: var(--bg-hover); color: var(--text-secondary); font: var(--type-data); font-size: var(--text-xs); line-height: var(--lh-none); letter-spacing: normal; } /* its initials never take the tracking of the heading it sits in (a spaced group heading pushed AC against both edges) */
 .ad-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
 /* A face is a rounded square, never a circle: 3 at the small size, 6 at the large. One with no picture shows its whole tile: a
    line-strong edge inside it holds against any ground, so it reads the same size as a picture. */
@@ -1083,6 +1083,7 @@ button.ad-booking:focus-visible { outline: none; }
 .ad-booking--hued { background: color-mix(in srgb, var(--ad-bar) var(--tint-lane-wash), transparent); outline: var(--border-w) solid var(--ad-bar); outline-offset: calc(var(--border-w) * -1); }
 .ad-booking--unconfirmed { background: transparent; background-image: var(--hatch); box-shadow: inset 0 0 0 var(--border-w) var(--border); }
 .ad-booking--unconfirmed .ad-booking__name { align-self: flex-start; background: var(--ad-under); padding: 0 var(--space-1); border-radius: var(--radius-page); }
+.ad-booking__time[data-gone], .ad-booking__meta[data-gone] { visibility: hidden; } /* too short to hold it: gone whole, never on the block's edge */
 .ad-booking__time { font: var(--type-data); font-size: var(--text-xs); color: var(--text-secondary); }
 /* Now: the time in mono, white, and the dot sitting on the grid's left edge. */
 .ad-now { z-index: 1; display: inline-flex; align-items: center; gap: var(--space-1); font: var(--type-data); font-size: var(--text-xs); color: var(--text-primary); }
@@ -1658,7 +1659,7 @@ button.ad-picture:focus-visible { outline: none; }
 
 /* src/components/Department/Department.css */
 /* Department: the glyph grey, coral under the cursor, its own colour only while Department colours is on. */
-.ad-dept { --ad-dept: var(--text-muted); display: inline-flex; align-items: center; gap: var(--space-1); color: inherit; }
+.ad-dept { --ad-dept: var(--text-muted); display: inline-flex; align-items: center; gap: var(--space-1); min-width: 0; color: inherit; }
 .ad-dept .ad-icon { color: var(--text-muted); transition: color var(--dur-fast) var(--ease-out); }
 .ad-dept:hover .ad-icon { color: var(--accent); }
 .ad-dept--coloured .ad-icon { color: var(--ad-dept); }
@@ -1776,12 +1777,14 @@ button.ad-picture:focus-visible { outline: none; }
 /* A settings row: the label in one column, its control right beside it (never across the screen), a hairline under. */
 /* Its words' column is a menu wide; narrower than a menu and a menu-wide field (a card's settings), it is a card's name column, so the
    field keeps the room. Read off the row's own width: nothing for the app to pass. */
-.ad-field-row { display: grid; grid-template-columns: clamp(var(--w-field-name), (100% - var(--w-menu) * 2 - var(--space-4)) * 1000, var(--w-menu)) minmax(0, var(--w-card)); justify-content: start; align-items: center; column-gap: var(--space-4); min-height: var(--h-row); border-bottom: var(--border-w) solid var(--border); }
+.ad-field-row { display: grid; grid-template-columns: clamp(var(--w-field-name), (100% - var(--w-menu) * 2 - var(--space-4)) * 1000, var(--w-menu)) minmax(0, var(--w-card)); justify-content: start; align-items: center; column-gap: var(--space-4); min-height: var(--h-row); box-sizing: border-box; padding-block: calc((var(--h-row) - var(--h-btn) - var(--border-w)) / 2); border-bottom: var(--border-w) solid var(--border); } /* a row taller than one control (a field over its button) keeps the room a one-control row has above and below, never set on its line */
 .ad-field-row__label { display: inline-flex; align-items: center; gap: var(--space-2); font: var(--type-body); line-height: var(--lh-tight); color: var(--text-secondary); }
 .ad-field-row__control { display: flex; align-items: center; justify-self: start; gap: var(--space-2); min-width: 0; max-width: 100%; }
 /* A row's controls stay inside their column: two or more fields share it, a step apart, and give way before they pass its edge. */
 .ad-field-row__control > .ad-field { flex: 0 1 auto; min-width: 0; }
 /* The label beside its field (a form, a pop-over field): no hairline, the field right after the words. */
+/* In a section a field row's words start where a list row's do (Row's own inset, space-2): one left edge down every Settings page, never two indents. */
+:is(.ad-section, .ad-section-frame) .ad-field-row:not(.ad-field-row--beside) { padding-inline: var(--space-2); }
 .ad-field-row--beside { display: flex; gap: var(--space-3); min-height: var(--h-field); max-width: var(--w-page-max); border-bottom: 0; }
 .ad-field-row--beside .ad-field-row__control { margin-left: 0; }
 /* The field side takes the width left after the name and shrinks inside it. A field gives way first, its own
@@ -2239,16 +2242,16 @@ button.ad-contents__button:focus-visible { outline: none; }
 :where(:root:not([data-ad-pointer])) .ad-rail__item:focus-visible, :where(:root:not([data-ad-pointer])) .ad-rail__project:focus-visible { box-shadow: var(--ring-select); }
 .ad-rail__item[aria-current="page"] { background: var(--tint-selected); color: var(--text-primary); }
 .ad-rail__x { display: inline-block; flex: none; width: var(--icon-md); height: var(--icon-md); background: url('assets/logos/loudbox-x.png') center / contain no-repeat; }
-.ad-rail__project { margin: 0; padding: var(--space-hair); border: 0; border-radius: var(--radius-page); background: transparent; cursor: pointer; }
-.ad-project-pill { flex: none; --ad-pill: var(--line-strong); --ad-code-len: 6; /* One size everywhere: no taller than a name's type, four mono letters wide and room either side so no letter touches the edge (space-1: a hair let GAGA and KG-R touch it, 2026-12-02), its code in the middle (a two-letter code centred in the same box); a longer code widens it, never cut. */
-  display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-width: calc(4ch + 2 * var(--space-1)); height: var(--text-base); padding: 0 var(--space-1); border-radius: var(--radius-page); box-shadow: inset 0 0 0 var(--border-w) var(--ad-pill); background: transparent; line-height: 1; font: var(--type-data); font-size: var(--text-11); color: var(--text-secondary); white-space: nowrap; }
+.ad-rail__project { margin: 0; padding: var(--space-hair) 0; border: 0; border-radius: var(--radius-page); background: transparent; cursor: pointer; }
+.ad-project-pill { flex: none; --ad-pill: var(--line-strong); --ad-code-len: 6; /* One size everywhere: no taller than a name's type, four mono letters wide and room either side so no letter touches its round ends (space-1 and a border's width), its code in the middle (a two-letter code centred in the same box); a longer code widens it, never cut. */
+  display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-width: calc(4ch + 2 * (var(--space-1) + var(--border-w))); height: var(--text-base); padding: 0 calc(var(--space-1) + var(--border-w)); border-radius: var(--radius-page); box-shadow: inset 0 0 0 var(--border-w) var(--ad-pill); background: transparent; line-height: 1; font: var(--type-data); font-size: var(--text-11); color: var(--text-secondary); white-space: nowrap; }
 /* Its project's bar recipe: the outline in the project's full colour and a faint fill at tint-lane-wash, as a hued Bar, so a code and its bar read as one
    colour; its letters text-primary; no taller than the name beside it. */
 .ad-project-pill[data-coloured] { background: color-mix(in srgb, var(--ad-pill) var(--tint-lane-wash), transparent); color: var(--text-primary); }
 /* In the menu only: never wider than the rail leaves right of the icon column, a hair of padding, so a four-letter code fits and nothing runs off
 . */
 /* In the rail a pill starts at the item's left edge and never reaches the rail's right edge. */
-.ad-rail .ad-project-pill, .ad-side .ad-project-pill { max-width: calc(var(--w-rail) - (var(--w-rail) - var(--h-btn)) / 2 - var(--space-1)); overflow: hidden; }
+.ad-rail .ad-project-pill, .ad-side .ad-project-pill { max-width: calc(var(--w-rail) - (var(--w-rail) - var(--h-btn)) / 2 - var(--border-w) - var(--space-hair)); overflow: hidden; } /* from the icon column's left edge to a hair short of the rail's line: a four-letter code fits whole */
 /* A code leading a name (`column`, or in a Row's or a CardName's lead) sits in a six-letter slot: the four-letter pill at the slot's start
    (wider for a longer code), the rest of the slot empty page, so the names after a stack of codes start on one line. */
 .ad-project-pill--column, .ad-row__lead .ad-project-pill, .ad-card__lead .ad-project-pill { margin-inline-end: calc(max(0, 6 - max(4, var(--ad-code-len))) * 1ch); }
@@ -2385,7 +2388,7 @@ button:hover > .ad-project-pill:not(.ad-project-pill--current) { color: var(--ac
 .ad-page-header__row { box-sizing: border-box; min-height: calc(var(--h-row) + var(--space-2)); border-bottom: var(--border-w) solid var(--border);
   background: var(--bg-side); backdrop-filter: var(--blur-glass); -webkit-backdrop-filter: var(--blur-glass); box-shadow: var(--shadow-bar);
   margin: calc(-1 * var(--ad-page-top, 0px)) calc(-1 * var(--ad-page-end, 0px)) 0 calc(-1 * var(--ad-page-start, 0px));
-  padding: 0 var(--ad-page-end, 0px) 0 var(--ad-page-start, 0px); }
+  padding: 0 var(--ad-page-end, var(--space-2)) 0 var(--ad-page-start, var(--space-2)); } /* outside a frame that names its page edges, its words still keep room from the band's ends */
 /* The screen's name: Work Sans 800 in caps at text-20, in the second ink, no icon (the work is the loudest thing, not the title). */
 .ad-page-header__title { display: flex; align-items: center; margin: 0; flex: none; white-space: nowrap; font: var(--type-title); font-size: var(--text-20); font-weight: 800; text-transform: uppercase; line-height: var(--lh-none); color: var(--text-secondary); }
 .ad-page-header__words { display: block; }
@@ -3422,13 +3425,15 @@ button.ad-row__name:focus-visible { outline: none; }
 .ad-hint { font: var(--type-detail); line-height: var(--lh-tight); color: var(--text-muted); }
 .ad-figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 0; margin: 0; border-top: var(--border-w) solid var(--border); border-bottom: var(--border-w) solid var(--border); }
 /* The cells split by hairlines, as his Overview picture draws them. */
-.ad-figures__item { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; padding: var(--space-4) var(--space-6); border-left: var(--border-w) solid var(--border); }
+/* The gutter either side of a column line gives way in a tight column (a tenth of the column, never more than space-6), so a
+   reading's own words keep their room instead of running into the next line (2026-12-03, "Nothing touches"). */
+.ad-figures__item { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; padding: var(--space-4) min(var(--space-6), 10%); border-left: var(--border-w) solid var(--border); }
 .ad-figures__item:first-child { padding-left: 0; border-left: 0; }
 /* In a section the section's hairline is the only horizontal rule: the strip draws no top or bottom rule. A strip's figures are split as a
    rail's readings are, a hairline between one and the next with space after it, the first flush left; a grid that wraps (readings, clocks)
    takes no lead-in, so every cell starts at its own column's edge and the rows stack. */
 .ad-section .ad-figures { border-top: 0; border-bottom: 0; }
-.ad-section .ad-figures:not(.ad-figures--grid) > .ad-figures__item + .ad-figures__item { padding-left: var(--space-4); }
+.ad-section .ad-figures:not(.ad-figures--grid) > .ad-figures__item + .ad-figures__item { padding-left: min(var(--space-4), 10%); }
 /* A strip lines its readings up: the labels on one row, the values on the next, the graphics under them taking the slack, and the
    notes on one line at the bottom however tall a graphic runs. In a section it fills the section, so strips side by side end level. */
 .ad-figures:not(.ad-figures--grid) { grid-template-rows: auto auto 1fr auto; }
