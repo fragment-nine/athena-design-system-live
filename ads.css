@@ -1000,7 +1000,7 @@ a.ad-icon-button { text-decoration: none; }
 /* MonthCalendar, Booking, NowMarker, WeekendShade, TimeGrid, as the Calendar card draws them */
 .ad-month { --ad-lanes: 3; --ad-cols: 7; font: var(--type-name); color: var(--text-primary); border-top: var(--border-w) solid var(--border); border-left: var(--border-w) solid var(--border); }
 .ad-month__dows { display: grid; grid-template-columns: repeat(var(--ad-cols), minmax(0, 1fr)); }
-.ad-month__dow { padding: var(--space-1) var(--space-2); border-right: var(--border-w) solid var(--border); border-bottom: var(--border-w) solid var(--border); font: var(--type-data); font-size: var(--text-xs); color: var(--text-muted); }
+.ad-month__dow { padding: var(--space-1) var(--space-2); border-right: var(--border-w) solid var(--border); border-bottom: var(--border-w) solid var(--border); font: var(--type-data); font-size: var(--text-xs); color: var(--text-secondary); }
 .ad-month__week {
   position: relative; display: grid; grid-template-columns: repeat(var(--ad-cols), minmax(0, 1fr)); grid-template-rows: var(--space-6) repeat(var(--ad-lanes), var(--h-bar)) 1fr;
   row-gap: var(--space-1); min-height: var(--cal-cell);
@@ -2566,7 +2566,7 @@ button.ad-steps__press:focus-visible { outline: none; }
 .ad-datepicker__navs { display: inline-flex; align-items: center; }
 .ad-datepicker__month-name { font: var(--type-heading); text-transform: uppercase; letter-spacing: var(--track-caps); }
 .ad-datepicker__week { display: grid; grid-template-columns: repeat(7, var(--day-cell)); }
-.ad-datepicker__dow { height: var(--space-6); display: flex; align-items: center; justify-content: center; font: var(--type-data); font-size: var(--text-xs); color: var(--text-muted); }
+.ad-datepicker__dow { height: var(--space-6); display: flex; align-items: center; justify-content: center; font: var(--type-data); font-size: var(--text-xs); color: var(--text-secondary); }
 .ad-datepicker__day { position: relative; display: flex; align-items: center; justify-content: center; width: var(--day-cell); height: var(--h-btn-bar); margin: 0; padding: 0; border: 0; border-radius: var(--radius-page); background: transparent; font: var(--type-data); font-size: var(--text-xs); color: var(--text-secondary); cursor: pointer; }
 .ad-datepicker__day:hover { color: var(--accent); background: var(--tint-hover); }
 .ad-datepicker__day:focus-visible { outline: none; }
@@ -3538,14 +3538,15 @@ button.ad-row__name:focus-visible { outline: none; }
 .ad-ruler__months { position: relative; height: var(--space-6); }
 /* A month's span runs from its first day to the next month's; its name is held at the visible left inside it while it is in view. */
 .ad-ruler__span { position: absolute; top: 0; bottom: 0; }
-.ad-ruler__month { position: sticky; left: var(--ad-hold-left); display: inline-block; padding-left: var(--space-1); color: var(--text-primary); white-space: nowrap; }
+.ad-ruler__month { position: sticky; left: var(--ad-hold-left); display: inline-block; padding-left: var(--space-1); color: var(--text-secondary); white-space: nowrap; }
 /* A weekend while Weekend shading is on: its solid ground from the rule up behind the day's label, under the months' names (Jeremy, 2026-12-02: "Don't do weekend shading as a hatch. Just do it as a solid darker bar build wide."). */
 .ad-ruler__weekends { position: absolute; left: 0; right: 0; top: var(--space-4); bottom: 0; }
 .ad-ruler__weekend { position: absolute; top: 0; bottom: 0; }
-.ad-ruler__ticks { position: absolute; left: 0; right: 0; bottom: 0; height: var(--space-4); }
-.ad-ruler__tick { position: absolute; bottom: 0; width: var(--border-w); height: var(--space-1); background: var(--line-strong); }
-.ad-ruler__tick--major { height: var(--space-2); }
-.ad-ruler__day { position: absolute; bottom: var(--space-2); left: calc(var(--ad-day-w) / 2); transform: translateX(-50%); color: var(--text-muted); white-space: nowrap; }
+/* A column is a column: each line where a column starts runs the ruler's whole height, from the top of the heading to the rule, the same
+   hairline as the line down the chart under it (DayLines), as a table's column line runs up through its heading row. */
+.ad-ruler__ticks { position: absolute; inset: 0; }
+.ad-ruler__tick { position: absolute; top: 0; bottom: 0; width: var(--border-w); background: var(--border); }
+.ad-ruler__day { position: absolute; bottom: var(--space-2); left: calc(var(--ad-day-w) / 2); transform: translateX(-50%); color: var(--text-secondary); white-space: nowrap; }
 /* The cluster: row-size icon buttons in a row on one ground, the today button a plain dot, always compact. It is the one period control on every screen. */
 .ad-zoom { font: var(--type-data); font-size: var(--text-xs); line-height: var(--lh-none); color: var(--text-muted); }
 .ad-zoom__btn { display: inline-flex; align-items: center; justify-content: center; width: var(--h-btn); height: var(--h-seg); margin: 0; padding: 0; border: 0; border-radius: var(--radius-page); background: transparent; color: var(--text-muted); cursor: pointer; }
