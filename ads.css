@@ -1081,7 +1081,7 @@ button.ad-booking:focus-visible { outline: none; }
 :where(:root:not([data-ad-pointer])) button.ad-booking:focus-visible { box-shadow: var(--ring-select); }
 /* A booking with Project colours on wears its bar's recipe: the fill at tint-lane-wash inside a hairline in the project's full colour. */
 .ad-booking--hued { background: color-mix(in srgb, var(--ad-bar) var(--tint-lane-wash), transparent); outline: var(--border-w) solid var(--ad-bar); outline-offset: calc(var(--border-w) * -1); }
-.ad-booking--unconfirmed { background: transparent; background-image: var(--hatch); box-shadow: inset 0 0 0 var(--border-w) var(--line-strong); }
+.ad-booking--unconfirmed { background: transparent; background-image: var(--hatch); box-shadow: inset 0 0 0 var(--border-w) var(--border); }
 .ad-booking--unconfirmed .ad-booking__name { align-self: flex-start; background: var(--ad-under); padding: 0 var(--space-1); border-radius: var(--radius-page); }
 .ad-booking__time { font: var(--type-data); font-size: var(--text-xs); color: var(--text-secondary); }
 /* Now: the time in mono, white, and the dot sitting on the grid's left edge. */
@@ -1167,8 +1167,9 @@ button.ad-year__day:focus-visible { outline: none; }
 /* A week of days: every cell one width whatever its name, exactly the column it is given however narrow (no floor of its own, so
    today's ground is one day wide), the date at the top so a row lines up; the name wraps inside it, never setting it. */
 .ad-day-cell__number { display: inline-flex; align-items: center; justify-content: center; width: min(var(--h-btn), 100%); height: var(--h-btn); border-radius: var(--radius-page); font: var(--type-data); font-size: var(--text-base); color: var(--text-primary); }
-/* Today in a week of days: a quiet filled ground one tone lighter, never a ring. */
+/* Today in a week of days: a quiet filled ground one tone lighter, edged as a card is (the one edge of a raised box), never a bright ring. */
 .ad-day-cell--today { background: var(--bg-raised); }
+.ad-day-cell--today:not(.ad-day-cell--compact) { box-shadow: inset 0 0 0 var(--border-w) var(--border); }
 .ad-day-cell__where { align-self: stretch; height: var(--w-stripe); border-radius: var(--radius-page); background: var(--ad-where); }
 .ad-day-cell--away .ad-day-cell__where { background: var(--hatch-away), var(--ad-where); }
 .ad-day-cell--ground { background: color-mix(in srgb, var(--ad-ground) var(--tint-presence-wash), transparent); }
@@ -1395,7 +1396,7 @@ button.ad-card__name:focus-visible { outline: none; }
 .ad-budget { font: var(--type-name); }
 .ad-budget__figure { margin-bottom: var(--space-3); font: var(--type-data); font-size: var(--text-base); color: var(--text-secondary); }
 .ad-budget__figure strong { margin-right: var(--space-2); font: var(--type-title); font-size: var(--text-28); color: var(--text-primary); }
-.ad-progress { position: relative; height: var(--h-bar); overflow: hidden; border-radius: var(--radius-mark); background-image: var(--hatch); box-shadow: inset 0 0 0 var(--border-w) var(--line-strong); }
+.ad-progress { position: relative; height: var(--h-bar); overflow: hidden; border-radius: var(--radius-mark); background-image: var(--hatch); box-shadow: inset 0 0 0 var(--border-w) var(--border); }
 .ad-progress--thin { height: var(--space-3); }
 .ad-progress__done { position: absolute; left: 0; top: 0; bottom: 0; border-radius: var(--radius-mark) 0 0 var(--radius-mark); background: var(--bitrate-grey); }
 .ad-budget__foot { display: flex; justify-content: space-between; margin-top: var(--space-2); font: var(--type-data); font-size: var(--text-xs); color: var(--text-muted); }
@@ -1505,7 +1506,7 @@ button.ad-card__name:focus-visible { outline: none; }
 .ad-amounts__target { position: absolute; top: 0; bottom: 0; width: 0; border-left: var(--border-w-strong) dashed var(--text-primary); pointer-events: none; }
 /* Compare: a second measure behind the first, hatched with its hairline (booked behind worked). */
 .ad-overtime__slot { position: relative; }
-.ad-overtime__compare { position: absolute; left: 0; right: 0; bottom: 0; border-radius: var(--radius-page) var(--radius-page) 0 0; background-image: var(--hatch); box-shadow: inset 0 0 0 var(--border-w) var(--line-strong); }
+.ad-overtime__compare { position: absolute; left: 0; right: 0; bottom: 0; border-radius: var(--radius-page) var(--radius-page) 0 0; background-image: var(--hatch); box-shadow: inset 0 0 0 var(--border-w) var(--border); }
 .ad-overtime__column { z-index: 1; }
 /* A line chart: one line per series in its Project's colour (the total in the secondary ink), its last point a dot; compare dashed. */
 .ad-overtime__lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
@@ -2376,7 +2377,7 @@ button.ad-steps__press:focus-visible { outline: none; }
 .ad-steps__step:first-child .ad-steps__bar { border-radius: var(--radius-mark) 0 0 var(--radius-mark); }
 .ad-steps__step:last-child .ad-steps__bar { border-radius: 0 var(--radius-mark) var(--radius-mark) 0; }
 .ad-steps__bar--current { background: var(--text-primary); }
-.ad-steps__bar--next { background: transparent; background-image: var(--hatch); box-shadow: inset 0 0 0 var(--border-w) var(--line-strong); }
+.ad-steps__bar--next { background: transparent; background-image: var(--hatch); box-shadow: inset 0 0 0 var(--border-w) var(--border); }
 .ad-steps__bar--late { background: var(--status-error); }
 /* Behind the current step, still waiting for feedback: a hollow ring in the current step's white, its middle empty. */
 .ad-steps__bar--waiting { background: transparent; box-shadow: inset 0 0 0 var(--border-w) var(--text-primary); }
@@ -3224,7 +3225,7 @@ button.ad-row__name:focus-visible { outline: none; }
 .ad-tag { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; height: var(--icon-lg); padding: 0 var(--space-1); border-radius: var(--radius-mark); box-shadow: inset 0 0 0 var(--border-w) var(--line-strong); font: var(--type-data); font-size: var(--text-xs); line-height: var(--lh-none); text-transform: uppercase; color: var(--text-secondary); white-space: nowrap; }
 
 /* An active filter (the Labels card): filled one tone lighter, 28 tall; the axis grey, the value white, its x at the end. */
-.ad-filter-tag { display: inline-flex; align-items: center; gap: var(--space-2); box-sizing: border-box; height: var(--h-btn-bar); padding: 0 var(--space-2) 0 var(--space-3); border-radius: var(--radius-page); background: var(--bg-raised); font: var(--type-name); color: var(--text-primary); white-space: nowrap; min-width: 0; max-width: 100%; }
+.ad-filter-tag { display: inline-flex; align-items: center; gap: var(--space-2); box-sizing: border-box; height: var(--h-btn-bar); padding: 0 var(--space-2) 0 var(--space-3); border-radius: var(--radius-page); background: var(--bg-raised); box-shadow: inset 0 0 0 var(--border-w) var(--border); font: var(--type-name); color: var(--text-primary); white-space: nowrap; min-width: 0; max-width: 100%; }
 /* A value too long for its line ends in an ellipsis before the x (the value wears ad-clamp-line), its whole words on hover; the icon, the axis and the x keep their size. */
 .ad-filter-tag > :not(.ad-filter-tag__value) { flex: none; }
 /* The small form: the resolved row under the todo box (the Writing card), 24 tall, 12 type. */
@@ -3428,8 +3429,8 @@ button.ad-bar { cursor: pointer; }
 /* Project colours on: the colour on the left stripe, the edge in the project's full colour and a faint fill at tint-lane-wash. This is the one recipe for
    everything washed in a project's colour (a code, a booking, a calendar item, a lane wash, a band), so each reads as the same colour beside its bar. */
 .ad-bar--hued { --ad-edge: var(--ad-bar); --ad-stripe: var(--ad-bar); background: color-mix(in srgb, var(--ad-bar) var(--tint-lane-wash), transparent); }
-.ad-bar--thin { background: transparent; box-shadow: inset 0 0 0 var(--border-w) var(--line-strong); color: var(--text-secondary); }
-.ad-bar--unconfirmed { background: transparent; background-image: var(--hatch); box-shadow: inset 0 0 0 var(--border-w) var(--line-strong); }
+.ad-bar--thin { background: transparent; box-shadow: inset 0 0 0 var(--border-w) var(--border); color: var(--text-secondary); }
+.ad-bar--unconfirmed { background: transparent; background-image: var(--hatch); box-shadow: inset 0 0 0 var(--border-w) var(--border); }
 /* The name sits on a small ground with the hatch showing round it at both ends, so a short chip still reads as unconfirmed
 . */
 .ad-bar--unconfirmed .ad-bar__label { background: var(--ad-under); padding: var(--space-hair) var(--space-1); border-radius: var(--radius-page); }
@@ -3555,7 +3556,7 @@ button.ad-milestone:focus-visible { outline: none; }
 .ad-chart-key__swatch { flex: none; width: var(--space-6); height: var(--space-3); border-radius: var(--radius-control); background: var(--bg-hover); }
 .ad-chart-key__swatch--confirmed { box-shadow: inset 0 0 0 var(--border-w) var(--text-muted); }
 .ad-chart-key__swatch--clash { box-shadow: var(--glow-clash); }
-.ad-chart-key__swatch--hatched { background: transparent; background-image: var(--hatch); box-shadow: inset 0 0 0 var(--border-w) var(--line-strong); }
+.ad-chart-key__swatch--hatched { background: transparent; background-image: var(--hatch); box-shadow: inset 0 0 0 var(--border-w) var(--border); }
 .ad-chart-key__swatch--deal { background: transparent; outline: var(--border-w) dashed var(--text-muted); outline-offset: calc(var(--border-w) * -1); }
 /* A call (a moment in the hours' side strip): its small raised tile with the hairline under it, in small. */
 .ad-chart-key__swatch--moment { position: relative; height: var(--space-2); margin-bottom: var(--space-1); background: var(--bg-raised); }
@@ -3888,7 +3889,7 @@ button.ad-notification:focus-visible { outline: none; }
 
 /* Rules in groups (RuleGroups, a report's filter): each group in a hairline box, the and / or between them, Add group at the foot. */
 .ad-rule-groups { display: flex; flex-direction: column; gap: var(--space-2); }
-.ad-rule-groups__group { padding: var(--space-3); border-radius: var(--radius-page); box-shadow: inset 0 0 0 var(--border-w) var(--line-strong); }
+.ad-rule-groups__group { padding: var(--space-3); border-radius: var(--radius-page); box-shadow: inset 0 0 0 var(--border-w) var(--border); }
 .ad-rule-groups__join { display: flex; align-items: center; }
 .ad-rule-groups__join .ad-select { height: var(--h-btn-bar); padding-left: var(--space-2); padding-right: var(--space-6); }
 .ad-rules__match-end { margin-left: auto; }
