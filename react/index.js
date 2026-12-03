@@ -5939,7 +5939,7 @@ function sortRows(rows, value, direction, depth, group) {
 import { useLayoutEffect as useLayoutEffect11, useRef as useRef32, useState as useState26 } from "react";
 
 // src/components/Timeline/Timeline.tsx
-import { useLayoutEffect as useLayoutEffect10, useRef as useRef30, useState as useState24 } from "react";
+import { useEffect as useEffect17, useLayoutEffect as useLayoutEffect10, useRef as useRef30, useState as useState24 } from "react";
 import { Fragment as Fragment24, jsx as jsx42, jsxs as jsxs39 } from "react/jsx-runtime";
 var strip4 = (h) => {
   if (!h) return {};
@@ -5968,6 +5968,7 @@ function Bar({ code: code2, travel, dim, day: dayGiven, billing, label, unconfir
   const [suffixFits, setSuffixFits] = useState24(true);
   const [suffixText, setSuffixText] = useState24("");
   const [nameGone, setNameGone] = useState24(false);
+  const [leadGone, setLeadGone] = useState24(false);
   const tell = useRef30(onCramped);
   tell.current = onCramped;
   useLayoutEffect10(() => {
@@ -5987,6 +5988,10 @@ function Bar({ code: code2, travel, dim, day: dayGiven, billing, label, unconfir
         setNameGone(wn.scrollWidth > words2.clientWidth + 1 && words2.clientWidth < stub);
       }
       const lab2 = el.querySelector(".ad-bar__label");
+      if (lab2) {
+        const room = lab2.clientWidth, need = [...lab2.children].filter((c) => !c.classList.contains("ad-bar__words") && !c.classList.contains("ad-bar__name") && !c.classList.contains("ad-bar__suffix")).reduce((w, c) => w + c.getBoundingClientRect().width, 0);
+        setLeadGone(need > room + 1);
+      }
       const tail2 = lab2?.querySelector(".ad-bar__suffix");
       if (lab2 && tail2) {
         setSuffixText(tail2.textContent?.trim() ?? "");
@@ -6036,7 +6041,7 @@ function Bar({ code: code2, travel, dim, day: dayGiven, billing, label, unconfir
       "aria-current": selected || void 0,
       "aria-hidden": ghost || void 0,
       title: tip ?? hooks.title,
-      className: cx("ad-bar", "ad-striped", code2 && "ad-bar--code", code2 && travel && "ad-bar--travel", code2 && dim && !dayGiven && !billing && "ad-bar--dim", day && `ad-bar--day-${day}`, code2 && billing && billing !== "plain" && `ad-bar--bill-${billing}`, labelOutside === "never" && "ad-bar--keep-in", clip && "ad-bar--clip", clip && nameGone && suffix != null && "ad-bar--clip-name-gone", labelOutside === "never" && cramped && "ad-bar--name-gone", labelOutside === "before" && "ad-bar--label-before", plain && !!paint["--ad-bar"] && "ad-bar--hued", plain && !unconfirmed && !deal && !backup && "ad-bar--confirmed", unconfirmed && "ad-bar--unconfirmed", deal && "ad-bar--deal", backup && "ad-bar--backup", thin && "ad-bar--thin", outside && "ad-bar--label-outside", selected && "ad-bar--selected", ghost && "ad-bar--ghost", late && "ad-bar--late", dense && "ad-bar--dense", fade && `ad-bar--fade-${fade}`, labelHidden && "ad-bar--label-hidden", className),
+      className: cx("ad-bar", "ad-striped", code2 && "ad-bar--code", code2 && travel && "ad-bar--travel", code2 && dim && !dayGiven && !billing && "ad-bar--dim", day && `ad-bar--day-${day}`, code2 && billing && billing !== "plain" && `ad-bar--bill-${billing}`, labelOutside === "never" && "ad-bar--keep-in", clip && "ad-bar--clip", clip && nameGone && suffix != null && "ad-bar--clip-name-gone", labelOutside === "never" && cramped && "ad-bar--name-gone", labelOutside === "before" && "ad-bar--label-before", plain && !!paint["--ad-bar"] && "ad-bar--hued", plain && !unconfirmed && !deal && !backup && "ad-bar--confirmed", unconfirmed && "ad-bar--unconfirmed", deal && "ad-bar--deal", backup && "ad-bar--backup", thin && "ad-bar--thin", outside && "ad-bar--label-outside", selected && "ad-bar--selected", ghost && "ad-bar--ghost", late && "ad-bar--late", dense && "ad-bar--dense", fade && `ad-bar--fade-${fade}`, labelHidden && "ad-bar--label-hidden", leadGone && keepIn && "ad-bar--lead-gone", className),
       style: { ...style, ...paint, ...labelInset ? { ["--ad-label-in"]: `${Math.max(0, labelInset)}px` } : {}, ...fade && fadeStart != null ? { ["--ad-fade-start"]: `${Math.max(0, fadeStart)}px` } : {}, ...fade && fadeEnd != null ? { ["--ad-fade-end"]: `${Math.max(0, fadeEnd)}px` } : {} },
       children: [
         fade && /* @__PURE__ */ jsx42("span", { className: "ad-bar__ground", "aria-hidden": "true" }),
@@ -6156,8 +6161,32 @@ function Milestone({ label, past, unconfirmed, opening, ariaLabel, onOpen }) {
   ] });
 }
 function TodayLine({ cap = true, word, style, label = "Today" }) {
+  const wordRef = useRef30(null);
+  useEffect17(() => {
+    const w = wordRef.current;
+    if (!w) return;
+    let host = w.parentElement;
+    while (host && !host.querySelector(".ad-ruler")) host = host.parentElement;
+    if (!host) return;
+    const read2 = () => {
+      const b = w.getBoundingClientRect();
+      for (const d of host.querySelectorAll(".ad-ruler__day")) {
+        d.removeAttribute("data-under-today");
+        const r = d.getBoundingClientRect();
+        if (r.right > b.left && r.left < b.right && r.bottom > b.top && r.top < b.bottom) d.setAttribute("data-under-today", "");
+      }
+    };
+    read2();
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(read2) : null;
+    ro?.observe(host);
+    window.addEventListener("resize", read2);
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener("resize", read2);
+    };
+  }, [word, style?.left]);
   return /* @__PURE__ */ jsxs39("div", { className: "ad-today", style, role: "img", "aria-label": label, children: [
-    word && /* @__PURE__ */ jsx42("span", { className: "ad-today__word", "aria-hidden": "true", children: word }),
+    word && /* @__PURE__ */ jsx42("span", { ref: wordRef, className: "ad-today__word", "aria-hidden": "true", children: word }),
     cap && /* @__PURE__ */ jsx42(RegMark, {})
   ] });
 }
@@ -6257,7 +6286,7 @@ function ChartKey({ items, ariaLabel = "Key", columns }) {
 }
 
 // src/components/Table/sheet.tsx
-import { useEffect as useEffect17, useRef as useRef31, useState as useState25 } from "react";
+import { useEffect as useEffect18, useRef as useRef31, useState as useState25 } from "react";
 import { jsx as jsx43 } from "react/jsx-runtime";
 var typing = (t) => t instanceof HTMLElement && !!t.closest('input, textarea, select, [contenteditable="true"]');
 var ARROWS = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] };
@@ -6285,7 +6314,7 @@ function useSheet(sheet, rowIds, colIds, table) {
   })();
   const cellAt = (r, c) => ({ row: rowIds[r], col: colIds[c] });
   const rangeOf = (b) => ({ from: cellAt(b.r0, b.c0), to: cellAt(b.r1, b.c1) });
-  useEffect17(() => {
+  useEffect18(() => {
     if (!sel || !table.current) return;
     const at = document.activeElement;
     if (!(at instanceof HTMLElement) || !table.current.contains(at) || !at.closest("[data-col-id]") || typing(at)) return;
@@ -6559,8 +6588,8 @@ function Table({ columns: named, rows: given, rowId, caption, sort, onSort, pick
           const sorted = now?.id === c.id ? now.direction : void 0;
           return /* @__PURE__ */ jsxs40("th", { scope: "col", "data-col-at": onInsertColumn ? columns.indexOf(c) : void 0, "data-held": c.frozen === "start" ? c.id : void 0, "aria-sort": sorted ?? (sorts(c) ? "none" : void 0), className: cx(c.numeric && "ad-num", c.frozen && `ad-table__frozen--${c.frozen}`), style: { ...c.width ? { width: c.width } : {}, ...c.minWidth ? { minWidth: c.minWidth } : {}, ...at(c) }, children: [
             c.minWidth && /* @__PURE__ */ jsx44("span", { className: "ad-table__floor", "aria-hidden": "true", style: { width: c.minWidth } }),
-            c.labelHidden ? /* @__PURE__ */ jsx44("span", { className: "ad-sr", children: c.label }) : sorts(c) && (!appSorts || onSort) ? /* @__PURE__ */ jsxs40("button", { type: "button", className: "ad-table__sort ad-sort-button", onClick: () => press(c.id), children: [
-              c.label,
+            c.labelHidden ? /* @__PURE__ */ jsx44("span", { className: "ad-sr", children: c.label }) : sorts(c) && (!appSorts || onSort) ? /* @__PURE__ */ jsxs40("button", { type: "button", className: "ad-table__sort ad-sort-button", title: typeof c.label === "string" ? c.label : void 0, onClick: () => press(c.id), children: [
+              /* @__PURE__ */ jsx44("span", { className: "ad-table__sort-words", children: c.label }),
               sorted ? /* @__PURE__ */ jsx44(Arrow, { up: sorted === "ascending" }) : /* @__PURE__ */ jsx44("span", { className: "ad-table__sort-room", "aria-hidden": "true", children: /* @__PURE__ */ jsx44(Arrow, { up: true }) })
             ] }) : c.label
           ] }, c.id);
@@ -6773,7 +6802,7 @@ function SelectionBarRoom() {
 }
 
 // src/components/Timeline/Ruler.tsx
-import { useEffect as useEffect18, useRef as useRef33, useState as useState27 } from "react";
+import { useEffect as useEffect19, useRef as useRef33, useState as useState27 } from "react";
 import { jsx as jsx45, jsxs as jsxs41 } from "react/jsx-runtime";
 function DayLines({ days, dayWidth }) {
   if (!Number.isFinite(days) || !Number.isFinite(dayWidth) || days <= 0 || dayWidth <= 0) return null;
@@ -6784,7 +6813,7 @@ function Ruler({ start, days, dayWidth, locale = "en-US", pinned, holdLeft, end,
   const corner = useRef33(null);
   const [under, setUnder] = useState27(null);
   const hasEnd = end != null;
-  useEffect18(() => {
+  useEffect19(() => {
     const el = root.current, c = corner.current;
     if (!hasEnd || !el || !c) {
       setUnder(null);
@@ -6794,6 +6823,11 @@ function Ruler({ start, days, dayWidth, locale = "en-US", pinned, holdLeft, end,
       const r = el.getBoundingClientRect(), b = c.getBoundingClientRect();
       const lo = Math.round(b.left - r.left), hi = Math.round(b.right - r.left);
       setUnder((was) => was && was[0] === lo && was[1] === hi ? was : [lo, hi]);
+      for (const m of el.querySelectorAll(".ad-ruler__month")) {
+        m.removeAttribute("data-under");
+        const mb = m.getBoundingClientRect();
+        if (mb.right > b.left && mb.left < b.right) m.setAttribute("data-under", "");
+      }
     };
     let frame = 0;
     const soon = () => {
@@ -6920,7 +6954,7 @@ function ZoomCluster({
 }
 
 // src/components/Calendar/Calendar.tsx
-import { useEffect as useEffect19, useLayoutEffect as useLayoutEffect12, useRef as useRef34, useState as useState28 } from "react";
+import { useEffect as useEffect20, useLayoutEffect as useLayoutEffect12, useRef as useRef34, useState as useState28 } from "react";
 import { Fragment as Fragment26, jsx as jsx46, jsxs as jsxs42 } from "react/jsx-runtime";
 var code = (it) => it.code ? /* @__PURE__ */ jsx46(ProjectPill, { code: it.code, color: it.color?.startsWith("project-") ? it.color : void 0 }) : null;
 var hooksOf3 = (h) => {
@@ -7093,7 +7127,7 @@ function TimeGrid({ headerEnd, startHour, endHour, bookings = [], columns, now, 
   const hours = Math.max(1, endHour - startHour);
   const frame = useRef34(null);
   const [barW, setBarW] = useState28(0);
-  useEffect19(() => {
+  useEffect20(() => {
     const el = frame.current;
     if (!el || !headerEnd || !visibleHours) return;
     const read2 = () => {
@@ -7144,7 +7178,7 @@ function TimeGrid({ headerEnd, startHour, endHour, bookings = [], columns, now, 
     el.querySelectorAll(".ad-time-grid__head, .ad-time-grid__allday-content").forEach((n) => ro.observe(n));
     return () => ro.disconnect();
   });
-  useEffect19(() => {
+  useEffect20(() => {
     const el = frame.current;
     if (!el || scrollTo == null) return;
     const go = () => {
@@ -7338,7 +7372,7 @@ function PhaseBand({ label, color, unconfirmed }) {
 }
 
 // src/components/Map/Map.tsx
-import { useEffect as useEffect20, useMemo as useMemo3, useRef as useRef35, useState as useState29 } from "react";
+import { useEffect as useEffect21, useMemo as useMemo3, useRef as useRef35, useState as useState29 } from "react";
 
 // src/components/Map/worldGeo.ts
 var GEO_LAT_MAX = 84;
@@ -7411,7 +7445,7 @@ function WorldMap({ pins, at, ariaLabel, onPin, hoverCard, pinProps }) {
   const night = useMemo3(() => nightPath(at), [at]);
   const wrap = useRef35(null);
   const [w, setW] = useState29(0);
-  useEffect20(() => {
+  useEffect21(() => {
     const el = wrap.current;
     if (!el) return;
     setW(el.getBoundingClientRect().width);
@@ -7723,7 +7757,10 @@ function Heatmap({ rows, columns = [], every = 1, ariaLabel, className }) {
       children: [
         columns.length > 0 && /* @__PURE__ */ jsxs45("div", { className: "ad-heatmap__row", role: "row", children: [
           named && /* @__PURE__ */ jsx49("span", { role: "columnheader" }),
-          Array.from({ length: n }, (_, i) => /* @__PURE__ */ jsx49("span", { role: "columnheader", className: "ad-heatmap__col", children: i % every === 0 ? columns[i] : "" }, i))
+          Array.from({ length: Math.ceil(n / every) }, (_, k) => {
+            const i = k * every;
+            return /* @__PURE__ */ jsx49("span", { role: "columnheader", className: "ad-heatmap__col", style: { gridColumn: `span ${Math.min(every, n - i)}` }, children: columns[i] }, i);
+          })
         ] }),
         rows.map((r) => /* @__PURE__ */ jsxs45("div", { className: "ad-heatmap__row", role: "row", children: [
           named && /* @__PURE__ */ jsx49("span", { role: "rowheader", className: "ad-heatmap__label", children: r.label }),
@@ -7870,9 +7907,9 @@ function CommandSearch({ open, onClose, query, onQuery, results, onPick, label =
 }
 
 // src/components/Guidance/Guidance.tsx
-import { useEffect as useEffect21, useLayoutEffect as useLayoutEffect13, useRef as useRef38, useState as useState30 } from "react";
+import { useEffect as useEffect22, useLayoutEffect as useLayoutEffect13, useRef as useRef38, useState as useState30 } from "react";
 import { Fragment as Fragment29, jsx as jsx53, jsxs as jsxs48 } from "react/jsx-runtime";
-var useIsoLayoutEffect3 = typeof window === "undefined" ? useEffect21 : useLayoutEffect13;
+var useIsoLayoutEffect3 = typeof window === "undefined" ? useEffect22 : useLayoutEffect13;
 function TourStep({ open, anchor, heading, step, total, title, children, onBack, onNext, onExit, backLabel = "Back", nextLabel = "Next", backOff, nextOff, exitLabel = "Skip tour", progressLabel = (s, t) => `${s} of ${t}`, placement, side: older, onClose, closeLabel }) {
   const card = useRef38(null);
   const [rect, setRect] = useState30(null);
@@ -8086,7 +8123,7 @@ function Ground({ children, className, style }) {
 }
 
 // src/runtime/AdsProvider.tsx
-import { useContext as useContext13, useEffect as useEffect22, useMemo as useMemo4 } from "react";
+import { useContext as useContext13, useEffect as useEffect23, useMemo as useMemo4 } from "react";
 import { jsx as jsx55 } from "react/jsx-runtime";
 var MODE = typeof process !== "undefined" && process.env && process.env.NODE_ENV || "development";
 var pending = [];
@@ -8114,11 +8151,11 @@ ${describeViolations(all)}`);
 }
 function AdsProvider({ strict = false, show, children }) {
   const on = strict && MODE !== "production";
-  useEffect22(() => {
+  useEffect23(() => {
     if (!on) return;
     report(scanIn(document.body), true);
   });
-  useEffect22(() => {
+  useEffect23(() => {
     if (!on) return;
     const look = () => report(scanIn(document.body), false);
     const watch = new MutationObserver(look);

@@ -1556,7 +1556,7 @@ button.ad-card__name:focus-visible { outline: none; }
 .ad-heatmap { display: inline-grid; gap: var(--space-hair); align-items: center; }
 .ad-heatmap__row { display: contents; }
 .ad-heatmap__label { padding-right: var(--space-2); font: var(--type-detail); color: var(--text-muted); text-align: right; white-space: nowrap; }
-.ad-heatmap__col { font: var(--type-data); font-size: var(--text-xs); color: var(--text-muted); white-space: nowrap; overflow: visible; width: var(--space-3); }
+.ad-heatmap__col { min-width: 0; font: var(--type-data); font-size: var(--text-xs); color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ad-heatmap__cell { width: var(--space-3); height: var(--space-3); border-radius: var(--radius-mark); }
 
 .ad-dotmatrix { display: inline-grid; gap: var(--space-1); vertical-align: middle; }
@@ -2159,8 +2159,8 @@ button.ad-contents__button:focus-visible { outline: none; }
 .ad-rail__item[aria-current="page"] { background: var(--tint-selected); color: var(--text-primary); }
 .ad-rail__x { display: inline-block; flex: none; width: var(--icon-md); height: var(--icon-md); background: url('assets/logos/loudbox-x.png') center / contain no-repeat; }
 .ad-rail__project { margin: 0; padding: var(--space-hair); border: 0; border-radius: var(--radius-page); background: transparent; cursor: pointer; }
-.ad-project-pill { flex: none; --ad-pill: var(--line-strong); --ad-code-len: 6; /* One size everywhere: no taller than a name's type, four mono letters wide and a hair of padding either side, its code in the middle (a two-letter code centred in the same box); a longer code widens it, never cut. */
-  display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-width: calc(4ch + 2 * var(--space-hair)); height: var(--text-base); padding: 0 var(--space-hair); border-radius: var(--radius-page); box-shadow: inset 0 0 0 var(--border-w) var(--ad-pill); background: transparent; line-height: 1; font: var(--type-data); font-size: var(--text-11); color: var(--text-secondary); white-space: nowrap; }
+.ad-project-pill { flex: none; --ad-pill: var(--line-strong); --ad-code-len: 6; /* One size everywhere: no taller than a name's type, four mono letters wide and room either side so no letter touches the edge (space-1: a hair let GAGA and KG-R touch it, 2026-12-02), its code in the middle (a two-letter code centred in the same box); a longer code widens it, never cut. */
+  display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-width: calc(4ch + 2 * var(--space-1)); height: var(--text-base); padding: 0 var(--space-1); border-radius: var(--radius-page); box-shadow: inset 0 0 0 var(--border-w) var(--ad-pill); background: transparent; line-height: 1; font: var(--type-data); font-size: var(--text-11); color: var(--text-secondary); white-space: nowrap; }
 /* Its project's bar recipe: the outline in the project's full colour and a faint fill at tint-lane-wash, as a hued Bar, so a code and its bar read as one
    colour; its letters text-primary; no taller than the name beside it. */
 .ad-project-pill[data-coloured] { background: color-mix(in srgb, var(--ad-pill) var(--tint-lane-wash), transparent); color: var(--text-primary); }
@@ -2328,7 +2328,9 @@ button:hover > .ad-project-pill:not(.ad-project-pill--current) { color: var(--ac
 /* The title and its description: beside it while there is room; when the title and stamp leave none, the description and
  countdown drop under the title instead of squeezing to a word a line. */
 .ad-page-header__lead { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-6); flex: 1 1 auto; min-width: 0; }
-.ad-page-header__aside { display: flex; flex-direction: column; gap: var(--space-1); flex: 1 1 0; min-width: var(--w-menu); }
+/* Short of its floor beside the title it drops under it (the wrap above), and there its floor never outgrows the room it is in:
+   a floor wider than its parent hung out over the alerts line (2026-12-02). */
+.ad-page-header__aside { display: flex; flex-direction: column; gap: var(--space-1); flex: 1 1 min(var(--w-menu), 100%); min-width: min(var(--w-menu), 100%); }
 .ad-page-header__description { margin: 0; font: var(--type-heading); text-transform: uppercase; letter-spacing: var(--track-caps); line-height: var(--lh-tight); color: var(--text-secondary); }
 .ad-page-header__countdown { margin: 0; font: var(--type-data); font-size: var(--text-xs); color: var(--text-muted); }
 .ad-tabs { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); }
@@ -3205,6 +3207,11 @@ button.ad-row__name:focus-visible { outline: none; }
 
 /* A sortable heading keeps its arrow's room while unsorted (the arrow unseen), so sorting never moves a column's width or any heading. */
 .ad-table__sort-room { display: inline-flex; visibility: hidden; }
+/* A heading never paints over the next column (2026-12-02, nothing collides): in a fixed table a heading wider than its column ends in
+   "…" inside it, its arrow and the arrow's kept room whole after the words; the full heading reads on hover. */
+.ad-table--fixed th[scope="col"] { overflow: hidden; text-overflow: ellipsis; }
+.ad-table__sort { max-width: 100%; min-width: 0; }
+.ad-table__sort-words { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 
 /* A sheet (Table sheet): the selected block outlined in the select ring's ink and weight, the fill handle at its corner, the cells a
    fill is dragged over dashed (2026-11-19). The outline is drawn on each edge cell, so it holds through scrolling and frozen columns. */
@@ -3273,13 +3280,13 @@ button.ad-row__name:focus-visible { outline: none; }
 /* The display face on a strip: the value in Work Sans on the Title rung, as on a rail. */
 .ad-figures--display:not(.ad-figures--grid) .ad-figures__value { font: var(--type-title); line-height: var(--lh-tight); }
 .ad-figures__label { margin: 0; }
-.ad-figures__value { margin: 0; font: var(--type-data); font-size: var(--text-20); line-height: var(--lh-none); color: var(--text-primary); }
+.ad-figures__value { margin: 0; font: var(--type-data); font-size: var(--text-20); line-height: var(--lh-none); color: var(--text-primary); overflow-wrap: anywhere; hyphens: auto; } /* a word wider than its column breaks inside it, never runs over the next reading (2026-12-02) */
 /* A count that opens what it counts: the value is the button, plain until pointed at, then coral; never a box. */
 .ad-figures__open { margin: 0; padding: 0; border: 0; background: transparent; font: inherit; color: inherit; cursor: pointer; }
 .ad-figures__open:hover, .ad-figures__open[aria-expanded="true"] { color: var(--accent); }
 .ad-figures__open:focus-visible { outline: none; }
 :where(:root:not([data-ad-pointer])) .ad-figures__open:focus-visible { box-shadow: var(--ring-select); border-radius: var(--radius-control); }
-.ad-figures__note { margin: 0; font: var(--type-detail); line-height: var(--lh-normal); color: var(--text-muted); }
+.ad-figures__note { margin: 0; font: var(--type-detail); line-height: var(--lh-normal); color: var(--text-muted); text-wrap: balance; } /* a wrapped note never leaves one word alone on its last line ("Nov" / "9"), 2026-12-02 */
 .ad-figures--grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--card-min-sm)), 1fr)); gap: var(--space-4); border: 0; }
 .ad-figures--grid .ad-figures__item { padding: 0; border: 0; gap: var(--space-1); }
 .ad-figures--grid .ad-figures__value { font: var(--type-data); font-size: var(--text-28); line-height: var(--lh-tight); }
@@ -3295,7 +3302,7 @@ button.ad-row__name:focus-visible { outline: none; }
 /* A hairline between one reading and the next, the section's rule weight; none before the first or after the last. */
 .ad-figures--rail > .ad-figures__item + .ad-figures__item { padding-left: var(--space-4); border-left: var(--border-w) solid var(--border); }
 .ad-figures--rail .ad-figures__label { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-align: center; }
-.ad-figures--rail .ad-figures__graphic, .ad-figures--rail .ad-figures__value:not(.ad-sr) { order: -1; height: var(--h-row-2); display: grid; place-items: center; }
+.ad-figures--rail .ad-figures__graphic, .ad-figures--rail .ad-figures__value:not(.ad-sr) { order: -1; min-height: var(--h-row-2); /* a reading whose unit drops under it grows its slot, never runs into its label (2026-12-02) */ display: grid; place-items: center; }
 .ad-figures--rail .ad-figures__value:not(.ad-sr) { font: var(--type-data); font-size: var(--text-28); line-height: var(--lh-tight); }
 
 /* Small inline readings, such as chosen clocks, fit two rows without nested card padding or extra captions. */
@@ -3390,9 +3397,10 @@ button.ad-row__name:focus-visible { outline: none; }
    washes are, so no bar shows behind the dates anywhere on the screen. A card inside the section keeps the card's plane. */
 :is(:is(.ad-section-frame, .ad-frame__work) .ad-section, .ad-card--widget) .ad-ruler--pinned:not(.ad-card:not(.ad-card--widget) .ad-ruler--pinned) { background-image: var(--ad-section-plane, none); background-attachment: fixed; }
 /* The chart's corner (Ruler end): over the months' tier at the visible right, held there while the chart scrolls sideways; it may
-   lie over a month's name, on its own ground. */
+   never lie over a month's name: one under it drops whole (Ruler.tsx). */
 .ad-ruler:has(> .ad-ruler__end) { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; }
 .ad-ruler:has(> .ad-ruler__end) > .ad-ruler__months { grid-row: 1; grid-column: 1; }
+.ad-ruler__month[data-under], .ad-ruler__day[data-under-today] { visibility: hidden; }
 .ad-ruler__end { grid-row: 1; grid-column: 2; position: sticky; right: 0; z-index: 2; }
 /* Today in the cluster: a short upright line, the chart's today line in miniature. */
 .ad-zoom__today { display: block; width: var(--border-w-strong); height: var(--icon-sm); border-radius: var(--radius-mark); background: currentColor; }
@@ -3467,6 +3475,12 @@ button.ad-bar { cursor: pointer; }
 /* Travel: an S curve across each ramp's width, inside the bar, drawn as the bar's edge, the same width and ink, the corner outside it shaded; the name stays solid. */
 .ad-bar--fade-start, .ad-bar--fade-end, .ad-bar--fade-both { --ad-fade-start: var(--h-bar); --ad-fade-end: var(--h-bar); background: transparent; background-image: none; }
 .ad-bar--dense.ad-bar--fade-start, .ad-bar--dense.ad-bar--fade-end, .ad-bar--dense.ad-bar--fade-both { --ad-fade-start: var(--h-bar-dense); --ad-fade-end: var(--h-bar-dense); }
+/* A slanted end is room taken (2026-12-02, nothing collides): the words start after a start slant and stop before an end slant, never on it. */
+.ad-bar--fade-start .ad-bar__label, .ad-bar--fade-both .ad-bar__label { margin-left: max(var(--ad-label-in, 0px), var(--ad-fade-start)); }
+.ad-bar--fade-end, .ad-bar--fade-both { padding-right: calc(var(--space-2) + var(--ad-fade-end)); }
+.ad-bar--dense.ad-bar--fade-end, .ad-bar--dense.ad-bar--fade-both { padding-right: calc(var(--space-1) + var(--ad-fade-end)); }
+/* What does not fit drops whole, in order: the detail, the name, then the lead itself; never a sliced pill or a cut word. */
+.ad-bar--lead-gone .ad-bar__label { visibility: hidden; }
 .ad-bar__ground { position: absolute; inset: 0; border-radius: inherit; background: var(--ad-bar); pointer-events: none; }
 .ad-bar--hued .ad-bar__ground { background: color-mix(in srgb, var(--ad-bar) var(--tint-lane-wash), transparent); }
 .ad-bar--unconfirmed .ad-bar__ground { background: transparent; background-image: var(--hatch); }
@@ -3531,7 +3545,7 @@ button.ad-milestone:focus-visible { outline: none; }
 .ad-milestone--unconfirmed .ad-milestone__diamond { background-color: var(--ad-under); background-image: var(--hatch-ink); border: var(--border-w) solid var(--text-primary); }
 .ad-milestone__burst { flex: none; font-size: var(--icon-md); line-height: var(--lh-none); color: var(--text-primary); }
 .ad-today { position: absolute; top: 0; bottom: 0; width: var(--border-w); background: var(--text-primary); box-shadow: var(--glow-today); pointer-events: none; }
-.ad-today__word { position: absolute; top: 0; right: calc(var(--icon-md) / 2 + var(--space-2)); transform: translateY(-100%); font: var(--type-data); font-size: var(--text-xs); color: var(--text-primary); white-space: nowrap; }
+.ad-today__word { position: absolute; top: 0; right: calc(var(--icon-md) / 2 + var(--space-2)); z-index: 1; transform: translateY(-100%); padding: 0 var(--space-2); background: var(--ad-under); font: var(--type-data); font-size: var(--text-xs); color: var(--text-primary); white-space: nowrap; } /* on the ruler's ground: the day numbers under it are covered whole, never read through it (2026-12-02) */
 /* The ⊕: an open ring, as the card's .reg is — no disc, so the today line runs through it. */
 .ad-regmark { position: absolute; top: calc(var(--icon-md) / -2); left: calc(var(--border-w) / 2 - var(--icon-md) / 2); width: var(--icon-md); height: var(--icon-md); color: var(--crop); }
 /* The cap's strokes are the line's own weight, whatever size the mark draws at, and its cross runs on the line's centre (2026-11-17 call). */
