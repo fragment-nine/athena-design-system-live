@@ -310,6 +310,7 @@
   --w-wide: 680px;
   --w-sheet: 880px;
   --w-side: 228px;
+  --w-side-menu: 148px;
   --w-prose: 640px;
   --w-settings: 1280px;
   --w-setting-param: 300px;
@@ -2268,7 +2269,8 @@ button:hover > .ad-project-pill:not(.ad-project-pill--current) { color: var(--ac
 .ad-menu__label--project { text-transform: uppercase; font-size: var(--text-11); }
 
 /* Adding a separator: the table's insert, coral line and +, on the gap between two screens (SideMenu onAddSeparator). */
-.ad-side.ad-menu-frame { position: relative; padding-top: var(--ad-menu-top); }
+/* The open left menu is about two-thirds of a side column; a settings page list keeps the side column's width. */
+.ad-side.ad-menu-frame { position: relative; width: var(--w-side-menu); padding-top: var(--ad-menu-top); }
 .ad-menu__insert { pointer-events: auto; }
 /* Taking one out: an x at the separator's right while you point at it or reach it by keyboard. */
 .ad-menu__sep--removable { position: relative; }
