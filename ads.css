@@ -36,6 +36,7 @@
   --accent-hover: #ec8059;
   --on-accent: #0d0d0d;
   --on-signal: var(--on-accent);
+  --on-dark-fill: var(--print-paper);
   --status-error: #cf5340;
   --status-error-ink: #fd7266;
   --date-late: #d1453b;
@@ -171,6 +172,7 @@
   --accent-hover: #ec8059;
   --on-accent: #0d0d0d;
   --on-signal: var(--on-accent);
+  --on-dark-fill: var(--print-paper);
   --status-error: #cf5340;
   --status-error-ink: #c71203;
   --date-late: #d1453b;
@@ -475,6 +477,12 @@
   --st-demo-bar: 160px;
   --w-pl-tree-label: var(--w-tour);
   --h-pl-dept-card: 252px;
+  --h-card-dept: 132px;
+  --h-card-dept-wide: var(--h-cv-cover);
+  --h-card-dept-short: var(--h-dash-summary);
+  --h-card-dept-short-wide: 140px;
+  --h-card-cover: 96px;
+  --w-section-hero: var(--view-day-plan-chrome);
   --w-cv-handle: var(--w-scrollbar);
   --offscreen: -100vw;
   --w-st-kd-date: var(--w-cv-link-max);
@@ -616,6 +624,7 @@
   --border-w-ring: 2px;
   --border-w-strong: 1.5px;
   --w-stripe: 3px;
+  --w-stripe-bar: var(--space-1);
   --bw-select: 2px;
   --hatch-pitch-coarse: 4px;
   --hatch-pitch: 3px;
@@ -631,6 +640,11 @@
   --tint-lane-wash: 8%;
   --tint-day-fill: 24%;
   --tint-todo-check: 10%;
+  --tint-internal-fill: var(--tint-cloud-glow-soft);
+  --tint-internal-edge: var(--tint-field-bar);
+  --tint-internal-label: 70%;
+  --tint-free-edge: var(--tint-over-max);
+  --tint-internal-ink: var(--tint-lane-edge);
   --tint-flash: 28%;
   --tint-bar-edge: 50%;
   --tint-lane-edge: 45%;
@@ -706,6 +720,7 @@
   --z-local-5: 5;
   --z-local-6: 6;
   --track-caps: 0.14em;
+  --track-eyebrow: 0.08em;
   --font-display: "Work Sans", "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
   --font-body: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -1344,6 +1359,8 @@ button.ad-card__name:focus-visible { outline: none; }
 .ad-card__more:focus-visible { outline: none; }
 :where(:root:not([data-ad-pointer])) .ad-card__more:focus-visible { box-shadow: var(--ring-select); border-radius: var(--radius-page); }
 .ad-card__name { line-height: var(--lh-tight); margin-bottom: var(--space-2); }
+/* CardName weight strong: a look's or a section's name at 600, as Story's boards draw it. */
+.ad-card__name.ad-card__name--strong { font-weight: 600; }
 /* A widget's dials: three across, as the Dashboard card lays them. */
 /* Built 2026-10-25 for Athena: a picked card is one tone lighter, its tick box at the top left; a name may carry a lead (the todo's ring). */
 .ad-card { position: relative; }
@@ -1379,6 +1396,8 @@ button.ad-card__name:focus-visible { outline: none; }
 .ad-picture--top .ad-picture__img { object-position: top center; }
 .ad-picture--ratio { height: auto; }
 .ad-picture--ratio .ad-picture__img { height: 100%; }
+/* Picture width hero: the head of a section's or song's page, as wide as its column up to w-section-hero. */
+.ad-picture.ad-picture--hero { max-width: var(--w-section-hero); }
 button.ad-picture { position: relative; padding: 0; border: 0; margin: 0; background: transparent; font: inherit; color: inherit; text-align: left; cursor: pointer; }
 button.ad-picture:focus-visible { outline: none; }
 :where(:root:not([data-ad-pointer])) button.ad-picture:focus-visible::after, :where(:root:not([data-ad-pointer])) .ad-picture-tile:focus-visible::after, .ad-picture-tile[data-selected]::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: var(--ring-select); pointer-events: none; }
@@ -1408,15 +1427,52 @@ button.ad-picture:focus-visible { outline: none; }
    and following its corner, as SideStripe draws one; with its colour's switch off, the neutral grey. */
 .ad-card__stripe { --ad-stripe: var(--status-neutral); position: absolute; top: calc(var(--border-w) * -1); bottom: calc(var(--border-w) * -1); left: calc(var(--border-w) * -1); width: var(--w-stripe); background: var(--ad-stripe); border-top-left-radius: inherit; border-bottom-left-radius: inherit; pointer-events: none; }
 .ad-card--widget > .ad-card__stripe { top: 0; bottom: 0; left: 0; }
+.ad-card--stripe-bar > .ad-card__stripe { width: var(--w-stripe-bar); }
 /* A glyph before the title: the row icon size, in the heading's ink. */
 .ad-card__glyph { display: inline-flex; flex: none; color: var(--text-secondary); }
 /* The card's "…": a row-size icon button at the heading's right, its menu dropping from it. */
 .ad-card__dots { display: inline-flex; flex: none; margin-left: auto; }
 .ad-card__end + .ad-card__dots, .ad-card__more + .ad-card__dots { margin-left: 0; }
-/* InternalBlock: what only the team sees. A hairline over it, 12 above and below, the lock and its label, then the body. */
-.ad-internal { margin-top: var(--space-3); padding-top: var(--space-3); border-top: var(--border-w) solid var(--border); }
-.ad-internal__head { display: flex; align-items: center; gap: var(--space-1); margin-bottom: var(--space-2); color: var(--text-secondary); }
-.ad-internal__body { font: var(--type-body); color: var(--text-secondary); }
+/* InternalBlock: what only the team sees (changed 2026-12-03, Jeremy: "Internal isn't showing its orange box"). A filled amber box at the
+   tile's corner, 8 inside, 2 between its lines: the lock and the label in the eyebrow, then the body; `pin` sends it to the card's foot.
+   Every colour is status-warn mixed by its tint token: the fill and the hairline with transparent, the label toward the muted ink, the
+   words toward the primary ink, so it reads as team-only in dark and light alike. */
+.ad-internal { --ad-internal-label: color-mix(in srgb, var(--status-warn) var(--tint-internal-label), var(--text-muted)); --ad-internal-ink: color-mix(in srgb, var(--status-warn) var(--tint-internal-ink), var(--text-primary)); display: flex; flex-direction: column; gap: var(--space-hair); box-sizing: border-box; padding: calc(var(--space-2) - var(--border-w)); border: var(--border-w) solid color-mix(in srgb, var(--status-warn) var(--tint-internal-edge), transparent); border-radius: var(--radius-tile); background: color-mix(in srgb, var(--status-warn) var(--tint-internal-fill), transparent); }
+.ad-internal--pin { margin-top: auto; }
+.ad-internal__head, .ad-internal__chip { display: flex; align-items: center; gap: var(--space-1); color: var(--ad-internal-label); }
+.ad-internal .ad-internal__label { color: var(--ad-internal-label); }
+.ad-internal__body { font: var(--type-body); line-height: var(--lh-tight); color: var(--ad-internal-ink); }
+/* In a table cell: one line, the chip filled and edged as the box, the words after it in the same ink. */
+.ad-internal--inline { display: inline-flex; flex-direction: row; align-items: center; gap: var(--space-2); padding: 0; border: 0; background: none; border-radius: 0; max-width: 100%; }
+.ad-internal--inline > .ad-internal__chip { flex: none; height: var(--h-btn-row); padding: 0 var(--space-1); border: var(--border-w) solid color-mix(in srgb, var(--status-warn) var(--tint-internal-edge), transparent); border-radius: var(--radius-control); background: color-mix(in srgb, var(--status-warn) var(--tint-internal-fill), transparent); }
+/* Card look (added 2026-12-03 for Story's boards; Jeremy: "the frame of the screen has differetn framing / mortise / etc than what is in
+   the artboards"). department (board 21): a place on the page's work, the section's fill at radius-page, no edge, no glass, no lift,
+   12 round it and 16 at the left beside a stripe 4 wide, its parts 8 apart; the title as given, the "…" at the page's size. */
+.ad-card.ad-card--department { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4); border: 0; border-radius: var(--radius-page); background: var(--bg-surface); box-shadow: none; }
+.ad-card.ad-card--department::before { display: none; }
+.ad-card--department > .ad-card__head { margin: 0; justify-content: space-between; }
+.ad-card--department > .ad-card__head > .ad-card__dots { margin-left: auto; }
+.ad-card--department .ad-card__name { margin-bottom: 0; }
+.ad-card--department > .ad-card__head > .ad-card__title { min-width: 0; }
+.ad-card--department > .ad-card__stripe { top: 0; bottom: 0; left: 0; width: var(--w-stripe-bar); }
+.ad-card--min-regular { min-height: var(--h-card-dept); }
+.ad-card--min-wide { min-height: var(--h-card-dept-wide); }
+.ad-card--min-short { min-height: var(--h-card-dept-short); }
+.ad-card--min-short-wide { min-height: var(--h-card-dept-short-wide); }
+/* stretch: the row's height, a pinned part (InternalBlock pin) at the foot. */
+.ad-card.ad-card--stretch { display: flex; flex-direction: column; align-self: stretch; height: 100%; }
+/* picture (board 24): a look's card, a tile one tone up at radius-tile with no edge, its stripe a bar across the top, w-stripe tall, its cover
+   pictures flush to the edges under the bar, a hairline apart; the words under them 8 above and below, 12 at the sides. */
+.ad-card.ad-card--picture { overflow: hidden; padding: 0; border: 0; border-radius: var(--radius-tile); background: var(--bg-raised); box-shadow: none; }
+.ad-card.ad-card--picture::before { display: none; }
+.ad-card--picture > .ad-card__stripe { top: 0; right: 0; bottom: auto; left: 0; width: auto; height: var(--w-stripe); border-radius: 0; }
+.ad-card--picture.ad-card--striped { padding-top: var(--w-stripe); }
+.ad-card__cover { --ad-cover-n: 1; display: grid; grid-template-columns: repeat(var(--ad-cover-n), minmax(0, 1fr)); gap: var(--border-w); height: var(--h-card-cover); }
+.ad-card__cover-part { display: block; min-width: 0; overflow: hidden; }
+.ad-card__cover-part > .ad-picture { width: 100%; height: 100%; border-radius: 0; }
+.ad-card--picture > :not(.ad-card__cover, .ad-card__stripe) { margin-inline: var(--space-3); }
+.ad-card--picture > .ad-card__cover + * { margin-top: var(--space-2); }
+.ad-card--picture > :last-child:not(.ad-card__cover, .ad-card__stripe) { margin-bottom: var(--space-2); }
 
 /* src/components/Card/PictureTile.css */
 /* PictureTile (built 2026-12-02 for Story, G14): the Picture fills the tile; its actions in a glass tray at the top right, shown on
@@ -1878,6 +1934,11 @@ button.ad-picture:focus-visible { outline: none; }
 .ad-field-wrap--wide { display: flex; flex: 1 1 auto; width: 100%; }
 .ad-field-wrap--wide > .ad-field { width: 100%; }
 .ad-field-row__control:has(> .ad-field-wrap--wide) { justify-self: stretch; }
+/* FieldRow look="eyebrow" (added 2026-12-03 for Story's boards, board 21): the Eyebrow, then the control as wide as its words, 8 apart,
+   one line, no column and no hairline. */
+.ad-field-row.ad-field-row--eyebrow { display: flex; align-items: center; gap: var(--space-2); min-height: 0; border-bottom: 0; }
+.ad-field-row--eyebrow > .ad-field-row__label { flex: none; }
+.ad-field-row--eyebrow > .ad-field-row__control { flex: 0 1 auto; min-width: 0; }
 
 /* src/components/Furniture/Furniture.css */
 /* Footer, Contents, Caption, DualUnit, Ground, Frame */
@@ -1979,6 +2040,17 @@ button.ad-contents__button:focus-visible { outline: none; }
    window's (the page's gutter undone), its contents on the page's insets, a hairline over it; the footer sits directly under it. */
 .ad-frame__dock { display: flex; align-items: center; flex: none; box-sizing: border-box; min-width: 0; min-height: var(--h-row); margin: 0 calc(var(--ad-page-end) * -1) 0 calc(var(--ad-page-start) * -1); padding: 0 var(--ad-page-end) 0 var(--ad-page-start); border-top: var(--border-w) solid var(--border); }
 .ad-frame__dock + .ad-footer { margin-top: calc(var(--space-2) * -1); }
+/* Frame spacing="tight" (Story's boards): 4 between the page column's parts and no room under the toolbar row, so the work starts right
+   under it and runs to the dock. */
+.ad-frame--tight > .ad-frame__page { gap: var(--space-1); }
+.ad-frame--tight > .ad-frame__page > :is(.ad-frame__toolbar, .ad-toolbar) { margin-bottom: 0; }
+/* FrameDock look="panel" (Story's boards, board 21): an inset panel lined up with the work, the section's fill, a hairline over it, the
+   page's 24 inside at the sides, its row h-row tall, a strip above the row when the app hands one; 4 above the footer. */
+.ad-frame__dock.ad-frame__dock--panel { flex-direction: column; align-items: stretch; margin: 0; padding: 0 var(--space-6); background: var(--bg-surface); }
+.ad-frame__dock-strip { display: flex; min-width: 0; padding-top: var(--space-2); }
+.ad-frame__dock-row { display: flex; align-items: center; min-width: 0; height: var(--h-row); }
+.ad-frame__dock--panel + .ad-footer { margin-top: calc(var(--space-1) - var(--space-2)); }
+.ad-frame--tight .ad-frame__dock--panel + .ad-footer { margin-top: 0; }
 /* The corner (Pixx): fixed bottom right, over the footer's right edge; the footer's right cell ends before it. */
 .ad-frame__corner { position: fixed; right: var(--space-4); bottom: var(--space-2); z-index: var(--z-float); }
 .ad-frame--corner .ad-footer { padding-right: calc(var(--h-btn) + var(--h-btn-row) + var(--space-4) * 2); }
@@ -2371,6 +2443,10 @@ button:hover > .ad-project-pill:not(.ad-project-pill--current) { color: var(--ac
    folding moves neither. */
 .ad-side.ad-page-list--menu { --ad-menu-top: calc((var(--h-row) + var(--space-2) - var(--h-btn)) / 2); padding-top: var(--ad-menu-top); }
 .ad-page-list__top { display: flex; flex: none; align-items: center; gap: var(--space-1); padding-left: calc((var(--w-rail) - var(--h-btn)) / 2); }
+/* spacing roomy (Story's boards): the X and its lead 16 from the top and the left, the head 24 under them. */
+.ad-side.ad-page-list--menu.ad-page-list--roomy { --ad-menu-top: var(--space-4); }
+.ad-page-list--roomy > .ad-page-list__top { padding-left: var(--space-4); }
+.ad-page-list--roomy > .ad-page-list__top + .ad-page-list__head { margin-top: calc(var(--space-6) - var(--space-4)); }
 .ad-page-list__lead { display: inline-flex; }
 .ad-page-list__lead .ad-icon-button { color: var(--text-primary); }
 .ad-page-list > .ad-menu__foot { flex: none; }
@@ -3089,6 +3165,9 @@ button.ad-row__name:focus-visible { outline: none; }
 /* Fill (Section fill): the body takes the room left under the heading, and what it holds stretches to it, so sections side by side end level. */
 .ad-section--fill > .ad-section__body { flex: 1 1 auto; }
 .ad-section--fill > .ad-section__body > * { flex: 1 1 auto; }
+/* Section fill="column": in a flex column its frame takes the room left and the section grows to the frame's foot. */
+.ad-section-frame:has(> .ad-section--fill-column) { flex: 1 1 auto; min-height: 0; }
+.ad-section.ad-section--fill-column { flex: 1 1 auto; min-height: 0; }
 
 /* src/components/Segmented/RadioList.css */
 /* RadioList: pick one of a few, each with its line. Rows on the menu's pitch: one line a button tall (h-btn), with its line the
@@ -3201,6 +3280,10 @@ button.ad-row__name:focus-visible { outline: none; }
   display: inline-block; flex: none; box-sizing: border-box; width: var(--dot-size); height: var(--dot-size);
   border-radius: var(--radius-round); background: var(--ad-dot);
 }
+.ad-swatch { --ad-swatch: transparent; display: inline-block; flex: none; box-sizing: border-box; width: var(--space-4); height: var(--space-4); border: var(--border-w) solid var(--border); border-radius: var(--radius-control); background: var(--ad-swatch); }
+.ad-swatch--sm { width: var(--space-3); height: var(--space-3); }
+.ad-swatch--lg { width: var(--h-btn-row); height: var(--h-btn-row); }
+.ad-swatch--empty { border-color: var(--line-strong); }
 /* A colour offered as a choice: a swatch at the row icon's size. */
 .ad-dot--swatch { width: var(--icon-sm); height: var(--icon-sm); }
 .ad-dot--none { background: transparent; box-shadow: inset 0 0 0 var(--border-w) var(--text-muted); }
@@ -3217,16 +3300,26 @@ button.ad-row__name:focus-visible { outline: none; }
 .ad-dot--p3 { --ad-dot: var(--priority-p3); }
 /* SideStripe: a 3px stripe down one side, in a named colour, drawn over its child's edge. No padding, no layout. */
 /* A hidden colour (its switch off) is the neutral tone Dot takes, never absent: the stripe is always drawn. */
-.ad-side-stripe { --ad-stripe: var(--status-neutral); position: relative; display: block; }
+.ad-side-stripe { --ad-stripe: var(--status-neutral); --ad-stripe-w: var(--w-stripe); position: relative; display: block; }
+/* width="bar": the boards' wider stripe, 4 (w-stripe-bar). */
+.ad-side-stripe--bar { --ad-stripe-w: var(--w-stripe-bar); }
 .ad-side-stripe--inline { display: inline-flex; vertical-align: middle; }
 .ad-side-stripe::after { content: ""; position: absolute; pointer-events: none; background: var(--ad-stripe); }
-.ad-side-stripe--left::after { top: 0; bottom: 0; left: 0; width: var(--w-stripe); border-radius: var(--radius-page) 0 0 var(--radius-page); }
-.ad-side-stripe--right::after { top: 0; bottom: 0; right: 0; width: var(--w-stripe); border-radius: 0 var(--radius-page) var(--radius-page) 0; }
-.ad-side-stripe--top::after { left: 0; right: 0; top: 0; height: var(--w-stripe); border-radius: var(--radius-page) var(--radius-page) 0 0; }
-.ad-side-stripe--bottom::after { left: 0; right: 0; bottom: 0; height: var(--w-stripe); border-radius: 0 0 var(--radius-page) var(--radius-page); }
+.ad-side-stripe--left::after { top: 0; bottom: 0; left: 0; width: var(--ad-stripe-w); border-radius: var(--radius-page) 0 0 var(--radius-page); }
+.ad-side-stripe--right::after { top: 0; bottom: 0; right: 0; width: var(--ad-stripe-w); border-radius: 0 var(--radius-page) var(--radius-page) 0; }
+.ad-side-stripe--top::after { left: 0; right: 0; top: 0; height: var(--ad-stripe-w); border-radius: var(--radius-page) var(--radius-page) 0 0; }
+.ad-side-stripe--bottom::after { left: 0; right: 0; bottom: 0; height: var(--ad-stripe-w); border-radius: 0 0 var(--radius-page) var(--radius-page); }
 /* Dots: a dot per thing in rows of ten, one gap apart, never wider than its box. */
 .ad-dots { --ad-dots-per-row: 10; display: grid; grid-template-columns: repeat(var(--ad-dots-per-row), var(--dot-size)); gap: var(--space-1); justify-content: start; max-width: 100%; overflow: hidden; }
 .ad-dots--hold { --ad-dots-rows: 2; grid-template-rows: repeat(var(--ad-dots-rows), var(--dot-size)); }
+/* LabelBlock: a coloured block that carries its own name; the ink measured from the fill (on-accent, or on-dark-fill on a dark one). */
+.ad-label-block { --ad-label-fill: var(--bg-hover); display: inline-block; max-width: 100%; vertical-align: middle; box-sizing: border-box; min-width: 0; height: var(--h-btn-row); padding: 0 var(--space-2); border-radius: var(--radius-control); background: var(--ad-label-fill); font: var(--type-detail); line-height: var(--h-btn-row); color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ad-label-block.ad-label-block--filled { color: var(--on-accent); }
+.ad-label-block--filled[data-ink="light"] { color: var(--on-dark-fill); }
+/* A colour picked freely ("#RRGGBB" on Dot, SideStripe, Card stripe): edged with a hairline of itself pressed toward the ink, so a colour
+   near the ground (a pale yellow on the light page) still shows its shape. */
+.ad-dot[data-free] { box-shadow: inset 0 0 0 var(--border-w) color-mix(in srgb, var(--ad-dot) var(--tint-free-edge), var(--text-primary)); }
+.ad-side-stripe[data-free]::after, .ad-card__stripe[data-free] { box-shadow: inset 0 0 0 var(--border-w) color-mix(in srgb, var(--ad-stripe) var(--tint-free-edge), var(--text-primary)); }
 
 /* src/components/Switch/Switch.css */
 /* Switch */
@@ -3413,6 +3506,10 @@ button.ad-row__name:focus-visible { outline: none; }
 
 /* A note tag: words, not a code. */
 .ad-tag--note { font: var(--type-detail); color: var(--text-muted); }
+
+/* src/components/Text/Eyebrow.css */
+/* Eyebrow: a field's small name in caps, in the body face at 12, muted, tracked. */
+.ad-eyebrow { font: var(--type-detail); line-height: var(--lh-tight); text-transform: uppercase; letter-spacing: var(--track-eyebrow); color: var(--text-muted); white-space: nowrap; }
 
 /* src/components/Text/Text.css */
 /* Text: the small type pieces a screen writes inside its own sentences and cells. */
@@ -3825,6 +3922,14 @@ button.ad-milestone:focus-visible { outline: none; }
 .ad-bar--clip-name-gone .ad-bar__words { visibility: hidden; }
 .ad-chart-key__part { flex: none; display: inline-block; width: var(--space-3); height: var(--space-3); border-radius: var(--radius-control); }
 .ad-chart-key__swatch--target { height: 0; background: transparent; border-top: var(--border-w-strong) dashed var(--text-primary); border-radius: 0; }
+/* PartStrip: a song's parts as named coloured blocks, a hairline apart, one row-button tall; the playhead in the accent colour. */
+.ad-part-strip { position: relative; height: var(--h-btn-row); overflow: hidden; }
+.ad-part-strip--seeks { cursor: pointer; touch-action: none; }
+.ad-part-strip:focus-visible { outline: none; }
+:where(:root:not([data-ad-pointer])) .ad-part-strip:focus-visible { box-shadow: var(--ring-select); }
+.ad-part-strip__part { position: absolute; top: 0; bottom: 0; display: flex; min-width: 0; }
+.ad-part-strip__part > .ad-label-block { flex: 1 1 auto; padding: 0 var(--space-1); border-radius: 0; }
+.ad-part-strip__head { position: absolute; top: 0; bottom: 0; width: var(--bw-select); margin-left: calc(var(--bw-select) / -2); background: var(--accent); pointer-events: none; }
 
 /* src/components/Toolbar/Toolbar.css */
 /* Toolbar */
@@ -3920,6 +4025,8 @@ button.ad-milestone:focus-visible { outline: none; }
 /* Tooltip */
 /* A light aside, not a label: the Detail rung in italic, the quiet ink, a little padding. */
 .ad-tooltip { position: fixed; z-index: var(--z-tip); transform: translateX(-50%); pointer-events: none; padding: var(--space-1) var(--space-2); border-radius: var(--radius-page); background: var(--bg-float); box-shadow: var(--shadow-float); font: var(--type-detail); font-style: italic; line-height: var(--lh-tight); color: var(--text-muted); box-sizing: border-box; width: max-content; max-width: var(--w-tooltip); white-space: normal; overflow-wrap: break-word; animation: ad-fade-in var(--dur-fast) var(--ease-out); }
+/* A control's name on one line (useTooltip line): never wrapped, as wide as its words. */
+.ad-tooltip.ad-tooltip--line { max-width: none; white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { .ad-tooltip { animation: none; } }
 
 /* src/components/Warnings/Notice.css */
