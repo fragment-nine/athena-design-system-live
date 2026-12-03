@@ -1365,13 +1365,15 @@ button.ad-card__name:focus-visible { outline: none; }
 .ad-card-grid--start { align-items: start; }
 .ad-card-grid--equal-rows { grid-auto-rows: 1fr; }
 /* Picture: the Roadmap's picture of finished work, as Athena draws it (.rm-shot), moved here. The frame
- carries the Card's corner and nothing else; the picture fills it from the top left, the card tone behind it while it loads. */
+ carries the Card's corner and nothing else; cropped, the picture keeps its middle in view (2026-12-03, Jeremy: "3. Pictures: which part
+ stays in view when cropped: B, Keep the middle"), the card tone behind it while it loads. */
 .ad-picture { display: block; width: 100%; height: 100%; overflow: hidden; border-radius: var(--radius-page); }
-.ad-picture__img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top left; background: var(--bg-surface); }
+.ad-picture__img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; background: var(--bg-surface); }
 /* Grown 2026-12-02 for Story: the whole picture inside the frame (`fit="contain"`), the part kept in view (`focus`), a frame that
    makes its own height from its width (`ratio`), and a frame that opens (`onOpen`): a button with no look of its own but the
    keyboard's ring, the picture filling it as before. */
-.ad-picture--contain .ad-picture__img { object-fit: contain; }
+/* Shown whole, it still sits at the top left unless told: the 3 Dec answer was about the crop alone. */
+.ad-picture--contain .ad-picture__img { object-fit: contain; object-position: top left; }
 .ad-picture--centre .ad-picture__img { object-position: center; }
 .ad-picture--top .ad-picture__img { object-position: top center; }
 .ad-picture--ratio { height: auto; }
@@ -1379,6 +1381,12 @@ button.ad-card__name:focus-visible { outline: none; }
 button.ad-picture { position: relative; padding: 0; border: 0; margin: 0; background: transparent; font: inherit; color: inherit; text-align: left; cursor: pointer; }
 button.ad-picture:focus-visible { outline: none; }
 :where(:root:not([data-ad-pointer])) button.ad-picture:focus-visible::after, :where(:root:not([data-ad-pointer])) .ad-picture-tile:focus-visible::after, .ad-picture-tile[data-selected]::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: var(--ring-select); pointer-events: none; }
+/* A picked picture tile wears a coral ring, as board 18 draws it (2026-12-03, Jeremy: "2. Picture tile: the ring on a picked picture:
+   B, Coral ring (board 18)"); every other selected thing keeps the grey one. The keyboard's grey ring on a picked tile sits just
+   inside the coral one, so the two are told apart. */
+.ad-picture-tile[data-selected]::after, .ad-picture-tile[data-selected]:focus-visible::after { box-shadow: inset 0 0 0 var(--bw-select) var(--accent); }
+.ad-picture-tile[data-selected] button.ad-picture:focus-visible::after { inset: var(--bw-select); border-radius: calc(var(--radius-page) - var(--bw-select)); }
+:where(:root:not([data-ad-pointer])) .ad-picture-tile[data-selected]:focus-visible::before { content: ""; position: absolute; z-index: 1; inset: var(--bw-select); border-radius: calc(var(--radius-page) - var(--bw-select)); box-shadow: var(--ring-select); pointer-events: none; }
 .ad-picture[draggable="true"] { cursor: grab; }
 
 /* The summary band's inline head: the title is read aloud, More sits in the card's corner, and the heading takes no row. */
@@ -1411,12 +1419,12 @@ button.ad-picture:focus-visible { outline: none; }
 
 /* src/components/Card/PictureTile.css */
 /* PictureTile (built 2026-12-02 for Story, G14): the Picture fills the tile; its actions in a glass tray at the top right, shown on
-   hover and while the keyboard is inside (always under a finger); its marks on glass at the bottom left; picked, the selected ring. */
+   hover and while the keyboard is inside (always under a finger); its marks on glass at the bottom left; picked, a coral ring (3 Dec). */
 .ad-picture-tile { position: relative; display: block; width: 100%; height: 100%; border-radius: var(--radius-page); }
 .ad-picture-tile--ratio { height: auto; }
 .ad-picture-tile:focus-visible { outline: none; }
-/* Picked: the one selected ring, drawn over the picture (an inset ring on the tile itself would sit under it): one rule with the
-   keyboard's ring on an opening picture, in Card.css. */
+/* Picked: a coral ring (accent at bw-select), drawn over the picture (an inset ring on the tile itself would sit under it), with the
+   keyboard's grey ring just inside it when both show: in Card.css, beside the keyboard's ring on an opening picture. */
 .ad-picture-tile__actions { position: absolute; top: var(--space-1); right: var(--space-1); display: flex; gap: var(--space-hair); padding: var(--space-hair); border-radius: var(--radius-control); background: var(--glass-bg); backdrop-filter: var(--blur-glass); -webkit-backdrop-filter: var(--blur-glass); color: var(--text-primary); opacity: 0; }
 .ad-picture-tile:hover > .ad-picture-tile__actions, .ad-picture-tile:focus-within > .ad-picture-tile__actions { opacity: 1; }
 @media (hover: none) { .ad-picture-tile__actions { opacity: 1; } }
