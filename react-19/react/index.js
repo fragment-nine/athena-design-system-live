@@ -3309,19 +3309,27 @@ function MenuSeparator({ itemProps, onRemove, removeLabel = "Remove separator" }
 import { jsx as jsx19, jsxs as jsxs16 } from "react/jsx-runtime";
 var dataOnly = (hooks) => hooks ? Object.fromEntries(Object.entries(hooks).filter(([k]) => k.startsWith("data-"))) : {};
 var isSep = (s) => s.kind === "separator";
+var landBeside = (ids, id, target) => {
+  const down = ids.indexOf(id) < ids.indexOf(target);
+  const n = ids.filter((x) => x !== id);
+  n.splice(n.indexOf(target) + (down ? 1 : 0), 0, id);
+  return n;
+};
 function useMenuDrag(onReorder) {
   const [drag, setDrag] = useState9(null);
   const [over, setOver] = useState9(null);
   return (group, id, ids) => onReorder ? {
     draggable: true,
-    ...dropLineProps(over === id && drag?.group === group && drag.id !== id ? "before" : null),
+    ...dropLineProps(over === id && drag?.group === group && drag.id !== id ? ids.indexOf(drag.id) < ids.indexOf(id) ? "after" : "before" : null),
     onDragStart: (e) => {
+      e.stopPropagation();
       e.dataTransfer.effectAllowed = "move";
       setDrag({ group, id });
     },
     onDragOver: (e) => {
       if (drag?.group === group) {
         e.preventDefault();
+        e.stopPropagation();
         setOver(id);
       }
     },
@@ -3330,14 +3338,27 @@ function useMenuDrag(onReorder) {
       setOver(null);
     },
     onDrop: (e) => {
+      if (drag?.group !== group) return;
       e.preventDefault();
-      if (drag?.group === group && drag.id !== id) {
-        const n = ids.filter((x) => x !== drag.id);
-        n.splice(n.indexOf(id), 0, drag.id);
-        onReorder(group, n);
-      }
+      e.stopPropagation();
+      if (drag.id !== id) onReorder(group, landBeside(ids, drag.id, id));
       setDrag(null);
       setOver(null);
+    },
+    onKeyDown: (e) => {
+      if (!e.altKey || e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
+      const row = e.target.closest('[draggable="true"], li');
+      if (row !== e.currentTarget) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const at = ids.indexOf(id), to = at + (e.key === "ArrowUp" ? -1 : 1);
+      if (to < 0 || to >= ids.length) return;
+      const n = [...ids];
+      n.splice(at, 1);
+      n.splice(to, 0, id);
+      const held = e.target;
+      onReorder(group, n);
+      requestAnimationFrame(() => held.focus());
     }
   } : {};
 }
@@ -3414,10 +3435,11 @@ function SideMenu({ foot = [], screens, projects, views = [], current, onSelect,
     ] })
   ] });
 }
-function PageList({ ariaLabel, head, search, groups, current, onPick, inline, onToggle, lead, foot = [], onSettings, labels: l = {} }) {
+function PageList({ ariaLabel, head, search, groups, current, onPick, onReorder, inline, onToggle, lead, foot = [], onSettings, labels: l = {} }) {
   const searching = !!search && search.value.trim() !== "" && search.results != null;
   const top = !!onToggle || !!lead;
   const L = { fold: "Fold the menu", settings: "Settings", ...l };
+  const movable = useMenuDrag(onReorder ? (group, ids) => onReorder(groups.flatMap((g, i) => String(i) === group ? ids : g.pages.map((p) => p.id))) : void 0);
   return /* @__PURE__ */ jsxs16("nav", { className: cx("ad-side ad-page-list", inline && "ad-page-list--inline", top && "ad-page-list--menu"), "aria-label": ariaLabel, children: [
     top && /* @__PURE__ */ jsxs16("div", { className: "ad-page-list__top", children: [
       onToggle && /* @__PURE__ */ jsx19("button", { type: "button", className: "ad-rail__item ad-page-list__x", "aria-label": L.fold, title: L.fold, "aria-expanded": true, onClick: onToggle, children: /* @__PURE__ */ jsx19(X, {}) }),
@@ -3456,9 +3478,9 @@ function PageList({ ariaLabel, head, search, groups, current, onPick, inline, on
       }
     ) }),
     searching && /* @__PURE__ */ jsx19("div", { className: "ad-page-list__results", children: search.results }),
-    !searching && groups.map((g) => /* @__PURE__ */ jsxs16("div", { className: "ad-page-list__group", children: [
+    !searching && groups.map((g, gi) => /* @__PURE__ */ jsxs16("div", { className: "ad-page-list__group", children: [
       g.label !== "" && /* @__PURE__ */ jsx19(GroupHeading, { rule: "none", children: g.label }),
-      /* @__PURE__ */ jsx19("ul", { className: "ad-side__list", children: g.pages.map((p) => /* @__PURE__ */ jsxs16("li", { ...dataOnly(p.hooks), children: [
+      /* @__PURE__ */ jsx19("ul", { className: "ad-side__list", children: g.pages.map((p) => /* @__PURE__ */ jsxs16("li", { ...dataOnly(p.hooks), ...movable(String(gi), p.id, g.pages.map((x) => x.id)), children: [
         /* @__PURE__ */ jsxs16("button", { type: "button", className: "ad-side__item", "aria-current": p.id === current ? "page" : void 0, onClick: () => onPick(p.id), children: [
           (p.face || p.icon) && /* @__PURE__ */ jsx19("span", { className: "ad-side__icon", "aria-hidden": "true", children: p.face ? /* @__PURE__ */ jsx19(Avatar, { name: p.face.name, src: p.face.src, decorative: true }) : slotIcon(p.icon) }),
           p.label
