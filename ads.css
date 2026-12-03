@@ -3542,10 +3542,11 @@ button.ad-row__name:focus-visible { outline: none; }
 /* A weekend while Weekend shading is on: its solid ground from the rule up behind the day's label, under the months' names (Jeremy, 2026-12-02: "Don't do weekend shading as a hatch. Just do it as a solid darker bar build wide."). */
 .ad-ruler__weekends { position: absolute; left: 0; right: 0; top: var(--space-4); bottom: 0; }
 .ad-ruler__weekend { position: absolute; top: 0; bottom: 0; }
-/* A column is a column: each line where a column starts runs the ruler's whole height, from the top of the heading to the rule, the same
-   hairline as the line down the chart under it (DayLines), as a table's column line runs up through its heading row. */
-.ad-ruler__ticks { position: absolute; inset: 0; }
-.ad-ruler__tick { position: absolute; top: 0; bottom: 0; width: var(--border-w); background: var(--border); }
+/* A column is a column: the line where each day starts runs the ruler's whole height, from the top of the heading to the rule, drawn
+   exactly as DayLines draws it down the chart (the same hairline, the same day spacing from the same left edge), so the two meet as one
+   line at every zoom, as a table's column line runs up through its heading row. A tick only places its day's label. */
+.ad-ruler__ticks { position: absolute; inset: 0; background-image: linear-gradient(to right, var(--border) var(--border-w), transparent var(--border-w)); background-size: var(--ad-day-w) 100%; background-repeat: repeat-x; }
+.ad-ruler__tick { position: absolute; top: 0; bottom: 0; width: var(--border-w); }
 .ad-ruler__day { position: absolute; bottom: var(--space-2); left: calc(var(--ad-day-w) / 2); transform: translateX(-50%); color: var(--text-secondary); white-space: nowrap; }
 /* The cluster: row-size icon buttons in a row on one ground, the today button a plain dot, always compact. It is the one period control on every screen. */
 .ad-zoom { font: var(--type-data); font-size: var(--text-xs); line-height: var(--lh-none); color: var(--text-muted); }
