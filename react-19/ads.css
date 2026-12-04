@@ -3630,11 +3630,13 @@ button.ad-row__name:focus-visible { outline: none; }
 /* A unit as a word after its value ("3 days"). */
 .ad-figures__unit { margin-left: var(--space-1); white-space: nowrap; font: var(--type-detail); color: var(--text-muted); }
 /* A rail in the display face: the graphic leads at the left, beside it the label, the value in Work Sans with its unit, the note. */
-.ad-figures--rail.ad-figures--display .ad-figures__item { display: grid; grid-template-columns: var(--w-figure-graphic) minmax(0, 1fr); align-content: start; column-gap: var(--space-4); row-gap: var(--space-1); }
+.ad-figures--rail.ad-figures--display .ad-figures__item { display: grid; grid-template-columns: minmax(0, var(--w-figure-graphic)) minmax(auto, 1fr); align-content: start; column-gap: var(--space-4); row-gap: var(--space-1); }
 /* Squeezed, the titles still line up: every title at the top of its reading, a title too long for it wrapping onto a second line, never cut with "…". */
-.ad-figures--rail.ad-figures--display .ad-figures__label { align-self: start; min-height: 0; white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
-.ad-figures--rail.ad-figures--display .ad-figures__item:not(:has(.ad-figures__graphic)) { grid-template-columns: minmax(0, 1fr); }
-.ad-figures--rail.ad-figures--display .ad-figures__graphic { grid-column: 1; grid-row: 1 / span 3; order: 0; width: var(--w-figure-graphic); height: auto; align-self: center; display: grid; place-items: center; overflow: hidden; }
+/* A narrow window never breaks a label mid-word (Jeremy, 2026-12-03: "fix", of DONE breaking into DO / NE): the label stays whole and holds its
+   reading's width; the graphic gives way first, then the note ends in "…". */
+.ad-figures--rail.ad-figures--display .ad-figures__label { align-self: start; min-height: 0; white-space: nowrap; overflow: visible; text-overflow: clip; }
+.ad-figures--rail.ad-figures--display .ad-figures__item:not(:has(.ad-figures__graphic)) { grid-template-columns: minmax(auto, 1fr); }
+.ad-figures--rail.ad-figures--display .ad-figures__graphic { grid-column: 1; grid-row: 1 / span 3; order: 0; width: auto; min-width: 0; height: auto; align-self: center; display: grid; place-items: center; overflow: hidden; }
 .ad-figures--rail.ad-figures--display .ad-figures__label { grid-column: -2; grid-row: 1; text-align: left; }
 .ad-figures--rail.ad-figures--display .ad-figures__value:not(.ad-sr) { grid-column: -2; grid-row: 2; order: 0; height: auto; min-height: 0; /* a display reading's value is its own line, no slot under it (Jeremy, 2026-12-03: "You need to condense the info, not make the bar taller") */ display: block; font: var(--type-title); line-height: var(--lh-tight); }
 .ad-figures--rail.ad-figures--display .ad-figures__note { grid-column: -2; grid-row: 3; white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
@@ -3651,12 +3653,14 @@ button.ad-row__name:focus-visible { outline: none; }
 /* Two-line values (Figures valueLines={2}): every value gets the same two-line slot, centred in it, so the notes sit level under all of them;
    a value in words wraps once, then ends in "…"; an amount stays whole, its unit beside it (Jeremy, 2026-12-03: "wrap to two lines, and if
    that doesn't fit, then you get the ..." · "keep the sub text in all cards at the same place at the bottom, not floating up"). */
-.ad-figures--rail.ad-figures--display .ad-figures__value.ad-figures__value--two-lines:not(.ad-sr) { display: flex; align-items: center; height: 2lh; min-width: 0; }
+.ad-figures--rail.ad-figures--display .ad-figures__value.ad-figures__value--two-lines:not(.ad-sr) { display: flex; align-items: center; height: 2lh; min-width: min-content; }
 .ad-figures__value-in { min-width: 0; max-width: 100%; }
 .ad-figures__value-in--words { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: normal; hyphens: none; }
 /* Joins (Figures joins): the readings are the cells of the grid the figures sit in; centred (align center): each in its cell's middle. */
 .ad-figures--joins { display: contents; }
 .ad-figures--align-center > .ad-figures__item { justify-self: center; max-width: 100%; }
+/* Joined display readings never squeeze under their own label and value (the grid they sit in sizes its columns from them). */
+.ad-figures--rail.ad-figures--display.ad-figures--joins > .ad-figures__item { min-width: min-content; }
 
 /* src/components/Timeline/Ruler.css */
 /* Ruler and ZoomCluster: a line-strong rule, months in white mono caps along the top, ticks from the rule (weeks taller than
