@@ -7184,6 +7184,17 @@ function Hint({ children, className }) {
 var isAmount = (v) => typeof v === "number" || typeof v === "string" && /^[\s$€£¥+\-−~≈]*[\d][\d.,:%\s/–-]*[a-z%]{0,3}$/i.test(v.trim());
 function Figures({ items, ariaLabel, layout = "strip", density, face = "data", columns, valueLines, joins, align, onIntrinsicWidth, className }) {
   const shown = face === "display" && layout === "rail";
+  const valueBody = (f) => /* @__PURE__ */ jsxs45(Fragment25, { children: [
+    layout === "readings" ? /* @__PURE__ */ jsx50(ButtonSizeScope, { size: "row", children: f.value }) : f.onOpen ? /* @__PURE__ */ jsx50("button", { type: "button", className: "ad-figures__open", "aria-expanded": f.expanded == null ? void 0 : f.expanded, onClick: f.onOpen, children: f.value }) : f.value,
+    f.unit && /* @__PURE__ */ jsxs45(Fragment25, { children: [
+      /* @__PURE__ */ jsx50("wbr", {}),
+      /* @__PURE__ */ jsx50("span", { className: "ad-figures__unit", children: f.unit })
+    ] }),
+    f.change && /* @__PURE__ */ jsxs45("span", { className: "ad-figures__change", role: "img", "aria-label": f.change.label, children: [
+      f.change.direction !== "flat" && /* @__PURE__ */ jsx50(Icon, { name: f.change.direction === "up" ? "arrow-up" : "arrow-down", size: "sm" }),
+      f.change.display
+    ] })
+  ] });
   const track = useRef36(null);
   const clocks = layout === "clocks";
   const intrinsic = (clocks || layout === "rail") && onIntrinsicWidth != null;
@@ -7221,17 +7232,7 @@ function Figures({ items, ariaLabel, layout = "strip", density, face = "data", c
   });
   return /* @__PURE__ */ jsx50("dl", { ref: track, className: cx("ad-figures", density === "compact" && "ad-figures--dense", layout !== "strip" && "ad-figures--grid", layout === "compact" && "ad-figures--compact", layout === "rail" && "ad-figures--rail", layout === "readings" && "ad-figures--readings", layout === "clocks" && "ad-figures--clocks", face === "display" && "ad-figures--display", intrinsic && "ad-figures--intrinsic", clocks && !!columns && "ad-figures--set-columns", joins && "ad-figures--joins", align === "center" && "ad-figures--align-center", className), "aria-label": ariaLabel, style: clocks && !!columns ? { ["--ad-figures-columns"]: columns } : void 0, children: (layout !== "strip" ? items : items.slice(0, 4)).map((f) => /* @__PURE__ */ jsxs45("div", { className: "ad-figures__item", title: !shown && (layout === "rail" || layout === "readings") && typeof f.note === "string" ? f.note : void 0, children: [
     /* @__PURE__ */ jsx50("dt", { className: cx("ad-figures__label ad-type-heading", layout === "clocks" && "ad-sr"), children: f.label }),
-    /* @__PURE__ */ jsxs45("dd", { className: cx("ad-figures__value", valueLines === 1 && !isAmount(f.value) && "ad-figures__value--one-line", !shown && (layout === "rail" || layout === "clocks") && f.graphic != null && "ad-sr"), children: [
-      layout === "readings" ? /* @__PURE__ */ jsx50(ButtonSizeScope, { size: "row", children: f.value }) : f.onOpen ? /* @__PURE__ */ jsx50("button", { type: "button", className: "ad-figures__open", "aria-expanded": f.expanded == null ? void 0 : f.expanded, onClick: f.onOpen, children: f.value }) : f.value,
-      f.unit && /* @__PURE__ */ jsxs45(Fragment25, { children: [
-        /* @__PURE__ */ jsx50("wbr", {}),
-        /* @__PURE__ */ jsx50("span", { className: "ad-figures__unit", children: f.unit })
-      ] }),
-      f.change && /* @__PURE__ */ jsxs45("span", { className: "ad-figures__change", role: "img", "aria-label": f.change.label, children: [
-        f.change.direction !== "flat" && /* @__PURE__ */ jsx50(Icon, { name: f.change.direction === "up" ? "arrow-up" : "arrow-down", size: "sm" }),
-        f.change.display
-      ] })
-    ] }),
+    /* @__PURE__ */ jsx50("dd", { className: cx("ad-figures__value", valueLines === 1 && !isAmount(f.value) && "ad-figures__value--one-line", valueLines === 2 && "ad-figures__value--two-lines", !shown && (layout === "rail" || layout === "clocks") && f.graphic != null && "ad-sr"), children: valueLines === 2 ? /* @__PURE__ */ jsx50("span", { className: cx("ad-figures__value-in", !isAmount(f.value) && "ad-figures__value-in--words"), children: valueBody(f) }) : valueBody(f) }),
     f.graphic != null && /* @__PURE__ */ jsx50("dd", { className: "ad-figures__graphic", children: f.graphic }),
     f.note != null && /* @__PURE__ */ jsx50("dd", { className: cx("ad-figures__note", !shown && (layout === "rail" || layout === "readings" || layout === "clocks") && "ad-sr"), children: f.note })
   ] }, f.label)) });

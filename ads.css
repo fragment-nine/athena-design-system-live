@@ -3625,10 +3625,16 @@ button.ad-row__name:focus-visible { outline: none; }
 
 /* One-line values (Figures valueLines={1}): a value in words keeps one line and ends in "…"; an amount is never cut (its unit drops under). */
 /* In the display face a value and its unit share a line with a gap between them; with no room the unit drops under the number, flush with it. */
-.ad-figures--rail.ad-figures--display .ad-figures__value:not(.ad-sr) { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--space-1); }
+.ad-figures--rail.ad-figures--display .ad-figures__value:not(.ad-sr), .ad-figures__value-in:not(.ad-figures__value-in--words) { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--space-1); }
 .ad-figures--rail.ad-figures--display .ad-figures__unit { margin-left: 0; }
 .ad-figures--rail.ad-figures--display .ad-figures__value.ad-figures__value--one-line:not(.ad-sr), .ad-figures__value--one-line, .ad-figures__value--one-line > * { min-width: 0; max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .ad-figures--rail.ad-figures--display .ad-figures__value.ad-figures__value--one-line:not(.ad-sr) { display: block; }
+/* Two-line values (Figures valueLines={2}): every value gets the same two-line slot, centred in it, so the notes sit level under all of them;
+   a value in words wraps once, then ends in "…"; an amount stays whole, its unit beside it (Jeremy, 2026-12-03: "wrap to two lines, and if
+   that doesn't fit, then you get the ..." · "keep the sub text in all cards at the same place at the bottom, not floating up"). */
+.ad-figures--rail.ad-figures--display .ad-figures__value.ad-figures__value--two-lines:not(.ad-sr) { display: flex; align-items: center; height: 2lh; min-width: 0; }
+.ad-figures__value-in { min-width: 0; max-width: 100%; }
+.ad-figures__value-in--words { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: normal; hyphens: none; }
 /* Joins (Figures joins): the readings are the cells of the grid the figures sit in; centred (align center): each in its cell's middle. */
 .ad-figures--joins { display: contents; }
 .ad-figures--align-center > .ad-figures__item { justify-self: center; max-width: 100%; }
