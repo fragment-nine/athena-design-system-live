@@ -2830,9 +2830,9 @@ function PriorityPicker({ value, onChange, label = "Priority", words: words2 = [
     }
   );
 }
-function FieldRow({ label, children, help, beside, nameFits, controlWidth, look, htmlFor, className }) {
+function FieldRow({ label, children, help, beside, nameFits, controlWidth, look, inset, height, htmlFor, className }) {
   const labelId = useId4();
-  return /* @__PURE__ */ jsxs8("div", { className: cx("ad-field-row", beside && "ad-field-row--beside", nameFits && "ad-field-row--name-fits", controlWidth === "fill" && "ad-field-row--fill", look === "eyebrow" && "ad-field-row--eyebrow", className), children: [
+  return /* @__PURE__ */ jsxs8("div", { className: cx("ad-field-row", beside && "ad-field-row--beside", nameFits && "ad-field-row--name-fits", controlWidth === "fill" && "ad-field-row--fill", look === "eyebrow" && "ad-field-row--eyebrow", inset === "flush" && "ad-field-row--flush", height && `ad-field-row--h-${height}`, className), children: [
     /* @__PURE__ */ jsxs8("span", { className: "ad-field-row__label", children: [
       /* @__PURE__ */ jsx10("label", { id: labelId, htmlFor, className: look === "eyebrow" ? "ad-eyebrow" : void 0, children: label }),
       help && /* @__PURE__ */ jsx10(Help, { text: help })
@@ -4081,7 +4081,7 @@ function TodoCheck({ hooks, checked, onChange, priority = 4, ariaLabel, disabled
 function UnseenDeliverable({ onAcknowledge, acknowledgeLabel }) {
   return /* @__PURE__ */ jsx22(ButtonSizeScope, { size: "row", children: /* @__PURE__ */ jsx22(IconButton, { label: acknowledgeLabel, onClick: onAcknowledge, className: "ad-unseen-mark", children: /* @__PURE__ */ jsx22(Icon, { job: "kind-deliverable", size: "sm", fill: true }) }) });
 }
-function TodoRow({ mark, ringProps, factProps, dragging, flash, name, priority, done, onTick, due, review, deadline, dateLayout = "inline", today, dept, who, selected, onOpen, completeLabel = "Complete", unacknowledged, onAcknowledge, acknowledgeLabel = "Acknowledge", repeat, pastDeadline, pastDeadlineLabel = "Deadline passed", dateLabels, role, deliverable, project, picking, onPressDate, onPressWho, onPressDeliverable, pressLabels, onRename, onPressProject, onPressDept, rowProps, cells, ring = true, whoMax }) {
+function TodoRow({ mark, ringProps, factProps, dragging, flash, name, priority, done, onTick, due, review, deadline, dateLayout = "inline", today, dept, who, selected, onOpen, completeLabel = "Complete", unacknowledged, onAcknowledge, acknowledgeLabel = "Acknowledge", repeat, pastDeadline, pastDeadlineLabel = "Deadline passed", dateLabels, role, deliverable, project, picking, onPressDate, onPressWho, onPressDeliverable, pressLabels, onRename, onPressProject, onPressDept, rowProps, cells, ring = true, whoMax, rowRef }) {
   const d = (k) => factProps?.[k] ? Object.fromEntries(Object.entries(factProps[k]).filter(([n]) => n.startsWith("data-"))) : {};
   const roleWords = Array.isArray(role) ? role.join(" \xB7 ") : role;
   const dated = !!(review || deadline);
@@ -4107,6 +4107,7 @@ function TodoRow({ mark, ringProps, factProps, dragging, flash, name, priority, 
   return /* @__PURE__ */ jsx22(
     Row,
     {
+      ref: rowRef,
       ...(() => {
         const { className: _c, style: _s, ...hooks } = rowProps ?? {};
         return hooks;
@@ -4272,11 +4273,34 @@ function DayHeading({ day, today, level = 3, caption }) {
     caption != null && /* @__PURE__ */ jsx23("p", { className: "ad-day-heading__caption", children: caption })
   ] });
 }
-function AddRow({ label, onAdd, icon }) {
+function AddRow({ label, onAdd, icon, files }) {
   const inList = useInList();
-  const button = /* @__PURE__ */ jsxs20("button", { type: "button", className: "ad-add-row", onClick: onAdd, children: [
-    /* @__PURE__ */ jsx23("span", { "aria-hidden": "true", className: "ad-add-row__icon", children: slotIcon(icon ?? "plus") }),
-    label
+  const chooser = useRef15(null);
+  const button = /* @__PURE__ */ jsxs20(Fragment9, { children: [
+    /* @__PURE__ */ jsxs20("button", { type: "button", className: "ad-add-row", onClick: () => {
+      onAdd?.();
+      if (files) chooser.current?.click();
+    }, children: [
+      /* @__PURE__ */ jsx23("span", { "aria-hidden": "true", className: "ad-add-row__icon", children: slotIcon(icon ?? "plus") }),
+      label
+    ] }),
+    files && /* @__PURE__ */ jsx23(
+      "input",
+      {
+        ref: chooser,
+        type: "file",
+        accept: files.accept,
+        multiple: files.multiple,
+        hidden: true,
+        "aria-hidden": "true",
+        tabIndex: -1,
+        onChange: (e) => {
+          const chosen = [...e.target.files ?? []];
+          if (chosen.length) files.onFiles(chosen);
+          e.target.value = "";
+        }
+      }
+    )
   ] });
   return inList ? /* @__PURE__ */ jsx23("div", { role: "listitem", children: button }) : button;
 }
@@ -4358,7 +4382,7 @@ function FileDrop({ onDrop, disabled, children }) {
 import { Fragment as Fragment10, jsx as jsx24, jsxs as jsxs21 } from "react/jsx-runtime";
 function EmptyState({ sentence, add, clear, also, className }) {
   const children = /* @__PURE__ */ jsxs21(Fragment10, { children: [
-    add && /* @__PURE__ */ jsx24(AddRow, { label: add.label, onAdd: add.onAdd }),
+    add && /* @__PURE__ */ jsx24(AddRow, { label: add.label, onAdd: add.onAdd, files: add.files }),
     (clear || also) && /* @__PURE__ */ jsxs21("div", { className: "ad-empty__actions", children: [
       clear && /* @__PURE__ */ jsx24(Button, { onClick: clear.onClear, children: clear.label ?? "Clear" }),
       also && /* @__PURE__ */ jsx24(Button, { onClick: also.onPress, children: also.label })
@@ -4516,7 +4540,7 @@ function placeCaret(root, at) {
   sel.removeAllRanges();
   sel.addRange(range);
 }
-function TokenInput({ value, onChange, read: read2, onSubmit, label, placeholder, suggestions, lead, showResolved = true, onRemoveToken, removeLabel = "Remove", resolvedLabel = "Understood", onKeyDown: onKeys, className }) {
+function TokenInput({ value, onChange, read: read2, onSubmit, label, placeholder, suggestions, lead, showResolved = true, onRemoveToken, removeLabel = "Remove", resolvedLabel = "Understood", onKeyDown: onKeys, size, className }) {
   const kind = read2.kind;
   const box = useRef17(null);
   const caret = useRef17(null);
@@ -4570,7 +4594,7 @@ function TokenInput({ value, onChange, read: read2, onSubmit, label, placeholder
       onSubmit?.(value);
     }
   };
-  return /* @__PURE__ */ jsxs23("div", { className: cx("ad-token-input", `ad-token-input--${kind}`, className), children: [
+  return /* @__PURE__ */ jsxs23("div", { className: cx("ad-token-input", `ad-token-input--${kind}`, size === "roomy" && "ad-token-input--roomy", className), children: [
     /* @__PURE__ */ jsxs23("div", { className: "ad-token-input__field", onClick: (e) => {
       if (e.target === e.currentTarget) box.current?.focus();
     }, children: [
@@ -5068,7 +5092,7 @@ function CardRename({ value, onRename, label }) {
 function CardGrid({ children, columns = 3, align, compact, rows, className, style, ...rest }) {
   return /* @__PURE__ */ jsx30("div", { ...rest, style: { ...style, "--ad-cols": columns }, className: cx("ad-card-grid", align === "start" && "ad-card-grid--start", compact && "ad-card-grid--compact", rows === "equal" && "ad-card-grid--equal-rows", className), children });
 }
-function Picture({ src, alt, fit, focus, ratio: given, width, onOpen, draggable, ...rest }) {
+function Picture({ src, alt, fit, focus, ratio: given, width, onOpen, openRef, draggable, ...rest }) {
   const ratio = given ?? (width === "hero" ? 16 / 9 : void 0);
   const [failed, setFailed] = useState18(null);
   const said = typeof alt === "string" ? alt.trim() : "";
@@ -5081,6 +5105,7 @@ function Picture({ src, alt, fit, focus, ratio: given, width, onOpen, draggable,
       "button",
       {
         ...rest,
+        ref: openRef,
         type: "button",
         className,
         style,
@@ -5099,7 +5124,7 @@ function Picture({ src, alt, fit, focus, ratio: given, width, onOpen, draggable,
 
 // src/components/Dialog/Lightbox.tsx
 import { Fragment as Fragment14, jsx as jsx31, jsxs as jsxs27 } from "react/jsx-runtime";
-function Lightbox({ open, items, index, onIndex, onClose, actions, caption, label = "Pictures", closeLabel = "Close", previousLabel = "Previous picture", nextLabel = "Next picture" }) {
+function Lightbox({ open, items, index, onIndex, onClose, actions, caption, side, sideLabel, label = "Pictures", closeLabel = "Close", previousLabel = "Previous picture", nextLabel = "Next picture" }) {
   const box = useRef21(null);
   const placeId = useId12();
   const z = useLayer(open, onClose, [box], "dialog");
@@ -5138,7 +5163,7 @@ function Lightbox({ open, items, index, onIndex, onClose, actions, caption, labe
         tabIndex: -1,
         style: { zIndex: z },
         onKeyDown: keys,
-        className: "ad-float ad-lightbox",
+        className: cx("ad-float", "ad-lightbox", side != null && "ad-lightbox--side"),
         children: [
           /* @__PURE__ */ jsxs27("div", { className: "ad-lightbox__head", children: [
             /* @__PURE__ */ jsxs27("span", { id: placeId, className: "ad-lightbox__place", "aria-live": "polite", children: [
@@ -5159,6 +5184,7 @@ function Lightbox({ open, items, index, onIndex, onClose, actions, caption, labe
             ] })
           ] }),
           line != null && /* @__PURE__ */ jsx31("div", { className: "ad-lightbox__caption", children: line }),
+          side != null && /* @__PURE__ */ jsx31("aside", { className: "ad-lightbox__side", "aria-label": sideLabel, children: side }),
           /* @__PURE__ */ jsx31(CloseButton, { onClose, label: closeLabel })
         ]
       }
@@ -6054,9 +6080,11 @@ function TimeRange({ start, end, onChange, startLabel = "Starts", endLabel = "En
 }
 
 // src/components/Card/PictureTile.tsx
+import { forwardRef as forwardRef8 } from "react";
 import { jsx as jsx38, jsxs as jsxs34 } from "react/jsx-runtime";
 var PICTURE_TILE_MAX_ACTIONS = 4;
-function PictureTile({ src, alt, fit, focus, ratio, draggable, actions, marks, selected, onOpen, onMenu, className, onContextMenu, onKeyDown: onKeyDown2, ...rest }) {
+var PictureTile = forwardRef8(function PictureTile2({ src, alt, fit, focus, ratio: given, draggable, actions, marks, selected, onOpen, onMenu, width, openRef, className, onContextMenu, onKeyDown: onKeyDown2, ...rest }, ref) {
+  const ratio = given ?? (width === "hero" ? 16 / 9 : void 0);
   const shown = (actions ?? []).slice(0, PICTURE_TILE_MAX_ACTIONS);
   const name = typeof alt === "string" ? alt.trim() : "";
   const ownStop = !onOpen && !!onMenu;
@@ -6064,11 +6092,12 @@ function PictureTile({ src, alt, fit, focus, ratio, draggable, actions, marks, s
     "div",
     {
       ...rest,
+      ref,
       role: ownStop ? "group" : rest.role,
       "aria-label": ownStop ? name : rest["aria-label"],
       tabIndex: ownStop ? 0 : rest.tabIndex,
       "data-selected": selected || void 0,
-      className: cx("ad-picture-tile", ratio != null && ratio > 0 && "ad-picture-tile--ratio", onOpen && "ad-picture-tile--opens", className),
+      className: cx("ad-picture-tile", ratio != null && ratio > 0 && "ad-picture-tile--ratio", width === "hero" && "ad-picture-tile--hero", onOpen && "ad-picture-tile--opens", className),
       onContextMenu: (e) => {
         onContextMenu?.(e);
         if (!onMenu || e.defaultPrevented) return;
@@ -6085,7 +6114,7 @@ function PictureTile({ src, alt, fit, focus, ratio, draggable, actions, marks, s
         }
       },
       children: [
-        /* @__PURE__ */ jsx38(Picture, { src, alt, fit, focus, ratio, draggable, onOpen }),
+        /* @__PURE__ */ jsx38(Picture, { src, alt, fit, focus, ratio, draggable, onOpen, openRef }),
         marks && marks.length > 0 && /* @__PURE__ */ jsx38("span", { className: "ad-picture-tile__marks", children: marks.map((m) => /* @__PURE__ */ jsx38(Tooltip, { text: m.label, children: /* @__PURE__ */ jsx38("span", { role: "img", "aria-label": m.label, className: "ad-picture-tile__mark", children: slotIcon(m.icon, { size: "sm" }) }) }, m.id)) }),
         shown.length > 0 && /* @__PURE__ */ jsx38("span", { role: "group", "aria-label": name ? `Actions for ${name}` : "Actions", className: "ad-picture-tile__actions", children: /* @__PURE__ */ jsx38(ButtonSizeScope, { size: "row", children: shown.map((a) => /* @__PURE__ */ jsx38(
           IconButton,
@@ -6105,7 +6134,7 @@ function PictureTile({ src, alt, fit, focus, ratio, draggable, actions, marks, s
       ]
     }
   );
-}
+});
 
 // src/components/PageHeader/PageHeader.tsx
 import { Fragment as Fragment19, useId as useId17, useRef as useRef29, useState as useState25 } from "react";
@@ -6324,10 +6353,10 @@ function AppearanceRow({ value, onChange, labels: l = {} }) {
 }
 
 // src/components/Toolbar/Toolbar.tsx
-import { Children as Children2, forwardRef as forwardRef9, useEffect as useEffect19, useLayoutEffect as useLayoutEffect9, useRef as useRef31, useState as useState27 } from "react";
+import { Children as Children2, forwardRef as forwardRef10, useEffect as useEffect19, useLayoutEffect as useLayoutEffect9, useRef as useRef31, useState as useState27 } from "react";
 
 // src/components/Writing/Writing.tsx
-import { Fragment as Fragment21, forwardRef as forwardRef8, useId as useId18, useRef as useRef30, useState as useState26 } from "react";
+import { Fragment as Fragment21, forwardRef as forwardRef9, useCallback as useCallback4, useId as useId18, useRef as useRef30, useState as useState26 } from "react";
 import { jsx as jsx43, jsxs as jsxs38 } from "react/jsx-runtime";
 function NoteBox({ heading = "Notes", className, value, ...rest }) {
   const { ref } = useGrowingBox(value);
@@ -6336,9 +6365,14 @@ function NoteBox({ heading = "Notes", className, value, ...rest }) {
     /* @__PURE__ */ jsx43("textarea", { ref, rows: 2, ...rest, value, "aria-label": typeof heading === "string" ? heading : rest["aria-label"], className: "ad-note-box" })
   ] });
 }
-function Composer({ label, placeholder, value, onChange, onSubmit, submitLabel, hint, main, people, onMention, assignee, onAssign, internal, onInternal, footer, labels: l = {} }) {
+function Composer({ label, placeholder, value, onChange, onSubmit, submitLabel, hint, main, people, onMention, assignee, onAssign, internal, onInternal, footer, labels: l = {}, inputRef }) {
   const L = { assignee: "Assignee", unassigned: "Unassigned", internal: "Internal", people: "People", noMatch: "No one by that name", ...l };
   const { ref } = useGrowingBox(value);
+  const boxRef = useCallback4((el) => {
+    ref.current = el;
+    if (typeof inputRef === "function") inputRef(el);
+    else if (inputRef) inputRef.current = el;
+  }, [ref, inputRef]);
   const text = value.trim();
   const [mention, setMention] = useState26(null);
   const [at, setAt] = useState26(0);
@@ -6398,7 +6432,7 @@ function Composer({ label, placeholder, value, onChange, onSubmit, submitLabel, 
     /* @__PURE__ */ jsx43(
       "textarea",
       {
-        ref,
+        ref: boxRef,
         rows: 3,
         "aria-label": label,
         placeholder,
@@ -6535,7 +6569,7 @@ function RuleGroups({ groups, onChange, join, onJoin, newGroup, addRowEnd, field
     ] }) })
   ] });
 }
-var RuleValue = forwardRef8(function RuleValue2({ icon, end, mono, className, type = "button", children, ...rest }, ref) {
+var RuleValue = forwardRef9(function RuleValue2({ icon, end, mono, className, type = "button", children, ...rest }, ref) {
   return /* @__PURE__ */ jsxs38("button", { ref, type, ...rest, className: cx("ad-rule-value", mono && "ad-rule-value--mono", className), children: [
     icon != null && /* @__PURE__ */ jsx43("span", { className: "ad-rule-value__icon", "aria-hidden": "true", children: slotIcon(icon, { size: "sm" }) }),
     /* @__PURE__ */ jsx43("span", { className: "ad-rule-value__words", children }),
@@ -6596,7 +6630,7 @@ function FloatingTray({ at, ariaLabel, className, children }) {
     }
   );
 }
-var ToolButton = forwardRef9(function ToolButton2({ label, icon, selected, kbd, className, type = "button", onPointerEnter, onPointerLeave, onFocus, onBlur, ...rest }, ref) {
+var ToolButton = forwardRef10(function ToolButton2({ label, icon, selected, kbd, className, type = "button", onPointerEnter, onPointerLeave, onFocus, onBlur, ...rest }, ref) {
   const size = useButtonSize();
   const { triggerProps: tip, node } = useTooltip(kbd ? `${label} (${keyChord(kbd)})` : label, { describes: false });
   return /* @__PURE__ */ jsxs39(Fragment22, { children: [
@@ -6632,7 +6666,7 @@ var ToolButton = forwardRef9(function ToolButton2({ label, icon, selected, kbd, 
     node
   ] });
 });
-var ViewButton = forwardRef9(function ViewButton2({ label = "No view", open, opens, narrowed, onClick }, ref) {
+var ViewButton = forwardRef10(function ViewButton2({ label = "No view", open, opens, narrowed, onClick }, ref) {
   return /* @__PURE__ */ jsxs39(
     Button,
     {
@@ -6874,7 +6908,7 @@ function ShowSwitch({ setting: s }) {
 }
 
 // src/components/Warnings/Warnings.tsx
-import { forwardRef as forwardRef10, useId as useId19, useLayoutEffect as useLayoutEffect10, useRef as useRef32, useState as useState28 } from "react";
+import { forwardRef as forwardRef11, useId as useId19, useLayoutEffect as useLayoutEffect10, useRef as useRef32, useState as useState28 } from "react";
 import { Fragment as Fragment23, jsx as jsx45, jsxs as jsxs40 } from "react/jsx-runtime";
 function AlertsFloat({ open, onClose, anchor, ariaLabel = "Alerts", id, children }) {
   return /* @__PURE__ */ jsx45(Popover, { open, onClose, anchor, placement: "drop", width: "wide", ariaLabel, noClose: true, id, className: "ad-alerts-float", children: /* @__PURE__ */ jsx45("div", { role: "list", "aria-label": ariaLabel, className: "ad-alert-list", children }) });
@@ -6972,7 +7006,7 @@ function CountPill({ priority, count, label }) {
     label && /* @__PURE__ */ jsx45("span", { className: "ad-sr", children: label })
   ] });
 }
-var Bell = forwardRef10(function Bell2({ unread, label = "Notifications", unreadLabel = "unread", className, onPointerEnter, onPointerLeave, onFocus, onBlur, ...rest }, ref) {
+var Bell = forwardRef11(function Bell2({ unread, label = "Notifications", unreadLabel = "unread", className, onPointerEnter, onPointerLeave, onFocus, onBlur, ...rest }, ref) {
   const { hover: tip, node } = useQuietTip(label);
   return /* @__PURE__ */ jsxs40(Fragment23, { children: [
     /* @__PURE__ */ jsx45(
@@ -7075,7 +7109,7 @@ function DropLine() {
 // src/components/Splitter/Splitter.tsx
 import { useRef as useRef34 } from "react";
 import { Fragment as Fragment24, jsx as jsx48, jsxs as jsxs43 } from "react/jsx-runtime";
-function Splitter({ main, side, size, onResize, min = 0, max = Number.POSITIVE_INFINITY, at = "end", scrollPanes = true, label, className }) {
+function Splitter({ main, side, size, onResize, min = 0, max = Number.POSITIVE_INFINITY, at = "end", scrollPanes = true, label, divider, className }) {
   const box = useRef34(null);
   const clamp = (n) => Math.max(min, Math.min(max, Math.round(n)));
   const onPointerDown2 = (e) => {
@@ -7112,7 +7146,7 @@ function Splitter({ main, side, size, onResize, min = 0, max = Number.POSITIVE_I
       onResize(clamp(max));
     }
   };
-  const divider = /* @__PURE__ */ jsx48(
+  const handle = /* @__PURE__ */ jsx48(
     "div",
     {
       role: "separator",
@@ -7127,14 +7161,14 @@ function Splitter({ main, side, size, onResize, min = 0, max = Number.POSITIVE_I
       onKeyDown: onKeyDown2
     }
   );
-  return /* @__PURE__ */ jsxs43("div", { ref: box, className: cx("ad-splitter", `ad-splitter--${at}`, !scrollPanes && "ad-splitter--page-scroll", className), style: { ["--ad-split"]: `${size}px` }, children: [
+  return /* @__PURE__ */ jsxs43("div", { ref: box, className: cx("ad-splitter", `ad-splitter--${at}`, !scrollPanes && "ad-splitter--page-scroll", divider === "gap" && "ad-splitter--gap", className), style: { ["--ad-split"]: `${size}px` }, children: [
     at === "start" && /* @__PURE__ */ jsxs43(Fragment24, { children: [
       /* @__PURE__ */ jsx48("div", { className: "ad-splitter__side", children: side }),
-      divider
+      handle
     ] }),
     /* @__PURE__ */ jsx48("div", { className: "ad-splitter__main", children: main }),
     at === "end" && /* @__PURE__ */ jsxs43(Fragment24, { children: [
-      divider,
+      handle,
       /* @__PURE__ */ jsx48("div", { className: "ad-splitter__side", children: side })
     ] })
   ] });
@@ -7173,10 +7207,10 @@ function SidePanel({ title, onMore, moreOpen, onClose, toolbar, children, labels
 }
 
 // src/components/Text/Text.tsx
-import { useCallback as useCallback4, useLayoutEffect as useLayoutEffect12, useRef as useRef36 } from "react";
+import { useCallback as useCallback5, useLayoutEffect as useLayoutEffect12, useRef as useRef36 } from "react";
 import { Fragment as Fragment25, jsx as jsx50, jsxs as jsxs45 } from "react/jsx-runtime";
 function DataText({ children, dim, small, size, estimate, className }) {
-  return /* @__PURE__ */ jsx50("span", { className: cx("ad-type-data", "ad-data-text", small && "ad-data-text--small", size === "large" && !small && "ad-data-text--large", dim && "ad-data-text--dim", estimate && "ad-figure-estimate", className), children });
+  return /* @__PURE__ */ jsx50("span", { className: cx("ad-type-data", "ad-data-text", small && "ad-data-text--small", size === "large" && !small && "ad-data-text--large", size === "medium" && !small && "ad-data-text--medium", dim && "ad-data-text--dim", estimate && "ad-figure-estimate", className), children });
 }
 function Hint({ children, className }) {
   return /* @__PURE__ */ jsx50("span", { className: cx("ad-hint", className), children });
@@ -7199,7 +7233,7 @@ function Figures({ items, ariaLabel, layout = "strip", density, face = "data", c
   const clocks = layout === "clocks";
   const intrinsic = (clocks || layout === "rail") && onIntrinsicWidth != null;
   const told = useRef36(null);
-  const measure = useCallback4(() => {
+  const measure = useCallback5(() => {
     const el = track.current;
     if (!el) return;
     let width;
@@ -7503,7 +7537,7 @@ function DeliverableRow({ lead, status, showStatus, statusLabel, markers: given,
   ] });
 }
 var LEAD_AT = 0.12;
-function Lanes({ children, marks, ariaLabel, nameWidth, className }) {
+function Lanes({ children, marks, ariaLabel, nameWidth, lines, className }) {
   const box = useRef37(null);
   const [fit, setFit] = useState29(null);
   useLayoutEffect13(() => {
@@ -7524,14 +7558,15 @@ function Lanes({ children, marks, ariaLabel, nameWidth, className }) {
     ro.observe(el);
     return () => ro.disconnect();
   });
-  return /* @__PURE__ */ jsxs47("div", { ref: box, className: cx("ad-lanes", className), role: ariaLabel ? "group" : void 0, "aria-label": ariaLabel, style: fit != null ? { ["--ad-lane-name"]: `${fit}px` } : void 0, children: [
+  return /* @__PURE__ */ jsxs47("div", { ref: box, className: cx("ad-lanes", lines && "ad-lanes--lines", className), role: ariaLabel ? "group" : void 0, "aria-label": ariaLabel, style: fit != null ? { ["--ad-lane-name"]: `${fit}px` } : void 0, children: [
     children,
     marks && /* @__PURE__ */ jsx52("div", { className: "ad-lanes__marks", "aria-hidden": "true", children: marks })
   ] });
 }
-function Lane({ name, children, tall, laneProps }) {
+function Lane({ name, children, tall, wash, laneProps }) {
   const { className: _c, style: _s, ...hooks } = laneProps ?? {};
-  return /* @__PURE__ */ jsxs47("div", { ...hooks, className: cx("ad-lane", tall && "ad-lane--tall"), children: [
+  const { drawn } = useFreeColour(wash);
+  return /* @__PURE__ */ jsxs47("div", { ...hooks, className: cx("ad-lane", tall && "ad-lane--tall", drawn && "ad-lane--washed"), style: drawn ? { ["--ad-wash"]: drawn } : void 0, children: [
     /* @__PURE__ */ jsx52("div", { className: "ad-lane__name", children: name }),
     /* @__PURE__ */ jsx52("div", { className: "ad-lane__chart", children })
   ] });
@@ -7543,7 +7578,7 @@ function Milestone({ label, past, unconfirmed, opening, ariaLabel, onOpen }) {
     /* @__PURE__ */ jsx52("span", { className: "ad-milestone__label", children: label })
   ] });
 }
-function TodayLine({ cap: cap2 = true, word, style, label = "Today" }) {
+function TodayLine({ cap: cap2 = true, word, style, label = "Today", look }) {
   const wordRef = useRef37(null);
   useEffect20(() => {
     const w = wordRef.current;
@@ -7568,9 +7603,9 @@ function TodayLine({ cap: cap2 = true, word, style, label = "Today" }) {
       window.removeEventListener("resize", read2);
     };
   }, [word, style?.left]);
-  return /* @__PURE__ */ jsxs47("div", { className: "ad-today", style, role: "img", "aria-label": label, "data-collision-ok": "line", children: [
+  return /* @__PURE__ */ jsxs47("div", { className: cx("ad-today", look === "playhead" && "ad-today--playhead"), style, role: "img", "aria-label": label, "data-collision-ok": "line", children: [
     word && /* @__PURE__ */ jsx52("span", { ref: wordRef, className: "ad-today__word", "aria-hidden": "true", children: word }),
-    cap2 && /* @__PURE__ */ jsx52(RegMark, {})
+    cap2 && look !== "playhead" && /* @__PURE__ */ jsx52(RegMark, {})
   ] });
 }
 function RegMark() {
@@ -7616,7 +7651,7 @@ function GroupBandName({ children, sub }) {
   ] });
 }
 function LaneWash({ left, width, colour, edge, label, unconfirmed }) {
-  const drawn = useNamedColour(colour);
+  const { drawn } = useFreeColour(colour);
   return /* @__PURE__ */ jsx52(
     "span",
     {
@@ -9257,11 +9292,16 @@ function CommandSearch({ open, onClose, query, onQuery, results, onPick, label =
 }
 
 // src/components/Guidance/Guidance.tsx
-import { useEffect as useEffect25, useLayoutEffect as useLayoutEffect16, useRef as useRef44, useState as useState35 } from "react";
+import { useCallback as useCallback6, useEffect as useEffect25, useLayoutEffect as useLayoutEffect16, useRef as useRef44, useState as useState35 } from "react";
 import { Fragment as Fragment31, jsx as jsx62, jsxs as jsxs55 } from "react/jsx-runtime";
 var useIsoLayoutEffect3 = typeof window === "undefined" ? useEffect25 : useLayoutEffect16;
-function TourStep({ open, anchor, heading, step, total, title, children, onBack, onNext, onExit, backLabel = "Back", nextLabel = "Next", backOff, nextOff, exitLabel = "Skip tour", progressLabel = (s, t) => `${s} of ${t}`, placement, side: older, onClose, closeLabel }) {
+function TourStep({ open, anchor, heading, step, total, title, children, onBack, onNext, onExit, backLabel = "Back", nextLabel = "Next", backOff, nextOff, exitLabel = "Skip tour", progressLabel = (s, t) => `${s} of ${t}`, placement, side: older, onClose, closeLabel, cardRef }) {
   const card = useRef44(null);
+  const holdCard = useCallback6((el) => {
+    card.current = el;
+    if (typeof cardRef === "function") cardRef(el);
+    else if (cardRef) cardRef.current = el;
+  }, [cardRef]);
   const [rect, setRect] = useState35(null);
   const [size, setSize] = useState35(null);
   const asked = placement ?? older ?? "below";
@@ -9312,7 +9352,7 @@ function TourStep({ open, anchor, heading, step, total, title, children, onBack,
   if (open && centred) {
     return /* @__PURE__ */ jsxs55(Portal, { children: [
       /* @__PURE__ */ jsx62("div", { className: "ad-tour-dim", "aria-hidden": "true" }),
-      /* @__PURE__ */ jsx62("div", { ref: card, role: "dialog", "aria-label": typeof title === "string" ? title : void 0, tabIndex: -1, className: cx("ad-tour-card", "ad-tour-card--centre", onClose && "ad-tour-card--closes"), children: body })
+      /* @__PURE__ */ jsx62("div", { ref: holdCard, role: "dialog", "aria-label": typeof title === "string" ? title : void 0, tabIndex: -1, className: cx("ad-tour-card", "ad-tour-card--centre", onClose && "ad-tour-card--closes"), children: body })
     ] });
   }
   if (!open || !rect) return null;
@@ -9348,7 +9388,7 @@ function TourStep({ open, anchor, heading, step, total, title, children, onBack,
   if (!size) cardStyle.visibility = "hidden";
   return /* @__PURE__ */ jsxs55(Portal, { children: [
     /* @__PURE__ */ jsx62("div", { className: "ad-spotlight", "aria-hidden": "true", style: { top: rect.top - pad, left: rect.left - pad, width: rect.width + pad * 2, height: rect.height + pad * 2 } }),
-    /* @__PURE__ */ jsx62("div", { ref: card, role: "dialog", "aria-label": typeof title === "string" ? title : void 0, tabIndex: -1, className: cx("ad-tour-card", `ad-tour-card--${side}`, onClose && "ad-tour-card--closes"), style: cardStyle, children: body })
+    /* @__PURE__ */ jsx62("div", { ref: holdCard, role: "dialog", "aria-label": typeof title === "string" ? title : void 0, tabIndex: -1, className: cx("ad-tour-card", `ad-tour-card--${side}`, onClose && "ad-tour-card--closes"), style: cardStyle, children: body })
   ] });
 }
 function PixxBrief({ open, face, greeting, children, onSnooze, onGotIt, snoozeLabel = "Snooze", gotItLabel = "Got it" }) {
@@ -9570,9 +9610,9 @@ function AdsScope({ project, children }) {
 }
 
 // src/components/ClockFace/ClockFace.tsx
-import { forwardRef as forwardRef11 } from "react";
+import { forwardRef as forwardRef12 } from "react";
 import { Fragment as Fragment33, jsx as jsx65, jsxs as jsxs57 } from "react/jsx-runtime";
-var ClockFace = forwardRef11(function ClockFace2({ label, time: given, period, daytime, detail, size, className, ...props }, ref) {
+var ClockFace = forwardRef12(function ClockFace2({ label, time: given, period, daytime, detail, size, className, ...props }, ref) {
   const time = period ? given.replace(/^0(?=\d:)/, "") : given;
   return /* @__PURE__ */ jsxs57("button", { type: "button", ...props, ref, title: detail, "aria-label": props["aria-label"] ?? `Options for ${label}, ${time}${period ? ` ${period}` : ""}${detail ? `, ${detail}` : ""}`, className: cx("ad-clock-face", size === "compact" && "ad-clock-face--compact", className), children: [
     /* @__PURE__ */ jsxs57("span", { className: "ad-clock-face__label", children: [
