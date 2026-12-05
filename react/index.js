@@ -6269,7 +6269,7 @@ function PageHeader({ title, star, icon, stamp, back, trail, description, countd
   return /* @__PURE__ */ jsx41("header", { className: cx("ad-page-header", className), children: /* @__PURE__ */ jsxs37("div", { className: "ad-page-header__row", children: [
     /* @__PURE__ */ jsxs37("div", { className: "ad-page-header__lead", children: [
       /* @__PURE__ */ jsxs37("div", { className: "ad-page-header__titled", children: [
-        back && !trail?.length && /* @__PURE__ */ jsx41("button", { type: "button", className: "ad-page-header__back", "aria-label": back.label, title: back.label, onClick: back.onBack, children: /* @__PURE__ */ jsx41(Icon, { job: "chevron-left", size: "lg" }) }),
+        back && /* @__PURE__ */ jsx41("button", { type: "button", className: "ad-page-header__back", "aria-label": back.label, title: back.label, onClick: back.onBack, children: /* @__PURE__ */ jsx41(Icon, { job: "chevron-left", size: "lg" }) }),
         /* @__PURE__ */ jsxs37("h1", { className: cx("ad-page-header__title", !!trail?.length && "ad-page-header__title--trail"), children: [
           trail?.map((step, i) => /* @__PURE__ */ jsxs37(Fragment19, { children: [
             /* @__PURE__ */ jsx41("span", { role: "button", tabIndex: 0, className: "ad-page-header__step", title: step.label, onClick: step.onPress, onKeyDown: (e) => {

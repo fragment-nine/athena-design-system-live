@@ -2558,7 +2558,7 @@ button:hover > .ad-project-pill:not(.ad-project-pill--current) { color: var(--ac
 .ad-tab__numeral { font: var(--type-data); color: var(--text-muted); }
 .ad-tab:hover .ad-tab__numeral { color: var(--accent); }
 .ad-tab[aria-selected="true"] .ad-tab__numeral { color: var(--accent); opacity: var(--opacity-dim); }
-/* The way back from a detail page: a bare chevron directly before the title, on the title row, no words and no line of its own
+/* Back, on every screen: a bare chevron at the far left, before the title or its trail, on the title row, no words and no line of its own
 . */
 /* A short quiet line beside the name for a while: Detail, muted, one line, its one quiet button inside at the row's size. */
 .ad-page-header__titled { display: flex; align-items: center; gap: var(--space-2); flex: none; min-width: 0; }
