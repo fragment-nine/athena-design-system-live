@@ -1459,6 +1459,15 @@ button.ad-picture:focus-visible { outline: none; }
 .ad-card--min-wide { min-height: var(--h-card-dept-wide); }
 .ad-card--min-short { min-height: var(--h-card-dept-short); }
 .ad-card--min-short-wide { min-height: var(--h-card-dept-short-wide); }
+/* Card look="department" height (Jeremy, 2026-12-04: "the same size, with internal scroll bars"): exactly that tall, the heading
+   held, the body scrolling inside. Card density="compact" on a department card: 8 round it, 12 at the stripe's side. */
+.ad-card--department.ad-card--fixed.ad-card--min-regular { height: var(--h-card-dept); }
+.ad-card--department.ad-card--fixed.ad-card--min-wide { height: var(--h-card-dept-wide); }
+.ad-card--department.ad-card--fixed.ad-card--min-short { height: var(--h-card-dept-short); }
+.ad-card--department.ad-card--fixed.ad-card--min-short-wide { height: var(--h-card-dept-short-wide); }
+.ad-card--fixed > .ad-card__head { flex: none; }
+.ad-card--fixed > .ad-card__body { display: flex; flex-direction: column; gap: var(--space-2); flex: 1; min-height: 0; overflow-y: auto; }
+.ad-card.ad-card--department.ad-card--compact { padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3); }
 /* stretch: the row's height, a pinned part (InternalBlock pin) at the foot. */
 .ad-card.ad-card--stretch { display: flex; flex-direction: column; align-self: stretch; height: 100%; }
 /* picture (board 24): a look's card, a tile one tone up at radius-tile with no edge, its stripe a bar across the top, w-stripe tall, its cover
@@ -1818,6 +1827,9 @@ button.ad-picture:focus-visible { outline: none; }
 .ad-select__native option { background: var(--bg-float); color: var(--text-primary); }
 .ad-select__caret { position: absolute; right: var(--space-3); width: var(--icon-sm); height: var(--icon-sm); color: var(--text-muted); pointer-events: none; }
 .ad-select:hover .ad-select__caret { color: var(--accent); }
+/* Select small (and PriorityPicker small's none): PickField small's box, 24 high, its words at the detail size, the caret a step in. */
+.ad-field.ad-select.ad-select--small { --h-field: var(--h-btn-row); padding: 0 calc(var(--space-2) + var(--icon-sm) + var(--space-1)) 0 var(--space-2); font: var(--type-detail); }
+.ad-select--small .ad-select__caret { right: var(--space-2); }
 /* PriorityPicker: the closed box drawn as the alerts line's count pill (its height, round corner, mono caps, the priority's colour as
    the fill, the on-colour ink), with its caret. */
 .ad-priority-pick { --ad-pick-ink: var(--priority-p4); height: var(--h-pill); padding: 0 calc(var(--space-2) + var(--icon-sm) + var(--space-1)) 0 var(--space-2); border-radius: var(--radius-pill); background: var(--ad-pick-ink); color: var(--on-signal); font: var(--type-data); font-size: var(--text-xs); font-variant-numeric: tabular-nums; }
@@ -1835,6 +1847,8 @@ button.ad-picture:focus-visible { outline: none; }
 .ad-priority-pick .ad-select__caret, .ad-priority-pick:hover .ad-select__caret { right: var(--space-2); color: var(--on-signal); }
 .ad-priority-pick--p0 .ad-select__caret { right: var(--space-3); color: var(--text-muted); }
 .ad-priority-pick--p0:hover .ad-select__caret { right: var(--space-3); color: var(--accent); }
+.ad-priority-pick.ad-priority-pick--p0.ad-select--small { padding: 0 calc(var(--space-2) + var(--icon-sm) + var(--space-1)) 0 var(--space-2); font: var(--type-detail); }
+.ad-priority-pick--p0.ad-select--small .ad-select__caret, .ad-priority-pick--p0.ad-select--small:hover .ad-select__caret { right: var(--space-2); }
 /* A pick box in a row's trail: its closed words at the detail size (the row's meta line), so the row's name reads larger. */
 .ad-row__trail :is(.ad-select, .ad-pick-field):not(.ad-priority-pick) { font: var(--type-detail); }
 /* A settings row: the label in one column, its control right beside it (never across the screen), a hairline under. */
@@ -2015,8 +2029,9 @@ button.ad-contents__button:focus-visible { outline: none; }
 .ad-frame { display: flex; align-items: stretch; flex: 1; min-height: 100%; }
 /* The page: the header at the top with 8 above it, the toolbar 8 under the header, the work
  16 under the toolbar. The rail runs the whole height of the frame, never shorter than the page. */
-/* The page column's insets, named so the header's bar can reach past them to the column's edges: one step, space-6, on both sides. */
-.ad-frame__page { --ad-page-top: var(--space-2); --ad-page-end: var(--space-6); --ad-page-start: var(--space-6); flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-2); padding: var(--ad-page-top) var(--ad-page-end) var(--space-8) var(--ad-page-start); }
+/* The page column's insets, named so the header's bar can reach past them to the column's edges: one step, space-4, the same on both
+   sides (Jeremy, 2026-12-04: "make smaller, same on both sides"). */
+.ad-frame__page { --ad-page-top: var(--space-2); --ad-page-end: var(--space-4); --ad-page-start: var(--space-4); flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-2); padding: var(--ad-page-top) var(--ad-page-end) var(--space-8) var(--ad-page-start); }
 .ad-frame__page > .ad-toolbar { margin-bottom: var(--space-2); }
 /* A ground inside a card or a section (a names column that scrolls sideways needs an opaque cell) is the tone of what it sits on, not the page's black. */
 .ad-card .ad-ground, :is(.ad-section-frame, .ad-frame__work) .ad-section .ad-ground { background-color: var(--ad-under); background-image: none; }
@@ -2063,6 +2078,13 @@ button.ad-contents__button:focus-visible { outline: none; }
 .ad-frame__dock-row { display: flex; align-items: center; min-width: 0; height: var(--h-row); }
 .ad-frame__dock--panel + .ad-footer { margin-top: calc(var(--space-1) - var(--space-2)); }
 .ad-frame--tight .ad-frame__dock--panel + .ad-footer { margin-top: 0; }
+/* In a tight page column (4 between its parts) the full-width dock still sits directly on the footer. */
+.ad-frame--tight .ad-frame__dock:not(.ad-frame__dock--panel) + .ad-footer { margin-top: calc(var(--space-1) * -1); }
+/* The full-width dock with a strip over its row: the strip and the row stacked, on the page's insets. */
+.ad-frame__dock.ad-frame__dock--stacked { flex-direction: column; align-items: stretch; }
+/* FrameDock size="slim" (Jeremy, 2026-12-04: "make the transport bar slimmer"): the row h-strip tall, the buttons in it at the row size. */
+.ad-frame__dock.ad-frame__dock--slim:not(.ad-frame__dock--stacked):not(.ad-frame__dock--panel) { min-height: var(--h-strip); }
+.ad-frame__dock--slim .ad-frame__dock-row { height: var(--h-strip); }
 /* The corner (Pixx): fixed bottom right, over the footer's right edge; the footer's right cell ends before it. */
 .ad-frame__corner { position: fixed; right: var(--space-4); bottom: var(--space-2); z-index: var(--z-float); }
 .ad-frame--corner .ad-footer { padding-right: calc(var(--h-btn) + var(--h-btn-row) + var(--space-4) * 2); }
@@ -2275,6 +2297,10 @@ button.ad-contents__button:focus-visible { outline: none; }
 /* src/components/Menu/Menu.css */
 /* Menu */
 .ad-menu { display: flex; flex-direction: column; width: var(--w-menu); min-width: var(--ad-trigger-w); padding: var(--space-2); overflow-y: auto; } /* its own layout, no longer borrowed from the left menu's frame through the shared name */
+/* Menu columns: each heading's group a column, a menu wide, side by side, wrapping where the window runs out (Story's board 01). */
+.ad-menu.ad-menu--columns { flex-direction: row; flex-wrap: wrap; align-items: flex-start; gap: 0 var(--space-4); width: max-content; max-width: calc(100vw - var(--space-8)); }
+.ad-menu--columns > .ad-menu__group { flex: none; width: calc(var(--w-menu) - var(--space-8)); }
+.ad-menu--columns > .ad-menu__separator { display: none; }
 .ad-menu__item { display: flex; align-items: center; gap: var(--space-3); box-sizing: border-box; width: 100%; height: var(--h-btn); margin: 0; padding: 0 var(--space-2); border: 0; border-radius: var(--radius-page); background: transparent; font: var(--type-name); color: var(--text-primary); text-align: left; cursor: pointer; }
 .ad-menu__icon { display: inline-flex; color: var(--text-muted); }
 .ad-menu__icon svg { width: var(--icon-md); height: var(--icon-md); }
@@ -2423,8 +2449,14 @@ button:hover > .ad-project-pill:not(.ad-project-pill--current) { color: var(--ac
 .ad-page-list__search { display: flex; min-width: 0; padding-left: var(--space-3); }
 .ad-page-list--inline .ad-page-list__search { padding-left: 0; }
 .ad-page-list__head { display: flex; flex-direction: column; gap: var(--space-1); padding-left: var(--ad-page-list-in); }
-.ad-page-list__title { font: var(--type-title); text-transform: uppercase; color: var(--text-primary); overflow-wrap: anywhere; }
+/* Its name sizes itself to its length (Jeremy, 2026-12-04): the title rung at 20, then 17, then 14 (Title's own sizes), the largest at which every word fits whole
+   in two lines at most (PageList measures it); a word breaks only where one is still wider than the column at 14. */
+.ad-page-list__title { font: var(--type-title); text-transform: uppercase; color: var(--text-primary); overflow-wrap: break-word; }
+.ad-page-list__title[data-fit='1'] { font: var(--type-title); font-size: var(--text-17); }
+.ad-page-list__title[data-fit='2'] { font: var(--type-title); font-size: var(--text-base); }
 .ad-page-list__sub { margin-top: calc(var(--space-1) * -1); font: var(--type-detail); color: var(--text-muted); overflow-wrap: anywhere; }
+/* A page's count (Comments 3): a figure at the row's end, never boxed. */
+.ad-page-list__count { flex: none; margin-left: auto; font: var(--type-data); font-size: var(--text-xs); color: var(--text-muted); }
 .ad-page-list__state { display: flex; align-items: center; min-height: var(--h-btn); }
 .ad-page-list__group > .ad-group-heading { padding-left: var(--ad-page-list-in); }
 /* The screens inside a page: the menu's nested rows under it, set in to its word; the one showing is lit as any row. */
@@ -2441,8 +2473,11 @@ button:hover > .ad-project-pill:not(.ad-project-pill--current) { color: var(--ac
 .ad-menu__label--project { text-transform: uppercase; font-size: var(--text-11); }
 
 /* Adding a separator: the table's insert, coral line and +, on the gap between two screens (SideMenu onAddSeparator). */
-/* The open left menu is about two-thirds of a side column; a settings page list keeps the side column's width. */
+/* The open left menu is about two-thirds of a side column, and so is a page list in the frame's pages slot, a project's, Settings' and
+   an app's one open menu alike (Jeremy, 2026-12-04: "I asked a Tempo session the other day for a slimmer left sidebar. Doesn't seem
+   like it happened. make this 2/3 the width."). Inline beside a pane, it keeps the column it is given. */
 .ad-side.ad-menu-frame { position: relative; width: var(--w-side-menu); padding-top: var(--ad-menu-top); }
+.ad-side.ad-page-list:not(.ad-page-list--inline) { width: var(--w-side-menu); }
 .ad-menu__insert { pointer-events: auto; }
 /* Taking one out: an x at the separator's right while you point at it or reach it by keyboard. */
 .ad-menu__sep--removable { position: relative; }
@@ -2684,6 +2719,8 @@ button.ad-steps__press:focus-visible { outline: none; }
 .ad-datefield--compact .ad-field { height: var(--h-btn-row); padding: 0 var(--space-1); background: transparent; }
 .ad-datefield--compact .ad-field:hover, .ad-datefield--compact .ad-field:focus-within { background: var(--bg-raised); }
 .ad-datefield--compact .ad-field__input { min-width: calc(var(--check-size) * 4); }
+/* DateField small: PickField small's box, 24 high, its words at the detail size (2026-12-04). */
+.ad-datefield--small .ad-field { --h-field: var(--h-btn-row); padding: 0 var(--space-2); font: var(--type-detail); }
 .ad-datefield .ad-field__input, .ad-timefield .ad-field__input { field-sizing: content; min-width: var(--w-col-sm); padding-inline-end: var(--space-hair); }
 .ad-datefield__field--late .ad-field__input { color: var(--date-late); }
 /* The repeat mark after a repeating date's words, in the date's own ink (red with a late date). */
@@ -3157,6 +3194,10 @@ button.ad-row__name:focus-visible { outline: none; }
 /* 12 above a heading; a section with no heading (one table, one timeline, a whole screen's work) has 16 all round. */
 .ad-section { --ad-section-top: var(--space-3); }
 .ad-section[data-section="bare"] { --ad-section-top: var(--space-4); }
+/* Section density="compact" (Jeremy, 2026-12-04, more on the page): 8 above a heading, 12 round the rest; 12 all round with no heading. */
+.ad-section.ad-section--compact { --ad-section-top: var(--space-2); }
+.ad-section.ad-section--compact[data-section="bare"] { --ad-section-top: var(--space-3); }
+:is(.ad-section-frame, .ad-frame__work) .ad-section.ad-section--compact:not(.ad-card .ad-section, .ad-section .ad-section) { padding: var(--ad-section-top) var(--space-3) var(--space-3); }
 :is(.ad-section-frame, .ad-frame__work) .ad-section .ad-card:not(.ad-card--widget) { background: var(--bg-raised); }
 /* A labelled group outside the page's work and any frame (a form's own in a pop-over or a pane) has no fill to stand on: its heading keeps a strong rule over it. */
 .ad-section > .ad-group-heading--rule-above { border-top: var(--border-w) solid var(--line-strong); padding-top: var(--space-2); }
@@ -3409,10 +3450,12 @@ button.ad-row__name:focus-visible { outline: none; }
 .ad-table__open:focus-visible { outline: none; }
 :where(:root:not([data-ad-pointer])) .ad-table__open:focus-visible { box-shadow: var(--ring-select); border-radius: var(--radius-page); }
 .ad-table__pick { width: var(--h-btn); }
-.ad-selection-bar {
+.ad-selection-bar { --ad-dock-rise: 0;
   position: fixed; left: 50%; bottom: calc(var(--space-6) + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: var(--z-toast);
   display: inline-flex; align-items: center; gap: var(--space-2); height: var(--h-float-bar); padding: 0 var(--space-2) 0 var(--space-4); white-space: nowrap;
 }
+/* SelectionBar aboveDock (2026-12-04): space-4 over the dock's top edge, wherever the dock reaches up to. */
+.ad-selection-bar.ad-selection-bar--above-dock { bottom: calc(var(--ad-dock-rise) + var(--space-4)); }
 .ad-selection-bar__count { margin-right: var(--space-2); font: var(--type-data); font-size: var(--text-xs); color: var(--text-secondary); }
 /* On glass a quiet button sits one tone up again. */
 .ad-selection-bar .ad-button--quiet { background: var(--bg-hover); }
@@ -3422,6 +3465,9 @@ button.ad-row__name:focus-visible { outline: none; }
 .ad-table-wrap:not([data-wide]) { overflow-x: visible; }
 /* Snug: a table too wide for its box draws its cells 4 a side, not 8, before it scrolls sideways. */
 .ad-table-wrap[data-snug] .ad-table :is(th[scope], td) { padding-left: var(--space-1); padding-right: var(--space-1); }
+/* Table density="compact" (Jeremy, 2026-12-04, more on the page): cells 4 a side, rows the Compact rows pitch, 4 shorter. */
+.ad-table.ad-table--compact :is(th[scope], td) { padding-left: var(--space-1); padding-right: var(--space-1); }
+.ad-table.ad-table--compact :is(th[scope="col"], th[scope="row"], td), .ad-table.ad-table--compact .ad-table__group th { height: calc(var(--h-strip) - var(--space-1) - var(--border-w)); }
 /* A column's floor (Column.minWidth): an empty line as wide as the floor, so auto layout never squeezes the column under it. */
 .ad-table__floor { display: block; height: 0; overflow: hidden; }
 .ad-table__frozen--start, .ad-table__frozen--end { position: sticky; z-index: 1; background-color: var(--ad-under); }
@@ -3539,6 +3585,9 @@ button.ad-row__name:focus-visible { outline: none; }
 /* A figure that is only an estimate: dim, a hatched strip under it. A typed price is solid; an empty cell draws nothing. */
 .ad-figure-estimate { display: inline-block; padding-bottom: var(--space-1); color: var(--text-muted); background: var(--hatch) left bottom / 100% var(--space-1) no-repeat; }
 .ad-hint { font: var(--type-detail); line-height: var(--lh-tight); color: var(--text-muted); }
+/* Value: a value shown and not changed, the Body rung in its own ink, one line (ad-clamp-line); muted when nothing is set. */
+.ad-value { min-width: 0; font: var(--type-body); color: var(--text-secondary); }
+.ad-value.ad-value--muted { color: var(--text-muted); }
 .ad-figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 0; margin: 0; border-top: var(--border-w) solid var(--border); border-bottom: var(--border-w) solid var(--border); }
 /* The cells split by hairlines, as his Overview picture draws them. */
 /* The gutter either side of a column line gives way in a tight column (a tenth of the column, never more than space-6), so a
