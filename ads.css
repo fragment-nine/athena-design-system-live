@@ -1984,22 +1984,14 @@ button.ad-picture:focus-visible { outline: none; }
 /* A project's line takes the free room; the countdown keeps its whole words; the page cell is untouched. */
 .ad-footer:has(.ad-footer__description) { grid-template-columns: max-content minmax(0, max-content) minmax(max-content, 1fr) max-content; }
 .ad-footer__run { border-right: 0; }
-/* The undo section, centred on the footer itself. */
+/* The undo, and a message that is not one: a small pop-over centred just above the footer, on the floating glass, its words whole
+   (wrapping inside it past its widest), never over the footer and never moving the footer's own words (Jeremy, 2026-12-05: "Change undo from being in the footer to being a pop-over that sits above the footer for all apps that use the DS."). */
 .ad-footer { position: relative; }
-.ad-footer__undo { position: absolute; left: 50%; top: 0; height: 100%; transform: translateX(-50%); display: inline-flex; align-items: center; gap: var(--space-2); max-width: 50%; font: var(--type-body); color: var(--text-secondary); white-space: nowrap; }
-.ad-footer__undo-words { overflow: hidden; text-overflow: ellipsis; }
-/* While an undo is live its words take their own room, whole and never over the cells beside them: the venue keeps its words while
-   there is room, the message sits in the middle of what is left, and when room runs out the venue shortens with "…" first, and only
-   past that do the words wrap onto a second line inside the footer. The venue's shrink outweighs the message's so far that the message
-   loses not a sliver (any would wrap its last word) until the venue is down to its "…". */
-.ad-footer:has(.ad-footer__undo-words) { display: flex; }
-.ad-footer:has(.ad-footer__undo-words) > .ad-footer__code, .ad-footer:has(.ad-footer__undo-words) > .ad-footer__page { flex: none; }
-.ad-footer:has(.ad-footer__undo-words) > .ad-footer__venue { flex: 0 1000000 auto; display: block; align-content: center; min-width: calc(var(--space-4) * 2 + var(--border-w) + 1ch); text-overflow: ellipsis; }
-.ad-footer:has(.ad-footer__undo-words) > .ad-footer__run { display: none; }
-.ad-footer:has(.ad-footer__undo-words) > .ad-footer__undo { order: 0; flex: 0 1 auto; position: static; transform: none; height: auto; max-width: none; min-width: 0; margin-inline: auto; padding: 0 var(--space-4); white-space: normal; }
-.ad-footer:has(.ad-footer__undo-words) > .ad-footer__page { margin-left: 0; }
-.ad-footer:has(.ad-footer__undo-words) .ad-footer__undo-words { overflow: visible; text-overflow: clip; line-height: var(--lh-tight); }
-.ad-footer:has(.ad-footer__undo-words) .ad-footer__undo > .ad-button { flex: none; }
+.ad-footer__undo { position: absolute; left: 50%; bottom: calc(100% + var(--space-2)); z-index: var(--z-toast); transform: translateX(-50%); width: max-content; text-transform: none; letter-spacing: normal; max-width: min(var(--w-wide), calc(100% - var(--space-4) * 2)); }
+.ad-footer__toast { display: flex; align-items: center; gap: var(--space-2); min-height: var(--h-btn); padding: var(--space-1) var(--space-1) var(--space-1) var(--space-3); }
+.ad-footer__toast:not(:has(.ad-button)) { padding-right: var(--space-3); }
+.ad-footer__undo-words { min-width: 0; line-height: var(--lh-tight); }
+.ad-footer__toast > .ad-button, .ad-footer__toast > .ad-icon-button { flex: none; }
 /* A message that is not an undo (Footer message): the same cell, the same words' look, alone; a tone puts its status dot first. */
 .ad-footer__message { display: inline-flex; align-items: center; gap: var(--space-2); min-width: 0; }
 .ad-footer__message > .ad-dot { flex: none; }

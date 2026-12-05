@@ -9518,7 +9518,6 @@ function useFooterMessage(message) {
 function Footer({ code: code2, number, venue, description, countdown: countdown2, page, undo, news, message: given }) {
   const shown = useFooterMessage(given);
   const message = undo ? void 0 : shown;
-  const middle = !!undo || !!message;
   const [held, setHeld] = useState36(false);
   useUndoTime(undo, held);
   useEffect26(() => {
@@ -9532,10 +9531,10 @@ function Footer({ code: code2, number, venue, description, countdown: countdown2
     ] }),
     /* @__PURE__ */ jsxs56("span", { className: "ad-footer__cell ad-footer__venue", children: [
       venue,
-      description != null && !middle && /* @__PURE__ */ jsx63("span", { className: "ad-footer__description", title: typeof description === "string" ? description : void 0, children: description })
+      description != null && /* @__PURE__ */ jsx63("span", { className: "ad-footer__description", title: typeof description === "string" ? description : void 0, children: description })
     ] }),
-    /* @__PURE__ */ jsx63("span", { className: "ad-footer__cell ad-footer__run", children: !middle && countdown2 }),
-    /* @__PURE__ */ jsxs56(
+    /* @__PURE__ */ jsx63("span", { className: "ad-footer__cell ad-footer__run", children: countdown2 }),
+    /* @__PURE__ */ jsx63(
       "span",
       {
         className: "ad-footer__undo",
@@ -9548,7 +9547,7 @@ function Footer({ code: code2, number, venue, description, countdown: countdown2
         onBlur: undo ? (e) => {
           if (!e.currentTarget.contains(e.relatedTarget)) setHeld(false);
         } : void 0,
-        children: [
+        children: (undo || message) && /* @__PURE__ */ jsxs56("span", { className: "ad-footer__toast ad-float", children: [
           undo && /* @__PURE__ */ jsxs56(Fragment32, { children: [
             /* @__PURE__ */ jsx63("span", { className: "ad-footer__undo-words", children: undo.message }),
             (undo.onUndo || undo.onDismiss) && /* @__PURE__ */ jsxs56(ButtonSizeScope, { size: "row", children: [
@@ -9560,7 +9559,7 @@ function Footer({ code: code2, number, venue, description, countdown: countdown2
             message.tone && message.tone !== "neutral" && /* @__PURE__ */ jsx63(Dot, { tone: message.tone }),
             message.text
           ] })
-        ]
+        ] })
       }
     ),
     /* @__PURE__ */ jsx63("span", { className: "ad-footer__cell ad-footer__page", children: page })
