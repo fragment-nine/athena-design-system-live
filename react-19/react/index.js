@@ -8358,7 +8358,7 @@ function PartStrip({ parts, duration, at, onSeek, ariaLabel, valueText, labelIns
   return /* @__PURE__ */ jsxs48("div", { ref: strip5, ...slider, "aria-label": ariaLabel, className: cx("ad-part-strip", onSeek && "ad-part-strip--seeks", labelInset && "ad-part-strip--inset"), style: labelInset ? { ["--ad-strip-in"]: labelInset } : void 0, children: [
     parts.map((p, i) => (
       // Its start in widths of itself (a % on the block inside is of the part), so the window's edge is found without measuring.
-      /* @__PURE__ */ jsx53("span", { className: "ad-part-strip__part", title: p.tip, style: { left: pct(p.start), width: `calc(${pct(p.end - p.start)} - var(--border-w))`, ...labelInset ? { ["--ad-part-at"]: String(p.end > p.start ? Math.max(p.start, 0) / (p.end - p.start) : 0) } : {} }, children: /* @__PURE__ */ jsxs48(LabelBlock, { colour: p.colour, children: [
+      /* @__PURE__ */ jsx53("span", { className: "ad-part-strip__part", title: p.tip, style: { left: pct(p.start), width: `max(0px, calc(${pct(p.end - p.start)} - var(--space-hair)))`, ...labelInset ? { ["--ad-part-at"]: String(p.end > p.start ? Math.max(p.start, 0) / (p.end - p.start) : 0) } : {} }, children: /* @__PURE__ */ jsxs48(LabelBlock, { colour: p.colour, children: [
         p.name,
         p.meta && /* @__PURE__ */ jsx53("span", { className: "ad-part-strip__meta", children: p.meta })
       ] }) }, i)

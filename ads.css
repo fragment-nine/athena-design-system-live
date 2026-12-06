@@ -4238,13 +4238,14 @@ button.ad-milestone:focus-visible { outline: none; }
 .ad-bar--clip-name-gone .ad-bar__words { visibility: hidden; }
 .ad-chart-key__part { flex: none; display: inline-block; width: var(--space-3); height: var(--space-3); border-radius: var(--radius-control); }
 .ad-chart-key__swatch--target { height: 0; background: transparent; border-top: var(--border-w-strong) dashed var(--text-primary); border-radius: 0; }
-/* PartStrip: a song's parts as named coloured blocks, a hairline apart, one row-button tall; the playhead in the accent colour. */
+/* PartStrip: a song's parts as named coloured blocks at the controls' corner (radius-control, as a LabelBlock anywhere), a hair (space-hair)
+   apart, one row-button tall; the playhead in the accent colour. The hair comes off each part's right end, so its start is still its time. */
 .ad-part-strip { position: relative; height: var(--h-btn-row); overflow: hidden; }
 .ad-part-strip--seeks { cursor: pointer; touch-action: none; }
 .ad-part-strip:focus-visible { outline: none; }
 :where(:root:not([data-ad-pointer])) .ad-part-strip:focus-visible { box-shadow: var(--ring-select); }
 .ad-part-strip__part { position: absolute; top: 0; bottom: 0; display: flex; min-width: 0; }
-.ad-part-strip__part > .ad-label-block { flex: 1 1 auto; padding: 0 var(--space-1); border-radius: 0; }
+.ad-part-strip__part > .ad-label-block { flex: 1 1 auto; padding: 0 var(--space-1); }
 /* A part that starts before the window (labelInset): its words start at the window's edge, the fill still the part's whole span. */
 .ad-part-strip--inset { --ad-strip-in: 0px; }
 .ad-part-strip--inset .ad-part-strip__part { --ad-part-at: 0; }
