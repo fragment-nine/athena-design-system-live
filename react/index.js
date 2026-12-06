@@ -7393,76 +7393,92 @@ function ViewPopover({ open, onClose, anchor, builtInViews = [], savedViews, cur
     ] }) })
   ] });
 }
-function OrderList({ label, items, onReorder }) {
+function useOrderDrag(ids, onReorder) {
   const [drag, setDrag] = useState29(null);
   const [over, setOver] = useState29(null);
-  const ids = items.map((i) => i.id);
+  const atOf = (e) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    return e.clientY > r.top + r.height / 2 ? "after" : "before";
+  };
+  const end = () => {
+    setDrag(null);
+    setOver(null);
+  };
+  return (id) => onReorder ? {
+    draggable: true,
+    "data-dragging": drag === id ? "" : void 0,
+    ...dropLineProps(over?.id === id && drag != null && drag !== id ? over.at : null),
+    onDragStart: (e) => {
+      e.dataTransfer.effectAllowed = "move";
+      e.dataTransfer.setData?.("text/plain", id);
+      setDrag(id);
+    },
+    onDragOver: (e) => {
+      if (drag) {
+        e.preventDefault();
+        e.dataTransfer.dropEffect = "move";
+        const at = atOf(e);
+        if (over?.id !== id || over.at !== at) setOver({ id, at });
+      }
+    },
+    onDragEnd: end,
+    onDrop: (e) => {
+      e.preventDefault();
+      if (drag && drag !== id) {
+        const n = ids.filter((x) => x !== drag);
+        n.splice(n.indexOf(id) + (atOf(e) === "after" ? 1 : 0), 0, drag);
+        if (n.join() !== ids.join()) onReorder(n);
+      }
+      end();
+    }
+  } : {};
+}
+function OrderList({ label, items, onReorder }) {
+  const movable = useOrderDrag(items.map((i) => i.id), onReorder);
   return /* @__PURE__ */ jsxs41("div", { className: "ad-view-order", role: "group", "aria-label": label, children: [
     /* @__PURE__ */ jsx46("div", { className: "ad-view-order__label", children: label }),
-    /* @__PURE__ */ jsx46("ul", { className: "ad-view-order__list", children: items.map((it) => /* @__PURE__ */ jsx46(
-      "li",
-      {
-        className: "ad-view-order__row",
-        draggable: true,
-        ...dropLineProps(over === it.id && drag != null && drag !== it.id ? "before" : null),
-        onDragStart: (e) => {
-          e.dataTransfer.effectAllowed = "move";
-          setDrag(it.id);
-        },
-        onDragOver: (e) => {
-          if (drag) {
-            e.preventDefault();
-            setOver(it.id);
-          }
-        },
-        onDragEnd: () => {
-          setDrag(null);
-          setOver(null);
-        },
-        onDrop: (e) => {
-          e.preventDefault();
-          if (drag && drag !== it.id) {
-            const n = ids.filter((x) => x !== drag);
-            n.splice(n.indexOf(it.id), 0, drag);
-            onReorder(n);
-          }
-          setDrag(null);
-          setOver(null);
-        },
-        children: /* @__PURE__ */ jsx46("span", { className: "ad-view-order__words", children: it.label })
-      },
-      it.id
-    )) })
+    /* @__PURE__ */ jsx46("ul", { className: "ad-view-order__list", children: items.map((it) => /* @__PURE__ */ jsxs41("li", { className: "ad-view-order__row", ...movable(it.id), children: [
+      /* @__PURE__ */ jsx46(Grip, {}),
+      /* @__PURE__ */ jsx46("span", { className: "ad-view-order__words", children: it.label })
+    ] }, it.id)) })
   ] });
 }
 function ColumnSwitches({ setting: s, labels }) {
   const [q, setQ] = useState29("");
   const want = q.trim().toLowerCase();
   const listed = want ? s.columns.filter((c) => c.label.toLowerCase().includes(want)) : s.columns;
+  const ordering = !!s.onReorder && !want;
+  const movable = useOrderDrag(s.columns.map((c) => c.id), ordering ? s.onReorder : void 0);
   const all = (on) => {
     const ids = listed.filter((c) => c.on !== on && !(on === false && c.reason)).map((c) => c.id);
     if (!ids.length) return;
     if (s.onAll) s.onAll(ids, on);
     else ids.forEach((id) => s.onChange(id, on));
   };
-  return /* @__PURE__ */ jsxs41("div", { className: "ad-view-columns", role: "group", "aria-label": s.label, children: [
+  return /* @__PURE__ */ jsxs41("div", { className: cx("ad-view-columns", ordering && "ad-view-columns--ordered"), role: "group", "aria-label": s.label, children: [
     /* @__PURE__ */ jsx46("div", { className: "ad-view-order__label", children: s.label }),
     /* @__PURE__ */ jsx46(TextField, { "aria-label": labels.search, placeholder: labels.search, value: q, onChange: (e) => setQ(e.target.value) }),
     /* @__PURE__ */ jsx46("div", { className: "ad-view-columns__all", children: /* @__PURE__ */ jsxs41(ButtonSizeScope, { size: "row", children: [
       /* @__PURE__ */ jsx46(Button, { disabled: listed.length === 0 || listed.every((c) => c.on), onClick: () => all(true), children: labels.showAll }),
       /* @__PURE__ */ jsx46(Button, { disabled: listed.length === 0 || listed.every((c) => !c.on || c.reason), onClick: () => all(false), children: labels.hideAll })
     ] }) }),
-    listed.length === 0 ? /* @__PURE__ */ jsx46("p", { className: "ad-view-none", children: labels.none }) : listed.map((c) => /* @__PURE__ */ jsx46(ShowSwitch, { setting: { kind: "switch", id: c.id, label: c.label, on: c.on, reason: c.reason, onChange: (on) => s.onChange(c.id, on) } }, c.id))
+    listed.length === 0 ? /* @__PURE__ */ jsx46("p", { className: "ad-view-none", children: labels.none }) : listed.map((c) => {
+      const sw = /* @__PURE__ */ jsx46(ShowSwitch, { grip: ordering, setting: { kind: "switch", id: c.id, label: c.label, on: c.on, reason: c.reason, onChange: (on) => s.onChange(c.id, on) } }, c.id);
+      return ordering ? /* @__PURE__ */ jsx46("div", { className: "ad-view-columns__row", ...movable(c.id), children: sw }, c.id) : sw;
+    })
   ] });
 }
-function ShowSwitch({ setting: s }) {
+function ShowSwitch({ setting: s, grip }) {
   const [said, setSaid] = useState29(false);
   const locked = s.on && !!s.reason;
   useEffect20(() => {
     if (!locked) setSaid(false);
   }, [locked]);
   return /* @__PURE__ */ jsxs41(Fragment24, { children: [
-    /* @__PURE__ */ jsx46(SettingRow, { label: s.label, children: /* @__PURE__ */ jsx46(Switch, { checked: s.on, "aria-label": s.label, onChange: (on) => {
+    /* @__PURE__ */ jsx46(SettingRow, { label: grip ? /* @__PURE__ */ jsxs41(Fragment24, { children: [
+      /* @__PURE__ */ jsx46(Grip, {}),
+      s.label
+    ] }) : s.label, children: /* @__PURE__ */ jsx46(Switch, { checked: s.on, "aria-label": s.label, onChange: (on) => {
       if (locked && !on) {
         setSaid(true);
         return;

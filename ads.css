@@ -3166,7 +3166,7 @@ button.ad-steps__press:focus-visible { outline: none; }
 .ad-row > .ad-grip { margin-left: calc(var(--space-1) * -1); }
 /* `Row grip="space"`: a pinned row among draggable ones keeps the grip's room, empty, so every lead and name lines up. */
 .ad-grip--space { width: var(--icon-sm); height: var(--icon-sm); cursor: default; }
-:is(.ad-row, .ad-table tr, .ad-alert):hover .ad-grip, .ad-grip:hover { color: var(--accent); }
+:is(.ad-row, .ad-table tr, .ad-alert, .ad-view-order__row, .ad-view-columns__row):hover .ad-grip, .ad-grip:hover { color: var(--accent); }
 .ad-row { position: relative; display: flex; align-items: center; gap: var(--space-3); box-sizing: border-box; min-height: var(--h-row); padding: 0 var(--space-2); border-bottom: var(--border-w) solid var(--border); font: var(--type-name); color: var(--text-primary); }
 .ad-row--two { align-items: flex-start; min-height: var(--h-row-2); padding-top: var(--space-2); padding-bottom: var(--space-2); }
 .ad-row--two > :not(.ad-row__body) { min-height: calc(var(--text-base) * 1.25); display: flex; align-items: center; }
@@ -4308,11 +4308,16 @@ button.ad-milestone:focus-visible { outline: none; }
 /* A Show entry in the person's own order: rows with the handle, dragged into place. */
 .ad-view-order__label { font: var(--type-detail); color: var(--text-muted); margin-bottom: var(--space-1); }
 .ad-view-order__list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; }
-.ad-view-order__row { position: relative; display: flex; align-items: center; gap: var(--space-2); height: var(--h-btn-bar); font: var(--type-name); color: var(--text-primary); }
+.ad-view-order__row { position: relative; display: flex; align-items: center; gap: var(--space-2); height: var(--h-btn-bar); font: var(--type-name); color: var(--text-primary); cursor: grab; }
 
 /* A Show entry that is the columns shown: the search box, then Show all and Hide all on one line, then the switches. */
 .ad-view-columns { display: flex; flex-direction: column; gap: var(--space-1); }
 .ad-view-columns__all { display: flex; gap: var(--space-1); }
+/* With onReorder: a switch row is dragged by its body, the one grip first before its words. */
+.ad-view-columns__row { position: relative; cursor: grab; }
+.ad-view-columns__row .ad-field-row__label > label { display: inline-flex; align-items: center; gap: var(--space-2); }
+/* The row being dragged stays in place, quieter, until it lands. */
+:is(.ad-view-order__row, .ad-view-columns__row)[data-dragging] { opacity: var(--opacity-disabled); }
 
 /* The toolbar's icons in the primary ink at rest, as the rail's and the title's; the current view's tile and hover stay as they are. */
 .ad-toolbar .ad-icon-button, .ad-zoom .ad-icon-button, .ad-toolbar .ad-button--view, .ad-toolbar .ad-segmented__option--icon { color: var(--text-primary); }
