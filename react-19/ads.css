@@ -2552,12 +2552,6 @@ button:hover > .ad-project-pill:not(.ad-project-pill--current) { color: var(--ac
    folding moves neither. */
 .ad-side.ad-page-list--menu { --ad-menu-top: calc((var(--h-row) + var(--space-2) - var(--h-btn)) / 2); padding-top: var(--ad-menu-top); }
 .ad-page-list__top { display: flex; flex: none; align-items: center; gap: var(--space-1); padding-left: calc((var(--w-rail) - var(--h-btn)) / 2); }
-/* spacing roomy (Story's boards): the X and its lead 16 from the top and the left, the head 24 under them. */
-.ad-side.ad-page-list--menu.ad-page-list--roomy { --ad-menu-top: var(--space-4); }
-.ad-page-list--roomy > .ad-page-list__top { padding-left: var(--space-4); }
-.ad-page-list--roomy > .ad-page-list__top + .ad-page-list__head { margin-top: calc(var(--space-6) - var(--space-4)); }
-/* With a search (Story's settings list, board 28) the search sits as the head does, 24 under the X. */
-.ad-page-list--roomy > .ad-page-list__top + .ad-page-list__search { margin-top: calc(var(--space-6) - var(--space-4)); }
 .ad-page-list__lead { display: inline-flex; }
 .ad-page-list__lead .ad-icon-button { color: var(--text-primary); }
 .ad-page-list > .ad-menu__foot { flex: none; }

@@ -3652,7 +3652,7 @@ function useFitTitle(text) {
   }, [text]);
   return { ref, step };
 }
-function PageList({ ariaLabel, head, search, groups: given, current, onPick, onReorder, order, inline, onToggle, lead, foot = [], onSettings, labels: l = {}, spacing }) {
+function PageList({ ariaLabel, head, search, groups: given, current, onPick, onReorder, order, inline, onToggle, lead, foot = [], onSettings, labels: l = {} }) {
   const searching = !!search && search.value.trim() !== "" && search.results != null;
   const top = !!onToggle || !!lead;
   const L = { fold: "Fold the menu", settings: "Settings", ...l };
@@ -3664,7 +3664,7 @@ function PageList({ ariaLabel, head, search, groups: given, current, onPick, onR
   const movable = useMenuDrag(onReorder ? (group, ids) => onReorder(groups.flatMap((g, i) => String(i) === group ? ids : g.pages.map((p) => p.id))) : void 0);
   const foldTip = useQuietTip(L.fold, { folds: true }), gearTip = useQuietTip(L.settings);
   const title = useFitTitle(head?.title);
-  return /* @__PURE__ */ jsxs16("nav", { className: cx("ad-side ad-page-list", inline && "ad-page-list--inline", top && "ad-page-list--menu", spacing === "roomy" && "ad-page-list--roomy"), "aria-label": ariaLabel, children: [
+  return /* @__PURE__ */ jsxs16("nav", { className: cx("ad-side ad-page-list", inline && "ad-page-list--inline", top && "ad-page-list--menu"), "aria-label": ariaLabel, children: [
     top && /* @__PURE__ */ jsxs16("div", { className: "ad-page-list__top", children: [
       onToggle && /* @__PURE__ */ jsx19("button", { type: "button", className: "ad-rail__item ad-page-list__x", "aria-label": L.fold, ...foldTip.hover, "aria-expanded": true, onClick: onToggle, children: /* @__PURE__ */ jsx19(X, {}) }),
       onToggle && foldTip.node,
