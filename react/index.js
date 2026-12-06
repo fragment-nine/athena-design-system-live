@@ -564,6 +564,7 @@ function useTooltip(text, { describes = true, line = false, folds = false } = {}
   const [placed, setPlaced] = useState3(null);
   const disarm = useRef3(() => {
   });
+  const pressed = useRef3(false);
   const showFor = (el, now) => {
     if (!text || opened(el)) return;
     clearTimeout(timer.current);
@@ -575,11 +576,15 @@ function useTooltip(text, { describes = true, line = false, folds = false } = {}
     };
     const seen = typeof MutationObserver === "undefined" ? null : new MutationObserver(check);
     seen?.observe(d.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ["aria-expanded"] });
-    d.addEventListener("pointerdown", hide, true);
+    const down = (e) => {
+      if (el.contains(e.target)) pressed.current = true;
+      hide();
+    };
+    d.addEventListener("pointerdown", down, true);
     win.addEventListener("scroll", hide, true);
     disarm.current = () => {
       seen?.disconnect();
-      d.removeEventListener("pointerdown", hide, true);
+      d.removeEventListener("pointerdown", down, true);
       win.removeEventListener("scroll", hide, true);
       disarm.current = () => {
       };
@@ -623,8 +628,16 @@ function useTooltip(text, { describes = true, line = false, folds = false } = {}
   }, []);
   const triggerProps = {
     "aria-describedby": at && describes ? id : void 0,
-    onPointerEnter: (e) => showFor(e.currentTarget, false),
-    onPointerLeave: hide,
+    onPointerEnter: (e) => {
+      if (!pressed.current) showFor(e.currentTarget, false);
+    },
+    // A pointer captured and let go by the press (a drag that never moved) leaves and re-enters where it stands: only a pointer that is
+    // really outside the trigger ends the press.
+    onPointerLeave: (e) => {
+      const r = e?.currentTarget.getBoundingClientRect();
+      if (!r || e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) pressed.current = false;
+      hide();
+    },
     onFocus: (e) => {
       if (e.currentTarget.matches(":focus-visible")) showFor(e.currentTarget, true);
     },
@@ -2248,7 +2261,7 @@ function FileButton({ accept, multiple, onFiles, tip, onPointerEnter, onPointerL
         },
         onPointerLeave: (e) => {
           onPointerLeave?.(e);
-          quiet.hover.onPointerLeave();
+          quiet.hover.onPointerLeave(e);
         },
         onFocus: (e) => {
           onFocus?.(e);
@@ -2293,7 +2306,7 @@ var IconButton = forwardRef(function IconButton2({ label, active, danger, href, 
     },
     onPointerLeave: (e) => {
       onPointerLeave?.(e);
-      tip.onPointerLeave();
+      tip.onPointerLeave(e);
     },
     onFocus: (e) => {
       onFocus?.(e);
@@ -3408,7 +3421,7 @@ function CommentPin({ count, label, mine, mineLabel = "waiting on you", classNam
         },
         onPointerLeave: (e) => {
           onPointerLeave?.(e);
-          tip.onPointerLeave();
+          tip.onPointerLeave(e);
         },
         onFocus: (e) => {
           onFocus?.(e);
@@ -3646,7 +3659,13 @@ function useFitTitle(text) {
     };
     fit();
     if (typeof ResizeObserver === "undefined") return void 0;
-    const ro = new ResizeObserver(fit);
+    let width = -1;
+    const ro = new ResizeObserver((entries) => {
+      const w = Math.round(entries[entries.length - 1]?.contentRect.width ?? -1);
+      if (w === width) return;
+      width = w;
+      fit();
+    });
     ro.observe(el.parentElement ?? el);
     return () => ro.disconnect();
   }, [text]);
@@ -3741,12 +3760,12 @@ function closingAll(entries, closeAll) {
   });
 }
 var TYPE_GAP = 700;
-var isItem = (i) => i.kind !== "separator" && i.kind !== "heading";
+var isItem = (i) => i.kind !== "separator" && i.kind !== "heading" && i.kind !== "title";
 function ordered(items) {
   const danger = items.filter((i) => isItem(i) && i.danger);
   const rest = items.filter((i) => !isItem(i) || !i.danger);
   const all = danger.length ? [...rest, { kind: "separator", id: "__danger" }, ...danger] : rest;
-  return all.filter((i, n) => i.kind !== "separator" || n > 0 && n < all.length - 1 && all[n - 1].kind !== "separator" && all[n - 1].kind !== "heading");
+  return all.filter((i, n) => i.kind !== "separator" || n > 0 && n < all.length - 1 && all[n - 1].kind !== "separator" && all[n - 1].kind !== "heading" && all[n - 1].kind !== "title");
 }
 function MenuRow({ item, i, lit, keepCursor, focusable, checks, onEnter, onChoose, sub, onSubClose, closeAll }) {
   const { triggerProps, node } = useTooltip(item.tip);
@@ -3957,13 +3976,17 @@ function Menu({ open, onClose, anchor: given_anchor, at: point, items: given, ar
       body.push(/* @__PURE__ */ jsx20("div", { role: "separator", className: "ad-menu__separator" }, e.id));
       continue;
     }
+    if (e.kind === "title") {
+      body.push(/* @__PURE__ */ jsx20("div", { className: "ad-menu__title ad-type-title", title: e.label, children: e.label }, e.id));
+      continue;
+    }
     if (e.kind === "heading") {
       const members = [];
       while (n + 1 < items.length && isItem(items[n + 1])) members.push(items[++n]);
       const hid = `${headId}-${e.id}`;
       body.push(
         /* @__PURE__ */ jsxs17("div", { role: "group", "aria-labelledby": hid, className: "ad-menu__group", children: [
-          /* @__PURE__ */ jsx20("div", { id: hid, className: "ad-group-heading ad-menu__heading", children: /* @__PURE__ */ jsx20("span", { className: "ad-group-heading__title", children: e.label }) }),
+          /* @__PURE__ */ jsx20("div", { id: hid, className: "ad-group-heading ad-menu__heading", children: /* @__PURE__ */ jsx20("span", { className: "ad-group-heading__title", title: e.label, children: e.label }) }),
           members.map(row)
         ] }, e.id)
       );
@@ -4001,7 +4024,7 @@ function MenuButton({ face, items, label }) {
 }
 var isMenuKey = (e) => e.key === "ContextMenu" || e.key === "F10" && !!e.shiftKey;
 var typingIn = (t) => !!t?.closest?.('input, textarea, select, [contenteditable="true"], [contenteditable=""]');
-var canPick = (items) => items.some((i) => i.kind !== "separator" && i.kind !== "heading");
+var canPick = (items) => items.some(isItem);
 function useContextMenu(ariaLabel = "Actions") {
   const [at, setAt] = useState11(null);
   const [items, setItems] = useState11(null);
@@ -4358,10 +4381,10 @@ function useLeaving(children) {
   return merged;
 }
 var ListColumns = createContext7(null);
-function List({ children, ariaLabel, columns, className }) {
+function List({ children, ariaLabel, columns, density, className }) {
   const shown = useShownMark();
   const items = useLeaving(children);
-  const body = /* @__PURE__ */ jsx23("div", { className: cx("ad-list", className), role: "list", "aria-label": ariaLabel, children: /* @__PURE__ */ jsx23(ListShown.Provider, { value: shown, children: /* @__PURE__ */ jsx23(InList2.Provider, { value: true, children: items }) }) });
+  const body = /* @__PURE__ */ jsx23("div", { className: cx("ad-list", density === "compact" && "ad-list--compact", className), role: "list", "aria-label": ariaLabel, children: /* @__PURE__ */ jsx23(ListShown.Provider, { value: shown, children: /* @__PURE__ */ jsx23(InList2.Provider, { value: true, children: items }) }) });
   if (!columns || columns.columns.length === 0) return body;
   return /* @__PURE__ */ jsxs20("div", { className: "ad-list-columns", children: [
     /* @__PURE__ */ jsx23(ColumnHeadings, { ...columns }),
@@ -4453,8 +4476,8 @@ function AddRow({ label, onAdd, icon, files }) {
   const inList = useInList();
   const chooser = useRef16(null);
   const button = /* @__PURE__ */ jsxs20(Fragment10, { children: [
-    /* @__PURE__ */ jsxs20("button", { type: "button", className: "ad-add-row", onClick: () => {
-      onAdd?.();
+    /* @__PURE__ */ jsxs20("button", { type: "button", className: "ad-add-row", onClick: (e) => {
+      onAdd?.(e);
       if (files) chooser.current?.click();
     }, children: [
       /* @__PURE__ */ jsx23("span", { "aria-hidden": "true", className: "ad-add-row__icon", children: slotIcon(icon ?? "plus") }),
@@ -6444,7 +6467,7 @@ var PictureTile = forwardRef8(function PictureTile2({ src, alt, fit, focus, rati
 });
 
 // src/components/PageHeader/PageHeader.tsx
-import { Fragment as Fragment21, useId as useId17, useRef as useRef32, useState as useState26 } from "react";
+import { useId as useId17, useRef as useRef32, useState as useState26 } from "react";
 
 // src/components/ShowOptions/ShowOptions.tsx
 import { useRef as useRef31, useState as useState25 } from "react";
@@ -6577,7 +6600,7 @@ function PageHeader({ title, star, icon, stamp, back, trail, description, countd
       /* @__PURE__ */ jsxs39("div", { className: "ad-page-header__titled", children: [
         back && /* @__PURE__ */ jsx43("button", { type: "button", className: "ad-page-header__back", "aria-label": back.label, title: back.label, onClick: back.onBack, children: /* @__PURE__ */ jsx43(Icon, { job: "chevron-left", size: "lg" }) }),
         /* @__PURE__ */ jsxs39("h1", { className: cx("ad-page-header__title", !!trail?.length && "ad-page-header__title--trail"), children: [
-          trail?.map((step, i) => /* @__PURE__ */ jsxs39(Fragment21, { children: [
+          trail?.map((step, i) => /* @__PURE__ */ jsxs39("span", { className: "ad-page-header__crumb", style: { order: trail.length - i }, children: [
             step.menu ? /* @__PURE__ */ jsx43(TrailMenu, { label: step.label, items: step.menu, ariaLabel: step.menuLabel }) : /* @__PURE__ */ jsx43("span", { role: "button", tabIndex: 0, className: "ad-page-header__step", title: step.label, onClick: step.onPress, onKeyDown: (e) => {
               if (e.key === "Enter" || e.key === " ") {
                 e.preventDefault();
@@ -6644,8 +6667,8 @@ function HeaderPick({ label, items, marked, ariaLabel, columns }) {
   const at = useRef32(null);
   return /* @__PURE__ */ jsxs39("span", { className: "ad-page-header__menu", children: [
     /* @__PURE__ */ jsxs39("button", { ref: at, type: "button", className: cx("ad-page-header__pick", open && "ad-page-header__pick--open"), "aria-label": ariaLabel ? `${ariaLabel}: ${label}` : void 0, "aria-haspopup": "menu", "aria-expanded": open, onClick: () => setOpen((o) => !o), children: [
-      label,
-      /* @__PURE__ */ jsx43(Icon, { name: "caret-down", size: "sm" })
+      /* @__PURE__ */ jsx43("span", { className: "ad-page-header__pick-words", children: label }),
+      /* @__PURE__ */ jsx43(Icon, { name: "caret-down", size: "sm", className: "ad-glyph-quiet" })
     ] }),
     marked && /* @__PURE__ */ jsx43("span", { className: "ad-page-header__mark", "aria-hidden": "true" }),
     /* @__PURE__ */ jsx43(Menu, { open, onClose: () => setOpen(false), anchor: at, ariaLabel: ariaLabel ?? label, items, columns })
@@ -7143,7 +7166,7 @@ var ToolButton = forwardRef11(function ToolButton2({ label, icon, selected, kbd,
         },
         onPointerLeave: (e) => {
           onPointerLeave?.(e);
-          tip.onPointerLeave();
+          tip.onPointerLeave(e);
         },
         onFocus: (e) => {
           onFocus?.(e);
@@ -7537,7 +7560,7 @@ var Bell = forwardRef12(function Bell2({ unread, label = "Notifications", unread
         },
         onPointerLeave: (e) => {
           onPointerLeave?.(e);
-          tip.onPointerLeave();
+          tip.onPointerLeave(e);
         },
         onFocus: (e) => {
           onFocus?.(e);
@@ -7910,8 +7933,8 @@ function Bar({ code: code2, travel, dim, day: dayGiven, billing, label, unconfir
       "aria-current": selected || void 0,
       "aria-hidden": ghost || void 0,
       title: tip ?? hooks.title,
-      className: cx("ad-bar", "ad-striped", code2 && "ad-bar--code", code2 && travel && "ad-bar--travel", code2 && dim && !dayGiven && !billing && "ad-bar--dim", day && `ad-bar--day-${day}`, code2 && billing && billing !== "plain" && `ad-bar--bill-${billing}`, labelOutside === "never" && "ad-bar--keep-in", clip && "ad-bar--clip", clip && nameGone && suffix != null && "ad-bar--clip-name-gone", labelOutside === "never" && cramped && "ad-bar--name-gone", labelOutside === "before" && "ad-bar--label-before", plain && !!paint["--ad-bar"] && "ad-bar--hued", plain && !unconfirmed && !deal && !backup && "ad-bar--confirmed", unconfirmed && "ad-bar--unconfirmed", deal && "ad-bar--deal", backup && "ad-bar--backup", thin && "ad-bar--thin", outside && "ad-bar--label-outside", selected && "ad-bar--selected", ghost && "ad-bar--ghost", late && "ad-bar--late", dense && "ad-bar--dense", fade && `ad-bar--fade-${fade}`, labelHidden && "ad-bar--label-hidden", leadGone && keepIn && "ad-bar--lead-gone", className),
-      style: { ...style, ...paint, ...labelInset ? { ["--ad-label-in"]: `${Math.max(0, labelInset)}px` } : {}, ...fade && fadeStart != null ? { ["--ad-fade-start"]: `${Math.max(0, fadeStart)}px` } : {}, ...fade && fadeEnd != null ? { ["--ad-fade-end"]: `${Math.max(0, fadeEnd)}px` } : {} },
+      className: cx("ad-bar", "ad-striped", code2 && "ad-bar--code", code2 && travel && "ad-bar--travel", code2 && dim && !dayGiven && !billing && "ad-bar--dim", day && `ad-bar--day-${day}`, code2 && billing && billing !== "plain" && `ad-bar--bill-${billing}`, labelOutside === "never" && "ad-bar--keep-in", clip && "ad-bar--clip", clip && nameGone && "ad-bar--clip-name-gone", labelOutside === "never" && cramped && "ad-bar--name-gone", labelOutside === "before" && "ad-bar--label-before", plain && !!paint["--ad-bar"] && "ad-bar--hued", plain && !unconfirmed && !deal && !backup && "ad-bar--confirmed", unconfirmed && "ad-bar--unconfirmed", deal && "ad-bar--deal", backup && "ad-bar--backup", thin && "ad-bar--thin", outside && "ad-bar--label-outside", selected && "ad-bar--selected", ghost && "ad-bar--ghost", late && "ad-bar--late", dense && "ad-bar--dense", fade && `ad-bar--fade-${fade}`, labelHidden && "ad-bar--label-hidden", leadGone && keepIn && "ad-bar--lead-gone", className),
+      style: { ...style, ...paint, ...typeof labelInset === "string" ? { ["--ad-label-in"]: `max(0px, ${labelInset})` } : labelInset ? { ["--ad-label-in"]: `${Math.max(0, labelInset)}px` } : {}, ...fade && fadeStart != null ? { ["--ad-fade-start"]: `${Math.max(0, fadeStart)}px` } : {}, ...fade && fadeEnd != null ? { ["--ad-fade-end"]: `${Math.max(0, fadeEnd)}px` } : {} },
       children: [
         fade && /* @__PURE__ */ jsx53("span", { className: "ad-bar__ground", "aria-hidden": "true" }),
         (fade === "start" || fade === "both") && /* @__PURE__ */ jsx53(Envelope, { side: "start" }),
@@ -8214,7 +8237,7 @@ function ChartKey({ items, ariaLabel = "Key", columns }) {
     ] }, i);
   }) });
 }
-function PartStrip({ parts, duration, at, onSeek, ariaLabel, valueText }) {
+function PartStrip({ parts, duration, at, onSeek, ariaLabel, valueText, labelInset }) {
   const pct = (s) => `${Math.min(Math.max(s, 0), duration) / duration * 100}%`;
   const seekAt = (e) => {
     const r = e.currentTarget.getBoundingClientRect();
@@ -8245,12 +8268,15 @@ function PartStrip({ parts, duration, at, onSeek, ariaLabel, valueText }) {
     return () => ro.disconnect();
   });
   const slider = onSeek ? { role: "slider", tabIndex: 0, "aria-valuemin": 0, "aria-valuemax": duration, "aria-valuenow": at ?? 0, "aria-valuetext": valueText, onPointerDown: seekAt, onKeyDown: onKey } : { role: "img" };
-  return /* @__PURE__ */ jsxs48("div", { ref: strip5, ...slider, "aria-label": ariaLabel, className: cx("ad-part-strip", onSeek && "ad-part-strip--seeks"), children: [
-    parts.map((p, i) => /* @__PURE__ */ jsx53("span", { className: "ad-part-strip__part", title: p.tip, style: { left: pct(p.start), width: `calc(${pct(p.end - p.start)} - var(--border-w))` }, children: /* @__PURE__ */ jsxs48(LabelBlock, { colour: p.colour, children: [
-      p.name,
-      p.meta && /* @__PURE__ */ jsx53("span", { className: "ad-part-strip__meta", children: p.meta })
-    ] }) }, i)),
-    at != null && /* @__PURE__ */ jsx53("span", { className: "ad-part-strip__head", "aria-hidden": "true", style: { left: pct(at) } })
+  return /* @__PURE__ */ jsxs48("div", { ref: strip5, ...slider, "aria-label": ariaLabel, className: cx("ad-part-strip", onSeek && "ad-part-strip--seeks", labelInset && "ad-part-strip--inset"), style: labelInset ? { ["--ad-strip-in"]: labelInset } : void 0, children: [
+    parts.map((p, i) => (
+      // Its start in widths of itself (a % on the block inside is of the part), so the window's edge is found without measuring.
+      /* @__PURE__ */ jsx53("span", { className: "ad-part-strip__part", title: p.tip, style: { left: pct(p.start), width: `calc(${pct(p.end - p.start)} - var(--border-w))`, ...labelInset ? { ["--ad-part-at"]: String(p.end > p.start ? Math.max(p.start, 0) / (p.end - p.start) : 0) } : {} }, children: /* @__PURE__ */ jsxs48(LabelBlock, { colour: p.colour, children: [
+        p.name,
+        p.meta && /* @__PURE__ */ jsx53("span", { className: "ad-part-strip__meta", children: p.meta })
+      ] }) }, i)
+    )),
+    at != null && /* @__PURE__ */ jsx53("span", { className: "ad-part-strip__head", "aria-hidden": "true", "data-collision-ok": "line", style: { left: pct(at) } })
   ] });
 }
 

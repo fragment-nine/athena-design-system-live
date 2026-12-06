@@ -826,10 +826,10 @@
 .ad-striped::before { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: var(--w-stripe); border-radius: var(--radius-page) 0 0 var(--radius-page); background: var(--ad-stripe); }
 /* A quiet small glyph beside words: the caret of a pick field, any glyph in a row's meta. */
 .ad-glyph-quiet, .ad-row__meta svg { width: var(--icon-sm); height: var(--icon-sm); color: var(--text-muted); flex: none; }
-/* A column head's sort button: the heading's own words, coral under the cursor. It is the Heading rung itself (a button drops the
+/* A column head's sort button: the heading's own words, the primary ink under the cursor. It is the Heading rung itself (a button drops the
    caps and the tracking of the heading it sits in unless it says them), so a heading that sorts reads exactly as one that does not. */
 .ad-sort-button { display: inline-flex; align-items: center; gap: var(--space-1); margin: 0; padding: 0; border: 0; background: transparent; font: var(--type-heading); text-transform: uppercase; letter-spacing: var(--track-caps); color: inherit; cursor: pointer; }
-.ad-sort-button:hover { color: var(--accent); }
+.ad-sort-button:hover { color: var(--text-primary); }
 .ad-sort-button:focus-visible { outline: none; }
 :where(:root:not([data-ad-pointer])) .ad-sort-button:focus-visible { box-shadow: var(--ring-select); border-radius: var(--radius-page); }
 /* A small data note that never wraps: a time, a count, an off-screen date. */
@@ -951,7 +951,7 @@ tr[data-ad-drop="after"] > :is(td, th) { box-shadow: inset 0 calc(var(--bw-selec
 .ad-board-lane__card-face { margin-left: auto; display: inline-flex; }
 /* A lane heading you can press; a card's marks and project code. */
 .ad-board-lane__name--press { margin: 0; padding: 0; border: 0; background: transparent; font: inherit; color: inherit; cursor: pointer; border-radius: var(--radius-page); }
-.ad-board-lane__name--press:hover { color: var(--accent); }
+.ad-board-lane__name--press:hover { color: var(--text-primary); }
 .ad-board-lane__name--press:focus-visible { outline: none; }
 :where(:root:not([data-ad-pointer])) .ad-board-lane__name--press:focus-visible { box-shadow: var(--ring-select); }
 .ad-board-lane__card-marks, .ad-board-lane__card-code { display: inline-flex; align-items: center; gap: var(--space-1); }
@@ -978,17 +978,18 @@ tr[data-ad-drop="after"] > :is(td, th) { box-shadow: inset 0 calc(var(--bw-selec
 .ad-button { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); box-sizing: border-box; border: var(--border-w) solid var(--border); border-radius: var(--radius-control); margin: 0; font: var(--type-name); line-height: var(--lh-none); white-space: nowrap; background: var(--ad-lift, var(--bg-raised)); color: var(--text-primary); cursor: pointer; }
 .ad-button--md { height: var(--h-btn); padding: 0 var(--space-4); }
 .ad-button--bar { height: var(--h-btn-bar); padding: 0 var(--space-3); }
-/* A button on a row is bare: the same action repeats on every row, so it is words, coral under the cursor, never a box. */
+/* A button on a row is bare: the same action repeats on every row, so it is words, the primary ink under the cursor (words are never coral), never a box. */
 .ad-button--row { height: var(--h-btn-row); padding: 0 var(--space-2); background: transparent; border-width: 0; }
 .ad-button--row:hover { background: var(--bg-raised); }
-.ad-button:hover { color: var(--accent); }
+.ad-button:hover { color: var(--text-primary); }
+.ad-button:hover .ad-icon { color: var(--accent); }
 .ad-button:focus-visible, .ad-icon-button:focus-visible { outline: none; }
 :where(:root:not([data-ad-pointer])) .ad-button:focus-visible, :where(:root:not([data-ad-pointer])) .ad-icon-button:focus-visible { box-shadow: var(--ring-select); }
 /* The ring has to read against the coral, where the white ring does not. */
 :where(:root:not([data-ad-pointer])) .ad-button--main:focus-visible { box-shadow: inset 0 0 0 var(--border-w-strong) var(--on-accent); }
 .ad-button--main { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; box-shadow: var(--glow-hover); }
 .ad-button--main:hover { background: var(--accent-hover); color: var(--on-accent); }
-.ad-button--danger { color: var(--status-error-ink); }
+.ad-button--danger, .ad-button--danger:hover { color: var(--status-error-ink); }
 .ad-button--active { background: var(--bg-hover); }
 .ad-button--block { display: flex; width: 100%; }
 .ad-button:disabled, .ad-icon-button:disabled { opacity: var(--opacity-disabled); cursor: default; }
@@ -1091,7 +1092,7 @@ button.ad-booking { cursor: pointer; }
 .ad-booking:has(> .ad-booking__mark) > .ad-booking__name { padding-right: calc(var(--icon-sm) + var(--space-1)); }
 .ad-booking:has(> .ad-booking__actions):hover > .ad-booking__mark, .ad-booking:has(> .ad-booking__actions):focus-within > .ad-booking__mark, .ad-booking-hold:has(> .ad-booking__actions):hover > .ad-booking > .ad-booking__mark, .ad-booking-hold:has(> .ad-booking__actions):focus-within > .ad-booking > .ad-booking__mark { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) { .ad-booking__actions { transition: none; } }
-button.ad-booking:hover .ad-booking__name { color: var(--accent); }
+button.ad-booking:hover .ad-booking__name { color: var(--text-primary); }
 button.ad-booking:focus-visible { outline: none; }
 :where(:root:not([data-ad-pointer])) button.ad-booking:focus-visible { box-shadow: var(--ring-select); }
 /* A booking with Project colours on wears its bar's recipe: the fill at tint-lane-wash inside a hairline in the project's full colour. */
@@ -1137,7 +1138,7 @@ button.ad-booking:focus-visible { outline: none; }
 /* Today: Athena's 2px white ring. */
 .ad-year__day[data-today] { box-shadow: var(--ring-today); }
 button.ad-year__day { cursor: pointer; }
-button.ad-year__day:hover { color: var(--accent); }
+button.ad-year__day:hover { color: var(--text-primary); }
 button.ad-year__day:focus-visible { outline: none; }
 :where(:root:not([data-ad-pointer])) button.ad-year__day:focus-visible { box-shadow: var(--ring-select); }
 /* A block too short for its name: the name lifts just above it, never clipped. */
@@ -1252,7 +1253,7 @@ button.ad-year__day:focus-visible { outline: none; }
 /* A call in the strip: pressed to open, hatched while unconfirmed, its colour as a stripe at its start. */
 .ad-time-grid__moment { --ad-stripe: transparent; }
 .ad-time-grid__moment--press { margin: 0; border: 0; background: transparent; font: inherit; color: inherit; text-align: left; cursor: pointer; border-radius: var(--radius-page); }
-.ad-time-grid__moment--press:hover .ad-time-grid__moment-title { color: var(--accent); }
+.ad-time-grid__moment--press:hover .ad-time-grid__moment-title { color: var(--text-primary); }
 .ad-time-grid__moment--press:focus-visible { outline: none; }
 :where(:root:not([data-ad-pointer])) .ad-time-grid__moment--press:focus-visible { box-shadow: var(--ring-select); }
 .ad-time-grid__moment--unconfirmed { background-image: var(--hatch); }
@@ -1328,9 +1329,10 @@ button.ad-year__day:focus-visible { outline: none; }
 .ad-card--widget:has(> .ad-alert-bar__head)::after { content: none; }
 .ad-card--opens { cursor: pointer; }
 .ad-card--opens:hover { background: var(--bg-raised); }
-.ad-card--opens:hover .ad-card__name { color: var(--accent); }
+.ad-card--opens:hover .ad-card__name { color: var(--text-primary); }
 .ad-card[data-selected] { box-shadow: var(--ring-select); }
-button.ad-card__name { display: block; width: 100%; padding: 0; border: 0; background: transparent; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+/* The name button fills what is left inside the card's inset, never the card's whole width: at 100% it ran the inset past the right edge (Q6, 2026-12-06). */
+button.ad-card__name { display: block; width: -webkit-fill-available; width: stretch; padding: 0; border: 0; background: transparent; font: inherit; color: inherit; text-align: left; cursor: pointer; }
 button.ad-card__name:focus-visible { outline: none; }
 :where(:root:not([data-ad-pointer])) button.ad-card__name:focus-visible { box-shadow: var(--ring-select); border-radius: var(--radius-page); }
 .ad-card[data-dragging] { background: var(--glass-bg); backdrop-filter: var(--blur-glass); -webkit-backdrop-filter: var(--blur-glass); box-shadow: var(--elev-float); }
@@ -1338,7 +1340,7 @@ button.ad-card__name:focus-visible { outline: none; }
 .ad-card__title-open { padding: 0; border: 0; background: transparent; font: inherit; color: inherit; cursor: pointer; }
 .ad-card__title-open:focus-visible { outline: none; }
 :where(:root:not([data-ad-pointer])) .ad-card__title-open:focus-visible { box-shadow: var(--ring-select); border-radius: var(--radius-page); }
-.ad-card--opens:hover .ad-card__title-open { color: var(--accent); }
+.ad-card--opens:hover .ad-card__title-open { color: var(--text-primary); }
 .ad-card__title { margin: 0; }
 .ad-card__end { margin-left: auto; display: inline-flex; align-items: center; gap: var(--space-2); flex: none; }
 .ad-card__end + .ad-card__more { margin-left: 0; }
@@ -1350,12 +1352,13 @@ button.ad-card__name:focus-visible { outline: none; }
 .ad-card__head:has(.ad-chart-key) > .ad-card__more { position: absolute; top: 0; right: 0; margin: 0; }
 .ad-card__end > .ad-chart-key { min-width: 0; }
 /* A section's More: coral tracked caps with a short rule before it. A widget's is the rule alone (2026-11-07), its words read aloud, in a 24px target. */
-.ad-card__more { display: inline-flex; align-items: center; gap: var(--space-2); margin: 0 0 0 auto; padding: 0; border: 0; background: transparent; font: var(--type-heading); text-transform: uppercase; letter-spacing: var(--track-caps); color: var(--accent); cursor: pointer; }
-.ad-card__more::before { content: ""; display: inline-block; width: var(--space-6); height: var(--border-w); background: currentColor; opacity: var(--opacity-dim); }
+.ad-card__more { display: inline-flex; align-items: center; gap: var(--space-2); margin: 0 0 0 auto; padding: 0; border: 0; background: transparent; font: var(--type-heading); text-transform: uppercase; letter-spacing: var(--track-caps); color: var(--text-secondary); cursor: pointer; }
+.ad-card__more::before { content: ""; display: inline-block; width: var(--space-6); height: var(--border-w); background: var(--accent); opacity: var(--opacity-dim); }
 .ad-card__more--line { position: relative; min-width: var(--target-min); min-height: var(--target-min); justify-content: flex-end; }
 /* Its words, read aloud, are held inside the line: at a widget's right edge they would otherwise poke 1px past it and scroll the widget. */
 .ad-card__more--line > .ad-sr { left: 0; top: 0; }
-.ad-card__more:hover { color: var(--accent-hover); }
+.ad-card__more:hover { color: var(--text-primary); }
+.ad-card__more:hover::before { background: var(--accent-hover); }
 .ad-card__more:focus-visible { outline: none; }
 :where(:root:not([data-ad-pointer])) .ad-card__more:focus-visible { box-shadow: var(--ring-select); border-radius: var(--radius-page); }
 .ad-card__name { line-height: var(--lh-tight); margin-bottom: var(--space-2); }
@@ -1455,7 +1458,8 @@ button.ad-picture:focus-visible { outline: none; }
 .ad-card.ad-card--department { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4); border: 0; border-radius: var(--radius-page); background: var(--bg-surface); box-shadow: none; }
 .ad-card.ad-card--department::before { display: none; }
 .ad-card--department > .ad-card__head { margin: 0; justify-content: space-between; }
-.ad-card--department > .ad-card__head > .ad-card__dots { margin-left: auto; }
+/* The end item (a cue's time) hugs the "…", a gap apart; the "…" takes the free space only when there is no end (Q17, 2026-12-06). */
+.ad-card--department > .ad-card__head > .ad-card__dots:not(.ad-card__end + .ad-card__dots) { margin-left: auto; }
 .ad-card--department .ad-card__name { margin-bottom: 0; }
 .ad-card--department > .ad-card__head > .ad-card__title { min-width: 0; }
 .ad-card--department > .ad-card__stripe { top: 0; bottom: 0; left: 0; width: var(--w-stripe-bar); }
@@ -1716,7 +1720,7 @@ button.ad-picture:focus-visible { outline: none; }
 .ad-clock-face--compact .ad-clock-face__bezel { min-height: var(--h-btn-row); padding: 0 var(--space-1); }
 .ad-clock-face--compact .ad-clock-face__digits { font: var(--type-data); font-size: var(--text-base); line-height: var(--lh-none); }
 .ad-clock-face--compact .ad-clock-face__segments { height: var(--text-base); }
-.ad-clock-face:hover .ad-clock-face__label { color: var(--accent); }
+.ad-clock-face:hover .ad-clock-face__label { color: var(--text-primary); }
 .ad-clock-face:focus-visible { outline: none; }
 :where(:root:not([data-ad-pointer])) .ad-clock-face:focus-visible { box-shadow: var(--ring-select); }
 .ad-clock-face:disabled { cursor: default; opacity: var(--opacity-disabled); }
@@ -1736,7 +1740,8 @@ button.ad-picture:focus-visible { outline: none; }
 .ad-dept--coloured .ad-icon { color: var(--ad-dept); }
 /* Pressed to narrow the view: the same look, coral under the cursor. */
 .ad-dept--press { margin: 0; padding: 0; border: 0; background: transparent; font: inherit; cursor: pointer; border-radius: var(--radius-page); }
-.ad-dept--press:hover, .ad-dept--press:hover svg { color: var(--accent); }
+.ad-dept--press:hover { color: var(--text-primary); }
+.ad-dept--press:hover svg { color: var(--accent); }
 .ad-dept--press:focus-visible { outline: none; }
 :where(:root:not([data-ad-pointer])) .ad-dept--press:focus-visible { box-shadow: var(--ring-select); }
 
@@ -2009,13 +2014,16 @@ button.ad-picture:focus-visible { outline: none; }
 /* One size across the footer, the larger one. */
 .ad-footer__page { justify-content: flex-end; gap: var(--space-2); border-right: 0; }
 /* `transport`: three parts, the app's controls centred on the footer between two equal sides (Jeremy, 2026-12-05: "On center").
-   The undo section sits at the right side's start, before the screen's name; the left side's cells keep their look. */
-.ad-footer.ad-footer--transport, .ad-footer.ad-footer--transport:has(.ad-footer__undo-words) { display: grid; grid-template-columns: minmax(0, 1fr) max-content minmax(0, 1fr); }
+   The undo section sits at the right side's start, before the screen's name; the left side's cells keep their look. Short of room the
+   names fit: the left side keeps the room its show name needs (the player then sits right after it, off centre), and the screen's name
+   on the right keeps to its own cell, ending with "…" (2026-12-06, Jeremy, picking "B, Names fit, long ones cut"). */
+.ad-footer.ad-footer--transport, .ad-footer.ad-footer--transport:has(.ad-footer__undo-words) { display: grid; grid-template-columns: minmax(max-content, 1fr) max-content minmax(0, 1fr); }
 .ad-footer__side { display: flex; min-width: 0; }
 .ad-footer__side > .ad-footer__cell { flex: none; }
 .ad-footer__side > .ad-footer__venue { flex: 0 1 auto; min-width: 0; }
 .ad-footer__side > .ad-footer__run { flex: 1 1 auto; min-width: 0; overflow: hidden; }
-.ad-footer__side--end { justify-content: flex-end; }
+.ad-footer__side--end { justify-content: flex-end; overflow: hidden; }
+.ad-footer__side--end > .ad-footer__page { display: block; flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: var(--h-footer); }
 /* The undo stays the pop-over centred above the footer here too (main e9d0381); it is absolutely placed, so it never takes room among the sides. */
 .ad-footer--transport .ad-footer__page { border-left: var(--border-w) solid var(--border); }
 .ad-footer__transport { display: inline-flex; align-items: center; gap: var(--space-2); padding: 0 var(--space-4); font: var(--type-body); text-transform: none; letter-spacing: normal; }
@@ -2031,7 +2039,7 @@ button.ad-picture:focus-visible { outline: none; }
 .ad-contents__button { display: flex; align-items: baseline; gap: var(--space-4); box-sizing: border-box; width: 100%; margin: 0; padding: var(--space-3) var(--space-2); border: 0; background: transparent; font: var(--type-name); color: var(--text-primary); text-align: left; }
 button.ad-contents__button { cursor: pointer; }
 button.ad-contents__button:hover { background: var(--tint-hover); }
-button.ad-contents__button:hover .ad-contents__name { color: var(--accent); }
+button.ad-contents__button:hover .ad-contents__name { color: var(--text-primary); }
 button.ad-contents__button:focus-visible { outline: none; }
 :where(:root:not([data-ad-pointer])) button.ad-contents__button:focus-visible { box-shadow: var(--ring-select); border-radius: var(--radius-page); }
 .ad-contents__numeral { width: calc(var(--numeral-contents) * 1.6); flex: none; font: var(--type-data); font-size: var(--numeral-contents); line-height: var(--lh-none); color: var(--text-muted); }
@@ -2130,7 +2138,8 @@ button.ad-contents__button:focus-visible { outline: none; }
 .ad-group-heading--rule-below { border-bottom: var(--border-w) solid var(--border); padding-bottom: var(--space-2); }
 .ad-group-heading__title { display: flex; align-items: center; margin: 0; min-width: 0; font: var(--type-heading); text-transform: uppercase; letter-spacing: var(--track-caps); line-height: var(--lh-tight); color: inherit; }
 .ad-group-heading__button { display: inline-flex; align-items: center; gap: var(--space-2); margin: 0; padding: 0; border: 0; background: transparent; font: var(--type-heading); text-transform: uppercase; letter-spacing: var(--track-caps); color: inherit; cursor: pointer; border-radius: var(--radius-control); }
-.ad-group-heading__button:hover { color: var(--accent); }
+.ad-group-heading__button:hover { color: var(--text-primary); }
+.ad-group-heading__button:hover .ad-icon { color: var(--accent); }
 .ad-group-heading__button:focus-visible { outline: none; }
 :where(:root:not([data-ad-pointer])) .ad-group-heading__button:focus-visible { box-shadow: var(--ring-select); }
 .ad-group-heading__title > *, .ad-group-heading__button > * { flex: none; }
@@ -2159,8 +2168,11 @@ button.ad-contents__button:focus-visible { outline: none; }
 .ad-tour-card--left::before { right: calc(var(--notch-size) / -2); top: var(--ad-notch-y); }
 /* With onClose: the loudbox X in the top right corner; the ticks keep clear of it. */
 .ad-tour-card--closes .ad-tour-card__ticks { margin-right: var(--space-8); }
-.ad-tour-card__ticks { display: flex; gap: var(--space-1); }
-.ad-tour-card__ticks i { width: var(--space-4); height: calc(var(--border-w) * 3); border-radius: var(--radius-page); background: var(--line-strong); }
+/* The ticks share the card's width: each is its usual length while they fit, and the more steps, the shorter each, so they always stay
+   inside the card (2026-12-06, Jeremy, picking "B, Marks share the card"). */
+.ad-tour-card__ticks { display: flex; flex: 1 1 auto; min-width: 0; gap: var(--space-1); }
+.ad-tour-card__ticks:has(> i:nth-child(16)) { gap: var(--space-hair); } /* a long tour: a hair between, so each mark keeps its length */
+.ad-tour-card__ticks i { flex: 0 1 var(--space-4); min-width: var(--border-w); height: calc(var(--border-w) * 3); border-radius: var(--radius-page); background: var(--line-strong); }
 .ad-tour-card__ticks i[data-done] { background: var(--text-primary); }
 .ad-tour-card__title { margin: var(--space-2) 0 var(--space-1); font: var(--type-title); line-height: var(--lh-tight); }
 .ad-tour-card__text { margin: 0 0 var(--space-3); font: var(--type-body); color: var(--text-secondary); }
@@ -2258,6 +2270,9 @@ button.ad-contents__button:focus-visible { outline: none; }
 /* src/components/List/List.css */
 /* List, ListSection, DayHeading, AddRow */
 .ad-list { display: flex; flex-direction: column; gap: var(--gap-section); }
+/* A tight list of rows (List density="compact", Jeremy, 2026-12-06: "B, A tight list"): row after row at the compact table's pitch, their
+   hairlines the only thing between them; the section gap is for sections, never between rows. */
+.ad-list.ad-list--compact:not(:has(> .ad-list-section)) { gap: 0; }
 .ad-list-section { display: flex; flex-direction: column; }
 /* One hairline, never two: a section's last row draws none, so the next label's line stands alone. */
 .ad-list-section__body > .ad-row:last-child, .ad-list-section__body > .ad-add-row:last-child { border-bottom: 0; }
@@ -2268,7 +2283,8 @@ button.ad-contents__button:focus-visible { outline: none; }
 }
 .ad-day-heading__date { font: var(--type-data); font-size: var(--text-xs); color: var(--text-muted); }
 .ad-add-row { display: flex; align-items: center; gap: var(--space-3); box-sizing: border-box; width: 100%; height: var(--h-row); margin: 0; padding: 0 var(--space-2); border: 0; border-bottom: var(--border-w) solid var(--border); background: transparent; font: var(--type-name); color: var(--text-muted); text-align: left; cursor: text; }
-.ad-add-row:hover { color: var(--accent); }
+.ad-add-row:hover { color: var(--text-primary); }
+.ad-add-row:hover .ad-icon { color: var(--accent); }
 .ad-add-row:focus-visible { outline: none; }
 :where(:root:not([data-ad-pointer])) .ad-add-row:focus-visible { box-shadow: var(--ring-select); border-radius: var(--radius-page); }
 .ad-add-row__icon { display: inline-flex; width: var(--check-size); justify-content: center; }
@@ -2303,6 +2319,10 @@ button.ad-contents__button:focus-visible { outline: none; }
 .ad-list-columns { position: relative; --ad-col: auto; }
 .ad-list-columns__head { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; height: var(--h-btn); padding: 0 var(--space-2); background: var(--ad-under); border-bottom: var(--border-w) solid var(--border); }
 .ad-list-columns__spacer { flex: 1; }
+/* Headings over their values when the list's sections are filled (Jeremy, 2026-12-06: "B, Headings over their values"): the heading row
+   comes in by the section's own side padding, as each row inside it does, so a heading ends where its column's cells end. */
+:is(.ad-section-frame, .ad-frame__work) .ad-list-columns:not(.ad-card .ad-list-columns, .ad-section .ad-list-columns):has(> .ad-list > .ad-list-section) > .ad-list-columns__head { padding-inline: calc(var(--space-2) + var(--space-4)); }
+:is(.ad-section-frame, .ad-frame__work) .ad-list-columns:not(.ad-card .ad-list-columns, .ad-section .ad-list-columns):has(> .ad-list > .ad-list-section.ad-section--compact) > .ad-list-columns__head { padding-inline: calc(var(--space-2) + var(--space-3)); }
 .ad-list-columns__heading { position: relative; display: inline-flex; align-items: center; flex: none; width: var(--ad-col); padding: 0 var(--space-2); box-sizing: border-box; font: var(--type-heading); text-transform: uppercase; color: var(--text-secondary); white-space: nowrap; letter-spacing: var(--track-caps); }
 .ad-list-columns__heading[aria-sort] { color: var(--text-primary); }
 .ad-list-columns__edge { position: absolute; top: 0; right: 0; bottom: 0; width: var(--space-2); cursor: col-resize; }
@@ -2365,7 +2385,8 @@ button.ad-contents__button:focus-visible { outline: none; }
 /* The row lifts one tone under the cursor or the arrow keys; coral is the light under the cursor only (DR Colour, DR Behaviour),
    so the keyboard's active row keeps its tint and its ink. */
 .ad-menu__item[data-active] { background: var(--tint-hover); outline: none; }
-.ad-menu__item:hover, .ad-menu__item:hover .ad-menu__icon { color: var(--accent); }
+.ad-menu__item:hover { color: var(--text-primary); }
+.ad-menu__item:hover .ad-menu__icon { color: var(--accent); }
 /* The keyboard's ring only: a menu opened with the pointer (a right-click) starts with no ring on its first row. */
 :where(:root:not([data-ad-pointer])) .ad-menu__item:focus-visible { box-shadow: var(--ring-select); }
 .ad-menu__item--danger, .ad-menu__item--danger .ad-menu__icon, .ad-menu__item--danger:hover, .ad-menu__item--danger:hover .ad-menu__icon,
@@ -2383,6 +2404,10 @@ button.ad-contents__button:focus-visible { outline: none; }
 .ad-menu__item:hover .ad-menu__check { color: var(--text-secondary); }
 /* A group's heading: the group-heading style inside the menu, over its items. */
 .ad-menu__heading { min-height: var(--h-btn); padding: 0 var(--space-3); }
+/* One line, ending with … when the name is long (Jeremy, 6 Dec: B); the full words show on hover. */
+.ad-menu__heading .ad-group-heading__title { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* The menu's title: what it acts on, in the pop-over title type (as a To-do's pop-over), one line with …, the rows' left edge. */
+.ad-menu__title { min-width: 0; padding: var(--space-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-primary); }
 /* Opening at a point (a right-click): the zero-size mark the menu drops from. */
 .ad-menu__at { position: fixed; width: 0; height: 0; pointer-events: none; }
 /* An item that holds a submenu: a quiet caret at its right, and the mark its submenu opens from: the menu's width (its insets undone)
@@ -2422,7 +2447,7 @@ button.ad-contents__button:focus-visible { outline: none; }
    (wider for a longer code), the rest of the slot empty page, so the names after a stack of codes start on one line. */
 .ad-project-pill--column, .ad-row__lead .ad-project-pill, .ad-card__lead .ad-project-pill { margin-inline-end: calc(max(0, 6 - max(4, var(--ad-code-len))) * 1ch); }
 .ad-project-pill--current { background: var(--text-primary); color: var(--bg-base); box-shadow: none; }
-button:hover > .ad-project-pill:not(.ad-project-pill--current) { color: var(--accent); }
+button:hover > .ad-project-pill:not(.ad-project-pill--current) { color: var(--text-primary); }
 /* The open menu is the rail, wider: the same top padding, the same icon column (each icon where the rail draws it), the same gap after
  Home and between groups, the same foot, so opening and closing moves nothing but the width. */
 .ad-side { display: flex; flex-direction: column; box-sizing: border-box; width: var(--w-side); height: 100%; padding: var(--space-4) var(--space-3) var(--space-3) 0; background: var(--bg-side); border-right: var(--border-w) solid var(--border); backdrop-filter: var(--blur-glass); -webkit-backdrop-filter: var(--blur-glass); box-shadow: var(--shadow-side); }
@@ -2440,7 +2465,8 @@ button:hover > .ad-project-pill:not(.ad-project-pill--current) { color: var(--ac
 .ad-side__home { margin-bottom: calc(var(--space-4) - var(--space-1)); }
 /* 20 in the left menu, open or folded. */
 .ad-side__icon svg { width: var(--icon-lg); height: var(--icon-lg); }
-.ad-side__item:hover, .ad-side__item:hover .ad-side__icon { color: var(--accent); }
+.ad-side__item:hover { color: var(--text-primary); }
+.ad-side__item:hover .ad-side__icon { color: var(--accent); }
 .ad-side__item:focus-visible { outline: none; }
 :where(:root:not([data-ad-pointer])) .ad-side__item:focus-visible { box-shadow: var(--ring-select); }
 .ad-side__item[aria-current="page"] { background: var(--tint-selected); color: var(--text-primary); }
@@ -2455,7 +2481,7 @@ button:hover > .ad-project-pill:not(.ad-project-pill--current) { color: var(--ac
 .ad-side__list li[draggable] { cursor: grab; }
 /* A pressable pill (a row's, a board card's) keeps the pill's own type, the menu's size. */
 .ad-project-pill--press { margin: 0; border: 0; font: var(--type-data); font-size: var(--text-11); line-height: 1; cursor: pointer; }
-.ad-project-pill--press:hover { color: var(--accent); }
+.ad-project-pill--press:hover { color: var(--text-primary); }
 .ad-project-pill--press:focus-visible { outline: none; }
 :where(:root:not([data-ad-pointer])) .ad-project-pill--press:focus-visible { box-shadow: var(--ring-select); }
 /* The row pieces (MenuPieces.tsx): a row is its button and a trail of small buttons; rows under it sit indented; the one separator is
@@ -2573,17 +2599,24 @@ button:hover > .ad-project-pill:not(.ad-project-pill--current) { color: var(--ac
 /* The screen's name: Work Sans 800 in caps at text-20, in the second ink, no icon (the work is the loudest thing, not the title). */
 .ad-page-header__title { display: flex; align-items: center; margin: 0; flex: none; white-space: nowrap; font: var(--type-title); font-size: var(--text-20); font-weight: 800; text-transform: uppercase; line-height: var(--lh-none); color: var(--text-secondary); }
 .ad-page-header__words { display: block; }
-/* A page under others: the steps above it in the title's own face, quieter, each pressed to go back up (coral under the pointer), a
-   slash between, then the page's name as any title. Short of room the steps above shorten with "…"; the page's name stays whole. */
-.ad-page-header__title--trail { flex: 0 1 auto; min-width: 0; gap: var(--space-2); }
-.ad-page-header__title--trail .ad-page-header__words { flex: none; }
-.ad-page-header__titled:has(> .ad-page-header__title--trail) { flex: 0 1 auto; min-width: 0; }
-.ad-page-header__step { flex: 0 1 auto; min-width: 0; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
-.ad-page-header__step:hover { color: var(--accent); }
+/* A page under others: the steps above it in the title's own face, quieter, each pressed to go back up (the primary ink under the pointer), a
+   slash between, then the page's name as any title. Short of room the steps above go first, each whole with its slash or not at all (the
+   one farthest up first), never a bare "/"; only then does the screen's picker shorten its words; the page's name is never cut or covered.
+   The title is a row laid from its end: the page's name first, then each step before it, nearest first; a step with no room left on the
+   one line wraps to a second line that is never drawn. Its words stay in reading order (the steps' `order` places them). */
+.ad-page-header__title--trail { flex-direction: row-reverse; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-4) var(--space-2); flex: 0 1 auto; min-width: auto; height: 1lh; overflow: clip; overflow-clip-margin: var(--space-1); }
+.ad-page-header__title--trail > .ad-page-header__words { order: 0; }
+.ad-page-header__crumb { display: inline-flex; flex: none; align-items: center; gap: var(--space-2); white-space: nowrap; } /* a step and its slash never part */
+.ad-page-header__titled:has(> .ad-page-header__title--trail) { flex: 0 1 auto; min-width: auto; }
+/* Beside a trail the title's box takes only what the picker and the icon buttons leave: it starts from nothing and grows into the room,
+   so the picker keeps its words while the steps go, and shortens only once the page's name alone is left. */
+.ad-page-header__lead:has(.ad-page-header__title--trail) { flex: 1 1 0; min-width: auto; }
+.ad-page-header__step { color: var(--text-muted); white-space: nowrap; cursor: pointer; }
+.ad-page-header__step:hover { color: var(--text-primary); }
 .ad-page-header__step:focus-visible { outline: none; }
 :where(:root:not([data-ad-pointer])) .ad-page-header__step:focus-visible { box-shadow: var(--ring-select); border-radius: var(--radius-page); }
 .ad-page-header__slash { flex: none; color: var(--text-muted); }
-/* A step that opens its own menu: its words (shortening with "…" as any step's) and the caret, coral under the pointer, the primary ink while open. */
+/* A step that opens its own menu: its words and the caret, the primary ink under the pointer and while open. */
 .ad-page-header__step--menu { display: inline-flex; align-items: center; gap: var(--space-1); }
 .ad-page-header__step-words { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .ad-page-header__step--menu svg { flex: none; width: var(--icon-sm); height: var(--icon-sm); }
@@ -2619,14 +2652,14 @@ button:hover > .ad-project-pill:not(.ad-project-pill--current) { color: var(--ac
 .ad-tabs { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); }
 .ad-tab { display: inline-flex; align-items: baseline; gap: var(--space-2); margin: 0; padding: 0 0 var(--space-2); border: 0; border-bottom: var(--border-w) solid transparent; background: transparent; cursor: pointer; font: var(--type-heading); text-transform: uppercase; letter-spacing: var(--track-caps); color: var(--text-secondary); }
 .ad-tab:not([aria-selected="true"]) { color: var(--text-secondary); }
-.ad-tab:hover { color: var(--accent); }
+.ad-tab:hover { color: var(--text-primary); }
 .ad-tab:focus-visible { outline: none; }
 :where(:root:not([data-ad-pointer])) .ad-tab:focus-visible { box-shadow: var(--ring-select); border-radius: var(--radius-control); }
-/* The current tab is coral, as THE WORK goes coral on the site when you are in it (ruled 2026-10-29). */
-.ad-tab[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+/* The current tab is in the primary ink over a coral line: words are never coral (2026-12-06, Jeremy: "words should never be in coral."). */
+.ad-tab[aria-selected="true"] { color: var(--text-primary); border-bottom-color: var(--accent); }
 .ad-tab__numeral { font: var(--type-data); color: var(--text-muted); }
-.ad-tab:hover .ad-tab__numeral { color: var(--accent); }
-.ad-tab[aria-selected="true"] .ad-tab__numeral { color: var(--accent); opacity: var(--opacity-dim); }
+.ad-tab:hover .ad-tab__numeral { color: var(--text-primary); }
+.ad-tab[aria-selected="true"] .ad-tab__numeral { color: var(--text-primary); opacity: var(--opacity-dim); }
 /* Back, on every screen: a bare chevron at the far left, before the title or its trail, on the title row, no words and no line of its own
 . */
 /* A short quiet line beside the name for a while: Detail, muted, one line, its one quiet button inside at the row's size. */
@@ -2642,12 +2675,17 @@ button:hover > .ad-project-pill:not(.ad-project-pill--current) { color: var(--ac
 /* The header's icon buttons (show options, search, pop out, help) in the primary ink at rest, as the toolbar's and the rail's. */
 .ad-header-actions .ad-icon-button { color: var(--text-primary); }
 /* The screen's picker and its menu, one control first in the box: its words and a caret, drawn as the box's icon buttons are. */
-.ad-page-header__pick { display: inline-flex; align-items: center; gap: var(--space-1); height: var(--h-btn-bar); margin: 0; padding: 0 var(--space-2); border: 0; border-radius: var(--radius-control); background: transparent; font: var(--type-name); white-space: nowrap; color: var(--text-primary); cursor: pointer; }
-.ad-page-header__pick:hover { color: var(--accent); background: var(--tint-hover); }
+.ad-page-header__pick { display: inline-flex; align-items: center; gap: var(--space-1); max-width: 100%; height: var(--h-btn-bar); margin: 0; padding: 0 var(--space-2); border: 0; border-radius: var(--radius-control); background: transparent; font: var(--type-name); white-space: nowrap; color: var(--text-primary); cursor: pointer; }
+.ad-page-header__pick:hover { color: var(--text-primary); background: var(--tint-hover); }
+.ad-page-header__pick:hover svg { color: var(--accent); }
 .ad-page-header__pick--open { background: var(--bg-raised); }
 .ad-page-header__pick:focus-visible { outline: none; }
 :where(:root:not([data-ad-pointer])) .ad-page-header__pick:focus-visible { box-shadow: var(--ring-select); }
-.ad-page-header__pick svg { width: var(--icon-sm); height: var(--icon-sm); color: var(--text-muted); }
+.ad-page-header__pick-words { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* Beside a trail the picker gives way after the steps above: its track in the box may close (its words end with "…"), the icon buttons
+   keep theirs. */
+.ad-page-header__row:has(.ad-page-header__title--trail) > .ad-header-actions:has(> .ad-page-header__menu) { display: inline-grid; grid-auto-flow: column; grid-template-columns: minmax(0, max-content); grid-auto-columns: max-content; flex-shrink: 1; min-width: auto; }
+.ad-header-actions > .ad-page-header__menu { min-width: 0; }
 /* What follows the box (`after`, the host's part): a thin divider a toolbar button tall, then its own controls, ending the row. With
    nothing before it, it ends the row on its own. */
 .ad-page-header__after { display: inline-flex; flex: none; align-items: center; box-sizing: border-box; height: var(--h-btn-bar); margin-left: auto; padding-left: var(--space-3); border-left: var(--border-w) solid var(--border); }
@@ -2667,7 +2705,7 @@ button:hover > .ad-project-pill:not(.ad-project-pill--current) { color: var(--ac
 .ad-steps__step { min-width: 0; }
 .ad-steps__press { display: flex; flex-direction: column; gap: var(--space-1); width: 100%; margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; }
 button.ad-steps__press { cursor: pointer; }
-button.ad-steps__press:hover .ad-steps__name { color: var(--accent); }
+button.ad-steps__press:hover .ad-steps__name { color: var(--text-primary); }
 button.ad-steps__press:focus-visible { outline: none; }
 :where(:root:not([data-ad-pointer])) button.ad-steps__press:focus-visible { box-shadow: var(--ring-select); border-radius: var(--radius-mark); }
 .ad-steps__bar { display: block; height: var(--space-1); margin-bottom: var(--space-1); background: var(--bitrate-grey); }
@@ -2736,7 +2774,8 @@ button.ad-steps__press:focus-visible { outline: none; }
 .ad-picklist__option, .ad-picklist__over { display: flex; align-items: center; gap: var(--space-3); box-sizing: border-box; height: var(--h-btn); padding: 0 var(--space-2); border-radius: var(--radius-page); font: var(--type-name); color: var(--text-primary); cursor: pointer; }
 /* Coral is the light under the cursor only (DR Colour, DR Behaviour): the keyboard's active option keeps the tint, not the ink. */
 .ad-picklist__option[data-active], .ad-picklist__option:hover, .ad-picklist__option[data-hover] { background: var(--tint-hover); }
-.ad-picklist__option:hover, .ad-picklist__option:hover .ad-picklist__lead, .ad-picklist__option[data-hover], .ad-picklist__over[data-hover] .ad-picklist__lead { color: var(--accent); }
+.ad-picklist__option:hover, .ad-picklist__option[data-hover] { color: var(--text-primary); }
+.ad-picklist__option:hover .ad-picklist__lead, .ad-picklist__option[data-hover] .ad-picklist__lead, .ad-picklist__over[data-hover] .ad-picklist__lead { color: var(--accent); }
 .ad-picklist__option[aria-disabled] { opacity: var(--opacity-disabled); cursor: default; }
 .ad-picklist__lead { display: inline-flex; align-items: center; flex: none; }
 .ad-picklist__label { flex: 1; }
@@ -2747,7 +2786,7 @@ button.ad-steps__press:focus-visible { outline: none; }
 .ad-datepicker__quick { padding-bottom: var(--space-2); margin-bottom: var(--space-2); border-bottom: var(--border-w) solid var(--border); }
 /* A quick pick is a menu row: the row height, the current one marked by the check alone (in a fixed column at the end), no band. */
 .ad-datepicker__pick { display: flex; align-items: center; gap: var(--space-2); box-sizing: border-box; width: 100%; height: var(--h-btn); margin: 0; padding: 0 var(--space-2); border: 0; border-radius: var(--radius-page); background: transparent; font: var(--type-name); color: var(--text-primary); text-align: left; cursor: pointer; }
-.ad-datepicker__pick:hover { background: var(--tint-hover); color: var(--accent); }
+.ad-datepicker__pick:hover { background: var(--tint-hover); color: var(--text-primary); }
 .ad-datepicker__pick:focus-visible { outline: none; }
 :where(:root:not([data-ad-pointer])) .ad-datepicker__pick:focus-visible { box-shadow: var(--ring-select); }
 .ad-datepicker__pick-date { margin-left: auto; font: var(--type-data); font-size: var(--text-xs); color: var(--text-muted); }
@@ -2757,7 +2796,7 @@ button.ad-steps__press:focus-visible { outline: none; }
 .ad-datepicker__week { display: grid; grid-template-columns: repeat(7, var(--day-cell)); }
 .ad-datepicker__dow { height: var(--space-6); display: flex; align-items: center; justify-content: center; font: var(--type-data); font-size: var(--text-xs); color: var(--text-secondary); }
 .ad-datepicker__day { position: relative; display: flex; align-items: center; justify-content: center; width: var(--day-cell); height: var(--h-btn-bar); margin: 0; padding: 0; border: 0; border-radius: var(--radius-page); background: transparent; font: var(--type-data); font-size: var(--text-xs); color: var(--text-secondary); cursor: pointer; }
-.ad-datepicker__day:hover { color: var(--accent); background: var(--tint-hover); }
+.ad-datepicker__day:hover { color: var(--text-primary); background: var(--tint-hover); }
 .ad-datepicker__day:focus-visible { outline: none; }
 :where(:root:not([data-ad-pointer])) .ad-datepicker__day:focus-visible { box-shadow: var(--ring-select); }
 .ad-datepicker__day[data-weekend] { color: var(--text-muted); }
@@ -2826,7 +2865,7 @@ button.ad-steps__press:focus-visible { outline: none; }
 /* The picker's Repeat line under the month: the quick picks' look, its current words in mono at the right. */
 .ad-datepicker__repeat { display: flex; align-items: center; gap: var(--space-2); width: 100%; height: var(--h-btn); margin-top: var(--space-2); padding: 0 var(--space-2); border: 0; border-top: var(--border-w) solid var(--border); border-radius: 0; background: transparent; font: var(--type-name); color: var(--text-primary); cursor: pointer; text-align: left; }
 .ad-datepicker__repeat .ad-datepicker__pick-date { margin-left: auto; }
-.ad-datepicker__repeat:hover { color: var(--accent); }
+.ad-datepicker__repeat:hover { color: var(--text-primary); }
 .ad-datepicker__repeat:focus-visible { outline: none; }
 :where(:root:not([data-ad-pointer])) .ad-datepicker__repeat:focus-visible { box-shadow: var(--ring-select); }
 /* TimeField: the field, and the half-hour list dropping from it. */
@@ -2840,8 +2879,11 @@ button.ad-steps__press:focus-visible { outline: none; }
 /* The picked row's next steps: their own section under the list, a hairline above, one act per row, each a menu row. */
 .ad-picklist__next { display: flex; flex-direction: column; margin-top: var(--space-2); padding-top: var(--space-2); border-top: var(--border-w) solid var(--border); }
 .ad-picklist__next > .ad-button { justify-content: flex-start; width: 100%; height: var(--h-btn); padding: 0 var(--space-2); border: 0; border-radius: var(--radius-page); background: transparent; font: var(--type-name); color: var(--text-primary); }
-.ad-picklist__next > .ad-button:hover { background: var(--tint-hover); color: var(--accent); }
+.ad-picklist__next > .ad-button:hover { background: var(--tint-hover); color: var(--text-primary); }
 .ad-picklist__footer { display: flex; align-items: center; gap: var(--space-2); min-height: var(--h-btn); margin-top: var(--space-2); padding-top: var(--space-2); border-top: var(--border-w) solid var(--border); font: var(--type-body); color: var(--text-secondary); }
+/* A footer of menu rows (a set list picker's New, Rename, Delete under its lists): the choices above start their words where those rows
+   do, so the whole drop starts its words at one left edge (2026-12-06, Jeremy, picking "B, One left edge"). */
+.ad-picklist:has(> .ad-picklist__footer .ad-side__item) :is(.ad-picklist__option, .ad-picklist__over) { padding-left: calc((var(--w-rail) - var(--icon-lg)) / 2); }
 /* Several picked: a mark for each (its face, code or dot), then one plain "…" past the cap. */
 .ad-pick-field__marks { display: inline-flex; align-items: center; gap: var(--space-1); flex: none; }
 .ad-pick-field__mark { display: inline-flex; }
@@ -3099,7 +3141,7 @@ button.ad-steps__press:focus-visible { outline: none; }
 .ad-row--two > :not(.ad-row__body) { min-height: calc(var(--text-base) * 1.25); display: flex; align-items: center; }
 .ad-row--opens { cursor: pointer; }
 .ad-row--opens:hover { background: var(--tint-hover); }
-.ad-row--opens:hover .ad-row__name { color: var(--accent); }
+.ad-row--opens:hover .ad-row__name { color: var(--text-primary); }
 .ad-row[data-selected] { box-shadow: var(--ring-select); border-radius: var(--radius-page); }
 button.ad-row__name { margin: 0; padding: 0; border: 0; background: transparent; font: inherit; line-height: var(--lh-tight); color: inherit; text-align: left; cursor: pointer; }
 button.ad-row__name:focus-visible { outline: none; }
@@ -3172,6 +3214,9 @@ button.ad-row__name:focus-visible { outline: none; }
 @media (prefers-reduced-motion: reduce) { .ad-todo-check[data-pop] { animation: none; } }
 .ad-row--compact { min-height: calc(var(--h-row) - var(--space-1)); }
 .ad-row--compact.ad-row--two { min-height: calc(var(--h-row-2) - var(--space-1)); }
+/* List density="compact" (Jeremy, 2026-12-06: "B, A tight list"): a one-line row at the compact table's pitch (h-strip less 4, its hairline
+   inside), 4 a side, so the rows of a list under a compact table are the table's rows' size. */
+.ad-list--compact .ad-row:not(.ad-row--two, .ad-row--heading) { min-height: calc(var(--h-strip) - var(--space-1)); padding-inline: var(--space-1); }
 /* Assigned to you, not yet acknowledged: a square filled in its priority colour, the ring's size, so it never reads as a todo to tick
    (2026-11-17 call); one click acknowledges, and it is the ring again. */
 .ad-todo-check--asked { border-radius: var(--radius-mark); background: var(--ad-ring); }
@@ -3211,12 +3256,13 @@ button.ad-row__name:focus-visible { outline: none; }
 @media (prefers-reduced-motion: reduce) { .ad-row:is([data-settling], [data-flash], [data-arrive]), .ad-row-leaving { animation: none; } }
 /* The face, and under it the project's code in a list mixing projects. */
 .ad-row__who { display: inline-flex; flex-direction: column; align-items: flex-end; gap: var(--space-1); }
-/* A fact you press to change it: it looks the same; coral under the cursor; never wider than what holds it, so long words end in "…" in a cell. */
+/* A fact you press to change it: it looks the same; the primary ink under the cursor; never wider than what holds it, so long words end in "…" in a cell. */
 .ad-row__press { display: inline-flex; align-items: center; max-width: 100%; min-width: 0; margin: 0; padding: 0; border: 0; background: transparent; font: inherit; color: inherit; cursor: pointer; border-radius: var(--radius-page); }
-.ad-row__press:hover, .ad-row__press:hover .ad-row-date, .ad-row__press:hover .ad-row__fact { color: var(--accent); }
+.ad-row__press:hover, .ad-row__press:hover .ad-row-date, .ad-row__press:hover .ad-row__fact { color: var(--text-primary); }
+.ad-row__press:hover .ad-icon { color: var(--accent); }
 .ad-row__press:focus-visible { outline: none; }
 :where(:root:not([data-ad-pointer])) .ad-row__press:focus-visible { box-shadow: var(--ring-select); }
-/* A button repeated on every row is never filled (rules/design-rules.md, Controls): words only, coral under the cursor. */
+/* A button repeated on every row is never filled (rules/design-rules.md, Controls): words only, the primary ink under the cursor. */
 .ad-row__trail .ad-button--quiet { background: transparent; }
 .ad-row .ad-inline-edit.ad-row__name { margin: 0; padding: 0 var(--space-1); }
 .ad-row__lead { gap: var(--space-2); }
@@ -3294,7 +3340,7 @@ button.ad-row__name:focus-visible { outline: none; }
 .ad-radio-list__option { display: flex; align-items: center; gap: var(--space-3); box-sizing: border-box; width: 100%; min-height: var(--h-btn); margin: 0; padding: 0 var(--space-2); border: 0; border-radius: var(--radius-page); background: transparent; font: var(--type-name); color: var(--text-primary); text-align: left; cursor: pointer; }
 .ad-radio-list__option--two { align-items: flex-start; min-height: var(--h-row-2); padding-block: var(--space-2); }
 .ad-radio-list__option:hover:not(:disabled) { background: var(--tint-hover); }
-.ad-radio-list__option:hover:not(:disabled) .ad-radio-list__label { color: var(--accent); }
+.ad-radio-list__option:hover:not(:disabled) .ad-radio-list__label { color: var(--text-primary); }
 .ad-radio-list__option:focus-visible { outline: none; }
 :where(:root:not([data-ad-pointer])) .ad-radio-list__option:focus-visible { box-shadow: var(--ring-select); }
 .ad-radio-list__option:disabled { opacity: var(--opacity-disabled); cursor: default; }
@@ -3318,7 +3364,8 @@ button.ad-row__name:focus-visible { outline: none; }
    the fill alone. It never runs past its box: its choices give way first. */
 .ad-segmented, .ad-zoom, .ad-toolbar__end { display: inline-flex; align-items: center; width: max-content; min-width: 0; max-width: 100%; box-sizing: border-box; height: var(--h-btn); padding: calc(var(--space-hair) + var(--border-w)); border: 0; border-radius: var(--radius-page); background: var(--bg-surface); }
 .ad-segmented__option { flex: 0 1 auto; min-width: 0; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); height: var(--h-seg); padding: 0 var(--space-3); margin: 0; border: 0; border-radius: var(--radius-control); background: transparent; font: var(--type-heading); text-transform: uppercase; letter-spacing: var(--track-caps); line-height: var(--lh-none); cursor: pointer; }
-.ad-segmented__option:hover { color: var(--accent); }
+.ad-segmented__option:hover { color: var(--text-primary); }
+.ad-segmented__option:hover .ad-icon { color: var(--accent); }
 .ad-segmented__option:not([aria-checked="true"]) { color: var(--text-secondary); }
 .ad-segmented__option[aria-checked="true"] { background: var(--bg-raised); box-shadow: var(--elev-raised); color: var(--text-primary); }
 .ad-segmented__option:focus-visible { outline: none; }
@@ -3546,7 +3593,7 @@ button.ad-row__name:focus-visible { outline: none; }
    headings the app writes, never for what someone typed, where a case can change the meaning (metres, not millimetres). */
 .ad-table th[scope="col"] :is(input, textarea, .ad-inline-edit, [contenteditable="true"]) { text-transform: none; }
 .ad-table__row--opens:hover > * { background: var(--tint-hover); }
-.ad-table__row--opens:hover .ad-table__name { color: var(--accent); }
+.ad-table__row--opens:hover .ad-table__name { color: var(--text-primary); }
 .ad-table tr[data-picked] > * { background: var(--tint-selected); }
 .ad-table__row--opens { cursor: pointer; }
 /* A row washed by its priority (rowTone): the priority's colour, faint, over each cell's own ground so frozen cells stay solid. */
@@ -3554,6 +3601,7 @@ button.ad-row__name:focus-visible { outline: none; }
 .ad-table__row--tone-p2 { --ad-row-wash: color-mix(in srgb, var(--priority-p2) var(--tint-lane-wash), transparent); }
 .ad-table__row--tone-p3 { --ad-row-wash: color-mix(in srgb, var(--priority-p3) var(--tint-lane-wash), transparent); }
 .ad-table [class*="ad-table__row--tone-"] > * { background-image: linear-gradient(var(--ad-row-wash), var(--ad-row-wash)); }
+.ad-table [class*="ad-table__row--tone-"] { --ad-row-paint: linear-gradient(var(--ad-row-wash), var(--ad-row-wash)); }
 .ad-table__open { margin: 0; padding: 0; border: 0; background: transparent; font: inherit; color: inherit; cursor: pointer; text-align: left; }
 .ad-table__open:focus-visible { outline: none; }
 :where(:root:not([data-ad-pointer])) .ad-table__open:focus-visible { box-shadow: var(--ring-select); border-radius: var(--radius-page); }
@@ -3576,6 +3624,13 @@ button.ad-row__name:focus-visible { outline: none; }
 /* Table density="compact" (Jeremy, 2026-12-04, more on the page): cells 4 a side, rows the Compact rows pitch, 4 shorter. */
 .ad-table.ad-table--compact :is(th[scope], td) { padding-left: var(--space-1); padding-right: var(--space-1); }
 .ad-table.ad-table--compact :is(th[scope="col"], th[scope="row"], td), .ad-table.ad-table--compact .ad-table__group th { height: calc(var(--h-strip) - var(--space-1) - var(--border-w)); }
+/* A place to type in a compact cell keeps a hair inside the row and the column lines (Jeremy, 2026-12-06: "probably B"): its fill a hair
+   short of the cell on every side, its words where the cell's words start. */
+.ad-table.ad-table--compact :is(td, th[scope="row"]) { --ad-compact-in: calc(var(--space-1) - var(--space-hair)); --ad-compact-field: calc(var(--h-strip) - var(--space-1) - var(--border-w) - var(--space-hair) * 2); }
+.ad-table.ad-table--compact :is(td, th[scope="row"]) .ad-inline-edit:not(.ad-inline-edit__box > *, .ad-inline-edit--wrap, .ad-inline-edit--title) { margin-inline: calc(var(--ad-compact-in) * -1); padding-inline: var(--ad-compact-in); line-height: var(--ad-compact-field); }
+.ad-table.ad-table--compact :is(td, th[scope="row"]) .ad-inline-edit--figure { width: calc(100% + var(--ad-compact-in) * 2); }
+.ad-table.ad-table--compact :is(td, th[scope="row"]) .ad-inline-edit__box { margin-inline: calc(var(--ad-compact-in) * -1); padding-right: var(--ad-compact-in); }
+.ad-table.ad-table--compact :is(td, th[scope="row"]) .ad-inline-edit__box > .ad-inline-edit { padding-left: var(--ad-compact-in); line-height: var(--ad-compact-field); }
 /* A column's floor (Column.minWidth): an empty line as wide as the floor, so auto layout never squeezes the column under it. */
 .ad-table__floor { display: block; height: 0; overflow: hidden; }
 .ad-table__frozen--start, .ad-table__frozen--end { position: sticky; z-index: 1; background-color: var(--ad-under); }
@@ -3594,7 +3649,7 @@ button.ad-row__name:focus-visible { outline: none; }
 .ad-table__fold--row { margin-right: var(--space-2); vertical-align: middle; }
 .ad-table__fold-room { display: inline-block; flex: none; width: var(--icon-sm); margin-right: var(--space-2); vertical-align: middle; }
 .ad-table__group th { height: calc(var(--h-strip) - var(--border-w)); padding: 0 var(--space-2); text-align: left; background: var(--bg-band); border-bottom: var(--border-w) solid var(--border); color: var(--text-primary); }
-.ad-table__fold:hover .ad-group-band__title { color: var(--accent); }
+.ad-table__fold:hover .ad-group-band__title { color: var(--text-primary); }
 /* A child row: indented one step per level, hung on the list's own elbow (one elbow build-wide): one trunk down the parent's
    children, a 16 arm into each, its turn rounded, the trunk ending at the last child. */
 .ad-table th.ad-table__name { --ad-depth: 0; padding-left: calc(var(--space-2) + var(--ad-depth) * var(--space-8)); }
@@ -3633,6 +3688,13 @@ button.ad-row__name:focus-visible { outline: none; }
 .ad-table__name > .ad-grip, .ad-table__name-row > .ad-grip { margin-right: var(--space-2); vertical-align: middle; }
 /* Striped: every other row no priority washes takes the lanes' quiet alternate ground, painted as the wash is, so frozen cells keep it. */
 .ad-table .ad-table__row--alt > * { background-image: linear-gradient(var(--bg-alt), var(--bg-alt)); }
+.ad-table .ad-table__row--alt { --ad-row-paint: linear-gradient(var(--bg-alt), var(--bg-alt)); }
+/* Held cells match the row (Jeremy, 2026-12-06: "B, Held cells match the card"): in a section or a dashboard widget a frozen cell and the
+   totals row paint the section's own look held to the window, as the heading row does, never the solid fill the section lays for what floats
+   over it; the row's wash, stripe, hover or pick is laid over it, so a held cell reads as the rest of its row in every state. */
+.ad-table__row--opens:hover { --ad-row-paint: linear-gradient(var(--tint-hover), var(--tint-hover)); }
+.ad-table tr[data-picked] { --ad-row-paint: linear-gradient(var(--tint-selected), var(--tint-selected)); }
+:is(:is(.ad-section-frame, .ad-frame__work) .ad-section, .ad-card--widget) .ad-table:not(.ad-card:not(.ad-card--widget) .ad-table) :is(.ad-table__frozen--start, .ad-table__frozen--end, .ad-table__total > td, .ad-table__total > th[scope="row"]) { background-image: var(--ad-row-paint, linear-gradient(transparent, transparent)), var(--ad-section-plane, none); background-attachment: scroll, fixed; }
 /* Column lines: a hairline between columns, from the heading down, in the rows' line. */
 .ad-table--column-lines :is(th, td) + :is(th, td) { border-left: var(--border-w) solid var(--border); }
 /* An add row inside a table (Table addRow, or an app's own): no underline of its own, the table's hairline is the one line; it fills the
@@ -3641,6 +3703,9 @@ button.ad-row__name:focus-visible { outline: none; }
 
 /* A sortable heading keeps its arrow's room while unsorted (the arrow unseen), so sorting never moves a column's width or any heading. */
 .ad-table__sort-room { display: inline-flex; visibility: hidden; }
+/* A figures column's heading ends where its figures end (Jeremy, 2026-12-06: "B, Heading ends with its numbers"): its arrow, and the arrow's
+   kept room, sit before the words, so the words end on the column's right edge over the figures. */
+.ad-table th[scope="col"].ad-num .ad-table__sort { flex-direction: row-reverse; }
 /* A heading never paints over the next column (2026-12-02, nothing collides): in a fixed table a heading wider than its column ends in
    "…" inside it, its arrow and the arrow's kept room whole after the words; the full heading reads on hover. */
 .ad-table--fixed th[scope="col"] { overflow: hidden; text-overflow: ellipsis; }
@@ -3736,9 +3801,9 @@ button.ad-row__name:focus-visible { outline: none; }
 .ad-figures--display:not(.ad-figures--grid) .ad-figures__value { font: var(--type-title); line-height: var(--lh-tight); }
 .ad-figures__label { margin: 0; }
 .ad-figures__value { margin: 0; font: var(--type-data); font-size: var(--text-20); line-height: var(--lh-none); color: var(--text-primary); overflow-wrap: anywhere; hyphens: auto; } /* a word wider than its column breaks inside it, never runs over the next reading (2026-12-02) */
-/* A count that opens what it counts: the value is the button, plain until pointed at, then coral; never a box. */
+/* A count that opens what it counts: the value is the button, plain until pointed at, then the primary ink (words are never coral); never a box. */
 .ad-figures__open { margin: 0; padding: 0; border: 0; background: transparent; font: inherit; color: inherit; cursor: pointer; }
-.ad-figures__open:hover, .ad-figures__open[aria-expanded="true"] { color: var(--accent); }
+.ad-figures__open:hover, .ad-figures__open[aria-expanded="true"] { color: var(--text-primary); }
 .ad-figures__open:focus-visible { outline: none; }
 :where(:root:not([data-ad-pointer])) .ad-figures__open:focus-visible { box-shadow: var(--ring-select); border-radius: var(--radius-control); }
 .ad-figures__note { margin: 0; font: var(--type-detail); line-height: var(--lh-normal); color: var(--text-muted); text-wrap: balance; } /* a wrapped note never leaves one word alone on its last line ("Nov" / "9"), 2026-12-02 */
@@ -3923,8 +3988,8 @@ button.ad-bar { cursor: pointer; }
 .ad-bar--confirmed { outline: var(--border-w) solid var(--ad-edge-ink); outline-offset: calc(var(--border-w) * -1); }
 .ad-bar--deal { outline: var(--border-w) dashed var(--ad-edge-ink); outline-offset: calc(var(--border-w) * -1); }
 .ad-bar--backup { background: transparent; outline: var(--border-w) dotted var(--ad-edge-ink); outline-offset: calc(var(--border-w) * -1); color: var(--text-secondary); }
-/* Under the pointer a bar's name turns coral; nothing glows (2026-11-14, Jeremy: "Yes, all of them"). */
-.ad-bar:hover .ad-bar__name { color: var(--accent); }
+/* Under the pointer a bar's name takes the primary ink (words are never coral, 2026-12-06); nothing glows (2026-11-14, Jeremy: "Yes, all of them"). */
+.ad-bar:hover .ad-bar__name { color: var(--text-primary); }
 .ad-bar--selected { outline: none; box-shadow: var(--ring-select); }
 /* Where it was, while a move is previewed: faint and out of reach; its new place is the same bar, ringed (selected). */
 .ad-bar--ghost { opacity: var(--opacity-faint); pointer-events: none; }
@@ -4001,7 +4066,7 @@ button.ad-bar { cursor: pointer; }
 .ad-deliverable__status .ad-dot--neutral { --ad-dot: var(--text-muted); }
 .ad-milestone { display: inline-flex; align-items: center; gap: var(--space-2); margin: 0; padding: 0; border: 0; background: transparent; font: var(--type-name); color: var(--text-primary); white-space: nowrap; }
 button.ad-milestone { cursor: pointer; }
-button.ad-milestone:hover .ad-milestone__label { color: var(--accent); }
+button.ad-milestone:hover .ad-milestone__label { color: var(--text-primary); }
 /* A milestone sits on its lane's ground (each has its own row, as a phase does); the hovered one rises over anything beside it. */
 .ad-milestone { background: var(--ad-lane-ground, transparent); padding-right: var(--space-1); }
 .ad-milestone:hover { position: relative; z-index: 2; }
@@ -4037,7 +4102,7 @@ button.ad-milestone:focus-visible { outline: none; }
 .ad-chart-key--columns { --ad-key-columns: 1; display: grid; grid-template-columns: repeat(var(--ad-key-columns), max-content); justify-content: start; }
 .ad-chart-key__item { display: inline-flex; align-items: center; gap: var(--space-2); }
 .ad-chart-key__item--press { padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
-.ad-chart-key__item--press:hover { color: var(--accent); }
+.ad-chart-key__item--press:hover { color: var(--text-primary); }
 .ad-chart-key__item--press:focus-visible { outline: none; }
 :where(:root:not([data-ad-pointer])) .ad-chart-key__item--press:focus-visible { box-shadow: var(--ring-select); border-radius: var(--radius-page); }
 .ad-chart-key__mark { display: inline-flex; align-items: center; }
@@ -4141,6 +4206,10 @@ button.ad-milestone:focus-visible { outline: none; }
 :where(:root:not([data-ad-pointer])) .ad-part-strip:focus-visible { box-shadow: var(--ring-select); }
 .ad-part-strip__part { position: absolute; top: 0; bottom: 0; display: flex; min-width: 0; }
 .ad-part-strip__part > .ad-label-block { flex: 1 1 auto; padding: 0 var(--space-1); border-radius: 0; }
+/* A part that starts before the window (labelInset): its words start at the window's edge, the fill still the part's whole span. */
+.ad-part-strip--inset { --ad-strip-in: 0px; }
+.ad-part-strip--inset .ad-part-strip__part { --ad-part-at: 0; }
+.ad-part-strip--inset .ad-part-strip__part > .ad-label-block { padding-left: min(100%, max(var(--space-1), calc(var(--ad-strip-in) - var(--ad-part-at) * 100% + var(--space-1)))); }
 /* A part's meta (its length) after its name, a step apart, in the block's own words; gone while the block is too narrow for both. */
 .ad-part-strip__meta { margin-left: var(--space-2); font-variant-numeric: tabular-nums; }
 .ad-part-strip__part[data-cramped] .ad-part-strip__meta { display: none; }
@@ -4172,11 +4241,13 @@ button.ad-milestone:focus-visible { outline: none; }
 .ad-toolbar__group { display: inline-flex; align-items: center; min-width: 0; }
 .ad-toolbar__group + .ad-toolbar__group { margin-left: var(--space-hair); padding-left: var(--space-hair); box-shadow: calc(var(--border-w) * -1) 0 0 var(--border); }
 .ad-toolbar__group .ad-button { height: var(--h-seg); background: transparent; border: 0; color: var(--text-primary); }
-.ad-toolbar__group .ad-button:hover { background: var(--tint-hover); color: var(--accent); }
+.ad-toolbar__group .ad-button:hover { background: var(--tint-hover); color: var(--text-primary); }
+.ad-toolbar__group .ad-button:hover .ad-icon { color: var(--accent); }
 .ad-toolbar__group .ad-button.ad-button--active, .ad-toolbar__group .ad-button[aria-expanded="true"] { background: var(--bg-raised); color: var(--text-primary); }
-/* The View button reads as one of the bar's tools: regular weight, coral under the cursor; on bg-raised and text-primary only while its pop-over is open. */
+/* The View button reads as one of the bar's tools: regular weight, its words in the primary ink and its icon coral under the cursor; on bg-raised and text-primary only while its pop-over is open. */
 .ad-button--view { background: transparent; border: 0; color: var(--text-muted); }
-.ad-button--view:hover { background: var(--tint-hover); color: var(--accent); }
+.ad-button--view:hover { background: var(--tint-hover); color: var(--text-primary); }
+.ad-button--view:hover .ad-icon { color: var(--accent); }
 .ad-button--view.ad-button--active { background: var(--bg-raised); color: var(--text-primary); }
 /* Under a finger (a phone), the toolbar's buttons grow to the touch size, so a phone bar never shrinks under h-touch. */
 @media (pointer: coarse) {
@@ -4406,9 +4477,9 @@ button.ad-notification:focus-visible { outline: none; }
 .ad-thread__event::before { content: ""; position: absolute; left: calc(var(--space-6) * -1 + var(--space-2) - var(--space-1)); top: calc(var(--space-2) + var(--space-hair)); width: var(--space-2); height: var(--space-2); box-sizing: border-box; border-radius: var(--radius-round); background: var(--ad-under); box-shadow: inset 0 0 0 var(--border-w-strong) var(--text-muted); }
 .ad-thread__date { width: var(--w-col-xs); flex: none; font: var(--type-data); font-size: var(--text-xs); color: var(--text-muted); }
 .ad-thread__sentence { flex: 1; min-width: 0; color: var(--text-muted); }
-/* A line about a thing the person can open: the sentence is the press, set left in the same rung and ink, coral under the pointer. */
+/* A line about a thing the person can open: the sentence is the press, set left in the same rung and ink, the primary ink under the pointer. */
 .ad-thread__sentence--open { margin: 0; padding: 0; border: 0; background: transparent; font: inherit; text-align: left; cursor: pointer; }
-.ad-thread__sentence--open:hover { color: var(--accent); }
+.ad-thread__sentence--open:hover { color: var(--text-primary); }
 .ad-thread__sentence--open:focus-visible { outline: none; }
 :where(:root:not([data-ad-pointer])) .ad-thread__sentence--open:focus-visible { box-shadow: var(--ring-select); border-radius: var(--radius-control); }
 .ad-thread__time { flex: none; color: var(--text-muted); }
@@ -4426,7 +4497,8 @@ button.ad-notification:focus-visible { outline: none; }
 /* .ad-rule-value__icon and __end: the muted mark beside words, one rule with NameMark's in Icon.css. */
 .ad-rule-value__icon svg, .ad-rule-value__end svg { width: var(--icon-sm); height: var(--icon-sm); }
 .ad-rule-value__words { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.ad-rule-value:hover, .ad-rule-value:hover .ad-rule-value__icon, .ad-rule-value:hover .ad-rule-value__end { color: var(--accent); }
+.ad-rule-value:hover { color: var(--text-primary); }
+.ad-rule-value:hover .ad-rule-value__icon, .ad-rule-value:hover .ad-rule-value__end { color: var(--accent); }
 .ad-rule-value:focus-visible { outline: none; }
 :where(:root:not([data-ad-pointer])) .ad-rule-value:focus-visible { box-shadow: var(--ring-select); }
 
