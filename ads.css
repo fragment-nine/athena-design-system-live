@@ -2601,7 +2601,8 @@ button:hover > .ad-project-pill:not(.ad-project-pill--current) { color: var(--te
 .ad-page-header__words { display: block; }
 /* A page under others: the steps above it in the title's own face, quieter, each pressed to go back up (the primary ink under the pointer), a
    slash between, then the page's name as any title. Short of room the steps above go first, each whole with its slash or not at all (the
-   one farthest up first), never a bare "/"; only then does the screen's picker shorten its words; the page's name is never cut or covered.
+   one farthest up first), never a bare "/"; only then does the screen's picker shorten its words; and only when nothing else can give does
+   the page's name break onto a second line, the bar growing to hold it: the name is never cut or covered.
    The title is a row laid from its end: the page's name first, then each step before it, nearest first; a step with no room left on the
    one line wraps to a second line that is never drawn. Its words stay in reading order (the steps' `order` places them). */
 .ad-page-header__title--trail { flex-direction: row-reverse; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-4) var(--space-2); flex: 0 1 auto; min-width: auto; height: 1lh; overflow: clip; overflow-clip-margin: var(--space-1); }
@@ -2611,6 +2612,15 @@ button:hover > .ad-project-pill:not(.ad-project-pill--current) { color: var(--te
 /* Beside a trail the title's box takes only what the picker and the icon buttons leave: it starts from nothing and grows into the room,
    so the picker keeps its words while the steps go, and shortens only once the page's name alone is left. */
 .ad-page-header__lead:has(.ad-page-header__title--trail) { flex: 1 1 0; min-width: auto; }
+/* The name on two lines (the row marks it `data-ad-name-wraps` only while one line would run past the row's end): the steps are gone by
+   then; the name breaks between words (inside one only if a word alone is too long), a one-line bar's room above and below it. The
+   picker stays given way (its track closes before the name gives any room back), so the name takes as few lines as it can. */
+.ad-page-header__row[data-ad-name-wraps] .ad-page-header__lead { flex: 1 1 auto; }
+.ad-page-header__row[data-ad-name-wraps]:has(.ad-page-header__title--trail) > .ad-header-actions:has(> .ad-page-header__menu) { flex-shrink: 1000; }
+.ad-page-header__row[data-ad-name-wraps] .ad-page-header__titled { flex: 0 1 auto; min-width: 0; }
+.ad-page-header__row[data-ad-name-wraps] .ad-page-header__title { flex: 0 1 auto; min-width: 0; height: auto; overflow: visible; white-space: normal; overflow-wrap: anywhere; padding-block: calc((var(--h-row) + var(--space-2) - 1lh) / 2); }
+.ad-page-header__row[data-ad-name-wraps] .ad-page-header__crumb { display: none; }
+.ad-page-header__row[data-ad-name-wraps] .ad-page-header__words [aria-hidden="true"] { display: inline !important; } /* the scramble's held width never pins it to one line */
 .ad-page-header__step { color: var(--text-muted); white-space: nowrap; cursor: pointer; }
 .ad-page-header__step:hover { color: var(--text-primary); }
 .ad-page-header__step:focus-visible { outline: none; }
