@@ -3435,7 +3435,7 @@ function CommentPin({ count, label, mine, mineLabel = "waiting on you", classNam
         children: [
           /* @__PURE__ */ jsx17(Icon, { job: "comment", size: "sm" }),
           count > 0 ? /* @__PURE__ */ jsx17("span", { className: "ad-comment-pin__count", children: count }) : /* @__PURE__ */ jsx17(Icon, { job: "check", size: "sm" }),
-          mine && /* @__PURE__ */ jsx17(UnreadDot, { label: mineLabel })
+          count > 0 && (mine ? /* @__PURE__ */ jsx17(UnreadDot, { label: mineLabel }) : /* @__PURE__ */ jsx17("span", { className: "ad-comment-pin__dot", "aria-hidden": "true" }))
         ]
       }
     ),
