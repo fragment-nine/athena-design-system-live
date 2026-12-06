@@ -2437,6 +2437,12 @@ button.ad-contents__button:focus-visible { outline: none; }
 .ad-menu__more { display: inline-flex; flex: none; color: var(--text-muted); }
 .ad-menu__item--parent:hover .ad-menu__more, .ad-menu__item--parent[aria-expanded="true"] .ad-menu__more { color: inherit; }
 .ad-menu__sub-at { position: absolute; inset: calc(var(--space-2) * -1); pointer-events: none; visibility: hidden; }
+/* A choice: one Segmented across the menu's width, its options sharing it by their words, a small label over it whose words start where
+   the rows' words do. Choosing leaves the menu open. */
+.ad-menu__choice { display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-1) 0; outline: none; }
+.ad-menu__choice-label { padding: 0 var(--space-2); font: var(--type-detail); color: var(--text-muted); }
+.ad-menu__choice .ad-menu__segmented { display: flex; width: 100%; }
+.ad-menu__choice .ad-menu__segmented .ad-segmented__option { flex: 1 1 auto; padding: 0 var(--space-2); }
 
 /* src/components/Navigation/Navigation.css */
 /* Rail, SideMenu, ProjectPill */

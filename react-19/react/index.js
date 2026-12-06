@@ -3760,7 +3760,10 @@ function closingAll(entries, closeAll) {
   });
 }
 var TYPE_GAP = 700;
-var isItem = (i) => i.kind !== "separator" && i.kind !== "heading" && i.kind !== "title";
+var isItem = (i) => i.kind !== "separator" && i.kind !== "heading" && i.kind !== "title" && i.kind !== "choice";
+var isStop = (i) => isItem(i) || i.kind === "choice";
+var isChoice = (i) => i?.kind === "choice";
+var CHOICE_KEYS = /* @__PURE__ */ new Set(["ArrowLeft", "ArrowRight", "Home", "End", "Enter", " "]);
 function ordered(items) {
   const danger = items.filter((i) => isItem(i) && i.danger);
   const rest = items.filter((i) => !isItem(i) || !i.danger);
@@ -3827,7 +3830,7 @@ function Menu({ open, onClose, anchor: given_anchor, at: point, items: given, ar
   const headId = useId6();
   const style = usePlacement(open, anchor, box, placement);
   const z = useLayer(open, onClose, [box, anchor]);
-  const live = items.filter((i) => isItem(i) && !i.disabled);
+  const live = items.filter((i) => isStop(i) && !(isItem(i) && i.disabled));
   const [at, setAt] = useState11(0);
   const [moved, setMoved] = useState11(false);
   const typed = useRef13({ word: "", at: 0 });
@@ -3871,7 +3874,7 @@ function Menu({ open, onClose, anchor: given_anchor, at: point, items: given, ar
   const lit = keepCursor ? active ?? 0 : moved ? at : -1;
   const choose = (i) => {
     const item = live[i];
-    if (!item) return;
+    if (!item || isChoice(item)) return;
     if (item.children) {
       if (!keepCursor) {
         setAt(i);
@@ -3893,7 +3896,9 @@ function Menu({ open, onClose, anchor: given_anchor, at: point, items: given, ar
   };
   const onKeyDown2 = (e) => {
     if (!box.current?.contains(e.target)) return;
-    if (e.key === "ArrowRight" && live[at]?.children) {
+    if (e.target.closest?.(".ad-menu__choice") && CHOICE_KEYS.has(e.key)) return;
+    const now_at = live[at];
+    if (e.key === "ArrowRight" && !isChoice(now_at) && now_at?.children) {
       e.preventDefault();
       choose(at);
       return;
@@ -3929,7 +3934,7 @@ function Menu({ open, onClose, anchor: given_anchor, at: point, items: given, ar
       const seek = same ? k : word;
       for (let s = from; s <= live.length; s++) {
         const j = (at + s) % live.length;
-        if (live[j].label.toLowerCase().startsWith(seek)) {
+        if ((live[j].label ?? "").toLowerCase().startsWith(seek)) {
           setAt(j);
           setMoved(true);
           break;
@@ -3969,6 +3974,42 @@ function Menu({ open, onClose, anchor: given_anchor, at: point, items: given, ar
       item.id
     );
   };
+  const choice = (c) => {
+    const i = ++index;
+    const lid = `${headId}-${c.id}`;
+    return /* @__PURE__ */ jsxs17(
+      "div",
+      {
+        role: "group",
+        "aria-labelledby": c.label ? lid : void 0,
+        "aria-label": c.label ? void 0 : c.ariaLabel,
+        className: "ad-menu__choice",
+        "data-index": i,
+        tabIndex: -1,
+        onFocus: (e) => {
+          if (e.target === e.currentTarget) e.currentTarget.querySelector('[aria-checked="true"]')?.focus({ preventScroll: true });
+        },
+        onPointerEnter: () => {
+          if (keepCursor) onActiveChange?.(i);
+          else {
+            setAt(i);
+            setMoved(true);
+            setSub(null);
+          }
+        },
+        onKeyDownCapture: (e) => {
+          if (keepCursor || e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
+          onKeyDown2(e);
+          e.stopPropagation();
+        },
+        children: [
+          c.label && /* @__PURE__ */ jsx20("div", { id: lid, className: "ad-menu__choice-label", children: c.label }),
+          /* @__PURE__ */ jsx20(Segmented, { ariaLabel: c.label ?? c.ariaLabel ?? c.id, value: c.value, onChange: c.onChange, options: c.options, className: "ad-menu__segmented" })
+        ]
+      },
+      c.id
+    );
+  };
   const body = [];
   for (let n = 0; n < items.length; n++) {
     const e = items[n];
@@ -3982,17 +4023,17 @@ function Menu({ open, onClose, anchor: given_anchor, at: point, items: given, ar
     }
     if (e.kind === "heading") {
       const members = [];
-      while (n + 1 < items.length && isItem(items[n + 1])) members.push(items[++n]);
+      while (n + 1 < items.length && isStop(items[n + 1])) members.push(items[++n]);
       const hid = `${headId}-${e.id}`;
       body.push(
         /* @__PURE__ */ jsxs17("div", { role: "group", "aria-labelledby": hid, className: "ad-menu__group", children: [
           /* @__PURE__ */ jsx20("div", { id: hid, className: "ad-group-heading ad-menu__heading", children: /* @__PURE__ */ jsx20("span", { className: "ad-group-heading__title", title: e.label, children: e.label }) }),
-          members.map(row)
+          members.map((m) => isChoice(m) ? choice(m) : row(m))
         ] }, e.id)
       );
       continue;
     }
-    body.push(row(e));
+    body.push(e.kind === "choice" ? choice(e) : row(e));
   }
   return /* @__PURE__ */ jsxs17(Fragment8, { children: [
     fileInput,
