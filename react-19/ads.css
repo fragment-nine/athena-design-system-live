@@ -2013,25 +2013,46 @@ button.ad-picture:focus-visible { outline: none; }
 .ad-footer__message > .ad-dot { flex: none; }
 /* One size across the footer, the larger one. */
 .ad-footer__page { justify-content: flex-end; gap: var(--space-2); border-right: 0; }
-/* `transport`: three parts, the app's controls centred on the footer between two equal sides (Jeremy, 2026-12-05: "On center").
-   The undo section sits at the right side's start, before the screen's name; the left side's cells keep their look. Short of room the
-   names fit: the left side keeps the room its show name needs (the player then sits right after it, off centre), and the screen's name
-   on the right keeps to its own cell, ending with "…" (2026-12-06, Jeremy, picking "B, Names fit, long ones cut"). */
-.ad-footer.ad-footer--transport, .ad-footer.ad-footer--transport:has(.ad-footer__undo-words) { display: grid; grid-template-columns: minmax(max-content, 1fr) max-content minmax(0, 1fr); }
-.ad-footer__side { display: flex; min-width: 0; }
+/* `transport`: three parts, the player's five buttons at the footer's exact centre between two equal sides, never moving, whatever plays,
+   whatever the app adds, however wide the window (Jeremy, 2026-12-05: "On center"; 2026-12-06: "for the transport controls, they should
+   always stay center and never move" · "What's plkaying should go tot he right"). What is playing (the name, its time, the total, Loop,
+   Volume) starts at the buttons' right; the app's own controls (`FooterTransport extra`) end at their left. Short of room the sides give
+   way, never the centre: the show's name and the name playing are cut with "…", the screen's name keeps to its own cell, ending with
+   "…", and past that the screen's name and then the total step out whole (below). The undo section sits at the right side's start;
+   the left side's cells keep their look. */
+.ad-footer.ad-footer--transport, .ad-footer.ad-footer--transport:has(.ad-footer__undo-words) { display: grid; grid-template-columns: minmax(0, 1fr) max-content minmax(0, 1fr); }
+.ad-footer__side { display: flex; min-width: 0; overflow: hidden; }
 .ad-footer__side > .ad-footer__cell { flex: none; }
 .ad-footer__side > .ad-footer__venue { flex: 0 1 auto; min-width: 0; }
 .ad-footer__side > .ad-footer__run { flex: 1 1 auto; min-width: 0; overflow: hidden; }
-.ad-footer__side--end { justify-content: flex-end; overflow: hidden; }
-.ad-footer__side--end > .ad-footer__page { display: block; flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: var(--h-footer); }
+/* The screen's name gives way first (the header says it too): what is playing shrinks only once it has gone. */
+.ad-footer__side > .ad-footer__page { display: block; flex: 0 1 auto; min-width: 0; margin-left: auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: var(--h-footer); }
 /* The undo stays the pop-over centred above the footer here too (main e9d0381); it is absolutely placed, so it never takes room among the sides. */
 .ad-footer--transport .ad-footer__page { border-left: var(--border-w) solid var(--border); }
-.ad-footer__transport { display: inline-flex; align-items: center; gap: var(--space-2); padding: 0 var(--space-4); font: var(--type-body); text-transform: none; letter-spacing: normal; }
+.ad-footer__transport { display: inline-flex; align-items: center; gap: var(--space-2); padding: 0 var(--space-2); font: var(--type-body); text-transform: none; letter-spacing: normal; }
+/* In an app's frame the centre is the window's, not the footer's (the footer starts at the rail's edge): the Footer measures the
+   difference (`--ad-footer-shift`) and the buttons' column takes twice it on one side, which moves their centre by exactly it. */
+.ad-footer--transport { --ad-footer-shift: 0px; }
+.ad-footer--transport > .ad-footer__transport { margin-left: max(0px, calc(var(--ad-footer-shift) * 2)); margin-right: max(0px, calc(var(--ad-footer-shift) * -2)); }
+/* The player's two sides, in the footer's sides: the app's controls ending at the buttons, what is playing starting at them. */
+.ad-footer__player-start, .ad-footer__player-end { display: flex; align-items: center; gap: var(--space-2); font: var(--type-body); text-transform: none; letter-spacing: normal; }
+.ad-footer__player-start { flex: none; margin-left: auto; padding-left: var(--space-2); }
+.ad-footer__side > .ad-footer__run:empty { display: none; }
+.ad-footer__player-end { flex: 0 0 auto; min-width: 0; padding-right: var(--space-4); }
+.ad-footer--transport[data-fit~="page"] .ad-footer__player-end { flex-shrink: 1; }
+.ad-footer__player-end > * { flex: none; }
+.ad-footer__player-start:empty, .ad-footer__player-end:empty { display: none; }
+/* Short of room (the Footer measures it): at the right the name playing is cut with "…" to six letters' room, then the screen's name
+   goes (the header says it too), then the total; at the left the show's name is cut to six letters' room, then goes (the header
+   says it too); each whole, so nothing is drawn over anything. */
+.ad-footer--transport[data-fit~="page"] .ad-footer__side > .ad-footer__page { display: none; }
+.ad-footer--transport[data-fit~="venue"] .ad-footer__side > .ad-footer__venue { display: none; }
+.ad-footer--transport[data-fit~="total"] .ad-footer__player-end > [data-footer-total] { display: none; }
 /* The player's buttons read dark, as the header host's do (Jeremy, 2026-12-05: "play, next, last should be dark filled"): the app hands the filled glyphs (Icon fill). */
-.ad-footer__transport .ad-icon-button { color: var(--text-primary); }
+:is(.ad-footer__transport, .ad-footer__player-start, .ad-footer__player-end) .ad-icon-button { color: var(--text-primary); }
 /* FooterTransport: a hairline between its groups (the buttons · the name and its time · the total · Loop and Volume), as the footer's own cells are split. */
 .ad-footer__sep { flex: none; width: var(--border-w); height: var(--icon-lg); margin: 0 var(--space-2); background: var(--border); }
-.ad-footer__now { flex: 0 1 auto; min-width: 0; max-width: 24ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ad-footer__now, .ad-footer__player-end > .ad-footer__now { flex: 0 1 auto; min-width: 0; max-width: 24ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ad-footer__clock { flex: none; }
 
 .ad-contents { margin: 0; padding: 0; list-style: none; border-top: var(--border-w) solid var(--border); }
@@ -3429,11 +3450,13 @@ button.ad-row__name:focus-visible { outline: none; }
 /* The picture: 16:9 at the base width, cropped round its middle. */
 .ad-show-strip__pic { flex: none; display: flex; width: 100%; height: calc(var(--space-8) + var(--space-1)); }
 .ad-show-strip__pic > * { flex: 1 1 auto; min-width: 0; }
-/* The name, small, in the data face, cut with "…" inside the card's padding. */
+/* The name in the data face a step under small, at 11 (Jeremy, 2026-12-06: "the text for the song name in the bottom full show timeline on
+   most screens is too big. make it smaller"), cut with "…" inside the card's padding. */
 .ad-show-strip__name {
   color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   padding: var(--hair-offset) calc(var(--space-hair) + var(--hair-offset)) var(--space-1);
 }
+.ad-show-strip__name > .ad-data-text { font: var(--type-data); font-size: var(--text-11); }
 .ad-show-strip__card[data-current] .ad-show-strip__name { color: var(--text-primary); }
 /* The playing song's playhead: a hairline down the card, never in the way of a press. */
 .ad-show-strip__playhead {

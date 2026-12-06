@@ -10295,7 +10295,8 @@ function PixxMessage({ from, pending: pending2, thinkingLabel = "Pixx is thinkin
 }
 
 // src/components/Furniture/Furniture.tsx
-import { useEffect as useEffect27, useRef as useRef47, useState as useState38 } from "react";
+import { createContext as createContext12, useContext as useContext15, useEffect as useEffect27, useLayoutEffect as useLayoutEffect19, useMemo as useMemo7, useRef as useRef47, useState as useState38 } from "react";
+import { createPortal as createPortal2 } from "react-dom";
 import { Fragment as Fragment33, jsx as jsx64, jsxs as jsxs57 } from "react/jsx-runtime";
 function useUndoTime(undo, held) {
   const dismiss = useRef47(undo?.onDismiss);
@@ -10326,6 +10327,7 @@ function useFooterMessage(message) {
 var REPEAT_SAID = { off: "Loop is off", all: "Looping the whole list", one: "Looping this song" };
 var REPEAT_NEXT = { off: "all", all: "one", one: "off" };
 var REPEAT_PRESS = { off: "off", all: "the whole list", one: "this song" };
+var FooterPlayerSlots = createContext12(null);
 function FooterTransport({
   title,
   loading,
@@ -10344,19 +10346,23 @@ function FooterTransport({
   skipOff,
   repeat,
   onRepeat,
-  volume
+  volume,
+  extra
 }) {
+  const slots = useContext15(FooterPlayerSlots);
   const [volOpen, setVolOpen] = useState38(false);
   const volAnchor = useRef47(null);
   const on = title != null;
   const rep = repeat && REPEAT_SAID[repeat] ? repeat : "off";
   const clock = [time, duration].filter(Boolean).join(" / ");
-  return /* @__PURE__ */ jsxs57(Fragment33, { children: [
+  const buttons = /* @__PURE__ */ jsxs57(Fragment33, { children: [
     /* @__PURE__ */ jsx64(IconButton, { label: "Previous", disabled: !onPrevious, onClick: onPrevious, "data-player": "prev", children: /* @__PURE__ */ jsx64(Icon, { job: "previous-track", fill: true }) }),
     /* @__PURE__ */ jsx64(IconButton, { label: `Back ${skipSeconds} seconds`, disabled: !onSkip, unavailable: onSkip ? void 0 : skipOff, onClick: onSkip ? () => onSkip(-skipSeconds) : void 0, "data-player": "back", children: /* @__PURE__ */ jsx64(Icon, { job: "skip-back-10", fill: true }) }),
     /* @__PURE__ */ jsx64(IconButton, { label: playing ? "Pause" : "Play", disabled: !onPlay, onClick: onPlay, "aria-pressed": playing, "data-player": "play", children: /* @__PURE__ */ jsx64(Icon, { job: playing ? "pause" : "play", fill: true }) }),
     /* @__PURE__ */ jsx64(IconButton, { label: `Forward ${skipSeconds} seconds`, disabled: !onSkip, unavailable: onSkip ? void 0 : skipOff, onClick: onSkip ? () => onSkip(skipSeconds) : void 0, "data-player": "forward", children: /* @__PURE__ */ jsx64(Icon, { job: "skip-forward-10", fill: true }) }),
-    /* @__PURE__ */ jsx64(IconButton, { label: "Next", disabled: !onNext, onClick: onNext, "data-player": "next", children: /* @__PURE__ */ jsx64(Icon, { job: "next-track", fill: true }) }),
+    /* @__PURE__ */ jsx64(IconButton, { label: "Next", disabled: !onNext, onClick: onNext, "data-player": "next", children: /* @__PURE__ */ jsx64(Icon, { job: "next-track", fill: true }) })
+  ] });
+  const now = /* @__PURE__ */ jsxs57(Fragment33, { children: [
     /* @__PURE__ */ jsx64("span", { className: "ad-footer__sep", role: "separator", "aria-orientation": "vertical" }),
     /* @__PURE__ */ jsx64("span", { className: "ad-footer__now", "data-player": "name", children: on ? /* @__PURE__ */ jsxs57(Fragment33, { children: [
       loading ? /* @__PURE__ */ jsx64(TextScramble, { as: "span", text: title }, `loading:${title}`) : title,
@@ -10364,8 +10370,8 @@ function FooterTransport({
     ] }) : /* @__PURE__ */ jsx64(Hint, { children: idle }) }),
     on && clock && /* @__PURE__ */ jsx64("span", { className: "ad-footer__clock", "data-player": "time", children: /* @__PURE__ */ jsx64(DataText, { children: clock }) }),
     total && /* @__PURE__ */ jsxs57(Fragment33, { children: [
-      /* @__PURE__ */ jsx64("span", { className: "ad-footer__sep", role: "separator", "aria-orientation": "vertical" }),
-      /* @__PURE__ */ jsx64("span", { className: "ad-footer__clock", "data-player": "total", title: totalLabel, children: /* @__PURE__ */ jsx64(DataText, { dim: true, children: total }) })
+      /* @__PURE__ */ jsx64("span", { className: "ad-footer__sep", role: "separator", "aria-orientation": "vertical", "data-footer-total": "" }),
+      /* @__PURE__ */ jsx64("span", { className: "ad-footer__clock", "data-player": "total", "data-footer-total": "", title: totalLabel, children: /* @__PURE__ */ jsx64(DataText, { dim: true, children: total }) })
     ] }),
     (onRepeat || volume) && /* @__PURE__ */ jsx64("span", { className: "ad-footer__sep", role: "separator", "aria-orientation": "vertical" }),
     onRepeat && /* @__PURE__ */ jsxs57(
@@ -10408,6 +10414,16 @@ function FooterTransport({
       ] }) })
     ] })
   ] });
+  if (slots) return /* @__PURE__ */ jsxs57(Fragment33, { children: [
+    extra != null && slots.start && createPortal2(extra, slots.start),
+    buttons,
+    slots.end && createPortal2(now, slots.end)
+  ] });
+  return /* @__PURE__ */ jsxs57(Fragment33, { children: [
+    extra,
+    buttons,
+    now
+  ] });
 }
 function Footer({ code: code2, number, venue, description, countdown: countdown2, page, undo, news, message: given, transport }) {
   const shown = useFooterMessage(given);
@@ -10417,7 +10433,74 @@ function Footer({ code: code2, number, venue, description, countdown: countdown2
   useEffect27(() => {
     if (!undo) setHeld(false);
   }, [!!undo]);
-  return transport != null ? /* @__PURE__ */ jsxs57("footer", { className: "ad-footer ad-footer--transport", children: [
+  const [playerStart, setPlayerStart] = useState38(null);
+  const [playerEnd, setPlayerEnd] = useState38(null);
+  const slots = useMemo7(() => ({ start: playerStart, end: playerEnd }), [playerStart, playerEnd]);
+  const footerRef = useRef47(null);
+  const hasTransport = transport != null;
+  useLayoutEffect19(() => {
+    const el = footerRef.current;
+    if (!hasTransport || !el || typeof window === "undefined") return;
+    const place = () => {
+      if (!el.closest(".ad-frame")) {
+        el.style.removeProperty("--ad-footer-shift");
+        return;
+      }
+      const r = el.getBoundingClientRect();
+      const cs = getComputedStyle(el);
+      const left = r.left + parseFloat(cs.borderLeftWidth) + parseFloat(cs.paddingLeft);
+      const right = r.right - parseFloat(cs.borderRightWidth) - parseFloat(cs.paddingRight);
+      el.style.setProperty("--ad-footer-shift", `${document.documentElement.clientWidth / 2 - (left + right) / 2}px`);
+    };
+    const roomy = (words2) => {
+      if (!words2 || !words2.offsetParent) return true;
+      const cs = getComputedStyle(words2);
+      const pad = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
+      return words2.clientWidth + 0.5 >= Math.min(words2.scrollWidth, parseFloat(cs.fontSize) * 6 + pad);
+    };
+    const fit = () => {
+      const start = el.querySelector('[data-footer-player="start"]')?.parentElement;
+      const slot2 = el.querySelector('[data-footer-player="end"]');
+      if (!start || !slot2) return;
+      const levels = [
+        [["", "venue"], () => start.scrollWidth <= start.clientWidth + 0.5 && roomy(start.querySelector("[data-footer-venue]"))],
+        [["", "page", "page total"], () => slot2.scrollWidth <= slot2.clientWidth + 0.5 && !!slot2.parentElement && slot2.parentElement.scrollWidth <= slot2.parentElement.clientWidth + 0.5 && roomy(slot2.querySelector('[data-player="name"]')) && roomy(slot2.parentElement?.querySelector("[data-footer-page]") ?? null)]
+      ];
+      const chosen = ["", ""];
+      levels.forEach(([steps, fits], side) => {
+        for (const step of steps) {
+          chosen[side] = step;
+          const v = chosen.filter(Boolean).join(" ");
+          if (v) el.dataset.fit = v;
+          else delete el.dataset.fit;
+          if (fits()) break;
+        }
+      });
+    };
+    let frame = 0;
+    const later = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(fit);
+    };
+    const both = () => {
+      place();
+      fit();
+    };
+    both();
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(both) : null;
+    ro?.observe(el);
+    const mo = typeof MutationObserver !== "undefined" ? new MutationObserver(later) : null;
+    const slot = el.querySelector('[data-footer-player="end"]');
+    if (slot) mo?.observe(slot, { childList: true, subtree: true, characterData: true });
+    window.addEventListener("resize", both);
+    return () => {
+      ro?.disconnect();
+      mo?.disconnect();
+      cancelAnimationFrame(frame);
+      window.removeEventListener("resize", both);
+    };
+  }, [hasTransport]);
+  return transport != null ? /* @__PURE__ */ jsxs57("footer", { ref: footerRef, className: "ad-footer ad-footer--transport", children: [
     /* @__PURE__ */ jsxs57("span", { className: "ad-footer__side", children: [
       /* @__PURE__ */ jsxs57("span", { className: "ad-footer__cell ad-footer__code", children: [
         news && /* @__PURE__ */ jsx64("button", { type: "button", ref: news.anchorRef, className: "ad-footer__news", "aria-label": news.label, title: news.label, onClick: news.onOpen, children: /* @__PURE__ */ jsx64("span", { className: "ad-unread", "aria-hidden": "true" }) }),
@@ -10425,13 +10508,15 @@ function Footer({ code: code2, number, venue, description, countdown: countdown2
         number && /* @__PURE__ */ jsx64("span", { className: "ad-footer__number", children: number })
       ] }),
       /* @__PURE__ */ jsxs57("span", { className: "ad-footer__cell ad-footer__venue", children: [
-        venue != null && /* @__PURE__ */ jsx64("span", { className: "ad-footer__venue-words", title: typeof venue === "string" ? venue : void 0, children: venue }),
+        venue != null && /* @__PURE__ */ jsx64("span", { className: "ad-footer__venue-words", "data-footer-venue": "", title: typeof venue === "string" ? venue : void 0, children: venue }),
         description != null && /* @__PURE__ */ jsx64("span", { className: "ad-footer__description", title: typeof description === "string" ? description : void 0, children: description })
       ] }),
-      /* @__PURE__ */ jsx64("span", { className: "ad-footer__cell ad-footer__run", children: countdown2 })
+      /* @__PURE__ */ jsx64("span", { className: "ad-footer__cell ad-footer__run", children: countdown2 }),
+      /* @__PURE__ */ jsx64("span", { className: "ad-footer__player-start", "data-footer-player": "start", ref: setPlayerStart })
     ] }),
-    /* @__PURE__ */ jsx64("span", { className: "ad-footer__transport", role: "group", "aria-label": "Player", children: /* @__PURE__ */ jsx64(ButtonSizeScope, { size: "row", children: transport }) }),
+    /* @__PURE__ */ jsx64("span", { className: "ad-footer__transport", role: "group", "aria-label": "Player", children: /* @__PURE__ */ jsx64(ButtonSizeScope, { size: "row", children: /* @__PURE__ */ jsx64(FooterPlayerSlots.Provider, { value: slots, children: transport }) }) }),
     /* @__PURE__ */ jsxs57("span", { className: "ad-footer__side ad-footer__side--end", children: [
+      /* @__PURE__ */ jsx64("span", { className: "ad-footer__player-end", "data-footer-player": "end", ref: setPlayerEnd }),
       /* @__PURE__ */ jsx64(
         "span",
         {
@@ -10460,7 +10545,7 @@ function Footer({ code: code2, number, venue, description, countdown: countdown2
           ] })
         }
       ),
-      /* @__PURE__ */ jsx64("span", { className: "ad-footer__cell ad-footer__page", children: page })
+      /* @__PURE__ */ jsx64("span", { className: "ad-footer__cell ad-footer__page", "data-footer-page": "", children: page })
     ] })
   ] }) : /* @__PURE__ */ jsxs57("footer", { className: "ad-footer", children: [
     /* @__PURE__ */ jsxs57("span", { className: "ad-footer__cell ad-footer__code", children: [
@@ -10577,7 +10662,7 @@ function Ground({ children, className, style }) {
 }
 
 // src/runtime/AdsProvider.tsx
-import { useContext as useContext15, useEffect as useEffect28, useMemo as useMemo7 } from "react";
+import { useContext as useContext16, useEffect as useEffect28, useMemo as useMemo8 } from "react";
 import { jsx as jsx65 } from "react/jsx-runtime";
 var MODE = typeof process !== "undefined" && process.env && process.env.NODE_ENV || "development";
 var pending = [];
@@ -10621,19 +10706,19 @@ function AdsProvider({ strict = false, show, children }) {
       document.removeEventListener("focusin", look, true);
     };
   }, [on]);
-  const outer = useContext15(HueSwitches);
+  const outer = useContext16(HueSwitches);
   const o = { ...SHOW_DEFAULTS, ...show ?? {} };
   const project = o.projectColours === true;
   const item = o.itemColours === true;
   const department = o.departmentColours === true;
-  const value = useMemo7(() => ({ project, item, department, inProject: outer.inProject }), [project, item, department, outer.inProject]);
+  const value = useMemo8(() => ({ project, item, department, inProject: outer.inProject }), [project, item, department, outer.inProject]);
   const key = JSON.stringify(o);
-  const options = useMemo7(() => o, [key]);
+  const options = useMemo8(() => o, [key]);
   return /* @__PURE__ */ jsx65(HueSwitches.Provider, { value, children: /* @__PURE__ */ jsx65(Show.Provider, { value: options, children }) });
 }
 function AdsScope({ project, children }) {
-  const outer = useContext15(HueSwitches);
-  const value = useMemo7(() => ({ ...outer, inProject: true }), [outer]);
+  const outer = useContext16(HueSwitches);
+  const value = useMemo8(() => ({ ...outer, inProject: true }), [outer]);
   return /* @__PURE__ */ jsx65(HueSwitches.Provider, { value, children: /* @__PURE__ */ jsx65("div", { "data-ads-project": project, style: { display: "contents" }, children }) });
 }
 
