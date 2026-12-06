@@ -3606,7 +3606,7 @@ button.ad-row__name:focus-visible { outline: none; }
 .ad-table--fixed .ad-table__meta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* The tick column keeps its own width under `fixed`: never cut to "☑…". */
 .ad-table--fixed .ad-table__pick { box-sizing: border-box; width: calc(var(--check-size) + 2 * var(--space-2)); overflow: visible; text-overflow: clip; }
-.ad-table th[scope="col"] { position: sticky; top: 0; z-index: 1; height: calc(var(--h-strip) - var(--border-w)); padding: 0 var(--space-2); text-align: left; white-space: nowrap; background: var(--ad-under); border-bottom: var(--border-w) solid var(--line-strong); font: var(--type-heading); text-transform: uppercase; color: var(--text-secondary); letter-spacing: var(--track-caps); }
+.ad-table th[scope="col"] { position: sticky; top: 0; z-index: 1; height: calc(var(--h-strip) - var(--border-w)); padding: 0 var(--space-2); text-align: left; white-space: nowrap; background: var(--ad-under); box-shadow: inset 0 calc(-1 * var(--border-w)) 0 0 var(--line-strong); font: var(--type-heading); text-transform: uppercase; color: var(--text-secondary); letter-spacing: var(--track-caps); }
 /* In a section or a dashboard widget the heading row paints the section's own look, the ground and its washes under the section's fill, held to the
    window, as a pinned Ruler does: no darker bar behind the headings wherever the section is in the window. In a card it keeps the card's plane. */
 :is(:is(.ad-section-frame, .ad-frame__work) .ad-section, .ad-card--widget) .ad-table:not(.ad-card:not(.ad-card--widget) .ad-table) th[scope="col"] { background-image: var(--ad-section-plane, none); background-attachment: fixed; }
@@ -3614,8 +3614,8 @@ button.ad-row__name:focus-visible { outline: none; }
    dragged column lands, inside it, as a table row's does. */
 .ad-table th[scope="col"].ad-table__head--moves { cursor: grab; }
 .ad-table th[scope="col"].ad-table__head--moves:active { cursor: grabbing; }
-.ad-table th[scope="col"][data-ad-drop="before-x"] { box-shadow: inset var(--bw-select) 0 0 0 var(--drop-line); }
-.ad-table th[scope="col"][data-ad-drop="after-x"] { box-shadow: inset calc(var(--bw-select) * -1) 0 0 0 var(--drop-line); }
+.ad-table th[scope="col"][data-ad-drop="before-x"] { box-shadow: inset var(--bw-select) 0 0 0 var(--drop-line), inset 0 calc(-1 * var(--border-w)) 0 0 var(--line-strong); }
+.ad-table th[scope="col"][data-ad-drop="after-x"] { box-shadow: inset calc(var(--bw-select) * -1) 0 0 0 var(--drop-line), inset 0 calc(-1 * var(--border-w)) 0 0 var(--line-strong); }
 .ad-table th[aria-sort="ascending"], .ad-table th[aria-sort="descending"] { color: var(--text-primary); }
 /* A table's row is a timeline's row, h-strip 30 with its hairline inside it (the same pitch), its heading and total rows too; what sits in a cell takes the row size (a field, a
    select, a date box at h-btn-row; a button through the body's ButtonSizeScope), so nothing in a cell makes its row taller. */
