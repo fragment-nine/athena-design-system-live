@@ -10352,7 +10352,7 @@ function PixxMessage({ from, pending: pending2, thinkingLabel = "Pixx is thinkin
 }
 
 // src/components/Furniture/Furniture.tsx
-import { createContext as createContext12, useContext as useContext15, useEffect as useEffect27, useLayoutEffect as useLayoutEffect19, useMemo as useMemo7, useRef as useRef47, useState as useState38 } from "react";
+import { createContext as createContext12, useContext as useContext15, useEffect as useEffect27, useId as useId22, useLayoutEffect as useLayoutEffect19, useMemo as useMemo7, useRef as useRef47, useState as useState38 } from "react";
 import { createPortal as createPortal2 } from "react-dom";
 import { Fragment as Fragment33, jsx as jsx64, jsxs as jsxs57 } from "react/jsx-runtime";
 function useUndoTime(undo, held) {
@@ -10409,6 +10409,7 @@ function FooterTransport({
   const slots = useContext15(FooterPlayerSlots);
   const [volOpen, setVolOpen] = useState38(false);
   const volAnchor = useRef47(null);
+  const volId = useId22();
   const on = title != null;
   const rep = repeat && REPEAT_SAID[repeat] ? repeat : "off";
   const clock = [time, duration].filter(Boolean).join(" / ");
@@ -10420,16 +10421,6 @@ function FooterTransport({
     /* @__PURE__ */ jsx64(IconButton, { label: "Next", disabled: !onNext, onClick: onNext, "data-player": "next", children: /* @__PURE__ */ jsx64(Icon, { job: "next-track", fill: true }) })
   ] });
   const now = /* @__PURE__ */ jsxs57(Fragment33, { children: [
-    /* @__PURE__ */ jsx64("span", { className: "ad-footer__sep", role: "separator", "aria-orientation": "vertical" }),
-    /* @__PURE__ */ jsx64("span", { className: "ad-footer__now", "data-player": "name", children: on ? /* @__PURE__ */ jsxs57(Fragment33, { children: [
-      loading ? /* @__PURE__ */ jsx64(TextScramble, { as: "span", text: title }, `loading:${title}`) : title,
-      note ? ` \xB7 ${note}` : ""
-    ] }) : /* @__PURE__ */ jsx64(Hint, { children: idle }) }),
-    on && clock && /* @__PURE__ */ jsx64("span", { className: "ad-footer__clock", "data-player": "time", children: /* @__PURE__ */ jsx64(DataText, { children: clock }) }),
-    total && /* @__PURE__ */ jsxs57(Fragment33, { children: [
-      /* @__PURE__ */ jsx64("span", { className: "ad-footer__sep", role: "separator", "aria-orientation": "vertical", "data-footer-total": "" }),
-      /* @__PURE__ */ jsx64("span", { className: "ad-footer__clock", "data-player": "total", "data-footer-total": "", title: totalLabel, children: /* @__PURE__ */ jsx64(DataText, { dim: true, children: total }) })
-    ] }),
     (onRepeat || volume) && /* @__PURE__ */ jsx64("span", { className: "ad-footer__sep", role: "separator", "aria-orientation": "vertical" }),
     onRepeat && /* @__PURE__ */ jsxs57(
       IconButton,
@@ -10449,26 +10440,52 @@ function FooterTransport({
     ),
     volume && /* @__PURE__ */ jsxs57(Fragment33, { children: [
       /* @__PURE__ */ jsx64(IconButton, { ref: volAnchor, label: "Volume", active: volOpen, "aria-expanded": volOpen, "aria-haspopup": "dialog", onClick: () => setVolOpen((o) => !o), "data-player": "volume", children: volume.muted ? /* @__PURE__ */ jsx64(Icon, { job: "mute" }) : /* @__PURE__ */ jsx64(Icon, { name: "speaker-high" }) }),
-      /* @__PURE__ */ jsx64(Popover, { open: volOpen, onClose: () => setVolOpen(false), anchor: volAnchor, width: "menu", ariaLabel: "Volume", children: /* @__PURE__ */ jsxs57(PopoverSection, { label: "Volume", children: [
-        /* @__PURE__ */ jsx64(
-          Slider,
-          {
-            ariaLabel: "Volume",
-            min: 0,
-            max: 100,
-            step: 2,
-            value: volume.muted ? 0 : Math.round((volume.value ?? 1) * 100),
-            display: (v) => `${v}%`,
-            onChange: (v) => {
-              const n = Number(v) / 100;
-              volume.onChange(n);
-              volume.onMute(n === 0);
-            }
+      /* @__PURE__ */ jsx64("span", { className: "ad-footer__volume", "data-player": "volume-bar", children: /* @__PURE__ */ jsx64(
+        Slider,
+        {
+          ariaLabel: "Volume level",
+          min: 0,
+          max: 100,
+          step: 2,
+          figure: "none",
+          value: volume.muted ? 0 : Math.round((volume.value ?? 1) * 100),
+          display: (v) => `${v}%`,
+          onChange: (v) => {
+            const n = Number(v) / 100;
+            volume.onChange(n);
+            volume.onMute(n === 0);
           }
-        ),
+        }
+      ) }),
+      /* @__PURE__ */ jsx64(Popover, { open: volOpen, onClose: () => setVolOpen(false), anchor: volAnchor, width: "menu", ariaLabel: "Volume", children: /* @__PURE__ */ jsxs57(PopoverSection, { label: "Volume", children: [
         /* @__PURE__ */ jsx64(SettingRow, { label: "Mute", children: /* @__PURE__ */ jsx64(Switch, { checked: !!volume.muted, "aria-label": "Mute", onChange: (m) => volume.onMute(m) }) }),
+        volume.choices?.map((c) => /* @__PURE__ */ jsxs57(
+          "div",
+          {
+            role: "group",
+            "aria-labelledby": c.label ? `${volId}-${c.id}` : void 0,
+            "aria-label": c.label ? void 0 : c.ariaLabel,
+            className: "ad-menu__choice ad-footer__choice",
+            "data-player-choice": c.id,
+            children: [
+              c.label && /* @__PURE__ */ jsx64("div", { id: `${volId}-${c.id}`, className: "ad-menu__choice-label", children: c.label }),
+              /* @__PURE__ */ jsx64(Segmented, { ariaLabel: c.label ?? c.ariaLabel ?? c.id, value: c.value, onChange: c.onChange, options: c.options, className: "ad-menu__segmented" })
+            ]
+          },
+          c.id
+        )),
         volume.settings
       ] }) })
+    ] }),
+    /* @__PURE__ */ jsx64("span", { className: "ad-footer__sep", role: "separator", "aria-orientation": "vertical" }),
+    /* @__PURE__ */ jsx64("span", { className: "ad-footer__now", "data-player": "name", children: on ? /* @__PURE__ */ jsxs57(Fragment33, { children: [
+      loading ? /* @__PURE__ */ jsx64(TextScramble, { as: "span", text: title }, `loading:${title}`) : title,
+      note ? ` \xB7 ${note}` : ""
+    ] }) : /* @__PURE__ */ jsx64(Hint, { children: idle }) }),
+    on && clock && /* @__PURE__ */ jsx64("span", { className: "ad-footer__clock", "data-player": "time", children: /* @__PURE__ */ jsx64(DataText, { children: clock }) }),
+    total && /* @__PURE__ */ jsxs57(Fragment33, { children: [
+      /* @__PURE__ */ jsx64("span", { className: "ad-footer__sep", role: "separator", "aria-orientation": "vertical", "data-footer-total": "" }),
+      /* @__PURE__ */ jsx64("span", { className: "ad-footer__clock", "data-player": "total", "data-footer-total": "", title: totalLabel, children: /* @__PURE__ */ jsx64(DataText, { dim: true, children: total }) })
     ] })
   ] });
   if (slots) return /* @__PURE__ */ jsxs57(Fragment33, { children: [
@@ -10509,11 +10526,11 @@ function Footer({ code: code2, number, venue, description, countdown: countdown2
       const right = r.right - parseFloat(cs.borderRightWidth) - parseFloat(cs.paddingRight);
       el.style.setProperty("--ad-footer-shift", `${document.documentElement.clientWidth / 2 - (left + right) / 2}px`);
     };
-    const roomy = (words2) => {
+    const roomy = (words2, letters = 6) => {
       if (!words2 || !words2.offsetParent) return true;
       const cs = getComputedStyle(words2);
       const pad = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
-      return words2.clientWidth + 0.5 >= Math.min(words2.scrollWidth, parseFloat(cs.fontSize) * 6 + pad);
+      return words2.clientWidth + 0.5 >= Math.min(words2.scrollWidth, parseFloat(cs.fontSize) * letters + pad);
     };
     const fit = () => {
       const start = el.querySelector('[data-footer-player="start"]')?.parentElement;
@@ -10521,7 +10538,8 @@ function Footer({ code: code2, number, venue, description, countdown: countdown2
       if (!start || !slot2) return;
       const levels = [
         [["", "venue"], () => start.scrollWidth <= start.clientWidth + 0.5 && roomy(start.querySelector("[data-footer-venue]"))],
-        [["", "page", "page total"], () => slot2.scrollWidth <= slot2.clientWidth + 0.5 && !!slot2.parentElement && slot2.parentElement.scrollWidth <= slot2.parentElement.clientWidth + 0.5 && roomy(slot2.querySelector('[data-player="name"]')) && roomy(slot2.parentElement?.querySelector("[data-footer-page]") ?? null)]
+        // With the total gone the name playing is cut on down to four letters' room before the volume bar steps out.
+        [["", "page", "page total", "page total volume"], (step) => slot2.scrollWidth <= slot2.clientWidth + 0.5 && !!slot2.parentElement && slot2.parentElement.scrollWidth <= slot2.parentElement.clientWidth + 0.5 && roomy(slot2.querySelector('[data-player="name"]'), step === "page total" ? 4 : 6) && roomy(slot2.parentElement?.querySelector("[data-footer-page]") ?? null)]
       ];
       const chosen = ["", ""];
       levels.forEach(([steps, fits], side) => {
@@ -10530,7 +10548,7 @@ function Footer({ code: code2, number, venue, description, countdown: countdown2
           const v = chosen.filter(Boolean).join(" ");
           if (v) el.dataset.fit = v;
           else delete el.dataset.fit;
-          if (fits()) break;
+          if (fits(step)) break;
         }
       });
     };

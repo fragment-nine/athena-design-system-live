@@ -2015,10 +2015,11 @@ button.ad-picture:focus-visible { outline: none; }
 .ad-footer__page { justify-content: flex-end; gap: var(--space-2); border-right: 0; }
 /* `transport`: three parts, the player's five buttons at the footer's exact centre between two equal sides, never moving, whatever plays,
    whatever the app adds, however wide the window (Jeremy, 2026-12-05: "On center"; 2026-12-06: "for the transport controls, they should
-   always stay center and never move" · "What's plkaying should go tot he right"). What is playing (the name, its time, the total, Loop,
-   Volume) starts at the buttons' right; the app's own controls (`FooterTransport extra`) end at their left. Short of room the sides give
-   way, never the centre: the show's name and the name playing are cut with "…", the screen's name keeps to its own cell, ending with
-   "…", and past that the screen's name and then the total step out whole (below). The undo section sits at the right side's start;
+   always stay center and never move" · "What's plkaying should go tot he right" · "move the "nothing plating" to the right of the
+   volyumn"). Loop, Volume (the speaker and its bar) and then what is playing (the name, its time, the total) start at the buttons'
+   right; the app's own controls (`FooterTransport extra`) end at their left. Short of room the sides give way, never the centre: the
+   show's name and the name playing are cut with "…", the screen's name keeps to its own cell, ending with "…", and past that the
+   screen's name, then the total, then the volume bar step out whole (below). The undo section sits at the right side's start;
    the left side's cells keep their look. */
 .ad-footer.ad-footer--transport, .ad-footer.ad-footer--transport:has(.ad-footer__undo-words) { display: grid; grid-template-columns: minmax(0, 1fr) max-content minmax(0, 1fr); }
 .ad-footer__side { display: flex; min-width: 0; overflow: hidden; }
@@ -2043,17 +2044,26 @@ button.ad-picture:focus-visible { outline: none; }
 .ad-footer__player-end > * { flex: none; }
 .ad-footer__player-start:empty, .ad-footer__player-end:empty { display: none; }
 /* Short of room (the Footer measures it): at the right the name playing is cut with "…" to six letters' room, then the screen's name
-   goes (the header says it too), then the total; at the left the show's name is cut to six letters' room, then goes (the header
+   goes (the header says it too), then the total, then the name is cut on to four letters' room, then the volume bar (a very narrow window only); at the left the show's name is cut to six letters' room, then goes (the header
    says it too); each whole, so nothing is drawn over anything. */
 .ad-footer--transport[data-fit~="page"] .ad-footer__side > .ad-footer__page { display: none; }
 .ad-footer--transport[data-fit~="venue"] .ad-footer__side > .ad-footer__venue { display: none; }
 .ad-footer--transport[data-fit~="total"] .ad-footer__player-end > [data-footer-total] { display: none; }
+.ad-footer--transport[data-fit~="volume"] .ad-footer__player-end > .ad-footer__volume { display: none; }
 /* The player's buttons read dark, as the header host's do (Jeremy, 2026-12-05: "play, next, last should be dark filled"): the app hands the filled glyphs (Icon fill). */
 :is(.ad-footer__transport, .ad-footer__player-start, .ad-footer__player-end) .ad-icon-button { color: var(--text-primary); }
-/* FooterTransport: a hairline between its groups (the buttons · the name and its time · the total · Loop and Volume), as the footer's own cells are split. */
+/* FooterTransport: a hairline between its groups (the buttons · Loop and Volume · the name and its time · the total), as the footer's own cells are split. */
 .ad-footer__sep { flex: none; width: var(--border-w); height: var(--icon-lg); margin: 0 var(--space-2); background: var(--border); }
 .ad-footer__now, .ad-footer__player-end > .ad-footer__now { flex: 0 1 auto; min-width: 0; max-width: 24ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ad-footer__clock { flex: none; }
+/* The volume bar, always drawn beside the speaker (Jeremy, 2026-12-06: "in the transport at the bottom, show a volumne bar always"): the
+   Slider at a short column's width, the row's height; it never shrinks, it steps out whole only in a very narrow window. */
+.ad-footer__volume { flex: none; display: flex; align-items: center; width: var(--w-col-sm); }
+.ad-footer__volume > .ad-slider { flex: 1; min-height: var(--h-btn-row); }
+/* A pick-one in the speaker's pop-over (`volume.choices`) is the menu's choice; its small label starts where the pop-over's rows start their words. */
+.ad-footer__choice > .ad-menu__choice-label { padding-left: 0; padding-right: 0; }
+/* The pop-over is a menu's width: its options keep 4 a side, as a segmented control beside a field's name does, so three short words stay whole. */
+.ad-footer__choice.ad-menu__choice .ad-menu__segmented .ad-segmented__option { padding: 0 var(--space-1); }
 
 .ad-contents { margin: 0; padding: 0; list-style: none; border-top: var(--border-w) solid var(--border); }
 .ad-contents__entry { border-bottom: var(--border-w) solid var(--border); }
