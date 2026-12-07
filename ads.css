@@ -3473,9 +3473,11 @@ button.ad-row__name:focus-visible { outline: none; }
 
 /* src/components/ShowStrip/ShowStrip.css */
 /* ShowStrip: a show's songs as small cards in a row, for the dock's strip over the player (Story's boards 19, 21-23). */
-.ad-show-strip { display: flex; gap: var(--space-1); flex: 1 1 auto; min-width: 0; overflow: hidden; margin: 0; }
-/* Every song the same width; no floor, so the whole list always fits the room. */
-.ad-show-strip__item { display: flex; flex: 1 1 0; min-width: 0; }
+/* Every card 16:9 at the strip's height (Jeremy, 2026-12-07, picking "16:9 cards, strip scrolls"); a show longer than the room scrolls
+   sideways, with no scroll bar drawn. */
+.ad-show-strip { display: flex; gap: var(--space-1); flex: 1 1 auto; min-width: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior-x: contain; margin: 0; }
+.ad-show-strip::-webkit-scrollbar { display: none; }
+.ad-show-strip__item { display: flex; flex: none; width: calc((var(--space-8) + var(--space-1)) * 16 / 9); }
 .ad-show-strip__card {
   position: relative; flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; overflow: hidden;
   border-radius: var(--radius-page); background: var(--bg-raised); container-type: inline-size;
