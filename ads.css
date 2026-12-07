@@ -4323,8 +4323,11 @@ button.ad-milestone:focus-visible { outline: none; }
 /* No hairline before the first group; only the pieces that draw one lose it, so a first field keeps its keyboard ring. */
 .ad-toolbar__end > :is(.ad-zoom, .ad-button--view):first-child { box-shadow: none; }
 /* A pick in the right-hand group (the screen's PickField or Select, `Toolbar pick`) is the bar's button height, as the buttons beside it,
-   inside the group's padding, never filling it edge to edge (Jeremy, 2026-12-06: "padding issues"). */
-.ad-toolbar__end .ad-field:is(.ad-pick-field, .ad-select) { --h-field: var(--h-btn-bar); min-height: 0; }
+   inside the group's padding, never filling it edge to edge (Jeremy, 2026-12-06: "padding issues"). The group is a tray, so the pick is
+   drawn as a switcher's chosen tile is in its tray: the raised fill (bg-raised) at the controls' corner (radius-control), never the
+   tray's own 8, so a pick and a switcher side by side in a toolbar read as one kind of thing (Jeremy, 2026-12-06: "direction and
+   setlist have different button settings for fill or rounding or something. is that intentional"). */
+.ad-toolbar__end .ad-field:is(.ad-pick-field, .ad-select) { --h-field: var(--h-btn-bar); min-height: 0; border-radius: var(--radius-control); }
 /* The bar on its own: a section's or a tab's own tools, in its corner. Each tool is a group with a hairline before it; a switcher
    draws no bar of its own in it and a button is the View button's bare words, so nothing in it has a box of its own. */
 .ad-toolbar__end--alone { margin-left: 0; }
