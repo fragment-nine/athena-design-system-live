@@ -8106,7 +8106,7 @@ function CueBlock({ name, meta, time, picture, stripe, selected, ghost, dim, end
     if (!el) return;
     const read2 = () => {
       const m = el.querySelector(".ad-cue-block__meta");
-      const nm = el.querySelector(":scope > .ad-cue-block__name");
+      const nm = el.querySelector(".ad-cue-block__name");
       const top = el.querySelector(":scope > .ad-cue-block__top");
       if (nm && top) {
         const cs = getComputedStyle(el), ts = getComputedStyle(top);
@@ -8127,7 +8127,7 @@ function CueBlock({ name, meta, time, picture, stripe, selected, ghost, dim, end
       setBeside((p) => p === wide ? p : wide);
       let n = 0;
       if (wide) {
-        n = pic2 && lh > 0 ? Math.max(0, Math.floor((pic2.offsetHeight + 0.5) / lh)) : 0;
+        n = pic2 && lh > 0 ? Math.max(0, Math.floor((pic2.offsetHeight - nm.offsetHeight + 0.5) / lh)) : 0;
       } else {
         const topBottom = top.offsetTop + top.offsetHeight;
         const paddingBottom = parseFloat(getComputedStyle(el).paddingBottom);
@@ -8148,6 +8148,7 @@ function CueBlock({ name, meta, time, picture, stripe, selected, ghost, dim, end
     return () => ro?.disconnect();
   }, [meta, picture, time]);
   const grip = (side, h) => h && /* @__PURE__ */ jsx53("span", { role: h["aria-label"] ? "button" : void 0, "aria-hidden": h["aria-label"] ? void 0 : true, ...strip4(h), className: `ad-bar__grip ad-bar__grip--${side}` });
+  const title = /* @__PURE__ */ jsx53("span", { className: "ad-cue-block__name", children: name });
   const desc = meta != null && meta !== "" && /* @__PURE__ */ jsx53("span", { className: cx("ad-cue-block__meta", beside && "ad-cue-block__meta--beside"), "data-gone": lines === 0 ? "" : void 0, style: lines ? { ["--ad-cue-lines"]: lines } : void 0, children: meta });
   return /* @__PURE__ */ jsx53(
     "div",
@@ -8163,11 +8164,14 @@ function CueBlock({ name, meta, time, picture, stripe, selected, ghost, dim, end
       children: !ghost && /* @__PURE__ */ jsxs48(Fragment27, { children: [
         /* @__PURE__ */ jsxs48("span", { className: "ad-cue-block__top", children: [
           picture != null && picture !== false ? /* @__PURE__ */ jsx53("span", { className: "ad-cue-block__picture", children: picture }) : /* @__PURE__ */ jsx53("span", {}),
-          beside && desc,
+          beside && /* @__PURE__ */ jsxs48("span", { className: "ad-cue-block__beside", children: [
+            title,
+            desc
+          ] }),
           time != null && time !== "" && /* @__PURE__ */ jsx53("span", { className: "ad-cue-block__time", children: /* @__PURE__ */ jsx53(DataText, { small: true, dim: true, children: time }) })
         ] }),
+        !beside && title,
         !beside && desc,
-        /* @__PURE__ */ jsx53("span", { className: "ad-cue-block__name", children: name }),
         grip("start", ends?.start),
         grip("end", ends?.end)
       ] })
