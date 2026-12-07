@@ -8243,13 +8243,31 @@ function useFill(ref, within) {
     };
   }, [ref, within]);
 }
-function Lane({ name, children, tall, wash, nameFill, laneProps }) {
+function Lane({ name, children, tall, wash, nameFill, dragging, laneProps }) {
   const { className: _c, style: _s, ...hooks } = laneProps ?? {};
   const { drawn } = useFreeColour(wash);
-  return /* @__PURE__ */ jsxs48("div", { ...hooks, className: cx("ad-lane", tall && "ad-lane--tall", drawn && "ad-lane--washed", nameFill && "ad-lane--name-fill"), style: drawn ? { ["--ad-wash"]: drawn } : void 0, children: [
-    /* @__PURE__ */ jsx53("div", { className: "ad-lane__name", children: name }),
-    /* @__PURE__ */ jsx53("div", { className: "ad-lane__chart", children })
-  ] });
+  const was = useRef39(dragging);
+  const [settling, setSettling] = useState31(false);
+  useEffect21(() => {
+    if (was.current && !dragging) setSettling(true);
+    if (dragging) setSettling(false);
+    was.current = dragging;
+  }, [dragging]);
+  return /* @__PURE__ */ jsxs48(
+    "div",
+    {
+      ...hooks,
+      className: cx("ad-lane", tall && "ad-lane--tall", drawn && "ad-lane--washed", nameFill && "ad-lane--name-fill"),
+      style: drawn ? { ["--ad-wash"]: drawn } : void 0,
+      "data-dragging": dragging || void 0,
+      "data-settling": settling || void 0,
+      onAnimationEnd: settling ? () => setSettling(false) : void 0,
+      children: [
+        /* @__PURE__ */ jsx53("div", { className: "ad-lane__name", children: name }),
+        /* @__PURE__ */ jsx53("div", { className: "ad-lane__chart", children })
+      ]
+    }
+  );
 }
 function Milestone({ label, past, unconfirmed, opening, ariaLabel, onOpen }) {
   const Tag2 = onOpen ? "button" : "span";

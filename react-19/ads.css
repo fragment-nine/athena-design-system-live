@@ -4205,6 +4205,12 @@ button.ad-milestone:focus-visible { outline: none; }
 .ad-lanes--lines > .ad-lane, .ad-lanes--lines > .ad-lane:nth-child(even) { --ad-lane-ground: var(--ad-under); background: none; border-bottom: var(--border-w) solid var(--border); }
 /* Lane wash: the lane's own colour across its chart at the lane wash's strength, under what the app draws in it. */
 .ad-lane--washed > .ad-lane__chart { background: color-mix(in srgb, var(--ad-wash) var(--tint-lane-wash), transparent); }
+/* Being dragged: the lane lifts as glass (same tokens as Row dragging). */
+.ad-lane[data-dragging] { background: var(--glass-bg); backdrop-filter: var(--blur-glass); -webkit-backdrop-filter: var(--blur-glass); box-shadow: var(--elev-float); border-radius: var(--radius-float); z-index: 1; }
+/* Dropped: sinks back from the lifted glass in dur, never snaps. */
+.ad-lane[data-settling] { animation: ad-lane-settle var(--dur) var(--ease-out); }
+@keyframes ad-lane-settle { from { background: var(--glass-bg); box-shadow: var(--elev-float); border-radius: var(--radius-float); } }
+@media (prefers-reduced-motion: reduce) { .ad-lane[data-settling] { animation: none; } }
 /* Lanes fill: the lanes scroll inside their own box (its height set to the room left on the page), across never: the time axis is the app's. */
 .ad-lanes-fill { overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; }
 .ad-lanes-fill:focus-visible { outline: none; }
