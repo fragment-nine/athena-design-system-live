@@ -4336,8 +4336,11 @@ button.ad-milestone:focus-visible { outline: none; }
    possible, and not getting cut off" · 2026-12-07: "the bottom of the image getting cropped" · "they can go below" · "or, to the
    side, if we have enough room"). */
 .ad-cue-block > .ad-cue-block__top { display: flex; flex: none; min-height: 0; align-items: flex-start; justify-content: space-between; gap: var(--space-1); padding: var(--space-1) 0 var(--space-hair); }
-.ad-cue-block__picture { display: block; flex: 0 0 auto; max-width: 100%; min-width: 0; overflow: hidden; border-radius: var(--radius-control); }
+.ad-cue-block__picture { --ad-cue-pic-h: none; display: block; flex: 0 0 auto; max-width: 100%; min-width: 0; overflow: hidden; border-radius: var(--radius-control); }
 .ad-cue-block__picture > * { display: block; max-width: 100%; height: auto; }
+/* Never taller than the block's free height (--ad-cue-pic-h, measured by CueBlock), so the name always shows; the width follows the
+   picture's own shape, and a narrow block's width sets the size instead. */
+.ad-cue-block__picture img { display: block; width: auto; height: auto; max-width: 100%; max-height: var(--ad-cue-pic-h); object-fit: contain; }
 /* The DS Picture component has its own border-radius; inherit the holder's small corner instead. */
 .ad-cue-block__picture > .ad-picture { border-radius: inherit; }
 .ad-cue-block__time { flex: none; line-height: var(--lh-none); white-space: nowrap; }

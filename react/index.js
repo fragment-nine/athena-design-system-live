@@ -8099,21 +8099,26 @@ function CueBlock({ name, meta, time, picture, stripe, selected, ghost, dim, end
       const m = el.querySelector(".ad-cue-block__meta");
       const nm = el.querySelector(":scope > .ad-cue-block__name");
       const top = el.querySelector(":scope > .ad-cue-block__top");
+      if (nm && top) {
+        const cs = getComputedStyle(el), ts = getComputedStyle(top);
+        const picMax = el.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - parseFloat(ts.paddingTop) - parseFloat(ts.paddingBottom) - nm.offsetHeight;
+        top.querySelector(":scope > .ad-cue-block__picture")?.style.setProperty("--ad-cue-pic-h", `${Math.max(0, Math.floor(picMax))}px`);
+      }
       if (!m || !nm || !top) {
         setLines(null);
         setBeside(false);
         return;
       }
       const lh = parseFloat(getComputedStyle(m).lineHeight) || 0;
-      const pic = top.querySelector(":scope > .ad-cue-block__picture");
+      const pic2 = top.querySelector(":scope > .ad-cue-block__picture");
       const time2 = top.querySelector(":scope > .ad-cue-block__time");
       const gap = parseFloat(getComputedStyle(top).columnGap) || 0;
-      const room = top.clientWidth - (pic?.offsetWidth ?? 0) - (time2?.offsetWidth ?? 0) - gap * 2;
-      const wide = !!pic && lh > 0 && room >= lh * BESIDE_LINES_WIDE;
+      const room = top.clientWidth - (pic2?.offsetWidth ?? 0) - (time2?.offsetWidth ?? 0) - gap * 2;
+      const wide = !!pic2 && lh > 0 && room >= lh * BESIDE_LINES_WIDE;
       setBeside((p) => p === wide ? p : wide);
       let n = 0;
       if (wide) {
-        n = pic && lh > 0 ? Math.max(0, Math.floor((pic.offsetHeight + 0.5) / lh)) : 0;
+        n = pic2 && lh > 0 ? Math.max(0, Math.floor((pic2.offsetHeight + 0.5) / lh)) : 0;
       } else {
         const topBottom = top.offsetTop + top.offsetHeight;
         const paddingBottom = parseFloat(getComputedStyle(el).paddingBottom);
@@ -8127,6 +8132,8 @@ function CueBlock({ name, meta, time, picture, stripe, selected, ghost, dim, end
     });
     const ro = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(read2);
     ro?.observe(el);
+    const pic = el.querySelector(".ad-cue-block__picture");
+    if (pic) ro?.observe(pic);
     return () => ro?.disconnect();
   }, [meta, picture, time]);
   const grip = (side, h) => h && /* @__PURE__ */ jsx53("span", { role: h["aria-label"] ? "button" : void 0, "aria-hidden": h["aria-label"] ? void 0 : true, ...strip4(h), className: `ad-bar__grip ad-bar__grip--${side}` });
