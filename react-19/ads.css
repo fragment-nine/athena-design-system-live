@@ -4482,7 +4482,9 @@ button.ad-milestone:focus-visible { outline: none; }
 .ad-view-columns { display: flex; flex-direction: column; gap: var(--space-1); }
 /* With onReorder: a switch row is dragged by its body, the one grip first before its words. */
 .ad-view-columns__row { position: relative; cursor: grab; }
-.ad-view-columns__row .ad-field-row__label > label { display: inline-flex; align-items: center; gap: var(--space-2); }
+.ad-view-columns__row .ad-field-row__label > label, .ad-view-columns__name { display: inline-flex; align-items: center; gap: var(--space-2); }
+/* A column's words with the grip and its icon before them (a department's glyph, 7 Dec 2026), one gap between each. */
+.ad-view-columns__icon { display: inline-flex; flex: none; }
 /* The row being dragged stays in place, quieter, until it lands. */
 :is(.ad-view-order__row, .ad-view-columns__row)[data-dragging] { opacity: var(--opacity-disabled); }
 

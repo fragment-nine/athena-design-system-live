@@ -576,8 +576,8 @@ function useTooltip(text, { describes = true, line = false, folds = false } = {}
     const check = () => {
       if (!el.isConnected || opened(el)) hide();
     };
-    const seen = typeof MutationObserver === "undefined" ? null : new MutationObserver(check);
-    seen?.observe(d.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ["aria-expanded"] });
+    const seen2 = typeof MutationObserver === "undefined" ? null : new MutationObserver(check);
+    seen2?.observe(d.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ["aria-expanded"] });
     const down = (e) => {
       if (el.contains(e.target)) pressed.current = true;
       hide();
@@ -585,7 +585,7 @@ function useTooltip(text, { describes = true, line = false, folds = false } = {}
     d.addEventListener("pointerdown", down, true);
     win.addEventListener("scroll", hide, true);
     disarm.current = () => {
-      seen?.disconnect();
+      seen2?.disconnect();
       d.removeEventListener("pointerdown", down, true);
       win.removeEventListener("scroll", hide, true);
       disarm.current = () => {
@@ -2181,10 +2181,10 @@ function useFillInk(ref, fill) {
     };
     measure();
     if (typeof MutationObserver === "undefined") return;
-    const seen = new MutationObserver(measure);
-    seen.observe(el.ownerDocument.documentElement, { attributes: true });
-    if (el.ownerDocument.body) seen.observe(el.ownerDocument.body, { attributes: true });
-    return () => seen.disconnect();
+    const seen2 = new MutationObserver(measure);
+    seen2.observe(el.ownerDocument.documentElement, { attributes: true });
+    if (el.ownerDocument.body) seen2.observe(el.ownerDocument.body, { attributes: true });
+    return () => seen2.disconnect();
   }, [ref, fill]);
   return ink;
 }
@@ -3142,14 +3142,14 @@ function TextScramble({
       setInView(true);
       return;
     }
-    const observer = new IntersectionObserver(([entry]) => {
+    const observer2 = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting) {
         setInView(true);
-        observer.disconnect();
+        observer2.disconnect();
       }
     }, { threshold, rootMargin });
-    observer.observe(el);
-    return () => observer.disconnect();
+    observer2.observe(el);
+    return () => observer2.disconnect();
   }, [threshold, rootMargin]);
   const stop = () => {
     if (frameRef.current) cancelAnimationFrame(frameRef.current);
@@ -5213,15 +5213,72 @@ function ConfirmDialog({ open, act, thing, detail, onConfirm, onKeep, labels: l 
 }
 
 // src/components/Dialog/Lightbox.tsx
-import { useEffect as useEffect12, useId as useId12, useRef as useRef22 } from "react";
+import { useEffect as useEffect13, useId as useId12, useRef as useRef22 } from "react";
 
 // src/components/Card/Card.tsx
-import { createContext as createContext10, forwardRef as forwardRef7, useContext as useContext11, useId as useId11, useLayoutEffect as useLayoutEffect9, useRef as useRef21, useState as useState18 } from "react";
+import { createContext as createContext10, forwardRef as forwardRef7, useContext as useContext11, useEffect as useEffect12, useId as useId11, useLayoutEffect as useLayoutEffect9, useRef as useRef21, useState as useState18 } from "react";
 
 // src/components/Text/Eyebrow.tsx
 import { jsx as jsx29 } from "react/jsx-runtime";
 function Eyebrow({ children, id, className }) {
   return /* @__PURE__ */ jsx29("span", { id, className: cx("ad-eyebrow", className), children });
+}
+
+// src/components/Card/loopVideo.ts
+var MAX_LOADED = 40;
+var srcOf = /* @__PURE__ */ new WeakMap();
+var loaded = /* @__PURE__ */ new Set();
+var visible = /* @__PURE__ */ new Set();
+var observer = null;
+function release(el) {
+  if (!loaded.delete(el)) return;
+  el.pause?.();
+  el.removeAttribute("src");
+  el.load?.();
+}
+function trim() {
+  for (const el of loaded) {
+    if (loaded.size <= MAX_LOADED) return;
+    if (!visible.has(el)) release(el);
+  }
+}
+function play(el) {
+  const src = srcOf.get(el);
+  if (!src) return;
+  el.muted = true;
+  if (el.getAttribute("src") !== src) el.setAttribute("src", src);
+  loaded.delete(el);
+  loaded.add(el);
+  el.play?.()?.catch?.(() => {
+  });
+  trim();
+}
+function seen(entries) {
+  for (const { target, isIntersecting } of entries) {
+    const el = target;
+    if (isIntersecting) {
+      visible.add(el);
+      play(el);
+    } else {
+      visible.delete(el);
+      el.pause?.();
+    }
+  }
+}
+function watchLoop(el, src) {
+  if (!el || !src) return void 0;
+  srcOf.set(el, src);
+  if (typeof IntersectionObserver === "undefined") play(el);
+  else {
+    observer || (observer = new IntersectionObserver(seen, { rootMargin: "200px" }));
+    observer.observe(el);
+  }
+  return () => {
+    observer?.unobserve(el);
+    visible.delete(el);
+    release(el);
+    srcOf.delete(el);
+  };
 }
 
 // src/components/Card/Card.tsx
@@ -5377,14 +5434,19 @@ function CardRename({ value, onRename, label }) {
 function CardGrid({ children, columns = 3, align, compact, rows, className, style, ...rest }) {
   return /* @__PURE__ */ jsx30("div", { ...rest, style: { ...style, "--ad-cols": columns }, className: cx("ad-card-grid", align === "start" && "ad-card-grid--start", compact && "ad-card-grid--compact", rows === "equal" && "ad-card-grid--equal-rows", className), children });
 }
-function Picture({ src, alt, fit, focus, ratio: given, width, onOpen, openRef, draggable, ...rest }) {
+function PictureVideo({ video, poster, label, controls, draggable }) {
+  const ref = useRef21(null);
+  useEffect12(() => controls ? void 0 : watchLoop(ref.current, video), [video, controls]);
+  return controls ? /* @__PURE__ */ jsx30("video", { className: "ad-picture__img", src: video, poster: poster || void 0, "aria-label": label, controls: true, autoPlay: true, loop: true, playsInline: true, draggable: draggable ? false : void 0 }) : /* @__PURE__ */ jsx30("video", { ref, className: "ad-picture__img", poster: poster || void 0, "aria-label": label, muted: true, loop: true, playsInline: true, preload: "none", disablePictureInPicture: true, draggable: draggable ? false : void 0 });
+}
+function Picture({ src, alt, fit, focus, ratio: given, width, onOpen, openRef, draggable, video, controls, ...rest }) {
   const ratio = given ?? (width === "hero" ? 16 / 9 : void 0);
   const [failed, setFailed] = useState18(null);
   const said = typeof alt === "string" ? alt.trim() : "";
-  const shown = !!src && !!said && failed !== src;
+  const shown = !!said && (video ? true : !!src && failed !== src);
   const className = cx("ad-picture", fit === "contain" && "ad-picture--contain", focus && `ad-picture--${focus}`, ratio != null && ratio > 0 && "ad-picture--ratio", width === "hero" && "ad-picture--hero", onOpen && "ad-picture--opens");
   const style = ratio != null && ratio > 0 ? { aspectRatio: String(ratio) } : void 0;
-  const img = shown && /* @__PURE__ */ jsx30("img", { className: "ad-picture__img", src, alt: said, draggable: draggable ? false : void 0, onError: () => setFailed(src) });
+  const img = shown && video ? /* @__PURE__ */ jsx30(PictureVideo, { video, poster: src, label: said, controls, draggable }, video) : shown && /* @__PURE__ */ jsx30("img", { className: "ad-picture__img", src, alt: said, draggable: draggable ? false : void 0, onError: () => setFailed(src) });
   if (onOpen) {
     return /* @__PURE__ */ jsx30(
       "button",
@@ -5418,7 +5480,7 @@ function Lightbox({ open, items, index, onIndex, onClose, actions, caption, side
   const count = items.length;
   const at = count ? Math.min(Math.max(0, index), count - 1) : 0;
   const item = count ? items[at] : void 0;
-  useEffect12(() => {
+  useEffect13(() => {
     if (open && box.current && !box.current.contains(document.activeElement)) box.current.focus({ preventScroll: true });
   }, [open, at]);
   if (!open) return null;
@@ -5462,7 +5524,7 @@ function Lightbox({ open, items, index, onIndex, onClose, actions, caption, side
             actions && actions.length > 0 && /* @__PURE__ */ jsx31("span", { className: "ad-lightbox__actions", children: actions.map((a) => /* @__PURE__ */ jsx31(IconButton, { label: a.label, active: a.active, "aria-pressed": a.active == null ? void 0 : a.active, danger: a.danger, onClick: a.onSelect, children: slotIcon(a.icon, { fill: !!a.active }) }, a.id)) })
           ] }),
           /* @__PURE__ */ jsxs27("div", { className: "ad-lightbox__stage", children: [
-            item && /* @__PURE__ */ jsx31(Picture, { src: item.src, alt: item.alt, fit: "contain", focus: "centre" }, item.id),
+            item && /* @__PURE__ */ jsx31(Picture, { src: item.src, video: item.video, controls: !!item.video, alt: item.alt, fit: "contain", focus: "centre" }, item.id),
             count > 1 && /* @__PURE__ */ jsxs27(Fragment15, { children: [
               /* @__PURE__ */ jsx31("span", { className: "ad-lightbox__arrow ad-lightbox__arrow--previous", children: /* @__PURE__ */ jsx31(IconButton, { label: previousLabel, "aria-disabled": at === 0 || void 0, className: cx(at === 0 && "ad-lightbox__off"), onClick: () => go(at - 1), children: /* @__PURE__ */ jsx31(Icon, { job: "chevron-left" }) }) }),
               /* @__PURE__ */ jsx31("span", { className: "ad-lightbox__arrow ad-lightbox__arrow--next", children: /* @__PURE__ */ jsx31(IconButton, { label: nextLabel, "aria-disabled": at === count - 1 || void 0, className: cx(at === count - 1 && "ad-lightbox__off"), onClick: () => go(at + 1), children: /* @__PURE__ */ jsx31(Icon, { job: "chevron-right" }) }) })
@@ -5478,7 +5540,7 @@ function Lightbox({ open, items, index, onIndex, onClose, actions, caption, side
 }
 
 // src/components/Tooltip/HoverCard.tsx
-import { cloneElement as cloneElement2, isValidElement as isValidElement3, useEffect as useEffect13, useId as useId13, useRef as useRef23, useState as useState19 } from "react";
+import { cloneElement as cloneElement2, isValidElement as isValidElement3, useEffect as useEffect14, useId as useId13, useRef as useRef23, useState as useState19 } from "react";
 import { Fragment as Fragment16, jsx as jsx32, jsxs as jsxs28 } from "react/jsx-runtime";
 function HoverCard({ content, children, className }) {
   const doc = useFloatingDocument();
@@ -5499,7 +5561,7 @@ function HoverCard({ content, children, className }) {
     if (now) setOpen(true);
     else timer.current = setTimeout(() => setOpen(true), tokenMs("--delay-tip", 500));
   };
-  useEffect13(() => {
+  useEffect14(() => {
     if (!open) return;
     const d = doc ?? document;
     const win = d.defaultView ?? window;
@@ -5510,19 +5572,19 @@ function HoverCard({ content, children, className }) {
       const el = anchor.current;
       if (!el || !el.isConnected || el.getAttribute("aria-expanded") === "true") hide();
     };
-    const seen = typeof MutationObserver === "undefined" ? null : new MutationObserver(check);
-    seen?.observe(d.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ["aria-expanded"] });
+    const seen2 = typeof MutationObserver === "undefined" ? null : new MutationObserver(check);
+    seen2?.observe(d.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ["aria-expanded"] });
     d.addEventListener("keydown", onKey);
     d.addEventListener("pointerdown", hide, true);
     win.addEventListener("scroll", hide, true);
     return () => {
-      seen?.disconnect();
+      seen2?.disconnect();
       d.removeEventListener("keydown", onKey);
       d.removeEventListener("pointerdown", hide, true);
       win.removeEventListener("scroll", hide, true);
     };
   }, [open]);
-  useEffect13(() => () => clearTimeout(timer.current), []);
+  useEffect14(() => () => clearTimeout(timer.current), []);
   if (!isValidElement3(children)) return children;
   const own = children.props;
   const call = (name, e) => {
@@ -5554,7 +5616,7 @@ function HoverCard({ content, children, className }) {
 }
 
 // src/components/Pickers/ColourPicker.tsx
-import { useEffect as useEffect14, useId as useId14, useRef as useRef25, useState as useState20 } from "react";
+import { useEffect as useEffect15, useId as useId14, useRef as useRef25, useState as useState20 } from "react";
 
 // src/components/Slider/Slider.tsx
 import { useRef as useRef24 } from "react";
@@ -5680,7 +5742,7 @@ function ColourPicker({ value, onChange, label, colours = pickColours, noFree, d
   const [bad, setBad] = useState20(false);
   const root = useRef25(null);
   const panelId = useId14();
-  useEffect14(() => {
+  useEffect15(() => {
     if (!free) return;
     const [h2, s2, li2] = hexToHsl(free);
     setHsl((cur) => hslToHex(...cur) === free ? cur : [h2, s2, li2]);
@@ -5794,7 +5856,7 @@ function ColourPicker({ value, onChange, label, colours = pickColours, noFree, d
 }
 
 // src/components/Pickers/Pickers.tsx
-import { cloneElement as cloneElement3, isValidElement as isValidElement4, useContext as useContext12, useEffect as useEffect15, useRef as useRef26, useState as useState21 } from "react";
+import { cloneElement as cloneElement3, isValidElement as isValidElement4, useContext as useContext12, useEffect as useEffect16, useRef as useRef26, useState as useState21 } from "react";
 import { Fragment as Fragment17, jsx as jsx35, jsxs as jsxs31 } from "react/jsx-runtime";
 var CLEAR_ROW = "__ad-clear";
 function PersonPicker({ people, none, open, anchor, onClose, header, ...rest }) {
@@ -5837,7 +5899,7 @@ function PickField({ options: given, value, onPick: pickGiven, label, header, ic
     opener()?.focus({ preventScroll: true });
   };
   const z = useLayer(open, close, [box, anchor]);
-  useEffect15(() => {
+  useEffect16(() => {
     if (!open || typed) return;
     const id = requestAnimationFrame(() => box.current?.querySelector("[data-autofocus]")?.focus({ preventScroll: true }));
     return () => cancelAnimationFrame(id);
@@ -6050,7 +6112,7 @@ function FieldPopover({ label, words: words2, placeholder, icon, title, children
 }
 
 // src/components/Pickers/DatePicker.tsx
-import { useContext as useContext13, useEffect as useEffect16, useId as useId15, useMemo as useMemo4, useRef as useRef27, useState as useState22 } from "react";
+import { useContext as useContext13, useEffect as useEffect17, useId as useId15, useMemo as useMemo4, useRef as useRef27, useState as useState22 } from "react";
 import { Fragment as Fragment18, jsx as jsx36, jsxs as jsxs32 } from "react/jsx-runtime";
 var EN = { today: "Today", tomorrow: "Tomorrow", nextWeek: "Next week", inTwoWeeks: "In two weeks", previousMonth: "Previous month", nextMonth: "Next month", previousYear: "Previous year", nextYear: "Next year", noDate: "No date", repeat: "Repeat" };
 function DroppedDatePicker({ open, anchor, onClose, repeatEditor, backLabel, ...picker }) {
@@ -6100,7 +6162,7 @@ function DatePickerBody({ value, onChange, today: todayIn, weekStart = 1, locale
   const days = useMemo4(() => Array.from({ length: weeks * 7 }, (_, i) => addDays(start, i)), [formatISO(start), weeks]);
   const weekdays = days.slice(0, 7).map((d) => ({ short: d.toLocaleDateString(locale, { weekday: "narrow" }), long: d.toLocaleDateString(locale, { weekday: "long" }) }));
   const monthName = first.toLocaleDateString(locale, { month: "long", year: "numeric" });
-  useEffect16(() => {
+  useEffect17(() => {
     if (!moved.current) return;
     grid.current?.querySelector(`[data-key="${formatISO(focus)}"]`)?.focus({ preventScroll: true });
   }, [focus]);
@@ -6208,7 +6270,7 @@ function DateField({ onParsed, label, error, text: given, onText, format, icon, 
     setText(d ? fmt(d) : "");
     onChange(d);
   };
-  useEffect16(() => {
+  useEffect17(() => {
     if (given === void 0) setOwn(value ? fmt(value) : "");
   }, [value?.getTime()]);
   const result = text && (!value || text !== fmt(value)) ? read2(text) : null;
@@ -6298,14 +6360,14 @@ function DateRange({ from, to, onChange, today, weekStart, fromLabel = "From", t
 }
 
 // src/components/Pickers/TimeField.tsx
-import { useEffect as useEffect17, useRef as useRef28, useState as useState23 } from "react";
+import { useEffect as useEffect18, useRef as useRef28, useState as useState23 } from "react";
 import { jsx as jsx37, jsxs as jsxs33 } from "react/jsx-runtime";
 function TimeField({ value, onChange, label, step = 30, bareHoursArePm, min, className }) {
   const shown = value == null ? "" : formatTimeOfDay(value);
   const [text, setText] = useState23(shown);
   const [open, setOpen] = useState23(false);
   const anchor = useRef28(null);
-  useEffect17(() => setText(shown), [shown]);
+  useEffect18(() => setText(shown), [shown]);
   const read2 = text.trim() && text !== shown ? parseTimeOfDay(text, void 0, { bareHoursArePm }) : null;
   const early = read2 != null && min != null && read2 < min;
   const commit = () => {
@@ -6365,7 +6427,7 @@ function TimeRange({ start, end, onChange, startLabel = "Starts", endLabel = "En
 }
 
 // src/components/ShowStrip/ShowStrip.tsx
-import { useEffect as useEffect18, useRef as useRef30 } from "react";
+import { useEffect as useEffect19, useRef as useRef30 } from "react";
 
 // src/components/Text/Text.tsx
 import { useCallback as useCallback4, useLayoutEffect as useLayoutEffect10, useRef as useRef29 } from "react";
@@ -6421,9 +6483,9 @@ function Figures({ items, ariaLabel, layout = "strip", density, face = "data", c
     measure();
     if (typeof document !== "undefined" && document.fonts) void document.fonts.ready.then(measure);
     if (typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(measure);
-    observer.observe(el);
-    return () => observer.disconnect();
+    const observer2 = new ResizeObserver(measure);
+    observer2.observe(el);
+    return () => observer2.disconnect();
   }, [clocks, intrinsic, measure]);
   useLayoutEffect10(() => {
     if (clocks) measure();
@@ -6450,14 +6512,14 @@ function ShowStrip({ items, ariaLabel, onOpen, onMenu, className }) {
   };
   const box = useRef30(null);
   const currentId = items.find((s) => s.current)?.id;
-  useEffect18(() => {
+  useEffect19(() => {
     const strip5 = box.current;
     const el = strip5?.querySelector(".ad-show-strip__card[data-current]");
     if (!strip5 || !el || strip5.scrollWidth <= strip5.clientWidth) return;
     const s = strip5.getBoundingClientRect(), c = el.getBoundingClientRect();
     strip5.scrollLeft += c.left + c.width / 2 - (s.left + s.width / 2);
   }, [currentId]);
-  useEffect18(() => {
+  useEffect19(() => {
     const el = box.current;
     if (!el) return void 0;
     const wheel = (e) => {
@@ -6509,7 +6571,7 @@ function ShowStripPlayhead({ at }) {
 import { forwardRef as forwardRef8 } from "react";
 import { jsx as jsx40, jsxs as jsxs36 } from "react/jsx-runtime";
 var PICTURE_TILE_MAX_ACTIONS = 4;
-var PictureTile = forwardRef8(function PictureTile2({ src, alt, fit, focus, ratio: given, draggable, actions, marks, selected, onOpen, onMenu, width, openRef, className, onContextMenu, onKeyDown: onKeyDown2, ...rest }, ref) {
+var PictureTile = forwardRef8(function PictureTile2({ src, video, alt, fit, focus, ratio: given, draggable, actions, marks, selected, onOpen, onMenu, width, openRef, className, onContextMenu, onKeyDown: onKeyDown2, ...rest }, ref) {
   const ratio = given ?? (width === "hero" ? 16 / 9 : void 0);
   const shown = (actions ?? []).slice(0, PICTURE_TILE_MAX_ACTIONS);
   const name = typeof alt === "string" ? alt.trim() : "";
@@ -6540,7 +6602,7 @@ var PictureTile = forwardRef8(function PictureTile2({ src, alt, fit, focus, rati
         }
       },
       children: [
-        /* @__PURE__ */ jsx40(Picture, { src, alt, fit, focus, ratio, draggable, onOpen, openRef }),
+        /* @__PURE__ */ jsx40(Picture, { src, video, alt, fit, focus, ratio, draggable, onOpen, openRef }),
         marks && marks.length > 0 && /* @__PURE__ */ jsx40("span", { className: "ad-picture-tile__marks", children: marks.map((m) => /* @__PURE__ */ jsx40(Tooltip, { text: m.label, children: /* @__PURE__ */ jsx40("span", { role: "img", "aria-label": m.label, className: "ad-picture-tile__mark", children: slotIcon(m.icon, { size: "sm" }) }) }, m.id)) }),
         shown.length > 0 && /* @__PURE__ */ jsx40("span", { role: "group", "aria-label": name ? `Actions for ${name}` : "Actions", className: "ad-picture-tile__actions", children: /* @__PURE__ */ jsx40(ButtonSizeScope, { size: "row", children: shown.map((a) => /* @__PURE__ */ jsx40(
           IconButton,
@@ -6563,7 +6625,7 @@ var PictureTile = forwardRef8(function PictureTile2({ src, alt, fit, focus, rati
 });
 
 // src/components/PageHeader/PageHeader.tsx
-import { useEffect as useEffect19, useId as useId17, useLayoutEffect as useLayoutEffect11, useRef as useRef32, useState as useState26 } from "react";
+import { useEffect as useEffect20, useId as useId17, useLayoutEffect as useLayoutEffect11, useRef as useRef32, useState as useState26 } from "react";
 
 // src/components/ShowOptions/ShowOptions.tsx
 import { useRef as useRef31, useState as useState25 } from "react";
@@ -6687,7 +6749,7 @@ function countdownWords(c) {
   const days = n === 0 ? "Today" : `${n} ${n === 1 ? "day" : "days"} to`;
   return `${days} ${c.what}`;
 }
-var useIsoLayoutEffect3 = typeof window === "undefined" ? useEffect19 : useLayoutEffect11;
+var useIsoLayoutEffect3 = typeof window === "undefined" ? useEffect20 : useLayoutEffect11;
 function useNameWraps(row) {
   const fit = () => {
     const el = row.current;
@@ -6696,7 +6758,7 @@ function useNameWraps(row) {
     if (el.scrollWidth > el.clientWidth + 1) el.setAttribute("data-ad-name-wraps", "");
   };
   useIsoLayoutEffect3(fit);
-  useEffect19(() => {
+  useEffect20(() => {
     const el = row.current;
     if (!el || typeof ResizeObserver === "undefined") return;
     let frame = 0;
@@ -6704,13 +6766,13 @@ function useNameWraps(row) {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(fit);
     };
-    const observer = new ResizeObserver(later);
-    observer.observe(el);
+    const observer2 = new ResizeObserver(later);
+    observer2.observe(el);
     const words2 = el.querySelector(".ad-page-header__words");
-    if (words2) observer.observe(words2);
+    if (words2) observer2.observe(words2);
     document.fonts?.ready.then(later);
     return () => {
-      observer.disconnect();
+      observer2.disconnect();
       cancelAnimationFrame(frame);
     };
   }, []);
@@ -6902,7 +6964,7 @@ function useAppearance({ storageKey } = {}) {
 }
 
 // src/components/Toolbar/Toolbar.tsx
-import { Children as Children2, createContext as createContext11, forwardRef as forwardRef11, useCallback as useCallback7, useContext as useContext14, useEffect as useEffect21, useId as useId19, useLayoutEffect as useLayoutEffect12, useMemo as useMemo5, useRef as useRef34, useState as useState29 } from "react";
+import { Children as Children2, createContext as createContext11, forwardRef as forwardRef11, useCallback as useCallback7, useContext as useContext14, useEffect as useEffect22, useId as useId19, useLayoutEffect as useLayoutEffect12, useMemo as useMemo5, useRef as useRef34, useState as useState29 } from "react";
 
 // src/components/Writing/Writing.tsx
 import { Fragment as Fragment23, forwardRef as forwardRef10, useCallback as useCallback6, useId as useId18, useRef as useRef33, useState as useState28 } from "react";
@@ -7549,20 +7611,22 @@ function ColumnSwitches({ setting: s, labels }) {
     /* @__PURE__ */ jsx46("div", { className: "ad-view-order__label", children: s.label }),
     /* @__PURE__ */ jsx46(TextField, { "aria-label": labels.search, placeholder: labels.search, value: q, onChange: (e) => setQ(e.target.value) }),
     listed.length === 0 ? /* @__PURE__ */ jsx46("p", { className: "ad-view-none", children: labels.none }) : listed.map((c) => {
-      const sw = /* @__PURE__ */ jsx46(ShowSwitch, { grip: ordering, setting: { kind: "switch", id: c.id, label: c.label, on: c.on, reason: c.reason, onChange: (on) => s.onChange(c.id, on) } }, c.id);
+      const sw = /* @__PURE__ */ jsx46(ShowSwitch, { grip: ordering, icon: c.icon, setting: { kind: "switch", id: c.id, label: c.label, on: c.on, reason: c.reason, onChange: (on) => s.onChange(c.id, on) } }, c.id);
       return ordering ? /* @__PURE__ */ jsx46("div", { className: "ad-view-columns__row", ...movable(c.id), children: sw }, c.id) : sw;
-    })
+    }),
+    s.onAdd && s.addLabel && /* @__PURE__ */ jsx46(AddRow, { label: s.addLabel, onAdd: () => s.onAdd() })
   ] });
 }
-function ShowSwitch({ setting: s, grip }) {
+function ShowSwitch({ setting: s, grip, icon }) {
   const [said, setSaid] = useState29(false);
   const locked = s.on && !!s.reason;
-  useEffect21(() => {
+  useEffect22(() => {
     if (!locked) setSaid(false);
   }, [locked]);
   return /* @__PURE__ */ jsxs41(Fragment24, { children: [
-    /* @__PURE__ */ jsx46(SettingRow, { label: grip ? /* @__PURE__ */ jsxs41(Fragment24, { children: [
-      /* @__PURE__ */ jsx46(Grip, {}),
+    /* @__PURE__ */ jsx46(SettingRow, { label: grip || icon ? /* @__PURE__ */ jsxs41("span", { className: "ad-view-columns__name", children: [
+      grip && /* @__PURE__ */ jsx46(Grip, {}),
+      icon && /* @__PURE__ */ jsx46("span", { "aria-hidden": "true", className: "ad-view-columns__icon", children: slotIcon(icon, { size: "sm" }) }),
       s.label
     ] }) : s.label, children: /* @__PURE__ */ jsx46(Switch, { checked: s.on, "aria-label": s.label, onChange: (on) => {
       if (locked && !on) {
@@ -7963,7 +8027,7 @@ function sortRows(rows, value, direction, depth, group) {
 import { useLayoutEffect as useLayoutEffect16, useRef as useRef41, useState as useState33 } from "react";
 
 // src/components/Timeline/Timeline.tsx
-import { useEffect as useEffect22, useLayoutEffect as useLayoutEffect15, useRef as useRef39, useState as useState31 } from "react";
+import { useEffect as useEffect23, useLayoutEffect as useLayoutEffect15, useRef as useRef39, useState as useState31 } from "react";
 import { Fragment as Fragment27, jsx as jsx53, jsxs as jsxs48 } from "react/jsx-runtime";
 var strip4 = (h) => {
   if (!h) return {};
@@ -8345,7 +8409,7 @@ function Lane({ name, children, tall, wash, nameFill, dragging, laneProps }) {
   const { drawn } = useFreeColour(wash);
   const was = useRef39(dragging);
   const [settling, setSettling] = useState31(false);
-  useEffect22(() => {
+  useEffect23(() => {
     if (was.current && !dragging) setSettling(true);
     if (dragging) setSettling(false);
     was.current = dragging;
@@ -8375,7 +8439,7 @@ function Milestone({ label, past, unconfirmed, opening, ariaLabel, onOpen }) {
 }
 function TodayLine({ cap: cap2 = true, word, style, label = "Today", look }) {
   const wordRef = useRef39(null);
-  useEffect22(() => {
+  useEffect23(() => {
     const w = wordRef.current;
     if (!w) return;
     let host = w.parentElement;
@@ -8550,7 +8614,7 @@ function PartStrip({ parts, duration, at, onSeek, ariaLabel, valueText, labelIns
 }
 
 // src/components/Table/sheet.tsx
-import { useEffect as useEffect23, useRef as useRef40, useState as useState32 } from "react";
+import { useEffect as useEffect24, useRef as useRef40, useState as useState32 } from "react";
 import { jsx as jsx54 } from "react/jsx-runtime";
 var typing = (t) => t instanceof HTMLElement && !!t.closest('input, textarea, select, [contenteditable="true"]');
 var ARROWS = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] };
@@ -8578,7 +8642,7 @@ function useSheet(sheet, rowIds, colIds, table) {
   })();
   const cellAt = (r, c) => ({ row: rowIds[r], col: colIds[c] });
   const rangeOf = (b) => ({ from: cellAt(b.r0, b.c0), to: cellAt(b.r1, b.c1) });
-  useEffect23(() => {
+  useEffect24(() => {
     if (!sel || !table.current) return;
     const at = document.activeElement;
     if (!(at instanceof HTMLElement) || !table.current.contains(at) || !at.closest("[data-col-id]") || typing(at)) return;
@@ -8763,9 +8827,9 @@ function Table({ columns: named, rows: given, rowId, caption, sort, onSort, pick
     };
     measure();
     if (typeof ResizeObserver === "undefined") return;
-    const seen = new ResizeObserver(measure);
-    tr.querySelectorAll("th").forEach((th) => seen.observe(th));
-    return () => seen.disconnect();
+    const seen2 = new ResizeObserver(measure);
+    tr.querySelectorAll("th").forEach((th) => seen2.observe(th));
+    return () => seen2.disconnect();
   }, [heldKey, onPickedChange]);
   const firstHeld = columns.find((c) => c.frozen === "start")?.id;
   const lastHeld = [...columns].reverse().find((c) => c.frozen === "start")?.id;
@@ -8970,11 +9034,11 @@ function Table({ columns: named, rows: given, rowId, caption, sort, onSort, pick
             const more = rows.map(() => []);
             const deepest = depths.reduce((a, b) => Math.max(a, b), 0);
             for (let l = 1; l <= deepest + 1; l++) {
-              let seen = false;
+              let seen2 = false;
               for (let i = rows.length - 1; i >= 0; i--) {
-                more[i][l] = seen;
-                if (depths[i] < l) seen = false;
-                else if (depths[i] === l) seen = true;
+                more[i][l] = seen2;
+                if (depths[i] < l) seen2 = false;
+                else if (depths[i] === l) seen2 = true;
               }
             }
             const chain = [];
@@ -9183,7 +9247,7 @@ function SelectionBarRoom() {
 }
 
 // src/components/Timeline/Ruler.tsx
-import { useEffect as useEffect24, useRef as useRef42, useState as useState34 } from "react";
+import { useEffect as useEffect25, useRef as useRef42, useState as useState34 } from "react";
 import { jsx as jsx56, jsxs as jsxs50 } from "react/jsx-runtime";
 function DayLines({ days, dayWidth }) {
   if (!Number.isFinite(days) || !Number.isFinite(dayWidth) || days <= 0 || dayWidth <= 0) return null;
@@ -9194,7 +9258,7 @@ function Ruler({ start, days, dayWidth, locale = "en-US", pinned, holdLeft, end,
   const corner = useRef42(null);
   const [under, setUnder] = useState34(null);
   const hasEnd = end != null;
-  useEffect24(() => {
+  useEffect25(() => {
     const el = root.current, c = corner.current;
     if (!hasEnd || !el || !c) {
       setUnder(null);
@@ -9339,7 +9403,7 @@ function ZoomCluster({
 }
 
 // src/components/Calendar/Calendar.tsx
-import { useEffect as useEffect25, useLayoutEffect as useLayoutEffect17, useRef as useRef43, useState as useState35 } from "react";
+import { useEffect as useEffect26, useLayoutEffect as useLayoutEffect17, useRef as useRef43, useState as useState35 } from "react";
 import { Fragment as Fragment29, jsx as jsx57, jsxs as jsxs51 } from "react/jsx-runtime";
 var code = (it) => it.code ? /* @__PURE__ */ jsx57(ProjectPill, { code: it.code, color: it.color?.startsWith("project-") ? it.color : void 0 }) : null;
 var hooksOf3 = (h) => {
@@ -9534,7 +9598,7 @@ function TimeGrid({ headerEnd, startHour, endHour, bookings = [], columns, now, 
   const hours = Math.max(1, endHour - startHour);
   const frame = useRef43(null);
   const [barW, setBarW] = useState35(0);
-  useEffect25(() => {
+  useEffect26(() => {
     const el = frame.current;
     if (!el || !headerEnd || !visibleHours) return;
     const read2 = () => {
@@ -9585,7 +9649,7 @@ function TimeGrid({ headerEnd, startHour, endHour, bookings = [], columns, now, 
     el.querySelectorAll(".ad-time-grid__head, .ad-time-grid__allday-content").forEach((n) => ro.observe(n));
     return () => ro.disconnect();
   });
-  useEffect25(() => {
+  useEffect26(() => {
     const el = frame.current;
     if (!el || scrollTo == null) return;
     const go = () => {
@@ -9779,7 +9843,7 @@ function PhaseBand({ label, color, unconfirmed }) {
 }
 
 // src/components/Map/Map.tsx
-import { useEffect as useEffect26, useMemo as useMemo6, useRef as useRef44, useState as useState36 } from "react";
+import { useEffect as useEffect27, useMemo as useMemo6, useRef as useRef44, useState as useState36 } from "react";
 
 // src/components/Map/worldGeo.ts
 var GEO_LAT_MAX = 84;
@@ -9852,7 +9916,7 @@ function WorldMap({ pins, at, ariaLabel, onPin, hoverCard, pinProps }) {
   const night = useMemo6(() => nightPath(at), [at]);
   const wrap = useRef44(null);
   const [w, setW] = useState36(0);
-  useEffect26(() => {
+  useEffect27(() => {
     const el = wrap.current;
     if (!el) return;
     setW(el.getBoundingClientRect().width);
@@ -9862,12 +9926,12 @@ function WorldMap({ pins, at, ariaLabel, onPin, hoverCard, pinProps }) {
     return () => ro.disconnect();
   }, []);
   const labelEvery = w >= LABEL_ALL_FROM ? 1 : w >= LABEL_SOME_FROM ? 3 : 0;
-  const seen = /* @__PURE__ */ new Map();
+  const seen2 = /* @__PURE__ */ new Map();
   const placed = pins.map((p) => {
     const bx = px2(p.lng), by = py(p.lat);
     const key = `${Math.round(bx / 6)},${Math.round(by / 6)}`;
-    const n = seen.get(key) ?? 0;
-    seen.set(key, n + 1);
+    const n = seen2.get(key) ?? 0;
+    seen2.set(key, n + 1);
     const ang = n * (Math.PI * 2 / 6) - Math.PI / 2;
     return { pin: p, cx: bx + (n ? Math.cos(ang) * 11 : 0), cy: by + (n ? Math.sin(ang) * 11 : 0), colour: p.colour && PICKS.has(p.colour) ? `var(--pick-${p.colour})` : "var(--status-neutral)" };
   });
@@ -10239,9 +10303,9 @@ function CommandSearch({ open, onClose, query, onQuery, results, onPick, label =
 }
 
 // src/components/Guidance/Guidance.tsx
-import { useCallback as useCallback8, useEffect as useEffect27, useLayoutEffect as useLayoutEffect18, useRef as useRef46, useState as useState37 } from "react";
+import { useCallback as useCallback8, useEffect as useEffect28, useLayoutEffect as useLayoutEffect18, useRef as useRef46, useState as useState37 } from "react";
 import { Fragment as Fragment32, jsx as jsx63, jsxs as jsxs56 } from "react/jsx-runtime";
-var useIsoLayoutEffect4 = typeof window === "undefined" ? useEffect27 : useLayoutEffect18;
+var useIsoLayoutEffect4 = typeof window === "undefined" ? useEffect28 : useLayoutEffect18;
 function TourStep({ open, anchor, heading, step, total, title, children, onBack, onNext, onExit, backLabel = "Back", nextLabel = "Next", backOff, nextOff, exitLabel = "Skip tour", progressLabel = (s, t) => `${s} of ${t}`, placement, side: older, onClose, closeLabel, cardRef }) {
   const card = useRef46(null);
   const holdCard = useCallback8((el) => {
@@ -10429,7 +10493,7 @@ function PixxAssistant({ body, tail, face, unread = 0, open: held, onOpenChange,
   const card = useRef46(null);
   const doc = useFloatingDocument();
   const inMenu = useRef46(false);
-  useEffect27(() => {
+  useEffect28(() => {
     if (!open) return void 0;
     const win = doc?.defaultView ?? window;
     let t = 0;
@@ -10454,13 +10518,13 @@ function PixxAssistant({ body, tail, face, unread = 0, open: held, onOpenChange,
   }, [card, anchor]);
   useFocusReturn(open, card, "box");
   const [talking, setTalking] = useState37(false);
-  useEffect27(() => {
+  useEffect28(() => {
     if (open) setTalking(false);
   }, [open]);
   const talk = useCallback8(() => setTalking(true), []);
   const showTalk = talking && conversation != null;
   const talkBox = useRef46(null);
-  useEffect27(() => {
+  useEffect28(() => {
     if (!open || !showTalk) return void 0;
     talkBox.current?.lastElementChild?.scrollIntoView?.({ block: "nearest" });
     const t = setTimeout(() => card.current?.querySelector(".ad-popover__foot input, .ad-popover__foot textarea")?.focus(), PIXX_FOCUS_DELAY_MS);
@@ -10476,7 +10540,7 @@ function PixxAssistant({ body, tail, face, unread = 0, open: held, onOpenChange,
   const tallH = Math.max(0, winH - lift - headBottom - tokenPx("--space-4", 16, doc));
   const [happy, setHappy] = useState37(false);
   const before = useRef46(unread);
-  useEffect27(() => {
+  useEffect28(() => {
     const was = before.current;
     before.current = unread;
     if (!(was > 0 && unread === 0)) return void 0;
@@ -10486,7 +10550,7 @@ function PixxAssistant({ body, tail, face, unread = 0, open: held, onOpenChange,
   }, [unread]);
   const [flip, setFlip] = useState37(false);
   const firstDone = useRef46(completed);
-  useEffect27(() => {
+  useEffect28(() => {
     if (completed === firstDone.current) return void 0;
     firstDone.current = completed;
     let a = 0, b = 0;
@@ -10575,14 +10639,14 @@ function PixxMessage({ from, pending: pending2, thinkingLabel = "Pixx is thinkin
 }
 
 // src/components/Furniture/Furniture.tsx
-import { createContext as createContext12, useContext as useContext15, useEffect as useEffect28, useId as useId22, useLayoutEffect as useLayoutEffect19, useMemo as useMemo7, useRef as useRef47, useState as useState38 } from "react";
+import { createContext as createContext12, useContext as useContext15, useEffect as useEffect29, useId as useId22, useLayoutEffect as useLayoutEffect19, useMemo as useMemo7, useRef as useRef47, useState as useState38 } from "react";
 import { createPortal as createPortal2 } from "react-dom";
 import { Fragment as Fragment33, jsx as jsx64, jsxs as jsxs57 } from "react/jsx-runtime";
 function useUndoTime(undo, held) {
   const dismiss = useRef47(undo?.onDismiss);
   dismiss.current = undo?.onDismiss;
   const key = undo && undo.autoDismiss && undo.onDismiss ? `${undo.id ?? ""}\0${undo.message}` : "";
-  useEffect28(() => {
+  useEffect29(() => {
     if (!key || held) return void 0;
     const t = setTimeout(() => dismiss.current?.(), tokenMs("--dur-undo", 4e3));
     return () => clearTimeout(t);
@@ -10593,7 +10657,7 @@ function useFooterMessage(message) {
   const [gone, setGone] = useState38(null);
   const clear = useRef47(message?.onClear);
   clear.current = message?.onClear;
-  useEffect28(() => {
+  useEffect29(() => {
     if (!key || message?.stay) return;
     setGone(null);
     const t = setTimeout(() => {
@@ -10726,7 +10790,7 @@ function Footer({ code: code2, number, venue, description, countdown: countdown2
   const message = undo ? void 0 : shown;
   const [held, setHeld] = useState38(false);
   useUndoTime(undo, held);
-  useEffect28(() => {
+  useEffect29(() => {
     if (!undo) setHeld(false);
   }, [!!undo]);
   const [playerStart, setPlayerStart] = useState38(null);
@@ -10959,7 +11023,7 @@ function Ground({ children, className, style }) {
 }
 
 // src/runtime/AdsProvider.tsx
-import { useContext as useContext16, useEffect as useEffect29, useMemo as useMemo8 } from "react";
+import { useContext as useContext16, useEffect as useEffect30, useMemo as useMemo8 } from "react";
 import { jsx as jsx65 } from "react/jsx-runtime";
 var MODE = typeof process !== "undefined" && process.env && process.env.NODE_ENV || "development";
 var pending = [];
@@ -10987,11 +11051,11 @@ ${describeViolations(all)}`);
 }
 function AdsProvider({ strict = false, show, children }) {
   const on = strict && MODE !== "production";
-  useEffect29(() => {
+  useEffect30(() => {
     if (!on) return;
     report(scanIn(document.body), true);
   });
-  useEffect29(() => {
+  useEffect30(() => {
     if (!on) return;
     const look = () => report(scanIn(document.body), false);
     const watch = new MutationObserver(look);
