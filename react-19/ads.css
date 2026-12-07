@@ -317,6 +317,7 @@
   --w-pop-rail: 292px;
   --w-wide: 680px;
   --w-sheet: 880px;
+  --w-dialog-full: 1500px;
   --w-side: 228px;
   --w-side-menu: 148px;
   --w-prose: 640px;
@@ -1780,6 +1781,9 @@ button.ad-picture:focus-visible { outline: none; }
 /* A rich body: pieces 16 apart; the body alone scrolls past h-dialog-cap. */
 .ad-dialog--rich { display: flex; flex-direction: column; max-height: var(--h-dialog-cap); box-sizing: border-box; }
 .ad-dialog__rich { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: var(--space-4); margin: 0 calc(var(--space-1) * -1) var(--space-4); padding: var(--space-1); }
+/* A working window, nearly the whole screen: w-dialog-full at most, the window less space-6 on every side, as tall as the window less
+   the same; a rich body takes the room left and scrolls past it. */
+.ad-dialog--full { top: var(--space-6); width: min(var(--w-dialog-full), calc(100vw - var(--space-6) * 2)); max-width: none; height: calc(100vh - var(--space-6) * 2); max-height: none; display: flex; flex-direction: column; }
 .ad-dialog__reason { margin: 0 0 var(--space-2); font: var(--type-detail); line-height: var(--lh-normal); color: var(--text-muted); }
 @media (prefers-reduced-motion: reduce) { .ad-scrim { animation: none; } }
 
