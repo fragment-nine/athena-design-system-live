@@ -10418,10 +10418,7 @@ function FooterTransport({
     /* @__PURE__ */ jsx64(IconButton, { label: `Back ${skipSeconds} seconds`, disabled: !onSkip, unavailable: onSkip ? void 0 : skipOff, onClick: onSkip ? () => onSkip(-skipSeconds) : void 0, "data-player": "back", children: /* @__PURE__ */ jsx64(Icon, { job: "skip-back-10", fill: true }) }),
     /* @__PURE__ */ jsx64(IconButton, { label: playing ? "Pause" : "Play", disabled: !onPlay, onClick: onPlay, "aria-pressed": playing, "data-player": "play", children: /* @__PURE__ */ jsx64(Icon, { job: playing ? "pause" : "play", fill: true }) }),
     /* @__PURE__ */ jsx64(IconButton, { label: `Forward ${skipSeconds} seconds`, disabled: !onSkip, unavailable: onSkip ? void 0 : skipOff, onClick: onSkip ? () => onSkip(skipSeconds) : void 0, "data-player": "forward", children: /* @__PURE__ */ jsx64(Icon, { job: "skip-forward-10", fill: true }) }),
-    /* @__PURE__ */ jsx64(IconButton, { label: "Next", disabled: !onNext, onClick: onNext, "data-player": "next", children: /* @__PURE__ */ jsx64(Icon, { job: "next-track", fill: true }) })
-  ] });
-  const now = /* @__PURE__ */ jsxs57(Fragment33, { children: [
-    (onRepeat || volume) && /* @__PURE__ */ jsx64("span", { className: "ad-footer__sep", role: "separator", "aria-orientation": "vertical" }),
+    /* @__PURE__ */ jsx64(IconButton, { label: "Next", disabled: !onNext, onClick: onNext, "data-player": "next", children: /* @__PURE__ */ jsx64(Icon, { job: "next-track", fill: true }) }),
     onRepeat && /* @__PURE__ */ jsxs57(
       IconButton,
       {
@@ -10476,7 +10473,9 @@ function FooterTransport({
         )),
         volume.settings
       ] }) })
-    ] }),
+    ] })
+  ] });
+  const now = /* @__PURE__ */ jsxs57(Fragment33, { children: [
     /* @__PURE__ */ jsx64("span", { className: "ad-footer__sep", role: "separator", "aria-orientation": "vertical" }),
     /* @__PURE__ */ jsx64("span", { className: "ad-footer__now", "data-player": "name", children: on ? /* @__PURE__ */ jsxs57(Fragment33, { children: [
       loading ? /* @__PURE__ */ jsx64(TextScramble, { as: "span", text: title }, `loading:${title}`) : title,

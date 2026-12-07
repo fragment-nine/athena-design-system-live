@@ -132,6 +132,7 @@
   --shadow-bar: 0 10px 24px -12px rgba(0, 0, 0, 0.7);
   --shadow-side: 10px 0 24px -12px rgba(0, 0, 0, 0.7);
   --ring-select: inset 0 0 0 2px #aaa6a1;
+  --ring-current: inset 0 0 0 2px #e16d48;
   --glow-hover: 0 0 8px rgba(225, 109, 72, 0.35);
   --glow-today: 0 0 6px rgba(225, 109, 72, 0.45);
   --glow-clash: 0 0 0 1px #cf5340, 0 0 8px rgba(207, 83, 64, 0.15);
@@ -2013,10 +2014,11 @@ button.ad-picture:focus-visible { outline: none; }
 .ad-footer__message > .ad-dot { flex: none; }
 /* One size across the footer, the larger one. */
 .ad-footer__page { justify-content: flex-end; gap: var(--space-2); border-right: 0; }
-/* `transport`: three parts, the player's five buttons at the footer's exact centre between two equal sides, never moving, whatever plays,
+/* `transport`: three parts, the player's buttons at the footer's exact centre between two equal sides, never moving, whatever plays,
    whatever the app adds, however wide the window (Jeremy, 2026-12-05: "On center"; 2026-12-06: "for the transport controls, they should
    always stay center and never move" · "What's plkaying should go tot he right" · "move the "nothing plating" to the right of the
-   volyumn"). Loop, Volume (the speaker and its bar) and then what is playing (the name, its time, the total) start at the buttons'
+   volyumn" · "move repeat and volume next to the other transport controls."). Loop and Volume (the speaker and its bar) are in the
+   buttons' own group, at its spacing, and the group is centred; what is playing (the name, its time, the total) starts at its
    right; the app's own controls (`FooterTransport extra`) end at their left. Short of room the sides give way, never the centre: the
    show's name and the name playing are cut with "…", the screen's name keeps to its own cell, ending with "…", and past that the
    screen's name, then the total, then the volume bar step out whole (below). The undo section sits at the right side's start;
@@ -2049,13 +2051,17 @@ button.ad-picture:focus-visible { outline: none; }
 .ad-footer--transport[data-fit~="page"] .ad-footer__side > .ad-footer__page { display: none; }
 .ad-footer--transport[data-fit~="venue"] .ad-footer__side > .ad-footer__venue { display: none; }
 .ad-footer--transport[data-fit~="total"] .ad-footer__player-end > [data-footer-total] { display: none; }
-.ad-footer--transport[data-fit~="volume"] .ad-footer__player-end > .ad-footer__volume { display: none; }
+.ad-footer--transport[data-fit~="volume"] .ad-footer__transport .ad-footer__volume { display: none; }
 /* The player's buttons read dark, as the header host's do (Jeremy, 2026-12-05: "play, next, last should be dark filled"): the app hands the filled glyphs (Icon fill). */
 :is(.ad-footer__transport, .ad-footer__player-start, .ad-footer__player-end) .ad-icon-button { color: var(--text-primary); }
-/* FooterTransport: a hairline between its groups (the buttons · Loop and Volume · the name and its time · the total), as the footer's own cells are split. */
+/* FooterTransport: a hairline between its groups (the buttons with Loop and Volume · the name and its time · the total), as the footer's own cells are split. */
 .ad-footer__sep { flex: none; width: var(--border-w); height: var(--icon-lg); margin: 0 var(--space-2); background: var(--border); }
 .ad-footer__now, .ad-footer__player-end > .ad-footer__now { flex: 0 1 auto; min-width: 0; max-width: 24ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ad-footer__clock { flex: none; }
+/* Every word of the player is the footer's one type, the Heading's mono caps, tracked, as its cells are (Jeremy, 2026-12-06: "only use
+   one font, the normal footer font, in the footer"); the time and the total keep their own ink (DataText dim), the idle words theirs (Hint). */
+.ad-footer__now, .ad-footer__clock { font: var(--type-heading); text-transform: uppercase; letter-spacing: var(--track-caps); }
+:is(.ad-footer__now, .ad-footer__clock) :is(.ad-data-text, .ad-hint) { font: inherit; }
 /* The volume bar, always drawn beside the speaker (Jeremy, 2026-12-06: "in the transport at the bottom, show a volumne bar always"): the
    Slider at a short column's width, the row's height; it never shrinks, it steps out whole only in a very narrow window. */
 .ad-footer__volume { flex: none; display: flex; align-items: center; width: var(--w-col-sm); }
@@ -4285,6 +4291,9 @@ button.ad-milestone:focus-visible { outline: none; }
 .ad-toolbar__end > .ad-zoom, .ad-toolbar__end > .ad-button--view { border-radius: 0; box-shadow: calc(var(--border-w) * -1) 0 0 var(--border); }
 /* No hairline before the first group; only the pieces that draw one lose it, so a first field keeps its keyboard ring. */
 .ad-toolbar__end > :is(.ad-zoom, .ad-button--view):first-child { box-shadow: none; }
+/* A pick in the right-hand group (the screen's PickField or Select, `Toolbar pick`) is the bar's button height, as the buttons beside it,
+   inside the group's padding, never filling it edge to edge (Jeremy, 2026-12-06: "padding issues"). */
+.ad-toolbar__end .ad-field:is(.ad-pick-field, .ad-select) { --h-field: var(--h-btn-bar); min-height: 0; }
 /* The bar on its own: a section's or a tab's own tools, in its corner. Each tool is a group with a hairline before it; a switcher
    draws no bar of its own in it and a button is the View button's bare words, so nothing in it has a box of its own. */
 .ad-toolbar__end--alone { margin-left: 0; }
