@@ -5294,14 +5294,19 @@ var Card = forwardRef7(function Card2({ title, headerLayout = "row", density, en
     }
   );
 });
-function InternalBlock({ label = "Internal", children, pin, inline, lines = 1, className, ...rest }) {
+function InternalBlock({ label = "Internal", children, pin, inline, lines = 1, narrow, className, ...rest }) {
   const id = useId11();
+  const tip = useQuietTip(inline && narrow ? label : void 0);
   if (inline) {
-    return /* @__PURE__ */ jsxs26("span", { role: "group", "aria-labelledby": id, ...rest, className: cx("ad-internal", "ad-internal--inline", className), children: [
-      /* @__PURE__ */ jsxs26("span", { className: "ad-internal__chip", children: [
+    return /* @__PURE__ */ jsxs26("span", { role: "group", "aria-labelledby": id, ...rest, className: cx("ad-internal", "ad-internal--inline", narrow && "ad-internal--narrow", className), children: [
+      narrow ? /* @__PURE__ */ jsxs26("span", { className: "ad-internal__chip", ...tip.hover, children: [
+        /* @__PURE__ */ jsx30(Icon, { job: "lock", size: "sm" }),
+        /* @__PURE__ */ jsx30("span", { id, className: "ad-sr", children: label })
+      ] }) : /* @__PURE__ */ jsxs26("span", { className: "ad-internal__chip", children: [
         /* @__PURE__ */ jsx30(Icon, { job: "lock", size: "sm" }),
         /* @__PURE__ */ jsx30(Eyebrow, { id, className: "ad-internal__label", children: label })
       ] }),
+      tip.node,
       /* @__PURE__ */ jsx30("span", { className: cx("ad-internal__body", lines === 2 ? "ad-internal__body--two" : "ad-clamp-line"), children })
     ] });
   }
@@ -7377,7 +7382,7 @@ function ViewPopover({ open, onClose, anchor, builtInViews = [], savedViews, cur
         e.stopPropagation();
         onStarView(v.id, v.starred === false);
       }, children: /* @__PURE__ */ jsx46(Icon, { job: "star", fill: v.starred !== false }) }) } : { lead: /* @__PURE__ */ jsx46("span", { className: "ad-view-lead", "aria-hidden": "true" }) },
-      hintControl: viewActions ? /* @__PURE__ */ jsx46(IconButton, { label: `${L.more}: ${v.label}`, onClick: (e) => {
+      hintControl: viewActions && !v.noMenu ? /* @__PURE__ */ jsx46(IconButton, { label: `${L.more}: ${v.label}`, onClick: (e) => {
         e.stopPropagation();
         menuAnchor.current = e.currentTarget;
         setMenuFor(v);
@@ -7389,7 +7394,7 @@ function ViewPopover({ open, onClose, anchor, builtInViews = [], savedViews, cur
       group: savedViews ? L.builtInViews : void 0,
       hint: v.hint ?? (v.isDefault ? L.default : void 0),
       lead: /* @__PURE__ */ jsx46(Icon, { job: "lock", size: "sm", className: "ad-view-lock" }),
-      hintControl: builtInViewActions ? /* @__PURE__ */ jsx46(IconButton, { label: `${L.more}: ${v.label}`, onClick: (e) => {
+      hintControl: builtInViewActions && !v.noMenu ? /* @__PURE__ */ jsx46(IconButton, { label: `${L.more}: ${v.label}`, onClick: (e) => {
         e.stopPropagation();
         menuAnchor.current = e.currentTarget;
         setMenuFor(v);
@@ -8686,7 +8691,7 @@ var Arrow = ({ up }) => /* @__PURE__ */ jsx55(SortGlyph, { direction: up ? "asce
 function NameRow({ on, children }) {
   return on ? /* @__PURE__ */ jsx55("span", { className: "ad-table__name-row", children }) : /* @__PURE__ */ jsx55(Fragment28, { children });
 }
-function Table({ columns: named, rows: given, rowId, caption, sort, onSort, picked, onPickedChange, onPickAllChange, pickLabel, pickAllLabel = "Pick all", onOpen, opens, openLabel = "Open", rowProps, groupProps, grip, addRow, addToGroup, striped = true, columnLines, rowTone, group, groups, groupHeading, foldGroups, foldedGroups, onFoldGroup, depth, foldParents, foldedRows, onFoldRow, foldLabel, nameColumn, fixed, density, onInsertRow, onInsertColumn, insertRowLabel = "Insert a row here", insertColumnLabel = "Insert a column here", total, sheet, onMoveColumn, className }) {
+function Table({ columns: named, rows: given, rowId, caption, sort, onSort, picked, onPickedChange, onPickAllChange, pickLabel, pickAllLabel = "Pick all", onOpen, opens, openLabel = "Open", rowProps, groupProps, grip, addRow, addToGroup, striped = true, columnLines, rowTone, group, groups, groupHeading, foldGroups, foldedGroups, onFoldGroup, depth, foldParents, foldedRows, onFoldRow, foldLabel, nameColumn, fixed, density, onInsertRow, onInsertColumn, insertRowLabel = "Insert a row here", insertColumnLabel = "Insert a column here", total, sheet, onMoveColumn, zoom, className }) {
   const columns = onOpen && !named.some((c) => c.id === "open") ? [...named, { id: "open", label: openLabel, labelHidden: true, frozen: "end", width: "var(--h-btn)", cell: (r) => opens?.(r) === false ? null : /* @__PURE__ */ jsx55(Icon, { job: "chevron-right", size: "sm", className: "ad-table__arrow ad-glyph-quiet" }) }] : named;
   const span = columns.length + (onPickedChange ? 1 : 0);
   const appSorts = sort !== void 0 || onSort !== void 0;
@@ -8924,170 +8929,178 @@ function Table({ columns: named, rows: given, rowId, caption, sort, onSort, pick
     setNear((was) => was && found && was.kind === found.kind && was.at === found.at && was.x === found.x && was.y === found.y ? was : found);
   };
   return /* @__PURE__ */ jsxs49("div", { ref: wrap, "data-wide": wide || void 0, "data-snug": snug || void 0, className: cx("ad-table-wrap", inserts && "ad-table-wrap--inserts", className), onPointerMove: inserts ? findNear : void 0, onPointerLeave: inserts ? () => setNear(null) : void 0, children: [
-    /* @__PURE__ */ jsxs49("table", { ref: sheetTable, className: cx("ad-table", fixed && "ad-table--fixed", density === "compact" && "ad-table--compact", columnLines && "ad-table--column-lines", sheet && "ad-table--sheet"), children: [
-      /* @__PURE__ */ jsx55("caption", { className: "ad-sr", children: caption }),
-      bare ? /* @__PURE__ */ jsx55("colgroup", { children: columns.map((c) => /* @__PURE__ */ jsx55("col", { style: c.width ? { width: c.width } : void 0 }, c.id)) }) : /* @__PURE__ */ jsx55("thead", { children: /* @__PURE__ */ jsxs49("tr", { ref: headRow, children: [
-        onPickedChange && /* @__PURE__ */ jsx55("th", { scope: "col", className: "ad-table__pick", children: /* @__PURE__ */ jsx55(Checkbox, { "aria-label": pickAllLabel, checked: all, onChange: (on) => onPickAllChange?.(on) }) }),
-        columns.map((c) => {
-          const sorted = now?.id === c.id ? now.direction : void 0;
-          return /* @__PURE__ */ jsxs49("th", { scope: "col", ...moveProps(c), "data-col-at": onInsertColumn ? columns.indexOf(c) : void 0, "data-held": c.frozen === "start" ? c.id : void 0, "aria-sort": sorted ?? (sorts(c) ? "none" : void 0), className: cx(c.numeric && "ad-num", heldClass(c), moves(c) && "ad-table__head--moves"), style: { ...c.width ? { width: c.width } : {}, ...c.minWidth ? { minWidth: c.minWidth } : {}, ...at(c) }, children: [
-            c.minWidth && /* @__PURE__ */ jsx55("span", { className: "ad-table__floor", "aria-hidden": "true", style: { width: c.minWidth } }),
-            c.labelHidden ? /* @__PURE__ */ jsx55("span", { className: "ad-sr", children: c.label }) : sorts(c) && (!appSorts || onSort) ? /* @__PURE__ */ jsxs49("button", { type: "button", className: "ad-table__sort ad-sort-button", title: typeof c.label === "string" ? c.label : void 0, onClick: () => press(c.id), children: [
-              /* @__PURE__ */ jsx55("span", { className: "ad-table__sort-words", children: c.label }),
-              sorted ? /* @__PURE__ */ jsx55(Arrow, { up: sorted === "ascending" }) : /* @__PURE__ */ jsx55("span", { className: "ad-table__sort-room", "aria-hidden": "true", children: /* @__PURE__ */ jsx55(Arrow, { up: true }) })
-            ] }) : c.label
-          ] }, c.id);
-        })
-      ] }) }),
-      /* @__PURE__ */ jsx55("tbody", { children: /* @__PURE__ */ jsx55(ButtonSizeScope, { size: "row", children: (() => {
-        const open = [];
-        const withRows = new Set(group ? rows.map((r) => group(r)) : []);
-        const drawnEmpty = /* @__PURE__ */ new Set();
-        const emptyGroup = (g) => {
-          drawnEmpty.add(g);
-          const a = addToGroup?.(g);
-          return [
-            /* @__PURE__ */ jsx55("tr", { ...groupProps?.(g) ?? {}, className: "ad-table__group ad-table__group--empty", children: /* @__PURE__ */ jsx55("th", { scope: "colgroup", colSpan: span, children: groupHeading ? groupHeading(g) : /* @__PURE__ */ jsx55(GroupBandName, { children: g }) }) }, `group-empty-${g}`),
-            a ? /* @__PURE__ */ jsx55("tr", { className: "ad-table__add ad-table__add--group", children: /* @__PURE__ */ jsx55("th", { scope: "row", colSpan: span, className: "ad-table__name", children: /* @__PURE__ */ jsx55(AddRow, { label: a.label, onAdd: a.onAdd }) }) }, `group-add-${g}`) : null
-          ];
-        };
-        const emptiesBefore = (g) => {
-          const at2 = groups ? groups.indexOf(g) : -1;
-          return at2 < 0 ? [] : groups.slice(0, at2).filter((e) => !withRows.has(e) && !drawnEmpty.has(e)).flatMap(emptyGroup);
-        };
-        const depths = rows.map((r) => depth?.(r) ?? 0);
-        const more = rows.map(() => []);
-        const deepest = depths.reduce((a, b) => Math.max(a, b), 0);
-        for (let l = 1; l <= deepest + 1; l++) {
-          let seen = false;
-          for (let i = rows.length - 1; i >= 0; i--) {
-            more[i][l] = seen;
-            if (depths[i] < l) seen = false;
-            else if (depths[i] === l) seen = true;
-          }
-        }
-        const chain = [];
-        const runs = (i, l) => !!more[i][l] || chain[l - 1] != null && !!addRow?.(chain[l - 1]);
-        const trunks = (i, upTo) => Array.from({ length: upTo }, (_, k) => k + 1).filter((l) => runs(i, l)).map((l) => /* @__PURE__ */ jsx55("span", { className: "ad-table__trunk", "aria-hidden": "true", style: { ["--ad-level"]: l } }, l));
-        const groupAdd = (g) => {
-          const a = addToGroup?.(g);
-          if (!a || !!foldGroups && folded.has(g)) return null;
-          return /* @__PURE__ */ jsx55("tr", { className: "ad-table__add ad-table__add--group", children: /* @__PURE__ */ jsx55("th", { scope: "row", colSpan: span, className: "ad-table__name", children: /* @__PURE__ */ jsx55(AddRow, { label: a.label, onAdd: a.onAdd }) }) }, `group-add-${g}`);
-        };
-        const addFor = (r, d, rowAt) => {
-          const a = addRow?.(r);
-          if (!a) return null;
-          return /* @__PURE__ */ jsx55("tr", { className: "ad-table__add", children: /* @__PURE__ */ jsxs49("th", { scope: "row", colSpan: span, className: "ad-table__name", style: { ["--ad-depth"]: d + 1 }, children: [
-            trunks(rowAt, d),
-            /* @__PURE__ */ jsx55("span", { className: "ad-table__elbow", "aria-hidden": "true" }),
-            /* @__PURE__ */ jsx55(AddRow, { label: a.label, onAdd: a.onAdd })
-          ] }) }, `add-${rowId(r)}`);
-        };
-        let groupNow;
-        const out = rows.map((r, rowAt) => {
-          const dd = depth?.(r) ?? 0;
-          const closing = [];
-          while (open.length && open[open.length - 1].depth >= dd) {
-            const o = open.pop();
-            if (o.node) closing.push(o.node);
-          }
-          chain[dd] = r;
-          chain.length = dd + 1;
-          const g = group?.(r);
-          if (g !== groupNow) {
-            const foot = groupNow != null ? groupAdd(groupNow) : null;
-            if (foot) closing.push(foot);
-            groupNow = g;
-          }
-          const drawn = draw(r, rowAt);
-          const hidden = drawn == null || !!foldGroups && g != null && folded.has(g) || !!foldParents && rowsShut.has(rowId(r));
-          open.push({ depth: dd, node: hidden ? null : addFor(r, dd, rowAt) });
-          return closing.length ? [...closing, drawn] : drawn;
-        });
-        while (open.length) {
-          const o = open.pop();
-          if (o.node) out.push(o.node);
-        }
-        if (groupNow != null) {
-          const foot = groupAdd(groupNow);
-          if (foot) out.push(foot);
-        }
-        if (group && groups) {
-          for (const g of groups) if (!withRows.has(g) && !drawnEmpty.has(g)) out.push(...emptyGroup(g));
-        }
-        return out;
-        function draw(r, rowAt) {
-          const id = rowId(r);
-          if (foldParents) {
-            const deep = depth?.(r) ?? 0;
-            if (hideBelow != null && deep > hideBelow) return null;
-            hideBelow = null;
-          }
-          const on = picked?.has(id);
-          const g = group?.(r);
-          const head = g != null && g !== lastGroup ? g : null;
-          lastGroup = g;
-          const shut = !!foldGroups && g != null && folded.has(g);
-          const heading = head != null && /* @__PURE__ */ jsx55("tr", { ...groupProps?.(head) ?? {}, className: "ad-table__group", children: /* @__PURE__ */ jsx55("th", { scope: "colgroup", colSpan: span, children: foldGroups ? /* @__PURE__ */ jsxs49("button", { type: "button", className: "ad-table__fold", "aria-expanded": !shut, onClick: () => foldGroup(head), children: [
-            /* @__PURE__ */ jsx55(Icon, { name: "caret-down", size: "sm", className: cx("ad-table__chevron", shut && "ad-table__chevron--shut") }),
-            groupHeading ? groupHeading(head) : /* @__PURE__ */ jsx55(GroupBandName, { children: head })
-          ] }) : groupHeading ? groupHeading(head) : /* @__PURE__ */ jsx55(GroupBandName, { children: head }) }) }, `group-${id}`);
-          const before = head != null ? emptiesBefore(head) : [];
-          if (shut) return heading ? [...before, heading] : null;
-          const d = depth?.(r) ?? 0;
-          const parent = !!foldParents && rowAt + 1 < rows.length && (depth?.(rows[rowAt + 1]) ?? 0) > d;
-          const rowShut = parent && rowsShut.has(id);
-          if (rowShut) hideBelow = d;
-          const { className: _c, style: _s, ...hooks } = rowProps?.(r) ?? {};
-          const opening = onOpen && opens?.(r) !== false ? onOpen : void 0;
-          const tr = /* @__PURE__ */ jsxs49("tr", { ...hooks, "data-row-at": onInsertRow ? rowAt : void 0, "data-picked": on || void 0, "data-depth": d || void 0, className: cx(opening && "ad-table__row--opens", rowTone?.(r) && `ad-table__row--tone-${rowTone(r)}`, striped && stripe++ % 2 === 1 && !rowTone?.(r) && "ad-table__row--alt"), onClick: (e) => {
-            hooks.onClick?.(e);
-            if (opening && !e.target.closest("input,button,a")) opening(r);
-          }, children: [
-            onPickedChange && /* @__PURE__ */ jsx55("td", { className: "ad-table__pick", children: /* @__PURE__ */ jsx55(Checkbox, { "aria-label": pickLabel?.(r) ?? id, checked: !!on, onChange: (v) => onPickedChange(id, v) }) }),
-            columns.map((c, i) => {
-              const frozen = heldClass(c);
-              const sheetCell = sheet && c.id !== "open" ? cellProps(id, c.id) : {};
-              if (i !== nameAt) return /* @__PURE__ */ jsxs49("td", { ...sheetCell, className: cx(c.numeric && "ad-num", c.mono && "ad-mono", frozen), style: c.frozen === "start" ? at(c) : void 0, children: [
-                c.cell(r),
-                sheet && handleAt(id, c.id)
-              ] }, c.id);
-              const said = c.cell(r);
-              const named2 = fixed && (typeof said === "string" || typeof said === "number") ? /* @__PURE__ */ jsx55("span", { className: "ad-clamp-line", children: said }) : said;
-              const words2 = opening ? /* @__PURE__ */ jsx55("button", { type: "button", className: "ad-table__open", onClick: () => opening(r), children: named2 }) : named2;
-              const meta = c.meta?.(r);
-              return /* @__PURE__ */ jsxs49("th", { scope: "row", ...sheetCell, className: cx("ad-table__name", frozen, meta != null && "ad-table__name--two"), style: d || c.frozen === "start" ? { ...d ? { ["--ad-depth"]: d } : {}, ...at(c) } : void 0, children: [
-                d > 0 && /* @__PURE__ */ jsxs49(Fragment28, { children: [
-                  trunks(rowAt, d - 1),
-                  /* @__PURE__ */ jsx55("span", { className: cx("ad-table__elbow", runs(rowAt, d) && "ad-table__elbow--on"), "aria-hidden": "true" })
-                ] }),
-                /* @__PURE__ */ jsxs49(NameRow, { on: !!fixed || !!grip?.(r), children: [
-                  grip?.(r) && /* @__PURE__ */ jsx55(Grip, {}),
-                  parent && /* @__PURE__ */ jsx55("button", { type: "button", className: "ad-table__fold ad-table__fold--row", "aria-expanded": !rowShut, "aria-label": foldLabel?.(r) ?? "Fold", onClick: (e) => {
-                    e.stopPropagation();
-                    foldRow(id);
-                  }, children: /* @__PURE__ */ jsx55(Icon, { name: "caret-down", size: "sm", className: cx("ad-table__chevron", rowShut && "ad-table__chevron--shut") }) }),
-                  foldParents && !parent && /* @__PURE__ */ jsx55("span", { className: "ad-table__fold-room", "aria-hidden": "true" }),
-                  meta != null ? /* @__PURE__ */ jsxs49("span", { className: "ad-table__words", children: [
-                    /* @__PURE__ */ jsx55("span", { className: "ad-table__line", children: words2 }),
-                    /* @__PURE__ */ jsx55("span", { className: "ad-table__meta", children: meta })
-                  ] }) : words2
-                ] }),
-                sheet && handleAt(id, c.id)
+    /* @__PURE__ */ jsxs49(
+      "table",
+      {
+        ref: sheetTable,
+        className: cx("ad-table", fixed && "ad-table--fixed", density === "compact" && "ad-table--compact", columnLines && "ad-table--column-lines", sheet && "ad-table--sheet"),
+        style: zoom != null && zoom !== 1 ? { "--ad-table-zoom": String(zoom) } : void 0,
+        children: [
+          /* @__PURE__ */ jsx55("caption", { className: "ad-sr", children: caption }),
+          bare ? /* @__PURE__ */ jsx55("colgroup", { children: columns.map((c) => /* @__PURE__ */ jsx55("col", { style: c.width ? { width: c.width } : void 0 }, c.id)) }) : /* @__PURE__ */ jsx55("thead", { children: /* @__PURE__ */ jsxs49("tr", { ref: headRow, children: [
+            onPickedChange && /* @__PURE__ */ jsx55("th", { scope: "col", className: "ad-table__pick", children: /* @__PURE__ */ jsx55(Checkbox, { "aria-label": pickAllLabel, checked: all, onChange: (on) => onPickAllChange?.(on) }) }),
+            columns.map((c) => {
+              const sorted = now?.id === c.id ? now.direction : void 0;
+              return /* @__PURE__ */ jsxs49("th", { scope: "col", ...moveProps(c), "data-col-at": onInsertColumn ? columns.indexOf(c) : void 0, "data-held": c.frozen === "start" ? c.id : void 0, "aria-sort": sorted ?? (sorts(c) ? "none" : void 0), className: cx(c.numeric && "ad-num", heldClass(c), moves(c) && "ad-table__head--moves"), style: { ...c.width ? { width: c.width } : {}, ...c.minWidth ? { minWidth: c.minWidth } : {}, ...at(c) }, children: [
+                c.minWidth && /* @__PURE__ */ jsx55("span", { className: "ad-table__floor", "aria-hidden": "true", style: { width: c.minWidth } }),
+                c.labelHidden ? /* @__PURE__ */ jsx55("span", { className: "ad-sr", children: c.label }) : sorts(c) && (!appSorts || onSort) ? /* @__PURE__ */ jsxs49("button", { type: "button", className: "ad-table__sort ad-sort-button", title: typeof c.label === "string" ? c.label : void 0, onClick: () => press(c.id), children: [
+                  /* @__PURE__ */ jsx55("span", { className: "ad-table__sort-words", children: c.label }),
+                  sorted ? /* @__PURE__ */ jsx55(Arrow, { up: sorted === "ascending" }) : /* @__PURE__ */ jsx55("span", { className: "ad-table__sort-room", "aria-hidden": "true", children: /* @__PURE__ */ jsx55(Arrow, { up: true }) })
+                ] }) : c.label
               ] }, c.id);
             })
-          ] }, id);
-          return heading ? [...before, heading, tr] : tr;
-        }
-      })() }) }),
-      total && /* @__PURE__ */ jsx55("tfoot", { className: "ad-table__total", children: /* @__PURE__ */ jsxs49("tr", { children: [
-        onPickedChange && /* @__PURE__ */ jsx55("td", { className: "ad-table__pick" }),
-        columns.map((c, i) => {
-          const frozen = heldClass(c);
-          return i === nameAt ? /* @__PURE__ */ jsx55("th", { scope: "row", className: cx("ad-table__name", frozen), style: c.frozen === "start" ? at(c) : void 0, children: total[c.id] }, c.id) : /* @__PURE__ */ jsx55("td", { className: cx(c.numeric && "ad-num", c.mono && "ad-mono", frozen), style: c.frozen === "start" ? at(c) : void 0, children: total[c.id] }, c.id);
-        })
-      ] }) })
-    ] }),
+          ] }) }),
+          /* @__PURE__ */ jsx55("tbody", { children: /* @__PURE__ */ jsx55(ButtonSizeScope, { size: "row", children: (() => {
+            const open = [];
+            const withRows = new Set(group ? rows.map((r) => group(r)) : []);
+            const drawnEmpty = /* @__PURE__ */ new Set();
+            const emptyGroup = (g) => {
+              drawnEmpty.add(g);
+              const a = addToGroup?.(g);
+              return [
+                /* @__PURE__ */ jsx55("tr", { ...groupProps?.(g) ?? {}, className: "ad-table__group ad-table__group--empty", children: /* @__PURE__ */ jsx55("th", { scope: "colgroup", colSpan: span, children: groupHeading ? groupHeading(g) : /* @__PURE__ */ jsx55(GroupBandName, { children: g }) }) }, `group-empty-${g}`),
+                a ? /* @__PURE__ */ jsx55("tr", { className: "ad-table__add ad-table__add--group", children: /* @__PURE__ */ jsx55("th", { scope: "row", colSpan: span, className: "ad-table__name", children: /* @__PURE__ */ jsx55(AddRow, { label: a.label, onAdd: a.onAdd }) }) }, `group-add-${g}`) : null
+              ];
+            };
+            const emptiesBefore = (g) => {
+              const at2 = groups ? groups.indexOf(g) : -1;
+              return at2 < 0 ? [] : groups.slice(0, at2).filter((e) => !withRows.has(e) && !drawnEmpty.has(e)).flatMap(emptyGroup);
+            };
+            const depths = rows.map((r) => depth?.(r) ?? 0);
+            const more = rows.map(() => []);
+            const deepest = depths.reduce((a, b) => Math.max(a, b), 0);
+            for (let l = 1; l <= deepest + 1; l++) {
+              let seen = false;
+              for (let i = rows.length - 1; i >= 0; i--) {
+                more[i][l] = seen;
+                if (depths[i] < l) seen = false;
+                else if (depths[i] === l) seen = true;
+              }
+            }
+            const chain = [];
+            const runs = (i, l) => !!more[i][l] || chain[l - 1] != null && !!addRow?.(chain[l - 1]);
+            const trunks = (i, upTo) => Array.from({ length: upTo }, (_, k) => k + 1).filter((l) => runs(i, l)).map((l) => /* @__PURE__ */ jsx55("span", { className: "ad-table__trunk", "aria-hidden": "true", style: { ["--ad-level"]: l } }, l));
+            const groupAdd = (g) => {
+              const a = addToGroup?.(g);
+              if (!a || !!foldGroups && folded.has(g)) return null;
+              return /* @__PURE__ */ jsx55("tr", { className: "ad-table__add ad-table__add--group", children: /* @__PURE__ */ jsx55("th", { scope: "row", colSpan: span, className: "ad-table__name", children: /* @__PURE__ */ jsx55(AddRow, { label: a.label, onAdd: a.onAdd }) }) }, `group-add-${g}`);
+            };
+            const addFor = (r, d, rowAt) => {
+              const a = addRow?.(r);
+              if (!a) return null;
+              return /* @__PURE__ */ jsx55("tr", { className: "ad-table__add", children: /* @__PURE__ */ jsxs49("th", { scope: "row", colSpan: span, className: "ad-table__name", style: { ["--ad-depth"]: d + 1 }, children: [
+                trunks(rowAt, d),
+                /* @__PURE__ */ jsx55("span", { className: "ad-table__elbow", "aria-hidden": "true" }),
+                /* @__PURE__ */ jsx55(AddRow, { label: a.label, onAdd: a.onAdd })
+              ] }) }, `add-${rowId(r)}`);
+            };
+            let groupNow;
+            const out = rows.map((r, rowAt) => {
+              const dd = depth?.(r) ?? 0;
+              const closing = [];
+              while (open.length && open[open.length - 1].depth >= dd) {
+                const o = open.pop();
+                if (o.node) closing.push(o.node);
+              }
+              chain[dd] = r;
+              chain.length = dd + 1;
+              const g = group?.(r);
+              if (g !== groupNow) {
+                const foot = groupNow != null ? groupAdd(groupNow) : null;
+                if (foot) closing.push(foot);
+                groupNow = g;
+              }
+              const drawn = draw(r, rowAt);
+              const hidden = drawn == null || !!foldGroups && g != null && folded.has(g) || !!foldParents && rowsShut.has(rowId(r));
+              open.push({ depth: dd, node: hidden ? null : addFor(r, dd, rowAt) });
+              return closing.length ? [...closing, drawn] : drawn;
+            });
+            while (open.length) {
+              const o = open.pop();
+              if (o.node) out.push(o.node);
+            }
+            if (groupNow != null) {
+              const foot = groupAdd(groupNow);
+              if (foot) out.push(foot);
+            }
+            if (group && groups) {
+              for (const g of groups) if (!withRows.has(g) && !drawnEmpty.has(g)) out.push(...emptyGroup(g));
+            }
+            return out;
+            function draw(r, rowAt) {
+              const id = rowId(r);
+              if (foldParents) {
+                const deep = depth?.(r) ?? 0;
+                if (hideBelow != null && deep > hideBelow) return null;
+                hideBelow = null;
+              }
+              const on = picked?.has(id);
+              const g = group?.(r);
+              const head = g != null && g !== lastGroup ? g : null;
+              lastGroup = g;
+              const shut = !!foldGroups && g != null && folded.has(g);
+              const heading = head != null && /* @__PURE__ */ jsx55("tr", { ...groupProps?.(head) ?? {}, className: "ad-table__group", children: /* @__PURE__ */ jsx55("th", { scope: "colgroup", colSpan: span, children: foldGroups ? /* @__PURE__ */ jsxs49("button", { type: "button", className: "ad-table__fold", "aria-expanded": !shut, onClick: () => foldGroup(head), children: [
+                /* @__PURE__ */ jsx55(Icon, { name: "caret-down", size: "sm", className: cx("ad-table__chevron", shut && "ad-table__chevron--shut") }),
+                groupHeading ? groupHeading(head) : /* @__PURE__ */ jsx55(GroupBandName, { children: head })
+              ] }) : groupHeading ? groupHeading(head) : /* @__PURE__ */ jsx55(GroupBandName, { children: head }) }) }, `group-${id}`);
+              const before = head != null ? emptiesBefore(head) : [];
+              if (shut) return heading ? [...before, heading] : null;
+              const d = depth?.(r) ?? 0;
+              const parent = !!foldParents && rowAt + 1 < rows.length && (depth?.(rows[rowAt + 1]) ?? 0) > d;
+              const rowShut = parent && rowsShut.has(id);
+              if (rowShut) hideBelow = d;
+              const { className: _c, style: _s, ...hooks } = rowProps?.(r) ?? {};
+              const opening = onOpen && opens?.(r) !== false ? onOpen : void 0;
+              const tr = /* @__PURE__ */ jsxs49("tr", { ...hooks, "data-row-at": onInsertRow ? rowAt : void 0, "data-picked": on || void 0, "data-depth": d || void 0, className: cx(opening && "ad-table__row--opens", rowTone?.(r) && `ad-table__row--tone-${rowTone(r)}`, striped && stripe++ % 2 === 1 && !rowTone?.(r) && "ad-table__row--alt"), onClick: (e) => {
+                hooks.onClick?.(e);
+                if (opening && !e.target.closest("input,button,a")) opening(r);
+              }, children: [
+                onPickedChange && /* @__PURE__ */ jsx55("td", { className: "ad-table__pick", children: /* @__PURE__ */ jsx55(Checkbox, { "aria-label": pickLabel?.(r) ?? id, checked: !!on, onChange: (v) => onPickedChange(id, v) }) }),
+                columns.map((c, i) => {
+                  const frozen = heldClass(c);
+                  const sheetCell = sheet && c.id !== "open" ? cellProps(id, c.id) : {};
+                  if (i !== nameAt) return /* @__PURE__ */ jsxs49("td", { ...sheetCell, className: cx(c.numeric && "ad-num", c.mono && "ad-mono", frozen), style: c.frozen === "start" ? at(c) : void 0, children: [
+                    c.cell(r),
+                    sheet && handleAt(id, c.id)
+                  ] }, c.id);
+                  const said = c.cell(r);
+                  const named2 = fixed && (typeof said === "string" || typeof said === "number") ? /* @__PURE__ */ jsx55("span", { className: "ad-clamp-line", children: said }) : said;
+                  const words2 = opening ? /* @__PURE__ */ jsx55("button", { type: "button", className: "ad-table__open", onClick: () => opening(r), children: named2 }) : named2;
+                  const meta = c.meta?.(r);
+                  return /* @__PURE__ */ jsxs49("th", { scope: "row", ...sheetCell, className: cx("ad-table__name", frozen, meta != null && "ad-table__name--two"), style: d || c.frozen === "start" ? { ...d ? { ["--ad-depth"]: d } : {}, ...at(c) } : void 0, children: [
+                    d > 0 && /* @__PURE__ */ jsxs49(Fragment28, { children: [
+                      trunks(rowAt, d - 1),
+                      /* @__PURE__ */ jsx55("span", { className: cx("ad-table__elbow", runs(rowAt, d) && "ad-table__elbow--on"), "aria-hidden": "true" })
+                    ] }),
+                    /* @__PURE__ */ jsxs49(NameRow, { on: !!fixed || !!grip?.(r), children: [
+                      grip?.(r) && /* @__PURE__ */ jsx55(Grip, {}),
+                      parent && /* @__PURE__ */ jsx55("button", { type: "button", className: "ad-table__fold ad-table__fold--row", "aria-expanded": !rowShut, "aria-label": foldLabel?.(r) ?? "Fold", onClick: (e) => {
+                        e.stopPropagation();
+                        foldRow(id);
+                      }, children: /* @__PURE__ */ jsx55(Icon, { name: "caret-down", size: "sm", className: cx("ad-table__chevron", rowShut && "ad-table__chevron--shut") }) }),
+                      foldParents && !parent && /* @__PURE__ */ jsx55("span", { className: "ad-table__fold-room", "aria-hidden": "true" }),
+                      meta != null ? /* @__PURE__ */ jsxs49("span", { className: "ad-table__words", children: [
+                        /* @__PURE__ */ jsx55("span", { className: "ad-table__line", children: words2 }),
+                        /* @__PURE__ */ jsx55("span", { className: "ad-table__meta", children: meta })
+                      ] }) : words2
+                    ] }),
+                    sheet && handleAt(id, c.id)
+                  ] }, c.id);
+                })
+              ] }, id);
+              return heading ? [...before, heading, tr] : tr;
+            }
+          })() }) }),
+          total && /* @__PURE__ */ jsx55("tfoot", { className: "ad-table__total", children: /* @__PURE__ */ jsxs49("tr", { children: [
+            onPickedChange && /* @__PURE__ */ jsx55("td", { className: "ad-table__pick" }),
+            columns.map((c, i) => {
+              const frozen = heldClass(c);
+              return i === nameAt ? /* @__PURE__ */ jsx55("th", { scope: "row", className: cx("ad-table__name", frozen), style: c.frozen === "start" ? at(c) : void 0, children: total[c.id] }, c.id) : /* @__PURE__ */ jsx55("td", { className: cx(c.numeric && "ad-num", c.mono && "ad-mono", frozen), style: c.frozen === "start" ? at(c) : void 0, children: total[c.id] }, c.id);
+            })
+          ] }) })
+        ]
+      }
+    ),
     near && /* @__PURE__ */ jsx55("div", { className: cx("ad-insert", `ad-insert--${near.kind}`), style: near.kind === "row" ? { left: near.x, top: near.y, width: near.length } : { left: near.x, top: near.y, height: near.length }, children: /* @__PURE__ */ jsx55("button", { type: "button", className: "ad-insert__mark", "aria-label": near.kind === "row" ? insertRowLabel : insertColumnLabel, onClick: () => {
       const n = near;
       setNear(null);
