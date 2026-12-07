@@ -1982,6 +1982,11 @@ button.ad-picture:focus-visible { outline: none; }
 /* `wrap`: too narrow for both, the control drops under its words on their left edge, the eyebrow's own gap between them, never cut. */
 .ad-field-row.ad-field-row--wrap { flex-wrap: wrap; row-gap: var(--space-1); }
 .ad-field-row--wrap > .ad-field-row__control { max-width: 100%; }
+/* `stack`: the words always above the control on their left edge, the same 4 between them as a wrapped row, whatever the value's length. */
+.ad-field-row.ad-field-row--stack { flex-direction: column; align-items: flex-start; row-gap: var(--space-1); }
+.ad-field-row--stack > .ad-field-row__control { max-width: 100%; }
+/* A stacked row sits in a cell: its words on the cell's own words' left edge, never a list row's 8 in, even inside a section. */
+:is(.ad-section, .ad-section-frame) .ad-field-row.ad-field-row--stack { padding-inline: 0; }
 /* FieldRow inset flush and height (Story's board 21): the words on the section heading's edge, and the row's least height a ruled row
    height, the control on its middle. */
 :is(.ad-section, .ad-section-frame) .ad-field-row.ad-field-row--flush:not(.ad-field-row--beside) { padding-inline: 0; }

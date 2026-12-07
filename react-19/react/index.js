@@ -2883,7 +2883,7 @@ function PriorityPicker({ value, onChange, label = "Priority", words: words2 = [
     }
   );
 }
-function FieldRow({ label, children, help, beside, nameFits, controlWidth, look, wrap, inset, height, htmlFor, className }) {
+function FieldRow({ label, children, help, beside, nameFits, controlWidth, look, wrap, stack, inset, height, htmlFor, className }) {
   const labelId = useId4();
   const box = useRef7(null);
   const pressLabel = htmlFor ? void 0 : (e) => {
@@ -2895,7 +2895,7 @@ function FieldRow({ label, children, help, beside, nameFits, controlWidth, look,
     if (types || oneOfMany || control instanceof HTMLSelectElement || control instanceof HTMLTextAreaElement || control.isContentEditable) control.focus();
     else control.click();
   };
-  return /* @__PURE__ */ jsxs8("div", { className: cx("ad-field-row", beside && "ad-field-row--beside", nameFits && "ad-field-row--name-fits", controlWidth === "fill" && "ad-field-row--fill", look === "eyebrow" && "ad-field-row--eyebrow", look === "eyebrow" && wrap && "ad-field-row--wrap", inset === "flush" && "ad-field-row--flush", height && `ad-field-row--h-${height}`, className), children: [
+  return /* @__PURE__ */ jsxs8("div", { className: cx("ad-field-row", beside && "ad-field-row--beside", nameFits && "ad-field-row--name-fits", controlWidth === "fill" && "ad-field-row--fill", look === "eyebrow" && "ad-field-row--eyebrow", look === "eyebrow" && wrap && "ad-field-row--wrap", look === "eyebrow" && stack && "ad-field-row--stack", inset === "flush" && "ad-field-row--flush", height && `ad-field-row--h-${height}`, className), children: [
     /* @__PURE__ */ jsxs8("span", { className: "ad-field-row__label", children: [
       /* @__PURE__ */ jsx10("label", { id: labelId, htmlFor, onClick: pressLabel, className: look === "eyebrow" ? "ad-eyebrow" : void 0, children: label }),
       help && /* @__PURE__ */ jsx10(Help, { text: help })
