@@ -3438,12 +3438,12 @@ function UnreadDot({ label = "unread", className }) {
 function CommentPin({ count, label, mine, mineLabel = "waiting on you", className, type = "button", onPointerEnter, onPointerLeave, onFocus, onBlur, ...rest }) {
   const { triggerProps: tip, node } = useTooltip(label, { describes: false });
   return /* @__PURE__ */ jsxs14(Fragment7, { children: [
-    /* @__PURE__ */ jsxs14(
+    /* @__PURE__ */ jsx17(
       "button",
       {
         type,
         ...rest,
-        "aria-label": label,
+        "aria-label": mine && count > 0 ? `${label}, ${mineLabel}` : label,
         "data-open": count > 0 || void 0,
         onPointerEnter: (e) => {
           onPointerEnter?.(e);
@@ -3462,11 +3462,7 @@ function CommentPin({ count, label, mine, mineLabel = "waiting on you", classNam
           tip.onBlur();
         },
         className: cx("ad-comment-pin", className),
-        children: [
-          /* @__PURE__ */ jsx17(Icon, { job: "comment", size: "sm" }),
-          count > 0 ? /* @__PURE__ */ jsx17("span", { className: "ad-comment-pin__count", children: count }) : /* @__PURE__ */ jsx17(Icon, { job: "check", size: "sm" }),
-          count > 0 && (mine ? /* @__PURE__ */ jsx17(UnreadDot, { label: mineLabel }) : /* @__PURE__ */ jsx17("span", { className: "ad-comment-pin__dot", "aria-hidden": "true" }))
-        ]
+        children: /* @__PURE__ */ jsx17(Icon, { job: "comment", size: "sm", fill: count > 0 })
       }
     ),
     node

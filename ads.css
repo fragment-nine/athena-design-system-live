@@ -3836,13 +3836,13 @@ button.ad-row__name:focus-visible { outline: none; }
 /* A note tag: words, not a code. */
 .ad-tag--note { font: var(--type-detail); color: var(--text-muted); }
 
-/* CommentPin: the compact comment count, drawn bare like every count, never boxed, no fill, no oval (Jeremy, 2026-12-06: "the little
-   commont oval is dumb" · "I HATE thise oval"): the glyph and the open count in the secondary ink, the primary ink under the cursor; while any are open a small coral dot after
-   the number (a dot may be coral, the words and the number never are); none open, the glyph and a check. Its hit stays button-row
-   tall through its padding, a shape nobody sees but the keyboard ring. */
-.ad-comment-pin { display: inline-flex; align-items: center; gap: var(--space-1); box-sizing: border-box; height: var(--h-btn-row); margin: 0; padding: 0 var(--space-2); border: 0; border-radius: var(--radius-round); background: none; color: var(--text-secondary); font: var(--type-data); font-size: var(--text-xs); line-height: var(--lh-none); cursor: pointer; white-space: nowrap; }
+/* CommentPin: the filled comment glyph in coral while any are open, nothing else: no count, no dot, no box, no oval (Jeremy, 2026-12-07:
+   "Just give me a little orange comment icon and nothing else. Fill it in though"). None open, the outlined glyph in the secondary ink.
+   Its hit stays button-row tall through its padding, a shape nobody sees but the keyboard ring. */
+.ad-comment-pin { display: inline-flex; align-items: center; gap: var(--space-1); box-sizing: border-box; height: var(--h-btn-row); margin: 0; padding: 0 var(--space-1); border: 0; border-radius: var(--radius-round); background: none; color: var(--text-secondary); font: var(--type-data); font-size: var(--text-xs); line-height: var(--lh-none); cursor: pointer; white-space: nowrap; }
 .ad-comment-pin:hover { color: var(--text-primary); }
-.ad-comment-pin > .ad-unread, .ad-comment-pin__dot { flex: none; width: var(--dot-size); height: var(--dot-size); margin-left: 0; border-radius: var(--radius-round); background: var(--accent); }
+.ad-comment-pin[data-open] > .ad-icon { color: var(--accent); }
+.ad-comment-pin[data-open]:hover > .ad-icon { color: var(--accent-hover); }
 .ad-comment-pin:focus-visible { outline: none; }
 :where(:root:not([data-ad-pointer])) .ad-comment-pin:focus-visible { box-shadow: var(--ring-select); }
 
