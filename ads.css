@@ -1465,6 +1465,9 @@ button.ad-picture:focus-visible { outline: none; }
 .ad-card--department > .ad-card__head > .ad-card__dots:not(.ad-card__end + .ad-card__dots) { margin-left: auto; }
 .ad-card--department .ad-card__name { margin-bottom: 0; }
 .ad-card--department > .ad-card__head > .ad-card__title { min-width: 0; }
+/* The title at the body size but the strong weight, so it reads over the notes under it (Jeremy, 2026-12-07: "the title of the card and the body
+   text basically look the same now"). */
+.ad-card--department > .ad-card__head > .ad-card__title { font-weight: 600; }
 .ad-card--department > .ad-card__stripe { top: 0; bottom: 0; left: 0; width: var(--w-stripe-bar); }
 .ad-card--min-regular { min-height: var(--h-card-dept); }
 .ad-card--min-wide { min-height: var(--h-card-dept-wide); }
