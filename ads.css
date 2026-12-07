@@ -4280,7 +4280,7 @@ button.ad-milestone:focus-visible { outline: none; }
 /* CueBlock: a cue on a song's timeline, a card a little see-through on the raised ground (tint-cue-ground), a hairline edge and the bars'
    lift; its department's colour down its left (w-stripe-bar), its picture and length on the top line, its name bold on one line, its
    description under it wrapping at its words and giving way first, whole lines only. No department glyph. */
-.ad-cue-block { --ad-stripe: transparent; position: relative; display: flex; flex-direction: column; justify-content: flex-start; box-sizing: border-box; width: 100%; height: var(--h-cue); padding: var(--space-hair) var(--space-2) var(--space-hair) calc(var(--w-stripe-bar) + var(--space-2)); overflow: hidden; border: var(--border-w) solid var(--line-strong); border-radius: var(--radius-page); background: color-mix(in srgb, var(--bg-raised) var(--tint-cue-ground), transparent); box-shadow: var(--shadow-bar); color: var(--text-primary); cursor: grab; transition: box-shadow var(--dur-fast) var(--ease-out); }
+.ad-cue-block { --ad-stripe: transparent; position: relative; display: flex; flex-direction: column; justify-content: flex-start; box-sizing: border-box; width: 100%; height: 100%; min-height: var(--h-cue); padding: var(--space-hair) var(--space-2) var(--space-hair) calc(var(--w-stripe-bar) + var(--space-2)); overflow: hidden; border: var(--border-w) solid var(--line-strong); border-radius: var(--radius-page); background: color-mix(in srgb, var(--bg-raised) var(--tint-cue-ground), transparent); box-shadow: var(--shadow-bar); color: var(--text-primary); cursor: grab; transition: box-shadow var(--dur-fast) var(--ease-out); }
 .ad-cue-block::before { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: var(--w-stripe-bar); background: var(--ad-stripe); pointer-events: none; }
 .ad-cue-block[data-free]::before { box-shadow: inset 0 0 0 var(--border-w) color-mix(in srgb, var(--ad-stripe) var(--tint-free-edge), var(--text-primary)); }
 .ad-cue-block:hover { box-shadow: var(--shadow-bar), var(--glow-hover); }
@@ -4289,8 +4289,9 @@ button.ad-milestone:focus-visible { outline: none; }
 .ad-cue-block--ghost { opacity: var(--opacity-faint); pointer-events: none; }
 :where(:root:not([data-ad-pointer])) .ad-cue-block:focus-visible { outline: none; box-shadow: var(--shadow-bar), var(--ring-select); }
 .ad-cue-block > * { flex: none; min-width: 0; }
-.ad-cue-block__top { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-1); padding-top: var(--space-1); }
-.ad-cue-block__picture { display: block; flex: 0 1 auto; width: var(--space-16); max-width: 100%; min-width: 0; aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--radius-control); }
+/* The picture takes the block's free height: as big as the block allows, the name under it, the description only if room is left (Jeremy, 2026-12-06: "the image should be as big as possible, and not getting cut off"). */
+.ad-cue-block > .ad-cue-block__top { display: flex; flex: 1 1 auto; min-height: 0; align-items: flex-start; justify-content: space-between; gap: var(--space-1); padding: var(--space-1) 0 var(--space-hair); }
+.ad-cue-block__picture { display: block; flex: 0 1 auto; height: 100%; min-height: 0; max-width: 100%; min-width: 0; aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--radius-control); }
 .ad-cue-block__picture > * { display: block; width: 100%; height: 100%; }
 .ad-cue-block__time { flex: none; line-height: var(--lh-none); white-space: nowrap; }
 .ad-cue-block__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: var(--type-name); font-weight: 600; color: var(--text-primary); }
