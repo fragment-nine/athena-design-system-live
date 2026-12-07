@@ -6447,7 +6447,7 @@ function ShowStrip({ items, ariaLabel, onOpen, onMenu, className }) {
   ) }, s.id)) });
 }
 function ShowStripPlayhead({ at }) {
-  return /* @__PURE__ */ jsx39("span", { className: "ad-show-strip__playhead", style: { left: `${Math.min(1, Math.max(0, at)) * 100}%` }, "aria-hidden": "true" });
+  return /* @__PURE__ */ jsx39("span", { className: "ad-show-strip__playhead", style: { left: `${Math.min(1, Math.max(0, at)) * 100}%` }, "aria-hidden": "true", "data-collision-ok": "line" });
 }
 
 // src/components/Card/PictureTile.tsx
