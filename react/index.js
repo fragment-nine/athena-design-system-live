@@ -4010,6 +4010,7 @@ function Menu({ open, onClose, anchor: given_anchor, at: point, items: given, ar
       c.id
     );
   };
+  const closable = placement !== "side" && !keepCursor;
   const body = [];
   for (let n = 0; n < items.length; n++) {
     const e = items[n];
@@ -4039,7 +4040,7 @@ function Menu({ open, onClose, anchor: given_anchor, at: point, items: given, ar
     fileInput,
     /* @__PURE__ */ jsxs17(Portal, { children: [
       point && /* @__PURE__ */ jsx20("span", { ref: mark, "aria-hidden": "true", className: "ad-menu__at", style: { left: point.x, top: point.y } }),
-      /* @__PURE__ */ jsx20(
+      /* @__PURE__ */ jsxs17(
         "div",
         {
           ref: box,
@@ -4048,8 +4049,11 @@ function Menu({ open, onClose, anchor: given_anchor, at: point, items: given, ar
           style: { ...style, zIndex: z },
           onKeyDown: keepCursor ? void 0 : onKeyDown2,
           onMouseDown: keepCursor ? (e) => e.preventDefault() : void 0,
-          className: cx("ad-float", "ad-menu", columns && "ad-menu--columns", className),
-          children: body
+          className: cx("ad-float", "ad-menu", closable && "ad-menu--closable", columns && "ad-menu--columns", className),
+          children: [
+            closable && /* @__PURE__ */ jsx20("button", { type: "button", tabIndex: -1, className: "ad-close", "aria-label": "Close", title: "Close", onClick: onClose }),
+            body
+          ]
         }
       )
     ] })

@@ -2462,6 +2462,14 @@ button.ad-contents__button:focus-visible { outline: none; }
 .ad-menu__choice .ad-menu__segmented { display: flex; width: 100%; }
 .ad-menu__choice .ad-menu__segmented .ad-segmented__option { flex: 1 1 auto; padding: 0 var(--space-2); }
 
+/* The loudbox X top right (Jeremy, 2026-12-07: "X on every floating thing"). A menu's title shares its line with the X, its words stopping
+   short of it; a menu with no title opens with the X on a line of its own, so no row runs under it. */
+.ad-menu--closable > .ad-close { top: var(--space-2); right: var(--space-2); }
+.ad-menu--closable > .ad-close + .ad-menu__title { padding-right: calc(var(--h-close) + var(--space-1)); }
+.ad-menu--closable:not(:has(> .ad-close + .ad-menu__title)) { padding-top: calc(var(--space-2) + var(--h-close)); }
+/* Beside a title, the X is centred on the title's line (it takes the title's type, so 1lh is that line). */
+.ad-menu--closable > .ad-close:has(+ .ad-menu__title) { font: var(--type-title); top: calc(var(--space-2) * 2 + (1lh - var(--h-close)) / 2); }
+
 /* src/components/Navigation/Navigation.css */
 /* Rail, SideMenu, ProjectPill */
 .ad-rail { display: flex; flex-direction: column; align-items: center; gap: var(--space-4); box-sizing: border-box; width: var(--w-rail); height: 100%; padding: var(--ad-menu-top) 0 var(--space-3); background: var(--bg-side); border-right: var(--border-w) solid var(--border); backdrop-filter: var(--blur-glass); -webkit-backdrop-filter: var(--blur-glass); box-shadow: var(--shadow-side); }
