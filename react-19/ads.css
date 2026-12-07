@@ -2186,7 +2186,9 @@ button.ad-contents__button:focus-visible { outline: none; }
 .ad-frame__dock--slim .ad-frame__dock-row { height: var(--h-strip); }
 /* The corner (Pixx): fixed bottom right, over the footer's right edge; the footer's right cell, and a dock's row and strip over it, end
    before him, so he never stands on their last item. */
-.ad-frame__corner { position: fixed; right: var(--space-4); bottom: var(--space-2); z-index: var(--z-float); }
+/* The corner is his size exactly: a flex box, so no line box adds room under him (an inline figure on a text line stood him 4.5 higher
+   than the work's room below reckons, 1.5 off it in a tight frame). */
+.ad-frame__corner { position: fixed; right: var(--space-4); bottom: var(--space-2); z-index: var(--z-float); display: flex; align-items: flex-end; }
 .ad-frame--corner :is(.ad-footer, .ad-frame__dock) { padding-right: calc(var(--h-btn) + var(--h-btn-row) + var(--space-4) * 2); }
 /* Where he stands taller than the footer and no dock is under the work, the work ends a hair over his head, so he never stands on the
    work's content. */
