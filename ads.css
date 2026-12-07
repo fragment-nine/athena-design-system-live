@@ -107,6 +107,8 @@
   --dept-audio: #8bbd70;
   --dept-automation: #b0bbc9;
   --dept-moment: #ded3a3;
+  --dept-camera: #3cc8e6;
+  --dept-props: #a8d43a;
   --hatch-away-ink: rgba(216, 211, 210, 0.28);
   --hatch-fine-ink: rgba(216, 211, 210, 0.055);
   --cat-1: #1ea711;
@@ -244,6 +246,8 @@
   --dept-audio: #57873e;
   --dept-automation: #677c97;
   --dept-moment: #8b7a32;
+  --dept-camera: #0b7f9e;
+  --dept-props: #5b7d08;
   --hatch-away-ink: rgba(40, 38, 36, 0.24);
   --hatch-fine-ink: rgba(40, 38, 36, 0.14);
   --cat-1: #1a900f;

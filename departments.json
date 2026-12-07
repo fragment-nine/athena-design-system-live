@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "version": "0.19.1",
-  "sourceHash": "f339fb2a1663bc9fe648040ac2c55c3dd350e87c815d44a45f9d8062c4213325",
+  "sourceHash": "c9cc62bf464485fc99ee1e06f7dad8427af7c8a6ef98163c593d344418c4a2e8",
   "departments": [
     {
       "id": "lighting",
@@ -145,6 +145,28 @@
       "aliases": [],
       "colorToken": "dept-moment",
       "glyph": "shooting-star"
+    },
+    {
+      "id": "camera",
+      "name": "Cameras",
+      "iconJob": "dept-camera",
+      "aliases": [
+        "Camera",
+        "Cams",
+        "Camera(s)"
+      ],
+      "colorToken": "dept-camera",
+      "glyph": "film-reel"
+    },
+    {
+      "id": "props",
+      "name": "Props",
+      "iconJob": "dept-props",
+      "aliases": [
+        "Prop"
+      ],
+      "colorToken": "dept-props",
+      "glyph": "armchair"
     }
   ],
   "tokens": {
@@ -163,6 +185,8 @@
     "dept-audio": "#8bbd70",
     "dept-automation": "#b0bbc9",
     "dept-moment": "#ded3a3",
+    "dept-camera": "#3cc8e6",
+    "dept-props": "#a8d43a",
     "text-muted": "#cecece",
     "accent": "#e16d48",
     "icon-sm": "14px",
@@ -191,6 +215,8 @@
       "dept-audio": "#57873e",
       "dept-automation": "#677c97",
       "dept-moment": "#8b7a32",
+      "dept-camera": "#0b7f9e",
+      "dept-props": "#5b7d08",
       "text-muted": "#585860",
       "accent": "#e16d48",
       "icon-sm": "14px",
