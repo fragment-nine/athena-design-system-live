@@ -4296,6 +4296,8 @@ button.ad-milestone:focus-visible { outline: none; }
 .ad-cue-block__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: var(--type-name); font-weight: 600; color: var(--text-primary); }
 .ad-cue-block__meta { display: -webkit-box; -webkit-box-orient: vertical; --ad-cue-lines: 1; -webkit-line-clamp: var(--ad-cue-lines); overflow: hidden; overflow-wrap: break-word; white-space: normal; font: var(--type-detail); color: var(--text-muted); }
 .ad-cue-block__meta[data-gone] { display: none; }
+/* Beside the picture on the top line, in a block wide enough: it takes the room between the picture and the length, top-aligned. */
+.ad-cue-block__meta--beside { flex: 1 1 0; align-self: flex-start; }
 /* Grab handles: the bar's own (ad-bar__grip), shown under the pointer. */
 .ad-cue-block:hover .ad-bar__grip::after { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .ad-cue-block { transition: none; } }

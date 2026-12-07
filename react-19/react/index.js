@@ -8035,24 +8035,38 @@ function Bar({ code: code2, travel, dim, day: dayGiven, billing, label, unconfir
     }
   );
 }
+var BESIDE_LINES_WIDE = 8;
 function CueBlock({ name, meta, time, picture, stripe, selected, ghost, dim, ends, blockProps, style }) {
   const hooks = strip4(blockProps);
   const { drawn, free } = useFreeColour(stripe);
   const root = useRef39(null);
   const [lines, setLines] = useState31(null);
+  const [beside, setBeside] = useState31(false);
   useLayoutEffect15(() => {
     const el = root.current;
     if (!el) return;
     const read2 = () => {
-      const m = el.querySelector(":scope > .ad-cue-block__meta");
+      const m = el.querySelector(".ad-cue-block__meta");
       const nm = el.querySelector(":scope > .ad-cue-block__name");
-      if (!m || !nm) {
+      const top = el.querySelector(":scope > .ad-cue-block__top");
+      if (!m || !nm || !top) {
         setLines(null);
+        setBeside(false);
         return;
       }
-      const foot = el.clientHeight - parseFloat(getComputedStyle(el).paddingBottom);
       const lh = parseFloat(getComputedStyle(m).lineHeight) || 0;
-      const n = lh > 0 ? Math.max(0, Math.floor((foot - (nm.offsetTop + nm.offsetHeight) + 0.5) / lh)) : 0;
+      const pic = top.querySelector(":scope > .ad-cue-block__picture");
+      const time2 = top.querySelector(":scope > .ad-cue-block__time");
+      const gap = parseFloat(getComputedStyle(top).columnGap) || 0;
+      const room = top.clientWidth - (pic?.offsetWidth ?? 0) - (time2?.offsetWidth ?? 0) - gap * 2;
+      const wide = !!pic && lh > 0 && room >= lh * BESIDE_LINES_WIDE;
+      setBeside((p) => p === wide ? p : wide);
+      let n = 0;
+      if (wide) n = lh > 0 ? Math.max(0, Math.floor((top.clientHeight - parseFloat(getComputedStyle(top).paddingTop) - parseFloat(getComputedStyle(top).paddingBottom) + 0.5) / lh)) : 0;
+      else {
+        const foot = el.clientHeight - parseFloat(getComputedStyle(el).paddingBottom);
+        n = lh > 0 ? Math.max(0, Math.floor((foot - (nm.offsetTop + nm.offsetHeight) + 0.5) / lh)) : 0;
+      }
       setLines((p) => p === n ? p : n);
     };
     read2();
@@ -8063,6 +8077,7 @@ function CueBlock({ name, meta, time, picture, stripe, selected, ghost, dim, end
     return () => ro?.disconnect();
   }, [meta, picture, time]);
   const grip = (side, h) => h && /* @__PURE__ */ jsx53("span", { role: h["aria-label"] ? "button" : void 0, "aria-hidden": h["aria-label"] ? void 0 : true, ...strip4(h), className: `ad-bar__grip ad-bar__grip--${side}` });
+  const desc = meta != null && meta !== "" && /* @__PURE__ */ jsx53("span", { className: cx("ad-cue-block__meta", beside && "ad-cue-block__meta--beside"), "data-gone": lines === 0 ? "" : void 0, style: lines ? { ["--ad-cue-lines"]: lines } : void 0, children: meta });
   return /* @__PURE__ */ jsx53(
     "div",
     {
@@ -8077,10 +8092,11 @@ function CueBlock({ name, meta, time, picture, stripe, selected, ghost, dim, end
       children: !ghost && /* @__PURE__ */ jsxs48(Fragment27, { children: [
         /* @__PURE__ */ jsxs48("span", { className: "ad-cue-block__top", children: [
           picture != null && picture !== false ? /* @__PURE__ */ jsx53("span", { className: "ad-cue-block__picture", children: picture }) : /* @__PURE__ */ jsx53("span", {}),
+          beside && desc,
           time != null && time !== "" && /* @__PURE__ */ jsx53("span", { className: "ad-cue-block__time", children: /* @__PURE__ */ jsx53(DataText, { small: true, dim: true, children: time }) })
         ] }),
         /* @__PURE__ */ jsx53("span", { className: "ad-cue-block__name", children: name }),
-        meta != null && meta !== "" && /* @__PURE__ */ jsx53("span", { className: "ad-cue-block__meta", "data-gone": lines === 0 ? "" : void 0, style: lines ? { ["--ad-cue-lines"]: lines } : void 0, children: meta }),
+        !beside && desc,
         grip("start", ends?.start),
         grip("end", ends?.end)
       ] })
