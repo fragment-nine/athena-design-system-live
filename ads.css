@@ -4353,6 +4353,8 @@ button.ad-milestone:focus-visible { outline: none; }
 .ad-cue-block__meta[data-gone] { display: none; }
 /* Below the picture (the default): fills the free height between __top and __name. */
 .ad-cue-block > .ad-cue-block__meta { flex: 1 1 auto; min-height: 0; }
+/* The name always sits on the block's foot, with or without a description or picture, so a row of blocks reads one line of names. */
+.ad-cue-block > .ad-cue-block__name { margin-top: auto; }
 /* Beside the picture on the top line, in a block wide enough: it takes the room between the picture and the length, top-aligned. */
 .ad-cue-block__meta--beside { flex: 1 1 0; align-self: flex-start; }
 /* Grab handles: the bar's own (ad-bar__grip), shown under the pointer. */
