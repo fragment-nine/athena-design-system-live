@@ -7607,26 +7607,27 @@ function ColumnSwitches({ setting: s, labels }) {
   const listed = want ? s.columns.filter((c) => c.label.toLowerCase().includes(want)) : s.columns;
   const ordering = !!s.onReorder && !want;
   const movable = useOrderDrag(s.columns.map((c) => c.id), ordering ? s.onReorder : void 0);
-  return /* @__PURE__ */ jsxs41("div", { className: cx("ad-view-columns", ordering && "ad-view-columns--ordered"), role: "group", "aria-label": s.label, children: [
+  const iconRoom = s.columns.some((c) => c.icon);
+  return /* @__PURE__ */ jsxs41("div", { className: cx("ad-view-columns", ordering && "ad-view-columns--ordered", iconRoom && "ad-view-columns--icons"), role: "group", "aria-label": s.label, children: [
     /* @__PURE__ */ jsx46("div", { className: "ad-view-order__label", children: s.label }),
     /* @__PURE__ */ jsx46(TextField, { "aria-label": labels.search, placeholder: labels.search, value: q, onChange: (e) => setQ(e.target.value) }),
     listed.length === 0 ? /* @__PURE__ */ jsx46("p", { className: "ad-view-none", children: labels.none }) : listed.map((c) => {
-      const sw = /* @__PURE__ */ jsx46(ShowSwitch, { grip: ordering, icon: c.icon, setting: { kind: "switch", id: c.id, label: c.label, on: c.on, reason: c.reason, onChange: (on) => s.onChange(c.id, on) } }, c.id);
+      const sw = /* @__PURE__ */ jsx46(ShowSwitch, { grip: ordering, icon: c.icon, iconRoom, setting: { kind: "switch", id: c.id, label: c.label, on: c.on, reason: c.reason, onChange: (on) => s.onChange(c.id, on) } }, c.id);
       return ordering ? /* @__PURE__ */ jsx46("div", { className: "ad-view-columns__row", ...movable(c.id), children: sw }, c.id) : sw;
     }),
     s.onAdd && s.addLabel && /* @__PURE__ */ jsx46(AddRow, { label: s.addLabel, onAdd: () => s.onAdd() })
   ] });
 }
-function ShowSwitch({ setting: s, grip, icon }) {
+function ShowSwitch({ setting: s, grip, icon, iconRoom }) {
   const [said, setSaid] = useState29(false);
   const locked = s.on && !!s.reason;
   useEffect22(() => {
     if (!locked) setSaid(false);
   }, [locked]);
   return /* @__PURE__ */ jsxs41(Fragment24, { children: [
-    /* @__PURE__ */ jsx46(SettingRow, { label: grip || icon ? /* @__PURE__ */ jsxs41("span", { className: "ad-view-columns__name", children: [
+    /* @__PURE__ */ jsx46(SettingRow, { label: grip || icon || iconRoom ? /* @__PURE__ */ jsxs41("span", { className: "ad-view-columns__name", children: [
       grip && /* @__PURE__ */ jsx46(Grip, {}),
-      icon && /* @__PURE__ */ jsx46("span", { "aria-hidden": "true", className: "ad-view-columns__icon", children: slotIcon(icon, { size: "sm" }) }),
+      icon ? /* @__PURE__ */ jsx46("span", { "aria-hidden": "true", className: "ad-view-columns__icon", children: slotIcon(icon, { size: "sm" }) }) : iconRoom && /* @__PURE__ */ jsx46("span", { "aria-hidden": "true", className: "ad-view-columns__icon ad-view-columns__icon--space" }),
       s.label
     ] }) : s.label, children: /* @__PURE__ */ jsx46(Switch, { checked: s.on, "aria-label": s.label, onChange: (on) => {
       if (locked && !on) {

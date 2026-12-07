@@ -4485,6 +4485,14 @@ button.ad-milestone:focus-visible { outline: none; }
 .ad-view-columns__row .ad-field-row__label > label, .ad-view-columns__name { display: inline-flex; align-items: center; gap: var(--space-2); }
 /* A column's words with the grip and its icon before them (a department's glyph, 7 Dec 2026), one gap between each. */
 .ad-view-columns__icon { display: inline-flex; flex: none; }
+/* When any column has an icon, a row without one keeps the icon's room, empty, and the add row draws its plus in that room (after the
+   grip's room when the list is ordered), so every row's words start at one left edge (Jeremy: "In a section every row starts its words
+   at the same left edge"). With no icon in the list, nothing changes. */
+.ad-view-columns__icon--space { width: var(--icon-sm); height: var(--icon-sm); }
+.ad-view-columns--icons > .ad-add-row { gap: var(--space-2); padding-left: 0; }
+.ad-view-columns--icons.ad-view-columns--ordered > .ad-add-row { padding-left: calc(var(--icon-sm) + var(--space-2)); }
+.ad-view-columns--icons > .ad-add-row .ad-add-row__icon { width: var(--icon-sm); }
+.ad-view-columns--icons > .ad-add-row .ad-add-row__icon svg { width: var(--icon-sm); height: var(--icon-sm); }
 /* The row being dragged stays in place, quieter, until it lands. */
 :is(.ad-view-order__row, .ad-view-columns__row)[data-dragging] { opacity: var(--opacity-disabled); }
 
