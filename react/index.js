@@ -3509,14 +3509,14 @@ function MenuItem({ icon, home, pill, label, current, onPress, trail, children, 
   const rail = useContext5(Folded);
   const Row3 = useContext5(InList) ? "li" : "div";
   const name = ariaLabel ?? (typeof label === "string" ? label : void 0);
-  const tip = useQuietTip(home ? name : void 0, { folds: true });
+  const tip = useQuietTip(home || rail ? name : void 0, { folds: true });
   return /* @__PURE__ */ jsxs15(Row3, { ...strip(itemProps), className: "ad-menu__row", children: [
     /* @__PURE__ */ jsxs15("div", { className: "ad-menu__line", children: [
-      /* @__PURE__ */ jsxs15("button", { type: "button", className: cx(rail ? pill ? "ad-rail__project" : "ad-rail__item" : "ad-side__item", home && (rail ? "ad-rail__home" : "ad-side__home")), "aria-current": current ? "page" : void 0, "aria-expanded": expanded, "aria-label": rail || home ? name : void 0, title: rail && !home ? name : void 0, ...home ? tip.hover : {}, onClick: onPress, children: [
+      /* @__PURE__ */ jsxs15("button", { type: "button", className: cx(rail ? pill ? "ad-rail__project" : "ad-rail__item" : "ad-side__item", home && (rail ? "ad-rail__home" : "ad-side__home")), "aria-current": current ? "page" : void 0, "aria-expanded": expanded, "aria-label": rail || home ? name : void 0, ...home || rail ? tip.hover : {}, onClick: onPress, children: [
         home ? rail ? /* @__PURE__ */ jsx18("span", { className: "ad-rail__x", "aria-hidden": "true" }) : /* @__PURE__ */ jsx18("span", { className: "ad-side__icon", "aria-hidden": "true", children: /* @__PURE__ */ jsx18("span", { className: "ad-rail__x" }) }) : pill ? !rail && codeSlot ? /* @__PURE__ */ jsx18("span", { className: "ad-side__icon ad-menu__code", "aria-hidden": "true", children: /* @__PURE__ */ jsx18(ProjectPill, { code: pill.code, current: pill.current, color: pill.color }) }) : /* @__PURE__ */ jsx18(ProjectPill, { code: pill.code, current: pill.current, color: pill.color }) : icon != null && /* @__PURE__ */ jsx18("span", { className: rail ? void 0 : cx("ad-side__icon", codeSlot && "ad-menu__code"), "aria-hidden": typeof label === "string" ? true : void 0, children: typeof icon === "string" ? slotIcon(icon, { size: "lg", weight: "light" }) : icon }),
         !rail && !home && /* @__PURE__ */ jsx18("span", { className: cx("ad-menu__label", "ad-clamp-line", pill && "ad-menu__label--project"), children: label })
       ] }),
-      home && tip.node,
+      (home || rail) && tip.node,
       !rail && trail != null && /* @__PURE__ */ jsx18("span", { className: "ad-menu__trail", children: /* @__PURE__ */ jsx18(ButtonSizeScope, { size: "row", children: trail }) })
     ] }),
     children
@@ -3753,12 +3753,12 @@ function PageList({ ariaLabel, head, search, groups: given, current, onPick, onR
       /* @__PURE__ */ jsx19("ul", { className: "ad-side__list", children: g.pages.map((p) => /* @__PURE__ */ jsxs16("li", { ...dataOnly(p.hooks), ...movable(String(gi), p.id, g.pages.map((x) => x.id)), children: [
         /* @__PURE__ */ jsxs16("button", { type: "button", className: "ad-side__item", "aria-current": p.id === current ? "page" : void 0, onClick: () => onPick(p.id), children: [
           (p.face || p.icon) && /* @__PURE__ */ jsx19("span", { className: "ad-side__icon", "aria-hidden": "true", children: p.face ? /* @__PURE__ */ jsx19(Avatar, { name: p.face.name, src: p.face.src, decorative: true }) : slotIcon(p.icon) }),
-          p.label,
+          /* @__PURE__ */ jsx19("span", { className: "ad-menu__label ad-clamp-line", children: p.label }),
           p.count != null && /* @__PURE__ */ jsx19("span", { className: "ad-page-list__count", children: p.count })
         ] }),
         p.pages != null && p.pages.length > 0 && /* @__PURE__ */ jsx19("ul", { className: "ad-side__list ad-side__list--nested ad-page-list__inside", children: p.pages.map((s) => /* @__PURE__ */ jsx19("li", { ...dataOnly(s.hooks), children: /* @__PURE__ */ jsxs16("button", { type: "button", className: "ad-side__item", "aria-current": s.id === current ? "page" : void 0, onClick: () => onPick(s.id), children: [
           s.icon && /* @__PURE__ */ jsx19("span", { className: "ad-side__icon", "aria-hidden": "true", children: slotIcon(s.icon) }),
-          s.label
+          /* @__PURE__ */ jsx19("span", { className: "ad-menu__label ad-clamp-line", children: s.label })
         ] }) }, s.id)) })
       ] }, p.id)) })
     ] }, g.label || g.pages[0]?.id)),
@@ -6597,7 +6597,7 @@ function SettingsNav({ children, ariaLabel }) {
 function SettingsNavItem({ icon, face, label, current, onSelect }) {
   return /* @__PURE__ */ jsxs37("button", { type: "button", className: "ad-side__item", "aria-current": current ? "page" : void 0, onClick: onSelect, children: [
     (face || icon) && /* @__PURE__ */ jsx41("span", { className: "ad-side__icon", "aria-hidden": "true", children: face ? /* @__PURE__ */ jsx41(Avatar, { name: face.name, src: face.src, decorative: true }) : slotIcon(icon) }),
-    label
+    /* @__PURE__ */ jsx41("span", { className: "ad-menu__label ad-clamp-line", children: label })
   ] });
 }
 function SettingRow(props) {
@@ -8095,6 +8095,11 @@ function longestWord(m) {
   return text.split(/\s+/).reduce((w, word) => Math.max(w, measureCtx.measureText(word).width), 0);
 }
 var BESIDE_LINES_WIDE = 8;
+var measuring;
+function measurer() {
+  if (measuring === void 0) measuring = typeof document !== "undefined" ? document.createElement("canvas").getContext?.("2d") ?? null : null;
+  return measuring;
+}
 function CueBlock({ name, meta, time, picture, stripe, selected, ghost, dim, ends, blockProps, style }) {
   const hooks = strip4(blockProps);
   const { drawn, free } = useFreeColour(stripe);
@@ -8112,6 +8117,18 @@ function CueBlock({ name, meta, time, picture, stripe, selected, ghost, dim, end
         const cs = getComputedStyle(el), ts = getComputedStyle(top);
         const picMax = el.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - parseFloat(ts.paddingTop) - parseFloat(ts.paddingBottom) - nm.offsetHeight;
         top.querySelector(":scope > .ad-cue-block__picture")?.style.setProperty("--ad-cue-pic-h", `${Math.max(0, Math.floor(picMax))}px`);
+      }
+      if (nm) {
+        const words2 = (nm.textContent ?? "").trim();
+        let gone = false;
+        if (words2 && nm.scrollWidth > nm.clientWidth) {
+          const ctx = measurer();
+          if (ctx) {
+            ctx.font = getComputedStyle(nm).font;
+            gone = nm.clientWidth + 0.5 < Math.min(ctx.measureText(words2).width, ctx.measureText(`${[...words2].slice(0, 2).join("").trimEnd()}\u2026`).width);
+          }
+        }
+        el.toggleAttribute("data-name-gone", gone);
       }
       if (!m || !nm || !top) {
         setLines(null);
@@ -8492,12 +8509,21 @@ function PartStrip({ parts, duration, at, onSeek, ariaLabel, valueText, labelIns
   const strip5 = useRef39(null);
   useLayoutEffect15(() => {
     const el = strip5.current;
-    if (!el || !parts.some((p) => p.meta)) return;
+    if (!el) return;
+    const ctx = measurer();
     const check = () => el.querySelectorAll(".ad-part-strip__part").forEach((part) => {
       const block = part.firstElementChild;
       if (!block) return;
       part.removeAttribute("data-cramped");
+      part.removeAttribute("data-bare");
       if (block.scrollWidth > block.clientWidth) part.setAttribute("data-cramped", "");
+      const words2 = (block.querySelector(".ad-part-strip__name")?.textContent ?? "").trim();
+      if (!ctx || !words2 || block.scrollWidth <= block.clientWidth) return;
+      const cs = getComputedStyle(block);
+      ctx.font = cs.font;
+      const least = Math.min(ctx.measureText(words2).width, ctx.measureText(`${[...words2].slice(0, 2).join("").trimEnd()}\u2026`).width);
+      const room = block.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      if (least > room + 0.5) part.setAttribute("data-bare", "");
     });
     check();
     if (typeof ResizeObserver === "undefined") return;
@@ -8510,7 +8536,7 @@ function PartStrip({ parts, duration, at, onSeek, ariaLabel, valueText, labelIns
     parts.map((p, i) => (
       // Its start in widths of itself (a % on the block inside is of the part), so the window's edge is found without measuring.
       /* @__PURE__ */ jsx53("span", { className: "ad-part-strip__part", title: p.tip, style: { left: pct(p.start), width: `max(0px, calc(${pct(p.end - p.start)} - var(--space-hair)))`, ...labelInset ? { ["--ad-part-at"]: String(p.end > p.start ? Math.max(p.start, 0) / (p.end - p.start) : 0) } : {} }, children: /* @__PURE__ */ jsxs48(LabelBlock, { colour: p.colour, children: [
-        p.name,
+        /* @__PURE__ */ jsx53("span", { className: "ad-part-strip__name", children: p.name }),
         p.meta && /* @__PURE__ */ jsx53("span", { className: "ad-part-strip__meta", children: p.meta })
       ] }) }, i)
     )),
@@ -8736,6 +8762,35 @@ function Table({ columns: named, rows: given, rowId, caption, sort, onSort, pick
     tr.querySelectorAll("th").forEach((th) => seen.observe(th));
     return () => seen.disconnect();
   }, [heldKey, onPickedChange]);
+  const firstHeld = columns.find((c) => c.frozen === "start")?.id;
+  const lastHeld = [...columns].reverse().find((c) => c.frozen === "start")?.id;
+  const heldClass = (c) => c.frozen && cx(`ad-table__frozen--${c.frozen}`, c.id === firstHeld && "ad-table__frozen--first", c.frozen === "start" && c.id === lastHeld && "ad-table__frozen--last");
+  useLayoutEffect16(() => {
+    const t = sheetTable.current;
+    if (!t || !firstHeld || typeof window === "undefined") return;
+    let sc = t.parentElement;
+    while (sc && !/(auto|scroll)/.test(getComputedStyle(sc).overflowX)) sc = sc.parentElement;
+    const box = sc ?? document.documentElement;
+    const scroller = sc ?? window;
+    const measure = () => {
+      const cs = getComputedStyle(box);
+      const edge = sc ? sc.getBoundingClientRect().left + sc.clientLeft + parseFloat(cs.paddingLeft || "0") : 0;
+      const along = sc ? sc.scrollLeft : window.scrollX;
+      const inset = Math.max(0, Math.round(t.getBoundingClientRect().left + along - edge));
+      t.style.setProperty("--ad-held-in", `${inset}px`);
+      if (along > 0) t.setAttribute("data-ad-slid", "");
+      else t.removeAttribute("data-ad-slid");
+    };
+    measure();
+    scroller.addEventListener("scroll", measure, { passive: true });
+    const ro = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
+    ro?.observe(box);
+    ro?.observe(t);
+    return () => {
+      scroller.removeEventListener("scroll", measure);
+      ro?.disconnect();
+    };
+  }, [firstHeld]);
   const wrap = useRef41(null);
   useKeyScroll(wrap);
   const [wide, setWide] = useState33(false);
@@ -8875,7 +8930,7 @@ function Table({ columns: named, rows: given, rowId, caption, sort, onSort, pick
         onPickedChange && /* @__PURE__ */ jsx55("th", { scope: "col", className: "ad-table__pick", children: /* @__PURE__ */ jsx55(Checkbox, { "aria-label": pickAllLabel, checked: all, onChange: (on) => onPickAllChange?.(on) }) }),
         columns.map((c) => {
           const sorted = now?.id === c.id ? now.direction : void 0;
-          return /* @__PURE__ */ jsxs49("th", { scope: "col", ...moveProps(c), "data-col-at": onInsertColumn ? columns.indexOf(c) : void 0, "data-held": c.frozen === "start" ? c.id : void 0, "aria-sort": sorted ?? (sorts(c) ? "none" : void 0), className: cx(c.numeric && "ad-num", c.frozen && `ad-table__frozen--${c.frozen}`, moves(c) && "ad-table__head--moves"), style: { ...c.width ? { width: c.width } : {}, ...c.minWidth ? { minWidth: c.minWidth } : {}, ...at(c) }, children: [
+          return /* @__PURE__ */ jsxs49("th", { scope: "col", ...moveProps(c), "data-col-at": onInsertColumn ? columns.indexOf(c) : void 0, "data-held": c.frozen === "start" ? c.id : void 0, "aria-sort": sorted ?? (sorts(c) ? "none" : void 0), className: cx(c.numeric && "ad-num", heldClass(c), moves(c) && "ad-table__head--moves"), style: { ...c.width ? { width: c.width } : {}, ...c.minWidth ? { minWidth: c.minWidth } : {}, ...at(c) }, children: [
             c.minWidth && /* @__PURE__ */ jsx55("span", { className: "ad-table__floor", "aria-hidden": "true", style: { width: c.minWidth } }),
             c.labelHidden ? /* @__PURE__ */ jsx55("span", { className: "ad-sr", children: c.label }) : sorts(c) && (!appSorts || onSort) ? /* @__PURE__ */ jsxs49("button", { type: "button", className: "ad-table__sort ad-sort-button", title: typeof c.label === "string" ? c.label : void 0, onClick: () => press(c.id), children: [
               /* @__PURE__ */ jsx55("span", { className: "ad-table__sort-words", children: c.label }),
@@ -8991,7 +9046,7 @@ function Table({ columns: named, rows: given, rowId, caption, sort, onSort, pick
           }, children: [
             onPickedChange && /* @__PURE__ */ jsx55("td", { className: "ad-table__pick", children: /* @__PURE__ */ jsx55(Checkbox, { "aria-label": pickLabel?.(r) ?? id, checked: !!on, onChange: (v) => onPickedChange(id, v) }) }),
             columns.map((c, i) => {
-              const frozen = c.frozen && `ad-table__frozen--${c.frozen}`;
+              const frozen = heldClass(c);
               const sheetCell = sheet && c.id !== "open" ? cellProps(id, c.id) : {};
               if (i !== nameAt) return /* @__PURE__ */ jsxs49("td", { ...sheetCell, className: cx(c.numeric && "ad-num", c.mono && "ad-mono", frozen), style: c.frozen === "start" ? at(c) : void 0, children: [
                 c.cell(r),
@@ -9028,7 +9083,7 @@ function Table({ columns: named, rows: given, rowId, caption, sort, onSort, pick
       total && /* @__PURE__ */ jsx55("tfoot", { className: "ad-table__total", children: /* @__PURE__ */ jsxs49("tr", { children: [
         onPickedChange && /* @__PURE__ */ jsx55("td", { className: "ad-table__pick" }),
         columns.map((c, i) => {
-          const frozen = c.frozen && `ad-table__frozen--${c.frozen}`;
+          const frozen = heldClass(c);
           return i === nameAt ? /* @__PURE__ */ jsx55("th", { scope: "row", className: cx("ad-table__name", frozen), style: c.frozen === "start" ? at(c) : void 0, children: total[c.id] }, c.id) : /* @__PURE__ */ jsx55("td", { className: cx(c.numeric && "ad-num", c.mono && "ad-mono", frozen), style: c.frozen === "start" ? at(c) : void 0, children: total[c.id] }, c.id);
         })
       ] }) })
