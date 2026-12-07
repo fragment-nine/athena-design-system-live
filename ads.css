@@ -293,6 +293,7 @@
   --h-row: 40px;
   --h-row-2: 56px;
   --h-btn-row: 24px;
+  --h-cue: 72px;
   --h-btn-bar: 28px;
   --pad-header-actions: 3px;
   --gap-section: 16px;
@@ -638,6 +639,7 @@
   --tint-over-max: 85%;
   --tint-presence-wash: 18%;
   --tint-field-bar: 22%;
+  --tint-cue-ground: var(--tint-over-max);
   --tint-lane-wash: 8%;
   --tint-day-fill: 24%;
   --tint-todo-check: 10%;
@@ -4192,6 +4194,9 @@ button.ad-milestone:focus-visible { outline: none; }
 .ad-lane:nth-child(even) { --ad-lane-ground: var(--bg-alt); background: var(--bg-alt); }
 .ad-lane__name { display: flex; align-items: center; align-self: start; height: var(--h-row); padding-right: var(--space-4); font: var(--type-name); color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ad-lane__chart { position: relative; min-height: var(--h-row); }
+/* Lane nameFill: the name cell the lane's whole height, what the app puts in it stretched to it (a name's stripe and resize grip). */
+.ad-lane--name-fill > .ad-lane__name { align-self: stretch; height: auto; }
+.ad-lane--name-fill > .ad-lane__name > * { height: 100%; }
 .ad-lane--tall .ad-lane__chart { min-height: var(--h-row); }
 .ad-lanes--lines > .ad-lane, .ad-lanes--lines > .ad-lane:nth-child(even) { --ad-lane-ground: var(--ad-under); background: none; border-bottom: var(--border-w) solid var(--border); }
 /* Lane wash: the lane's own colour across its chart at the lane wash's strength, under what the app draws in it. */
@@ -4270,6 +4275,29 @@ button.ad-milestone:focus-visible { outline: none; }
 .ad-part-strip__meta { margin-left: var(--space-2); font-variant-numeric: tabular-nums; }
 .ad-part-strip__part[data-cramped] .ad-part-strip__meta { display: none; }
 .ad-part-strip__head { position: absolute; top: 0; bottom: 0; width: var(--bw-select); margin-left: calc(var(--bw-select) / -2); background: var(--accent); pointer-events: none; }
+
+/* CueBlock: a cue on a song's timeline, a card a little see-through on the raised ground (tint-cue-ground), a hairline edge and the bars'
+   lift; its department's colour down its left (w-stripe-bar), its picture and length on the top line, its name bold on one line, its
+   description under it wrapping at its words and giving way first, whole lines only. No department glyph. */
+.ad-cue-block { --ad-stripe: transparent; position: relative; display: flex; flex-direction: column; justify-content: flex-start; box-sizing: border-box; width: 100%; height: var(--h-cue); padding: var(--space-hair) var(--space-2) var(--space-hair) calc(var(--w-stripe-bar) + var(--space-2)); overflow: hidden; border: var(--border-w) solid var(--line-strong); border-radius: var(--radius-page); background: color-mix(in srgb, var(--bg-raised) var(--tint-cue-ground), transparent); box-shadow: var(--shadow-bar); color: var(--text-primary); cursor: grab; transition: box-shadow var(--dur-fast) var(--ease-out); }
+.ad-cue-block::before { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: var(--w-stripe-bar); background: var(--ad-stripe); pointer-events: none; }
+.ad-cue-block[data-free]::before { box-shadow: inset 0 0 0 var(--border-w) color-mix(in srgb, var(--ad-stripe) var(--tint-free-edge), var(--text-primary)); }
+.ad-cue-block:hover { box-shadow: var(--shadow-bar), var(--glow-hover); }
+.ad-cue-block--selected, .ad-cue-block--selected:hover { box-shadow: var(--shadow-bar), var(--ring-select); }
+.ad-cue-block--dim { opacity: var(--opacity-dim); }
+.ad-cue-block--ghost { opacity: var(--opacity-faint); pointer-events: none; }
+:where(:root:not([data-ad-pointer])) .ad-cue-block:focus-visible { outline: none; box-shadow: var(--shadow-bar), var(--ring-select); }
+.ad-cue-block > * { flex: none; min-width: 0; }
+.ad-cue-block__top { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-1); padding-top: var(--space-1); }
+.ad-cue-block__picture { display: block; flex: 0 1 auto; width: var(--space-16); max-width: 100%; min-width: 0; aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--radius-control); }
+.ad-cue-block__picture > * { display: block; width: 100%; height: 100%; }
+.ad-cue-block__time { flex: none; line-height: var(--lh-none); white-space: nowrap; }
+.ad-cue-block__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: var(--type-name); font-weight: 600; color: var(--text-primary); }
+.ad-cue-block__meta { display: -webkit-box; -webkit-box-orient: vertical; --ad-cue-lines: 1; -webkit-line-clamp: var(--ad-cue-lines); overflow: hidden; overflow-wrap: break-word; white-space: normal; font: var(--type-detail); color: var(--text-muted); }
+.ad-cue-block__meta[data-gone] { display: none; }
+/* Grab handles: the bar's own (ad-bar__grip), shown under the pointer. */
+.ad-cue-block:hover .ad-bar__grip::after { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .ad-cue-block { transition: none; } }
 
 /* src/components/Toolbar/Toolbar.css */
 /* Toolbar */

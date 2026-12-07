@@ -8045,6 +8045,58 @@ function Bar({ code: code2, travel, dim, day: dayGiven, billing, label, unconfir
     }
   );
 }
+function CueBlock({ name, meta, time, picture, stripe, selected, ghost, dim, ends, blockProps, style }) {
+  const hooks = strip4(blockProps);
+  const { drawn, free } = useFreeColour(stripe);
+  const root = useRef39(null);
+  const [lines, setLines] = useState31(null);
+  useLayoutEffect15(() => {
+    const el = root.current;
+    if (!el) return;
+    const read2 = () => {
+      const m = el.querySelector(":scope > .ad-cue-block__meta");
+      const nm = el.querySelector(":scope > .ad-cue-block__name");
+      if (!m || !nm) {
+        setLines(null);
+        return;
+      }
+      const foot = el.clientHeight - parseFloat(getComputedStyle(el).paddingBottom);
+      const lh = parseFloat(getComputedStyle(m).lineHeight) || 0;
+      const n = lh > 0 ? Math.max(0, Math.floor((foot - (nm.offsetTop + nm.offsetHeight) + 0.5) / lh)) : 0;
+      setLines((p) => p === n ? p : n);
+    };
+    read2();
+    document.fonts?.ready.then(read2).catch(() => {
+    });
+    const ro = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(read2);
+    ro?.observe(el);
+    return () => ro?.disconnect();
+  }, [meta, picture, time]);
+  const grip = (side, h) => h && /* @__PURE__ */ jsx53("span", { role: h["aria-label"] ? "button" : void 0, "aria-hidden": h["aria-label"] ? void 0 : true, ...strip4(h), className: `ad-bar__grip ad-bar__grip--${side}` });
+  return /* @__PURE__ */ jsx53(
+    "div",
+    {
+      ref: root,
+      ...hooks,
+      "aria-current": selected || void 0,
+      "aria-hidden": ghost || void 0,
+      "data-coloured": drawn ? "" : void 0,
+      "data-free": free || void 0,
+      className: cx("ad-cue-block", selected && "ad-cue-block--selected", ghost && "ad-cue-block--ghost", dim && "ad-cue-block--dim"),
+      style: { ...style, ...drawn ? { ["--ad-stripe"]: drawn } : {} },
+      children: !ghost && /* @__PURE__ */ jsxs48(Fragment27, { children: [
+        /* @__PURE__ */ jsxs48("span", { className: "ad-cue-block__top", children: [
+          picture != null && picture !== false ? /* @__PURE__ */ jsx53("span", { className: "ad-cue-block__picture", children: picture }) : /* @__PURE__ */ jsx53("span", {}),
+          time != null && time !== "" && /* @__PURE__ */ jsx53("span", { className: "ad-cue-block__time", children: /* @__PURE__ */ jsx53(DataText, { small: true, dim: true, children: time }) })
+        ] }),
+        /* @__PURE__ */ jsx53("span", { className: "ad-cue-block__name", children: name }),
+        meta != null && meta !== "" && /* @__PURE__ */ jsx53("span", { className: "ad-cue-block__meta", "data-gone": lines === 0 ? "" : void 0, style: lines ? { ["--ad-cue-lines"]: lines } : void 0, children: meta }),
+        grip("start", ends?.start),
+        grip("end", ends?.end)
+      ] })
+    }
+  );
+}
 function BarMarker({ kind, at, due, today, done, labels: l = {} }) {
   const late = kind === "review" && !done && due instanceof Date && today instanceof Date && daysBetween(today, due) < 0;
   const word = kind === "review" ? l.review ?? "Review date" : l.deadline ?? "Deadline";
@@ -8185,10 +8237,10 @@ function useFill(ref, within) {
     };
   }, [ref, within]);
 }
-function Lane({ name, children, tall, wash, laneProps }) {
+function Lane({ name, children, tall, wash, nameFill, laneProps }) {
   const { className: _c, style: _s, ...hooks } = laneProps ?? {};
   const { drawn } = useFreeColour(wash);
-  return /* @__PURE__ */ jsxs48("div", { ...hooks, className: cx("ad-lane", tall && "ad-lane--tall", drawn && "ad-lane--washed"), style: drawn ? { ["--ad-wash"]: drawn } : void 0, children: [
+  return /* @__PURE__ */ jsxs48("div", { ...hooks, className: cx("ad-lane", tall && "ad-lane--tall", drawn && "ad-lane--washed", nameFill && "ad-lane--name-fill"), style: drawn ? { ["--ad-wash"]: drawn } : void 0, children: [
     /* @__PURE__ */ jsx53("div", { className: "ad-lane__name", children: name }),
     /* @__PURE__ */ jsx53("div", { className: "ad-lane__chart", children })
   ] });
@@ -10877,6 +10929,7 @@ export {
   Composer,
   ConfirmDialog,
   Contents,
+  CueBlock,
   DataText,
   DateField,
   DatePicker,
