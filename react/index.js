@@ -9222,7 +9222,10 @@ function ZoomCluster({
   ariaLabel,
   attrs,
   labels,
-  range
+  range,
+  level,
+  onLevel,
+  levelLabel
 }) {
   const L = { ...NAMES, ...labels };
   const i = zoom ? ORDER.indexOf(zoom) : -1;
@@ -9237,7 +9240,8 @@ function ZoomCluster({
     !noPaging && btn(L.previous, "chevron-left", onPrevious, previousOff),
     !noPaging && btn(L.today, "today", onToday, todayOff),
     !noPaging && btn(L.next, "chevron-right", onNext, nextOff),
-    btn(inLabel, "plus", inside, zoomInOff, !onZoomIn && i === 0)
+    btn(inLabel, "plus", inside, zoomInOff, !onZoomIn && i === 0),
+    level != null && (onLevel ? /* @__PURE__ */ jsx56(Tooltip, { text: levelLabel ?? "Zoom to 100%", children: /* @__PURE__ */ jsx56("button", { type: "button", className: "ad-zoom__level", "aria-label": `${levelLabel ?? "Zoom to 100%"}, now ${level}`, onClick: onLevel, children: level }) }) : /* @__PURE__ */ jsx56("span", { className: "ad-zoom__level", "aria-live": "polite", children: level }))
   ] }) });
   return range ? /* @__PURE__ */ jsxs50("div", { ...attrs, className: "ad-zoom-range", children: [
     cluster,

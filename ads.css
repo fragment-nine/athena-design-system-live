@@ -4026,6 +4026,11 @@ button.ad-row__name:focus-visible { outline: none; }
 .ad-zoom.ad-zoom--compact { height: var(--h-btn-row); min-height: 0; padding: 0; border: 0; border-radius: var(--radius-page); background: var(--bg-held); }
 .ad-zoom--compact .ad-icon-button { width: var(--h-btn-row); height: var(--h-btn-row); }
 .ad-zoom--compact .ad-zoom__today { height: var(--space-3); }
+/* The level after the plus: the mono figure in the muted ink, as wide as "100%" so the bar holds still as it changes; pressable, it lights as an icon button does. */
+.ad-zoom__level { display: inline-flex; align-items: center; justify-content: flex-end; min-width: 4ch; height: var(--h-btn-row); margin: 0; padding: 0 var(--space-1); border: 0; border-radius: var(--radius-control); background: transparent; font: inherit; font-variant-numeric: tabular-nums; color: var(--text-muted); white-space: nowrap; }
+button.ad-zoom__level { cursor: pointer; }
+button.ad-zoom__level:hover { color: var(--text-primary); background: var(--bg-hover); }
+button.ad-zoom__level:focus-visible { outline: none; box-shadow: var(--ring-select); }
 /* A day worth a quiet mark (a federal holiday): a tiny neutral dot under the day's number, in the gap above the line; the day's
    width is its hover target, its name the tip. */
 .ad-ruler__marks { position: absolute; left: 0; right: 0; bottom: 0; height: var(--space-2); }
