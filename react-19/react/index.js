@@ -8116,10 +8116,13 @@ function CueBlock({ name, meta, time, picture, stripe, selected, ghost, dim, end
       const wide = !!pic && lh > 0 && room >= lh * BESIDE_LINES_WIDE;
       setBeside((p) => p === wide ? p : wide);
       let n = 0;
-      if (wide) n = lh > 0 ? Math.max(0, Math.floor((top.clientHeight - parseFloat(getComputedStyle(top).paddingTop) - parseFloat(getComputedStyle(top).paddingBottom) + 0.5) / lh)) : 0;
-      else {
-        const foot = el.clientHeight - parseFloat(getComputedStyle(el).paddingBottom);
-        n = lh > 0 ? Math.max(0, Math.floor((foot - (nm.offsetTop + nm.offsetHeight) + 0.5) / lh)) : 0;
+      if (wide) {
+        n = pic && lh > 0 ? Math.max(0, Math.floor((pic.offsetHeight + 0.5) / lh)) : 0;
+      } else {
+        const topBottom = top.offsetTop + top.offsetHeight;
+        const paddingBottom = parseFloat(getComputedStyle(el).paddingBottom);
+        const available = el.clientHeight - topBottom - nm.offsetHeight - paddingBottom;
+        n = lh > 0 ? Math.max(0, Math.floor((available + 0.5) / lh)) : 0;
       }
       setLines((p) => p === n ? p : n);
     };
@@ -8149,8 +8152,8 @@ function CueBlock({ name, meta, time, picture, stripe, selected, ghost, dim, end
           beside && desc,
           time != null && time !== "" && /* @__PURE__ */ jsx53("span", { className: "ad-cue-block__time", children: /* @__PURE__ */ jsx53(DataText, { small: true, dim: true, children: time }) })
         ] }),
-        /* @__PURE__ */ jsx53("span", { className: "ad-cue-block__name", children: name }),
         !beside && desc,
+        /* @__PURE__ */ jsx53("span", { className: "ad-cue-block__name", children: name }),
         grip("start", ends?.start),
         grip("end", ends?.end)
       ] })

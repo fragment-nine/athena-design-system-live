@@ -4325,14 +4325,22 @@ button.ad-milestone:focus-visible { outline: none; }
 .ad-cue-block--ghost { opacity: var(--opacity-faint); pointer-events: none; }
 :where(:root:not([data-ad-pointer])) .ad-cue-block:focus-visible { outline: none; box-shadow: var(--shadow-bar), var(--ring-select); }
 .ad-cue-block > * { flex: none; min-width: 0; }
-/* The picture takes the block's free height: as big as the block allows, the name under it, the description only if room is left (Jeremy, 2026-12-06: "the image should be as big as possible, and not getting cut off"). */
-.ad-cue-block > .ad-cue-block__top { display: flex; flex: 1 1 auto; min-height: 0; align-items: flex-start; justify-content: space-between; gap: var(--space-1); padding: var(--space-1) 0 var(--space-hair); }
-.ad-cue-block__picture { display: block; flex: 0 1 auto; height: 100%; min-height: 0; max-width: 100%; min-width: 0; aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--radius-control); }
-.ad-cue-block__picture > * { display: block; width: 100%; height: 100%; }
+/* Top section: picture at its natural aspect ratio (the app passes no ratio and no fit to Picture — just an img), bounded by the
+   card width; the description fills the free height below it in whole lines, or beside it on wide cards. The picture never shows a
+   background panel behind it: its holder is exactly the picture's own size (Jeremy, 2026-12-06: "the image should be as big as
+   possible, and not getting cut off" · 2026-12-07: "the bottom of the image getting cropped" · "they can go below" · "or, to the
+   side, if we have enough room"). */
+.ad-cue-block > .ad-cue-block__top { display: flex; flex: none; min-height: 0; align-items: flex-start; justify-content: space-between; gap: var(--space-1); padding: var(--space-1) 0 var(--space-hair); }
+.ad-cue-block__picture { display: block; flex: 0 0 auto; max-width: 100%; min-width: 0; overflow: hidden; border-radius: var(--radius-control); }
+.ad-cue-block__picture > * { display: block; max-width: 100%; height: auto; }
+/* The DS Picture component has its own border-radius; inherit the holder's small corner instead. */
+.ad-cue-block__picture > .ad-picture { border-radius: inherit; }
 .ad-cue-block__time { flex: none; line-height: var(--lh-none); white-space: nowrap; }
 .ad-cue-block__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: var(--type-name); font-weight: 600; color: var(--text-primary); }
 .ad-cue-block__meta { display: -webkit-box; -webkit-box-orient: vertical; --ad-cue-lines: 1; -webkit-line-clamp: var(--ad-cue-lines); overflow: hidden; overflow-wrap: break-word; white-space: normal; font: var(--type-detail); color: var(--text-muted); }
 .ad-cue-block__meta[data-gone] { display: none; }
+/* Below the picture (the default): fills the free height between __top and __name. */
+.ad-cue-block > .ad-cue-block__meta { flex: 1 1 auto; min-height: 0; }
 /* Beside the picture on the top line, in a block wide enough: it takes the room between the picture and the length, top-aligned. */
 .ad-cue-block__meta--beside { flex: 1 1 0; align-self: flex-start; }
 /* Grab handles: the bar's own (ad-bar__grip), shown under the pointer. */
