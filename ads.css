@@ -1984,7 +1984,11 @@ button.ad-picture:focus-visible { outline: none; }
 .ad-field-row--wrap > .ad-field-row__control { max-width: 100%; }
 /* `stack`: the words always above the control on their left edge, the same 4 between them as a wrapped row, whatever the value's length. */
 .ad-field-row.ad-field-row--stack { flex-direction: column; align-items: flex-start; row-gap: var(--space-1); }
-.ad-field-row--stack > .ad-field-row__control { max-width: 100%; }
+.ad-field-row.ad-field-row--stack > .ad-field-row__control { align-self: stretch; justify-content: flex-start; max-width: 100%; }
+/* A value edited in place sits right under its words, as a stacked pick or input does: its line as tall as its text, not a field's 32. */
+.ad-field-row--stack > .ad-field-row__control > .ad-inline-edit--body { line-height: var(--lh-tight); }
+/* A compact pick's words on the stacked words' left edge: the pick hangs out by its own padding, as an in-place value does. */
+.ad-field-row.ad-field-row--stack > .ad-field-row__control > .ad-field.ad-pick-field--compact { margin-left: calc(var(--space-1) * -1); }
 /* A stacked row sits in a cell: its words on the cell's own words' left edge, never a list row's 8 in, even inside a section. */
 :is(.ad-section, .ad-section-frame) .ad-field-row.ad-field-row--stack { padding-inline: 0; }
 /* A stacked pick sits with a cell's notes, a step under them: its words plain (no caps, no tracking) at 11 in the muted ink, the pick
@@ -4336,7 +4340,7 @@ button.ad-milestone:focus-visible { outline: none; }
    possible, and not getting cut off" · 2026-12-07: "the bottom of the image getting cropped" · "they can go below" · "or, to the
    side, if we have enough room"). */
 .ad-cue-block > .ad-cue-block__top { display: flex; flex: none; min-height: 0; align-items: flex-start; justify-content: space-between; gap: var(--space-1); padding: var(--space-1) 0 var(--space-hair); }
-.ad-cue-block__picture { --ad-cue-pic-h: none; display: block; flex: 0 0 auto; max-width: 100%; min-width: 0; overflow: hidden; border-radius: var(--radius-control); }
+.ad-cue-block__picture { --ad-cue-pic-h: none; display: block; flex: 0 1 auto; max-width: 100%; min-width: 0; overflow: hidden; border-radius: var(--radius-control); }
 .ad-cue-block__picture > * { display: block; max-width: 100%; height: auto; }
 /* Never taller than the block's free height (--ad-cue-pic-h, measured by CueBlock), so the name always shows; the width follows the
    picture's own shape, and a narrow block's width sets the size instead. */
@@ -4345,7 +4349,7 @@ button.ad-milestone:focus-visible { outline: none; }
 .ad-cue-block__picture > .ad-picture { border-radius: inherit; }
 .ad-cue-block__time { flex: none; line-height: var(--lh-none); white-space: nowrap; }
 .ad-cue-block__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: var(--type-name); font-weight: 600; color: var(--text-primary); }
-.ad-cue-block__meta { display: -webkit-box; -webkit-box-orient: vertical; --ad-cue-lines: 1; -webkit-line-clamp: var(--ad-cue-lines); overflow: hidden; overflow-wrap: break-word; white-space: normal; font: var(--type-detail); color: var(--text-muted); }
+.ad-cue-block__meta { display: -webkit-box; -webkit-box-orient: vertical; --ad-cue-lines: 1; -webkit-line-clamp: var(--ad-cue-lines); overflow: hidden; overflow-wrap: normal; word-break: normal; white-space: normal; font: var(--type-detail); color: var(--text-muted); }
 .ad-cue-block__meta[data-gone] { display: none; }
 /* Below the picture (the default): fills the free height between __top and __name. */
 .ad-cue-block > .ad-cue-block__meta { flex: 1 1 auto; min-height: 0; }

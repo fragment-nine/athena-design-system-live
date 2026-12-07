@@ -8085,6 +8085,15 @@ function Bar({ code: code2, travel, dim, day: dayGiven, billing, label, unconfir
     }
   );
 }
+var measureCtx = null;
+function longestWord(m) {
+  const text = m.textContent ?? "";
+  if (!text || typeof document === "undefined") return 0;
+  measureCtx ?? (measureCtx = document.createElement("canvas").getContext("2d"));
+  if (!measureCtx) return 0;
+  measureCtx.font = getComputedStyle(m).font;
+  return text.split(/\s+/).reduce((w, word) => Math.max(w, measureCtx.measureText(word).width), 0);
+}
 var BESIDE_LINES_WIDE = 8;
 function CueBlock({ name, meta, time, picture, stripe, selected, ghost, dim, ends, blockProps, style }) {
   const hooks = strip4(blockProps);
@@ -8125,6 +8134,8 @@ function CueBlock({ name, meta, time, picture, stripe, selected, ghost, dim, end
         const available = el.clientHeight - topBottom - nm.offsetHeight - paddingBottom;
         n = lh > 0 ? Math.max(0, Math.floor((available + 0.5) / lh)) : 0;
       }
+      const across = wide ? room : top.clientWidth;
+      if (n > 0 && longestWord(m) > across) n = 0;
       setLines((p) => p === n ? p : n);
     };
     read2();
