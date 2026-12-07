@@ -4488,6 +4488,11 @@ button.ad-milestone:focus-visible { outline: none; }
 
 /* The toolbar's icons in the primary ink at rest, as the rail's and the title's; the current view's tile and hover stay as they are. */
 .ad-toolbar .ad-icon-button, .ad-zoom .ad-icon-button, .ad-toolbar .ad-button--view, .ad-toolbar .ad-segmented__option--icon { color: var(--text-primary); }
+/* The choices in one part share one name column, as wide as their longest name: every field starts and ends on one x (a row's words
+   start at one left edge). The part lays out on that column; its other rows (switches, lists) take the whole width. */
+.ad-popover .ad-popover__section-body:has(> .ad-view-choice) { display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: var(--space-4); }
+.ad-popover .ad-popover__section-body:has(> .ad-view-choice) > * { grid-column: 1 / -1; min-width: 0; }
+.ad-popover .ad-popover__section-body > .ad-field-row.ad-view-choice { display: grid; grid-template-columns: subgrid; }
 .ad-view-save-row { margin-top: var(--space-4); padding-top: var(--space-2); border-top: var(--border-w) solid var(--border); }
 .ad-view-lock { color: var(--text-muted); }
 /* The views list: its group headings on the section labels' line, the saved group's heading not drawn twice (the section's label
