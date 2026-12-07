@@ -3470,7 +3470,8 @@ button.ad-row__name:focus-visible { outline: none; }
   background: var(--ad-strip-colour); pointer-events: none;
 }
 /* The open song: a ring inside the card, over its picture. */
-.ad-show-strip__card[data-current] { outline: var(--border-w) solid var(--text-primary); outline-offset: calc(var(--border-w) * -1); }
+/* The open song: a coral ring, 2 wide, inside the card and over its picture (Jeremy, 2026-12-06: "gala being selected isn't obvious. Should have a coral ring around it"). */
+.ad-show-strip__card[data-current] { outline: calc(var(--border-w) * 2) solid var(--accent); outline-offset: calc(var(--border-w) * -2); }
 /* The picture: 16:9 at the base width, cropped round its middle. */
 .ad-show-strip__pic { flex: none; display: flex; width: 100%; height: calc(var(--space-8) + var(--space-1)); }
 .ad-show-strip__pic > * { flex: 1 1 auto; min-width: 0; }
