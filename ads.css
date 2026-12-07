@@ -1990,8 +1990,8 @@ button.ad-picture:focus-visible { outline: none; }
 /* A stacked pick sits with a cell's notes, a step under them: its words plain (no caps, no tracking) at 11 in the muted ink, the pick
    4 shorter (20), so neither reads louder than the notes (Jeremy, 2026-12-07: "in table mode, picker titles look more imporant than body
    text, and the picker itself is the biggest item in the tile", then picking "B2, Plain small title, no caps"). */
-.ad-field-row--stack .ad-eyebrow { font-size: var(--text-11); text-transform: none; letter-spacing: normal; }
-.ad-field-row--stack .ad-field.ad-pick-field--small { --h-field: calc(var(--h-btn-row) - var(--space-1)); }
+.ad-table .ad-field-row--stack .ad-eyebrow { font-size: var(--text-11); text-transform: none; letter-spacing: normal; }
+.ad-table .ad-field-row--stack .ad-field.ad-pick-field--small { --h-field: calc(var(--h-btn-row) - var(--space-1)); }
 /* FieldRow inset flush and height (Story's board 21): the words on the section heading's edge, and the row's least height a ruled row
    height, the control on its middle. */
 :is(.ad-section, .ad-section-frame) .ad-field-row.ad-field-row--flush:not(.ad-field-row--beside) { padding-inline: 0; }
