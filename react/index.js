@@ -6517,7 +6517,12 @@ function ShowStrip({ items, ariaLabel, onOpen, onMenu, className }) {
     const el = strip5?.querySelector(".ad-show-strip__card[data-current]");
     if (!strip5 || !el || strip5.scrollWidth <= strip5.clientWidth) return;
     const s = strip5.getBoundingClientRect(), c = el.getBoundingClientRect();
-    strip5.scrollLeft += c.left + c.width / 2 - (s.left + s.width / 2);
+    const centred = strip5.scrollLeft + (c.left + c.width / 2) - (s.left + s.width / 2);
+    const pad = parseFloat(getComputedStyle(strip5).paddingLeft) || 0;
+    const lefts = [...strip5.querySelectorAll(".ad-show-strip__item")].map((i) => i.getBoundingClientRect().left - s.left + strip5.scrollLeft);
+    const max = strip5.scrollWidth - strip5.clientWidth;
+    const near = lefts.reduce((best, x) => Math.abs(x - pad - centred) < Math.abs(best - pad - centred) ? x : best, lefts[0] ?? centred + pad);
+    strip5.scrollLeft = Math.min(max, Math.max(0, near - pad));
   }, [currentId]);
   useEffect19(() => {
     const el = box.current;
