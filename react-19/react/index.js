@@ -7417,7 +7417,7 @@ function ViewPopover({ open, onClose, anchor, builtInViews = [], savedViews, cur
         ) })
       ] }) })
     ] }),
-    show && show.length > 0 && /* @__PURE__ */ jsx46(PopoverSection, { label: L.show, children: show.map((s) => s.kind === "order" ? /* @__PURE__ */ jsx46(OrderList, { label: s.label, items: s.items, onReorder: s.onReorder }, s.id) : s.kind === "columns" ? /* @__PURE__ */ jsx46(ColumnSwitches, { setting: s, labels: { search: l.searchColumns ?? "Search columns", none: l.noColumn ?? "No column by that name", showAll: l.showAll ?? "Show all", hideAll: l.hideAll ?? "Hide all" } }, s.id) : s.kind === "switch" ? /* @__PURE__ */ jsx46(ShowSwitch, { setting: s }, s.id) : /* @__PURE__ */ jsx46(FieldRow, { label: s.label, children: /* @__PURE__ */ jsx46(Select, { "aria-label": s.label, value: s.value, onChange: (e) => s.onChange(e.target.value), options: s.options }) }, s.id)) }),
+    show && show.length > 0 && /* @__PURE__ */ jsx46(PopoverSection, { label: L.show, children: show.map((s) => s.kind === "order" ? /* @__PURE__ */ jsx46(OrderList, { label: s.label, items: s.items, onReorder: s.onReorder }, s.id) : s.kind === "columns" ? /* @__PURE__ */ jsx46(ColumnSwitches, { setting: s, labels: { search: l.searchColumns ?? "Search columns", none: l.noColumn ?? "No column by that name" } }, s.id) : s.kind === "switch" ? /* @__PURE__ */ jsx46(ShowSwitch, { setting: s }, s.id) : /* @__PURE__ */ jsx46(FieldRow, { label: s.label, children: /* @__PURE__ */ jsx46(Select, { "aria-label": s.label, value: s.value, onChange: (e) => s.onChange(e.target.value), options: s.options }) }, s.id)) }),
     savedViews && onSaveView && /* @__PURE__ */ jsx46("div", { className: "ad-view-save-row", children: !naming ? /* @__PURE__ */ jsx46(ButtonSizeScope, { size: "row", children: /* @__PURE__ */ jsx46(Button, { icon: "plus", unavailable: saveOff, onClick: () => setNaming(true), children: L.saveView }) }) : /* @__PURE__ */ jsxs41("div", { className: "ad-view-save", children: [
       /* @__PURE__ */ jsx46(TextField, { autoFocus: true, "aria-label": L.viewName, placeholder: L.viewName, value: name, onChange: (e) => setName(e.target.value), onKeyDown: (e) => {
         if (e.key === "Enter") finishSave();
@@ -7490,19 +7490,9 @@ function ColumnSwitches({ setting: s, labels }) {
   const listed = want ? s.columns.filter((c) => c.label.toLowerCase().includes(want)) : s.columns;
   const ordering = !!s.onReorder && !want;
   const movable = useOrderDrag(s.columns.map((c) => c.id), ordering ? s.onReorder : void 0);
-  const all = (on) => {
-    const ids = listed.filter((c) => c.on !== on && !(on === false && c.reason)).map((c) => c.id);
-    if (!ids.length) return;
-    if (s.onAll) s.onAll(ids, on);
-    else ids.forEach((id) => s.onChange(id, on));
-  };
   return /* @__PURE__ */ jsxs41("div", { className: cx("ad-view-columns", ordering && "ad-view-columns--ordered"), role: "group", "aria-label": s.label, children: [
     /* @__PURE__ */ jsx46("div", { className: "ad-view-order__label", children: s.label }),
     /* @__PURE__ */ jsx46(TextField, { "aria-label": labels.search, placeholder: labels.search, value: q, onChange: (e) => setQ(e.target.value) }),
-    /* @__PURE__ */ jsx46("div", { className: "ad-view-columns__all", children: /* @__PURE__ */ jsxs41(ButtonSizeScope, { size: "row", children: [
-      /* @__PURE__ */ jsx46(Button, { disabled: listed.length === 0 || listed.every((c) => c.on), onClick: () => all(true), children: labels.showAll }),
-      /* @__PURE__ */ jsx46(Button, { disabled: listed.length === 0 || listed.every((c) => !c.on || c.reason), onClick: () => all(false), children: labels.hideAll })
-    ] }) }),
     listed.length === 0 ? /* @__PURE__ */ jsx46("p", { className: "ad-view-none", children: labels.none }) : listed.map((c) => {
       const sw = /* @__PURE__ */ jsx46(ShowSwitch, { grip: ordering, setting: { kind: "switch", id: c.id, label: c.label, on: c.on, reason: c.reason, onChange: (on) => s.onChange(c.id, on) } }, c.id);
       return ordering ? /* @__PURE__ */ jsx46("div", { className: "ad-view-columns__row", ...movable(c.id), children: sw }, c.id) : sw;

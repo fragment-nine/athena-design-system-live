@@ -4366,9 +4366,8 @@ button.ad-milestone:focus-visible { outline: none; }
 .ad-view-order__list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; }
 .ad-view-order__row { position: relative; display: flex; align-items: center; gap: var(--space-2); height: var(--h-btn-bar); font: var(--type-name); color: var(--text-primary); cursor: grab; }
 
-/* A Show entry that is the columns shown: the search box, then Show all and Hide all on one line, then the switches. */
+/* A Show entry that is the columns shown: the search box, then the switches (no Show all or Hide all, Jeremy 2026-12-06). */
 .ad-view-columns { display: flex; flex-direction: column; gap: var(--space-1); }
-.ad-view-columns__all { display: flex; gap: var(--space-1); }
 /* With onReorder: a switch row is dragged by its body, the one grip first before its words. */
 .ad-view-columns__row { position: relative; cursor: grab; }
 .ad-view-columns__row .ad-field-row__label > label { display: inline-flex; align-items: center; gap: var(--space-2); }
