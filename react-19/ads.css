@@ -3469,9 +3469,13 @@ button.ad-row__name:focus-visible { outline: none; }
   content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--space-hair) + var(--hair-offset));
   background: var(--ad-strip-colour); pointer-events: none;
 }
-/* The open song: a ring inside the card, over its picture. */
 /* The open song: a coral ring, 2 wide, inside the card and over its picture (Jeremy, 2026-12-06: "gala being selected isn't obvious. Should have a coral ring around it"). */
-.ad-show-strip__card[data-current] { outline: calc(var(--border-w) * 2) solid var(--accent); outline-offset: calc(var(--border-w) * -2); }
+/* Drawn on its own layer over the picture and the foot colour: an outline on the card sat under a card's picture, so a song with
+   a hero showed only the bottom of its ring (Jeremy, 2026-12-06: "coral ring not showing consistently"). */
+.ad-show-strip__card[data-current]::before {
+  content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; pointer-events: none;
+  border: calc(var(--border-w) * 2) solid var(--accent);
+}
 /* The picture: 16:9 at the base width, cropped round its middle. */
 .ad-show-strip__pic { flex: none; display: flex; width: 100%; height: calc(var(--space-8) + var(--space-1)); }
 .ad-show-strip__pic > * { flex: 1 1 auto; min-width: 0; }
