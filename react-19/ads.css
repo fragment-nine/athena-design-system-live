@@ -3077,6 +3077,8 @@ button.ad-steps__press:focus-visible { outline: none; }
 .ad-popover__section-body[hidden] { display: none; }
 .ad-popover__section-head { display: flex; align-items: center; gap: var(--space-1); margin-bottom: var(--space-2); }
 .ad-popover__section-end { margin-left: auto; display: inline-flex; align-items: center; }
+/* A section's help: the question mark right after its label; over a fold's whole-line press, so its tip opens rather than the fold. */
+.ad-popover__section-head > .ad-field-row__help { flex: none; position: relative; z-index: 1; }
 /* Framed (a header, a rail or a foot): the body scrolls between them. With a foot, the foot stays pinned under it, a hairline above,
    and carries the card's bottom padding itself; with none, the body keeps the card's 16 under its last row. */
 .ad-popover--framed { display: flex; flex-direction: column; overflow: hidden; }
@@ -3174,6 +3176,9 @@ button.ad-steps__press:focus-visible { outline: none; }
 .ad-popover--framed .ad-field-row--beside:not(.ad-setting):has(:is(.ad-pick-field__words--empty, .ad-priority-pick--p0, .ad-datefield .ad-field__input:placeholder-shown), > .ad-field-row__control .ad-inline-edit--empty, > .ad-field-row__control .ad-pick-field__input--empty):not(:has(.ad-datefield .ad-field__input:focus, .ad-inline-edit:focus, .ad-pick-field--typed .ad-field__input:focus)) { display: grid; grid-template: "fact" var(--h-field) / minmax(0, 1fr); }
 .ad-popover--framed .ad-field-row--beside:not(.ad-setting):has(:is(.ad-pick-field__words--empty, .ad-priority-pick--p0, .ad-datefield .ad-field__input:placeholder-shown), > .ad-field-row__control .ad-inline-edit--empty, > .ad-field-row__control .ad-pick-field__input--empty):not(:has(.ad-datefield .ad-field__input:focus, .ad-inline-edit:focus, .ad-pick-field--typed .ad-field__input:focus)) > * { grid-area: fact; }
 .ad-popover--framed .ad-field-row--beside:not(.ad-setting):has(:is(.ad-pick-field__words--empty, .ad-priority-pick--p0, .ad-datefield .ad-field__input:placeholder-shown), > .ad-field-row__control .ad-inline-edit--empty, > .ad-field-row__control .ad-pick-field__input--empty):not(:has(.ad-datefield .ad-field__input:focus, .ad-inline-edit:focus, .ad-pick-field--typed .ad-field__input:focus)) > .ad-field-row__label { position: relative; z-index: 1; align-self: center; pointer-events: none; }
+/* With help, an empty fact's question mark sits right after its name, not at the end of the name's column where the + is: a hair or more
+   between them, and the mark takes the pointer, for its tip. */
+.ad-popover--framed .ad-field-row--beside:not(.ad-setting):has(:is(.ad-pick-field__words--empty, .ad-priority-pick--p0, .ad-datefield .ad-field__input:placeholder-shown), > .ad-field-row__control .ad-inline-edit--empty, > .ad-field-row__control .ad-pick-field__input--empty):not(:has(.ad-datefield .ad-field__input:focus, .ad-inline-edit:focus, .ad-pick-field--typed .ad-field__input:focus)) > .ad-field-row__label > .ad-field-row__help { margin-left: 0; pointer-events: auto; }
 .ad-popover--framed .ad-field-row--beside:not(.ad-setting):has(:is(.ad-pick-field__words--empty, .ad-priority-pick--p0, .ad-datefield .ad-field__input:placeholder-shown), > .ad-field-row__control .ad-inline-edit--empty, > .ad-field-row__control .ad-pick-field__input--empty):not(:has(.ad-datefield .ad-field__input:focus, .ad-inline-edit:focus, .ad-pick-field--typed .ad-field__input:focus)) :is(.ad-pick-field, .ad-select, .ad-datefield .ad-field) { color: transparent; }
 .ad-popover--framed .ad-field-row--beside:not(.ad-setting):has(:is(.ad-pick-field__words--empty, .ad-priority-pick--p0, .ad-datefield .ad-field__input:placeholder-shown), > .ad-field-row__control .ad-inline-edit--empty, > .ad-field-row__control .ad-pick-field__input--empty):not(:has(.ad-datefield .ad-field__input:focus, .ad-inline-edit:focus, .ad-pick-field--typed .ad-field__input:focus)) :is(.ad-pick-field__words, .ad-pick-field__lead, .ad-pick-field__icon, .ad-select__native, .ad-field__input) { color: transparent; }
 .ad-popover--framed .ad-field-row--beside:not(.ad-setting):has(:is(.ad-pick-field__words--empty, .ad-priority-pick--p0, .ad-datefield .ad-field__input:placeholder-shown), > .ad-field-row__control .ad-inline-edit--empty, > .ad-field-row__control .ad-pick-field__input--empty):not(:has(.ad-datefield .ad-field__input:focus, .ad-inline-edit:focus, .ad-pick-field--typed .ad-field__input:focus)) .ad-field__input::placeholder { color: transparent; }
@@ -3577,6 +3582,10 @@ button.ad-row__name:focus-visible { outline: none; }
 .ad-side-panel__title { flex: 1; min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: var(--type-heading); text-transform: uppercase; letter-spacing: var(--track-caps); }
 /* Its name in white, as a section label on its fill. */
 .ad-side-panel__head > .ad-side-panel__title { color: var(--text-primary); }
+/* With help: the question mark right after the name, the More and the X still at the right. */
+.ad-side-panel__head:has(> .ad-field-row__help) > .ad-side-panel__title { flex: 0 1 auto; }
+.ad-side-panel__head > .ad-field-row__help { flex: none; }
+.ad-side-panel__head:has(> .ad-field-row__help) > .ad-side-panel__end { margin-left: auto; }
 .ad-side-panel__end { flex: none; display: inline-flex; align-items: center; margin-right: calc(var(--space-1) * -1); }
 .ad-side-panel__end .ad-icon-button { color: var(--text-primary); }
 .ad-side-panel__tools { flex: none; display: flex; flex-direction: column; gap: var(--space-2); padding: 0 var(--space-4) var(--space-2); }

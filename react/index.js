@@ -2375,23 +2375,22 @@ var IconButton = forwardRef(function IconButton2({ label, active, danger, href, 
   ] });
 });
 
-// src/components/Field/Field.tsx
-import { forwardRef as forwardRef2, isValidElement as isValidElement2, useEffect as useEffect4, useId as useId4, useRef as useRef7, useState as useState7 } from "react";
-
-// src/components/GroupHeading/GroupHeading.tsx
-import { useId as useId2 } from "react";
-
 // src/components/Field/Help.tsx
 import { Fragment as Fragment3, jsx as jsx7, jsxs as jsxs5 } from "react/jsx-runtime";
-function Help({ text }) {
+function HelpMark({ text }) {
   const { triggerProps, node } = useTooltip(text, { describes: false });
   return /* @__PURE__ */ jsxs5(Fragment3, { children: [
     /* @__PURE__ */ jsx7("button", { type: "button", className: "ad-field-row__help", "aria-label": text, ...triggerProps, onClick: (e) => triggerProps.onClick(e, true), onPointerLeave: triggerProps.onPointerLeave, onBlur: triggerProps.onBlur, children: /* @__PURE__ */ jsx7(Icon, { name: "question", size: "sm" }) }),
     node
   ] });
 }
+var Help = HelpMark;
+
+// src/components/Field/Field.tsx
+import { forwardRef as forwardRef2, isValidElement as isValidElement2, useEffect as useEffect4, useId as useId4, useRef as useRef7, useState as useState7 } from "react";
 
 // src/components/GroupHeading/GroupHeading.tsx
+import { useId as useId2 } from "react";
 import { Fragment as Fragment4, jsx as jsx8, jsxs as jsxs6 } from "react/jsx-runtime";
 function GroupHeading({ children, number, rule = "above", needsYou, lead, end, collapsible, collapsed = false, onToggle, controls, level = 3, help, className }) {
   const id = useId2();
@@ -5089,7 +5088,7 @@ function Fact({ icon, label, children, full }) {
     /* @__PURE__ */ jsx27(ButtonSizeScope, { size: "row", children })
   ] });
 }
-function PopoverSection({ label, children, end, collapsible, collapsed, onToggle, mark }) {
+function PopoverSection({ label, children, end, collapsible, collapsed, onToggle, mark, help }) {
   const [own, setOwn] = useState17(false);
   const shut = collapsed ?? own;
   const bodyId = useId9();
@@ -5098,11 +5097,12 @@ function PopoverSection({ label, children, end, collapsible, collapsed, onToggle
     setOwn(next);
     onToggle?.(next);
   };
-  const headed = label != null || end != null || collapsible;
+  const headed = label != null || end != null || collapsible || !!help;
   return /* @__PURE__ */ jsxs24("section", { className: "ad-popover__section", children: [
     headed && /* @__PURE__ */ jsxs24("div", { className: "ad-popover__section-head", children: [
       collapsible && /* @__PURE__ */ jsx27("button", { type: "button", className: `ad-popover__section-fold${mark === "add" ? " ad-popover__section-fold--add" : ""}`, "aria-expanded": !shut, "aria-controls": bodyId, "aria-label": label != null ? String(label) : "Section", onClick: toggle, children: /* @__PURE__ */ jsx27(Icon, { job: shut ? mark === "add" ? "plus" : "chevron-right" : "chevron-down", size: "sm" }) }),
       label != null && /* @__PURE__ */ jsx27("h3", { className: cx("ad-popover__section-label ad-type-heading", collapsible && "ad-popover__section-label--fold"), onClick: collapsible ? toggle : void 0, children: label }),
+      help && /* @__PURE__ */ jsx27(Help, { text: help }),
       end != null && /* @__PURE__ */ jsx27("div", { className: "ad-popover__section-end", children: end })
     ] }),
     /* @__PURE__ */ jsx27("div", { id: bodyId, className: "ad-popover__section-body", hidden: collapsible ? shut : void 0, children })
@@ -7940,7 +7940,7 @@ function Splitter({ main, side, size, onResize, min = 0, max = Number.POSITIVE_I
 // src/components/Splitter/SidePanel.tsx
 import { useId as useId21, useLayoutEffect as useLayoutEffect14, useRef as useRef38 } from "react";
 import { jsx as jsx51, jsxs as jsxs46 } from "react/jsx-runtime";
-function SidePanel({ title, onMore, moreOpen, onClose, toolbar, children, labels: l = {}, className, ...rest }) {
+function SidePanel({ title, help, onMore, moreOpen, onClose, toolbar, children, labels: l = {}, className, ...rest }) {
   const L = { more: `More: ${title}`, close: `Close ${title}`, ...l };
   const titleId = useId21();
   const own = useRef38(null);
@@ -7959,6 +7959,7 @@ function SidePanel({ title, onMore, moreOpen, onClose, toolbar, children, labels
   return /* @__PURE__ */ jsxs46("section", { ...rest, ref: own, className: cx("ad-side-panel", className), "aria-labelledby": titleId, children: [
     /* @__PURE__ */ jsxs46("div", { className: "ad-side-panel__head", children: [
       /* @__PURE__ */ jsx51("h2", { id: titleId, className: "ad-side-panel__title", children: title }),
+      help && /* @__PURE__ */ jsx51(Help, { text: help }),
       (onMore || onClose) && /* @__PURE__ */ jsx51("span", { className: "ad-side-panel__end", children: /* @__PURE__ */ jsxs46(ButtonSizeScope, { size: "bar", children: [
         onMore && /* @__PURE__ */ jsx51(IconButton, { label: L.more, "aria-haspopup": "menu", "aria-expanded": !!moreOpen, active: moreOpen, onClick: (e) => onMore(e.currentTarget), children: /* @__PURE__ */ jsx51(Icon, { job: "more" }) }),
         onClose && /* @__PURE__ */ jsx51(IconButton, { label: L.close, onClick: close, children: /* @__PURE__ */ jsx51(Icon, { job: "x" }) })
@@ -11254,6 +11255,7 @@ export {
   HeaderHost,
   Health,
   Heatmap,
+  HelpMark,
   Hint,
   HoverCard,
   Icon,
