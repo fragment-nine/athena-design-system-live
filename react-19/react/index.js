@@ -8167,7 +8167,7 @@ function longestWord(m) {
   measureCtx ?? (measureCtx = document.createElement("canvas").getContext("2d"));
   if (!measureCtx) return 0;
   measureCtx.font = getComputedStyle(m).font;
-  return text.split(/\s+/).reduce((w, word) => Math.max(w, measureCtx.measureText(word).width), 0);
+  return text.split(/[\s\/\-]+/).reduce((w, word) => Math.max(w, measureCtx.measureText(word).width), 0);
 }
 var BESIDE_LINES_WIDE = 8;
 var measuring;
@@ -8200,8 +8200,13 @@ function CueBlock({ name, meta, time, picture, stripe, selected, ghost, dim, end
             const gapNow = parseFloat(getComputedStyle(top).columnGap) || 0;
             const roomNow = top.clientWidth - picEl.offsetWidth - (timeElNow?.offsetWidth ?? 0) - gapNow * 2;
             if (roomNow < lhMeta * BESIDE_LINES_WIDE) {
-              const descLines = Math.min(2, Math.max(0, Math.floor((picMaxFull - lhMeta) / lhMeta)));
-              if (descLines > 0) picMax = picMaxFull - descLines * lhMeta;
+              const lw = longestWord(m);
+              if (lw > 0 && lw <= top.clientWidth) {
+                const MIN_PIC_H = Math.max(lhMeta * 2.5, 40);
+                const maxReservable = Math.max(0, picMaxFull - MIN_PIC_H);
+                const descLines = Math.min(2, Math.max(0, Math.floor(maxReservable / lhMeta)));
+                if (descLines > 0) picMax = picMaxFull - descLines * lhMeta;
+              }
             }
           }
         }
