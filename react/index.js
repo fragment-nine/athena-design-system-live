@@ -2883,9 +2883,23 @@ function PriorityPicker({ value, onChange, label = "Priority", words: words2 = [
     }
   );
 }
-function FieldRow({ label, children, help, beside, nameFits, controlWidth, look, wrap, stack, inset, height, htmlFor, className }) {
+function FieldRow({ label, children, help, hint, beside, nameFits, controlWidth, look, wrap, stack, inset, height, htmlFor, className }) {
   const labelId = useId4();
+  const hintId = useId4();
   const box = useRef7(null);
+  useEffect4(() => {
+    if (hint == null) return;
+    const control = box.current?.querySelector('input:not([type="hidden"]), select, textarea, button, [role="switch"], [role="checkbox"], [role="combobox"]');
+    if (!control) return;
+    const had = control.getAttribute("aria-describedby");
+    if (had?.split(" ").includes(hintId)) return;
+    control.setAttribute("aria-describedby", [had, hintId].filter(Boolean).join(" "));
+    return () => {
+      const now = control.getAttribute("aria-describedby")?.split(" ").filter((x) => x !== hintId).join(" ");
+      if (now) control.setAttribute("aria-describedby", now);
+      else control.removeAttribute("aria-describedby");
+    };
+  }, [hint != null, hintId]);
   const pressLabel = htmlFor ? void 0 : (e) => {
     const control = box.current?.querySelector('input:not([type="hidden"]), select, textarea, button, [role="switch"], [role="checkbox"], [role="combobox"], [tabindex]:not([tabindex="-1"])');
     if (!control || control.disabled) return;
@@ -2895,12 +2909,15 @@ function FieldRow({ label, children, help, beside, nameFits, controlWidth, look,
     if (types || oneOfMany || control instanceof HTMLSelectElement || control instanceof HTMLTextAreaElement || control.isContentEditable) control.focus();
     else control.click();
   };
-  return /* @__PURE__ */ jsxs8("div", { className: cx("ad-field-row", beside && "ad-field-row--beside", nameFits && "ad-field-row--name-fits", controlWidth === "fill" && "ad-field-row--fill", look === "eyebrow" && "ad-field-row--eyebrow", look === "eyebrow" && wrap && "ad-field-row--wrap", look === "eyebrow" && stack && "ad-field-row--stack", inset === "flush" && "ad-field-row--flush", height && `ad-field-row--h-${height}`, className), children: [
+  return /* @__PURE__ */ jsxs8("div", { className: cx("ad-field-row", beside && "ad-field-row--beside", nameFits && "ad-field-row--name-fits", controlWidth === "fill" && "ad-field-row--fill", look === "eyebrow" && "ad-field-row--eyebrow", look === "eyebrow" && wrap && "ad-field-row--wrap", look === "eyebrow" && stack && "ad-field-row--stack", inset === "flush" && "ad-field-row--flush", height && `ad-field-row--h-${height}`, hint != null && "ad-field-row--hinted", className), children: [
     /* @__PURE__ */ jsxs8("span", { className: "ad-field-row__label", children: [
       /* @__PURE__ */ jsx10("label", { id: labelId, htmlFor, onClick: pressLabel, className: look === "eyebrow" ? "ad-eyebrow" : void 0, children: label }),
       help && /* @__PURE__ */ jsx10(Help, { text: help })
     ] }),
-    /* @__PURE__ */ jsx10("div", { ref: box, className: "ad-field-row__control", children: /* @__PURE__ */ jsx10(RowLabel.Provider, { value: htmlFor ? void 0 : labelId, children }) })
+    /* @__PURE__ */ jsxs8("div", { ref: box, className: "ad-field-row__control", children: [
+      /* @__PURE__ */ jsx10(RowLabel.Provider, { value: htmlFor ? void 0 : labelId, children }),
+      hint != null && /* @__PURE__ */ jsx10("span", { id: hintId, className: "ad-hint ad-field-row__hint", children: hint })
+    ] })
   ] });
 }
 function FormSection({ number, title, children, error, className, done, summary, onChange, changeLabel = "Change", doneLabel = "done" }) {
@@ -5186,11 +5203,11 @@ function Dialog({ open, onClose, title, children, body, actions, role = "dialog"
             const shown = [...actions.filter((a) => !a.main), ...actions.filter((a) => a.main).slice(0, 1)];
             const reasons = shown.filter((a) => a.disabled && a.disabledReason).map((a) => a.disabledReason);
             return /* @__PURE__ */ jsxs25(Fragment14, { children: [
-              reasons.length > 0 && /* @__PURE__ */ jsx28("p", { className: "ad-dialog__reason", children: reasons.join(" ") }),
               /* @__PURE__ */ jsx28("div", { className: "ad-dialog__actions", children: shown.map((a) => {
                 const b = /* @__PURE__ */ jsx28(Button, { ...hooksOf2(a), block: body == null, variant: a.main ? "main" : "quiet", danger: a.tone === "danger", disabled: a.disabled, onClick: a.onSelect, children: a.label }, a.label);
                 return a.tip ? /* @__PURE__ */ jsx28(Tooltip, { text: a.tip, children: b }, a.label) : b;
-              }) })
+              }) }),
+              reasons.length > 0 && /* @__PURE__ */ jsx28("p", { className: "ad-dialog__reason", children: reasons.join(" ") })
             ] });
           })()
         ]

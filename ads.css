@@ -1784,7 +1784,7 @@ button.ad-picture:focus-visible { outline: none; }
 /* A working window, nearly the whole screen: w-dialog-full at most, the window less space-6 on every side, as tall as the window less
    the same; a rich body takes the room left and scrolls past it. */
 .ad-dialog--full { top: var(--space-6); width: min(var(--w-dialog-full), calc(100vw - var(--space-6) * 2)); max-width: none; height: calc(100vh - var(--space-6) * 2); max-height: none; display: flex; flex-direction: column; }
-.ad-dialog__reason { margin: 0 0 var(--space-2); font: var(--type-detail); line-height: var(--lh-normal); color: var(--text-muted); }
+.ad-dialog__reason { margin: var(--space-2) 0 0; font: var(--type-detail); line-height: var(--lh-normal); color: var(--text-muted); }
 @media (prefers-reduced-motion: reduce) { .ad-scrim { animation: none; } }
 
 /* src/components/Dialog/Lightbox.css */
@@ -2012,6 +2012,17 @@ button.ad-picture:focus-visible { outline: none; }
 :is(.ad-section, .ad-section-frame) .ad-field-row.ad-field-row--flush:not(.ad-field-row--beside) { padding-inline: 0; }
 .ad-field-row.ad-field-row--h-row { min-height: var(--h-row); }
 .ad-field-row.ad-field-row--h-row-2 { min-height: var(--h-row-2); }
+/* A hint under its control (`FieldRow hint`): its own line right under the control, on the control's left edge, a space-1 under it.
+   The control keeps a one-control row's line (h-btn) with the name level with it, not with the middle of control and hint
+   (Jeremy, 2026-12-08: "below the thing you manipulate, not above it"). */
+.ad-field-row.ad-field-row--hinted { align-items: start; }
+.ad-field-row--hinted > .ad-field-row__label { min-height: var(--h-btn); }
+.ad-popover--framed .ad-field-row--beside.ad-field-row--hinted:not(.ad-setting) > .ad-field-row__label { min-height: 0; } /* the name over its field in a framed card: no line to be level with */
+.ad-field-row--hinted > .ad-field-row__control { display: grid; grid-template-rows: minmax(var(--h-btn), auto) auto; align-items: center; justify-content: start; justify-items: start; column-gap: var(--space-2); row-gap: var(--space-1); }
+.ad-field-row--hinted > .ad-field-row__control > :not(.ad-field-row__hint) { grid-row: 1; }
+:is(.ad-field-row--fill, .ad-popover--framed .ad-field-row--beside:not(.ad-setting)).ad-field-row--hinted > .ad-field-row__control { justify-content: stretch; grid-auto-columns: minmax(0, 1fr); }
+:is(.ad-field-row--fill, .ad-popover--framed .ad-field-row--beside:not(.ad-setting)).ad-field-row--hinted > .ad-field-row__control > :not(.ad-switch, .ad-button, .ad-icon-button, .ad-segmented, .ad-priority-pick, .ad-field-row__hint) { justify-self: stretch; }
+.ad-field-row__hint { grid-row: 2; grid-column: 1 / -1; min-width: 0; }
 
 /* src/components/Furniture/Furniture.css */
 /* Footer, Contents, Caption, DualUnit, Ground, Frame */
