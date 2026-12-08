@@ -8190,8 +8190,22 @@ function CueBlock({ name, meta, time, picture, stripe, selected, ghost, dim, end
       const top = el.querySelector(":scope > .ad-cue-block__top");
       if (nm && top) {
         const cs = getComputedStyle(el), ts = getComputedStyle(top);
-        const picMax = el.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - parseFloat(ts.paddingTop) - parseFloat(ts.paddingBottom) - nm.offsetHeight;
-        top.querySelector(":scope > .ad-cue-block__picture")?.style.setProperty("--ad-cue-pic-h", `${Math.max(0, Math.floor(picMax))}px`);
+        const picMaxFull = el.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - parseFloat(ts.paddingTop) - parseFloat(ts.paddingBottom) - nm.offsetHeight;
+        const picEl = top.querySelector(":scope > .ad-cue-block__picture");
+        let picMax = picMaxFull;
+        if (m && picMaxFull > 0 && picEl) {
+          const lhMeta = parseFloat(getComputedStyle(m).lineHeight) || 0;
+          if (lhMeta > 0) {
+            const timeElNow = top.querySelector(":scope > .ad-cue-block__time");
+            const gapNow = parseFloat(getComputedStyle(top).columnGap) || 0;
+            const roomNow = top.clientWidth - picEl.offsetWidth - (timeElNow?.offsetWidth ?? 0) - gapNow * 2;
+            if (roomNow < lhMeta * BESIDE_LINES_WIDE) {
+              const descLines = Math.min(2, Math.max(0, Math.floor((picMaxFull - lhMeta) / lhMeta)));
+              if (descLines > 0) picMax = picMaxFull - descLines * lhMeta;
+            }
+          }
+        }
+        picEl?.style.setProperty("--ad-cue-pic-h", `${Math.max(0, Math.floor(picMax))}px`);
       }
       if (nm) {
         const words2 = (nm.textContent ?? "").trim();
