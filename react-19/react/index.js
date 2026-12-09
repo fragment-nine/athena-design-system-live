@@ -8917,6 +8917,7 @@ function Table({ columns: named, rows: given, rowId, caption, sort, onSort, pick
       const saved = (head?.children.length ?? 0) * 2 * (tokenPx("--space-2", 8) - tokenPx("--space-1", 4));
       if (over > 1 && el.dataset.snug == null) {
         setSnug(true);
+        requestAnimationFrame(check);
         return;
       }
       if (el.dataset.snug != null && -over > saved + 1) {
