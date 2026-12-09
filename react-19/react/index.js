@@ -8258,10 +8258,10 @@ function CueBlock({ name, meta, time, picture, stripe, selected, ghost, dim, end
       if (wide) {
         n = pic2 && lh > 0 ? Math.max(0, Math.floor((pic2.offsetHeight - nm.offsetHeight + 0.5) / lh)) : 0;
       } else {
-        const topBottom = top.offsetTop + top.offsetHeight;
-        const paddingBottom = parseFloat(getComputedStyle(el).paddingBottom);
-        const available = el.clientHeight - topBottom - nm.offsetHeight - paddingBottom;
-        n = lh > 0 ? Math.max(0, Math.floor((available + 0.5) / lh)) : 0;
+        const paddingBottom = parseFloat(getComputedStyle(el).paddingBottom) || 0;
+        const spaceHair = parseFloat(getComputedStyle(el).getPropertyValue("--space-hair")) || 2;
+        const available = el.clientHeight - (nm.offsetTop + nm.offsetHeight) - paddingBottom - spaceHair;
+        n = lh > 0 ? Math.max(0, Math.floor(available / lh)) : 0;
       }
       const across = wide ? room : top.clientWidth;
       if (n > 0 && longestWord(m) > across) n = 0;
