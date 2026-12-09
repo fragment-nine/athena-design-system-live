@@ -4418,9 +4418,10 @@ button.ad-milestone:focus-visible { outline: none; }
    for the "…", no name. */
 .ad-cue-block__name::before { content: ""; display: inline-block; width: 0; }
 .ad-cue-block[data-name-gone] .ad-cue-block__name { visibility: hidden; }
-.ad-cue-block__meta { display: -webkit-box; -webkit-box-orient: vertical; --ad-cue-lines: 1; -webkit-line-clamp: var(--ad-cue-lines); overflow: hidden; overflow-wrap: normal; word-break: normal; white-space: normal; font: var(--type-detail); color: var(--text-muted); }
+.ad-cue-block__meta { display: -webkit-box; -webkit-box-orient: vertical; --ad-cue-lines: 1; -webkit-line-clamp: var(--ad-cue-lines); max-height: calc(var(--ad-cue-lines) * 1lh); overflow: hidden; overflow-wrap: normal; word-break: normal; white-space: normal; font: var(--type-detail); color: var(--text-muted); }
 .ad-cue-block__meta[data-gone] { display: none; }
-/* Below the picture (the default): fills the free height under the name. */
+/* Below the picture (the default): fills the free height under the name, never past its whole lines (the max-height above:
+   a box grown taller than its clamp showed half of the next line). */
 .ad-cue-block > .ad-cue-block__meta { flex: 1 1 auto; min-height: 0; }
 /* The description always sits under the name. Beside the picture on the top line, in a block wide enough: the name and description
    take the room between the picture and the length, top-aligned. */
