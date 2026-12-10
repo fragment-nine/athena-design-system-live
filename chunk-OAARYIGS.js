@@ -71,7 +71,7 @@ function scanIn(root) {
     const code = (box.getAttribute("data-ads-project") || "").trim();
     if (!code) continue;
     const repeats = [];
-    const tags = box.querySelectorAll(".ad-tag");
+    const tags = box.querySelectorAll(".ad-label-block");
     for (let j = 0; j < tags.length; j++) {
       const tag = tags[j];
       if ((tag.textContent || "").trim() === code && shown(tag)) repeats.push(tag);
@@ -113,4 +113,4 @@ export {
   scanIn,
   describeViolations
 };
-//# sourceMappingURL=chunk-WZUPHMQT.js.map
+//# sourceMappingURL=chunk-OAARYIGS.js.map

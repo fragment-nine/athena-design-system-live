@@ -2,6 +2,7 @@
 @font-face { font-family: 'Work Sans'; font-style: normal; font-weight: 600; font-display: swap; src: url('fonts/WorkSans-600.woff2') format('woff2'); }
 @font-face { font-family: 'Work Sans'; font-style: normal; font-weight: 800; font-display: swap; src: url('fonts/WorkSans-800.woff2') format('woff2'); }
 @font-face { font-family: 'Roboto'; font-style: normal; font-weight: 100 900; font-display: swap; src: url('fonts/Roboto-var.woff2') format('woff2'); }
+@font-face { font-family: 'Roboto'; font-style: italic; font-weight: 400; font-display: swap; src: url('fonts/Roboto-Italic-400.woff2') format('woff2'); }
 @font-face { font-family: 'IBM Plex Mono'; font-style: normal; font-weight: 400; font-display: swap; src: url('fonts/IBMPlexMono-400.woff2') format('woff2'); }
 @font-face { font-family: 'DSEG7 Classic Mini'; font-style: normal; font-weight: 400; font-display: swap; src: url('fonts/DSEG7ClassicMini-Regular.woff2') format('woff2'); }
 
@@ -3659,7 +3660,8 @@ button.ad-row__name:focus-visible { outline: none; }
 /* Dots: a dot per thing in rows of ten, one gap apart, never wider than its box. */
 .ad-dots { --ad-dots-per-row: 10; display: grid; grid-template-columns: repeat(var(--ad-dots-per-row), var(--dot-size)); gap: var(--space-1); justify-content: start; max-width: 100%; overflow: hidden; }
 .ad-dots--hold { --ad-dots-rows: 2; grid-template-rows: repeat(var(--ad-dots-rows), var(--dot-size)); }
-/* LabelBlock: a coloured block that carries its own name; the ink measured from the fill (on-accent, or on-dark-fill on a dark one). */
+/* LabelBlock: the one small label, filled, never outlined (Jeremy, 2026-12-10). No colour: the plain grey label (bg-hover, the muted ink). A colour: a block
+   that carries its own name, the ink measured from the fill (on-accent, or on-dark-fill on a dark one). */
 .ad-label-block { --ad-label-fill: var(--bg-hover); display: inline-block; max-width: 100%; vertical-align: middle; box-sizing: border-box; min-width: 0; height: var(--h-btn-row); padding: 0 var(--space-2); border-radius: var(--radius-control); background: var(--ad-label-fill); font: var(--type-detail); line-height: var(--h-btn-row); color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ad-label-block.ad-label-block--filled { color: var(--on-accent); }
 .ad-label-block--filled[data-ink="light"] { color: var(--on-dark-fill); }
@@ -3885,8 +3887,7 @@ button.ad-row__name:focus-visible { outline: none; }
 .ad-table :is(td, th) :is(.ad-pick-field, .ad-internal--inline) { zoom: var(--ad-table-zoom, 1); }
 
 /* src/components/Tag/Tag.css */
-/* Tag, FilterTag, UnreadDot. (TokenPill's look is .ad-token, in Writing.css: one red pill.) */
-.ad-tag { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; height: var(--icon-lg); padding: 0 var(--space-1); border-radius: var(--radius-mark); box-shadow: inset 0 0 0 var(--border-w) var(--line-strong); font: var(--type-data); font-size: var(--text-xs); line-height: var(--lh-none); text-transform: uppercase; color: var(--text-secondary); white-space: nowrap; }
+/* FilterTag, UnreadDot. (Tag is retired: the one small label is LabelBlock, in Status.css.) (TokenPill's look is .ad-token, in Writing.css: one red pill.) */
 
 /* An active filter (the Labels card): filled one tone lighter, 28 tall; the axis grey, the value white, its x at the end. */
 .ad-filter-tag { display: inline-flex; align-items: center; gap: var(--space-2); box-sizing: border-box; height: var(--h-btn-bar); padding: 0 var(--space-2) 0 var(--space-3); border-radius: var(--radius-page); background: var(--bg-raised); box-shadow: inset 0 0 0 var(--border-w) var(--border); font: var(--type-name); color: var(--text-primary); white-space: nowrap; min-width: 0; max-width: 100%; }
@@ -3902,8 +3903,6 @@ button.ad-row__name:focus-visible { outline: none; }
 .ad-unread { display: inline-block; width: var(--dot-size); height: var(--dot-size); margin-left: var(--space-2); border-radius: var(--radius-round); background: var(--text-primary); vertical-align: middle; }
 .ad-active-filters { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); min-width: 0; max-width: 100%; }
 
-/* A note tag: words, not a code. */
-.ad-tag--note { font: var(--type-detail); color: var(--text-muted); }
 
 /* CommentPin: the filled comment glyph in coral while any are open, nothing else: no count, no dot, no box, no oval (Jeremy, 2026-12-07:
    "Just give me a little orange comment icon and nothing else. Fill it in though"). None open, the outlined glyph in the secondary ink.
@@ -3928,7 +3927,10 @@ button.ad-row__name:focus-visible { outline: none; }
 .ad-data-text--dim { color: var(--text-secondary); }
 /* A figure that is only an estimate: dim, a hatched strip under it. A typed price is solid; an empty cell draws nothing. */
 .ad-figure-estimate { display: inline-block; padding-bottom: var(--space-1); color: var(--text-muted); background: var(--hatch) left bottom / 100% var(--space-1) no-repeat; }
-.ad-hint { font: var(--type-detail); line-height: var(--lh-tight); color: var(--text-muted); }
+/* The aside: the one look of every visible helper line and every hover tip (Jeremy, 2026-12-10: "Helper text in italics, like hover text" ·
+   "Yes, all hover tips should be italics"): the Detail rung in a true italic (Roboto Italic, fonts.css), the muted ink. Hint, FieldRow's hint,
+   the composer's hint and the tooltip all take it from this one rule; none sets its own. */
+.ad-hint, .ad-composer__hint, .ad-tooltip { font: var(--type-detail); font-style: italic; line-height: var(--lh-tight); color: var(--text-muted); }
 /* Value: a value shown and not changed, the Body rung in its own ink, one line (ad-clamp-line); muted when nothing is set. */
 .ad-value { min-width: 0; font: var(--type-body); color: var(--text-secondary); }
 .ad-value.ad-value--muted { color: var(--text-muted); }
@@ -4565,8 +4567,8 @@ button.ad-milestone:focus-visible { outline: none; }
 
 /* src/components/Tooltip/Tooltip.css */
 /* Tooltip */
-/* A light aside, not a label: the Detail rung in italic, the quiet ink, a little padding. */
-.ad-tooltip { position: fixed; z-index: var(--z-tip); transform: translateX(-50%); pointer-events: none; padding: var(--space-1) var(--space-2); border-radius: var(--radius-page); background: var(--bg-float); box-shadow: var(--shadow-float); font: var(--type-detail); font-style: italic; line-height: var(--lh-tight); color: var(--text-muted); box-sizing: border-box; width: max-content; max-width: var(--w-tooltip); white-space: normal; overflow-wrap: break-word; animation: ad-fade-in var(--dur-fast) var(--ease-out); }
+/* A light aside, not a label: its words take the aside (Text.css, with Hint), a little padding. */
+.ad-tooltip { position: fixed; z-index: var(--z-tip); transform: translateX(-50%); pointer-events: none; padding: var(--space-1) var(--space-2); border-radius: var(--radius-page); background: var(--bg-float); box-shadow: var(--shadow-float); box-sizing: border-box; width: max-content; max-width: var(--w-tooltip); white-space: normal; overflow-wrap: break-word; animation: ad-fade-in var(--dur-fast) var(--ease-out); }
 /* A control's name on one line (useTooltip line): never wrapped, as wide as its words. */
 .ad-tooltip.ad-tooltip--line { max-width: none; white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { .ad-tooltip { animation: none; } }
@@ -4711,7 +4713,7 @@ button.ad-notification:focus-visible { outline: none; }
 .ad-composer { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
 .ad-composer__box { min-height: calc(var(--h-field) * 3); resize: none; overflow: hidden; }
 .ad-composer__foot { display: flex; align-items: center; gap: var(--space-3); }
-.ad-composer__hint { flex: 1; min-width: 0; font: var(--type-detail); color: var(--text-muted); }
+.ad-composer__hint { flex: 1; min-width: 0; } /* its words: the aside, Text.css */
 .ad-composer__foot > .ad-button { margin-left: auto; }
 /* With people, an assignee or Internal: the pick, the switch and the app's own controls at the left of the row under the box. */
 .ad-composer__tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); min-width: 0; }

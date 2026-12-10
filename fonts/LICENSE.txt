@@ -283,3 +283,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 Roboto (fonts/Roboto-var.woff2), Copyright 2011 Google Inc. All Rights Reserved.
 Licensed under the Apache License, Version 2.0: https://www.apache.org/licenses/LICENSE-2.0
 From @fontsource-variable/roboto 5.3.0, latin subset, weight axis 100–900.
+
+Roboto Italic 400 (fonts/Roboto-Italic-400.woff2), Copyright 2011 The Roboto Project Authors (https://github.com/googlefonts/roboto-classic).
+Licensed under the SIL Open Font License, Version 1.1 (above). From @fontsource/roboto 5.3.0, latin subset, weight 400, italic.

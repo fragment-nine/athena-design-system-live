@@ -24,7 +24,7 @@ import {
 import {
   describeViolations,
   scanIn
-} from "../chunk-WZUPHMQT.js";
+} from "../chunk-OAARYIGS.js";
 
 // src/components/focusHow.ts
 var MARK = "data-ad-pointer";
@@ -2188,12 +2188,12 @@ function useFillInk(ref, fill) {
   }, [ref, fill]);
   return ink;
 }
-function LabelBlock({ colour, children, className }) {
+function LabelBlock({ colour, children, className, style, ...rest }) {
   const ref = useRef4(null);
   const named = useNamedColour(colour && !colour.startsWith("#") ? colour : void 0);
   const fill = colour && HEX6.test(colour) ? colour : named;
   const ink = useFillInk(ref, fill);
-  return /* @__PURE__ */ jsx4("span", { ref, "data-ink": fill ? ink : void 0, style: fill ? { ["--ad-label-fill"]: fill } : void 0, className: cx("ad-label-block", fill && "ad-label-block--filled", className), children });
+  return /* @__PURE__ */ jsx4("span", { ...rest, ref, "data-ink": fill ? ink : void 0, style: fill ? { ...style, ["--ad-label-fill"]: fill } : style, className: cx("ad-label-block", fill && "ad-label-block--filled", className), children });
 }
 
 // src/components/Avatar/Avatar.tsx
@@ -3427,8 +3427,8 @@ function Department({ dept: given, name, glyphOnly, onPress, pressLabel }) {
 
 // src/components/Tag/Tag.tsx
 import { Fragment as Fragment7, jsx as jsx17, jsxs as jsxs14 } from "react/jsx-runtime";
-function Tag({ children, tone, className, ...rest }) {
-  return /* @__PURE__ */ jsx17("span", { ...rest, className: cx("ad-tag", tone && `ad-tag--${tone}`, className), children });
+function Tag({ tone: _tone, ...rest }) {
+  return /* @__PURE__ */ jsx17(LabelBlock, { ...rest });
 }
 function FilterTag({ axis, value, icon, face, onRemove, removeLabel = "Remove filter", size = "bar", className }) {
   return /* @__PURE__ */ jsxs14("span", { className: cx("ad-filter-tag", size === "row" && "ad-filter-tag--row", className), children: [
