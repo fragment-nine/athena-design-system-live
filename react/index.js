@@ -2394,7 +2394,7 @@ import { useId as useId2 } from "react";
 import { Fragment as Fragment4, jsx as jsx8, jsxs as jsxs6 } from "react/jsx-runtime";
 function GroupHeading({ children, number, rule = "above", needsYou, lead, end, collapsible, collapsed = false, onToggle, controls, level = 3, help, className }) {
   const id = useId2();
-  const Tag2 = `h${level}`;
+  const Tag = `h${level}`;
   const num = number == null ? null : typeof number === "number" ? String(number).padStart(3, "0") : number;
   const inner = /* @__PURE__ */ jsxs6(Fragment4, { children: [
     collapsible && /* @__PURE__ */ jsx8(Icon, { name: "caret-down", className: "ad-group-heading__chevron" }),
@@ -2403,7 +2403,7 @@ function GroupHeading({ children, number, rule = "above", needsYou, lead, end, c
     /* @__PURE__ */ jsx8("span", { className: "ad-group-heading__name", id, title: typeof children === "string" ? children : void 0, children })
   ] });
   return /* @__PURE__ */ jsxs6("div", { className: cx("ad-group-heading", `ad-group-heading--rule-${rule}`, className), "data-needs-you": needsYou || void 0, "data-collapsed": collapsible ? String(collapsed) : void 0, children: [
-    /* @__PURE__ */ jsx8(Tag2, { className: "ad-group-heading__title", children: collapsible ? /* @__PURE__ */ jsx8("button", { type: "button", className: "ad-group-heading__button", "aria-expanded": !collapsed, "aria-controls": controls, onClick: onToggle, children: inner }) : inner }),
+    /* @__PURE__ */ jsx8(Tag, { className: "ad-group-heading__title", children: collapsible ? /* @__PURE__ */ jsx8("button", { type: "button", className: "ad-group-heading__button", "aria-expanded": !collapsed, "aria-controls": controls, onClick: onToggle, children: inner }) : inner }),
     help && /* @__PURE__ */ jsx8(Help, { text: help }),
     end && /* @__PURE__ */ jsx8("span", { className: "ad-group-heading__end", children: end })
   ] });
@@ -3121,7 +3121,7 @@ var useIsoLayoutEffect2 = typeof window === "undefined" ? useEffect6 : useLayout
 var scrambled = (text, chars) => text.split("").map((ch) => ch === " " ? " " : chars[Math.floor(Math.random() * chars.length)]).join("");
 function TextScramble({
   text,
-  as: Tag2 = "span",
+  as: Tag = "span",
   className,
   style,
   delay = 0,
@@ -3242,7 +3242,7 @@ function TextScramble({
     }, delay + tokenMs("--tick-scramble", 30) * 40);
     return () => clearTimeout(t);
   }, [text, delay]);
-  return /* @__PURE__ */ jsxs12(Tag2, { ref: elRef, className, style, children: [
+  return /* @__PURE__ */ jsxs12(Tag, { ref: elRef, className, style, children: [
     /* @__PURE__ */ jsx15("span", { className: "ad-sr", children: text }),
     /* @__PURE__ */ jsx15("span", { ref: innerRef, "aria-hidden": "true", style: minWidth != null ? { display: "inline-block", minWidth } : void 0, children: display })
   ] });
@@ -3415,8 +3415,8 @@ function DeptGlyph({ hue }) {
 function Department({ dept: given, name, glyphOnly, onPress, pressLabel }) {
   const definition = departmentDefinition(given);
   const tint = useHue(definition?.colorToken);
-  const Tag2 = onPress ? "button" : "span";
-  return /* @__PURE__ */ jsxs13(Tag2, { type: onPress ? "button" : void 0, "aria-label": onPress ? pressLabel ?? String(name) : void 0, onClick: onPress ? (e) => {
+  const Tag = onPress ? "button" : "span";
+  return /* @__PURE__ */ jsxs13(Tag, { type: onPress ? "button" : void 0, "aria-label": onPress ? pressLabel ?? String(name) : void 0, onClick: onPress ? (e) => {
     e.stopPropagation();
     onPress();
   } : void 0, className: cx("ad-dept", tint && "ad-dept--coloured", onPress && "ad-dept--press"), style: tint ? { ["--ad-dept"]: tint } : void 0, children: [
@@ -3427,9 +3427,6 @@ function Department({ dept: given, name, glyphOnly, onPress, pressLabel }) {
 
 // src/components/Tag/Tag.tsx
 import { Fragment as Fragment7, jsx as jsx17, jsxs as jsxs14 } from "react/jsx-runtime";
-function Tag({ tone: _tone, ...rest }) {
-  return /* @__PURE__ */ jsx17(LabelBlock, { ...rest });
-}
 function FilterTag({ axis, value, icon, face, onRemove, removeLabel = "Remove filter", size = "bar", className }) {
   return /* @__PURE__ */ jsxs14("span", { className: cx("ad-filter-tag", size === "row" && "ad-filter-tag--row", className), children: [
     (face || icon != null) && /* @__PURE__ */ jsx17("span", { className: "ad-filter-tag__icon", "aria-hidden": "true", children: face ? /* @__PURE__ */ jsx17(Avatar, { name: face.name, src: face.src, size: "sm", decorative: true }) : slotIcon(icon, { size: "sm" }) }),
@@ -8068,7 +8065,7 @@ function Envelope({ side }) {
 function Bar({ code: code2, travel, dim, day: dayGiven, billing, label, unconfirmed, deal, backup, color, stripe, selected, ghost, startLabel, endLabel, lead, children, thin, labelOutside, onOpen: onOpenGiven, ends, barProps, labelInset, labelHidden, late, dense, fade, fadeStart, fadeEnd, onCramped, detail, suffix, className, style }) {
   const onOpen = ghost ? void 0 : onOpenGiven;
   const asButton = !!onOpen && !ends;
-  const Tag2 = asButton ? "button" : "div";
+  const Tag = asButton ? "button" : "div";
   const hue = useHue(color);
   const hooks = strip4(barProps);
   const kind = useNamedColour(stripe);
@@ -8131,7 +8128,7 @@ function Bar({ code: code2, travel, dim, day: dayGiven, billing, label, unconfir
   const name = /* @__PURE__ */ jsx53("span", { className: "ad-bar__name", children: label });
   const grip = (side, h) => h && /* @__PURE__ */ jsx53("span", { "aria-hidden": h["aria-label"] ? void 0 : true, ...strip4(h), className: `ad-bar__grip ad-bar__grip--${side}` });
   return /* @__PURE__ */ jsxs48(
-    Tag2,
+    Tag,
     {
       ref: root,
       ...hooks,
@@ -8474,8 +8471,8 @@ function Lane({ name, children, tall, wash, nameFill, dragging, laneProps }) {
   );
 }
 function Milestone({ label, past, unconfirmed, opening, ariaLabel, onOpen }) {
-  const Tag2 = onOpen ? "button" : "span";
-  return /* @__PURE__ */ jsxs48(Tag2, { type: onOpen ? "button" : void 0, onClick: onOpen, "aria-label": ariaLabel, className: cx("ad-milestone", past && "ad-milestone--past", unconfirmed && "ad-milestone--unconfirmed"), children: [
+  const Tag = onOpen ? "button" : "span";
+  return /* @__PURE__ */ jsxs48(Tag, { type: onOpen ? "button" : void 0, onClick: onOpen, "aria-label": ariaLabel, className: cx("ad-milestone", past && "ad-milestone--past", unconfirmed && "ad-milestone--unconfirmed"), children: [
     opening ? /* @__PURE__ */ jsx53("span", { className: "ad-milestone__burst", "aria-hidden": "true", children: "\u2733" }) : /* @__PURE__ */ jsx53("span", { className: "ad-milestone__diamond ad-diamond", "aria-hidden": "true" }),
     /* @__PURE__ */ jsx53("span", { className: "ad-milestone__label", children: label })
   ] });
@@ -9544,7 +9541,7 @@ function YearCalendar({ year, today: todayIn, busy, onPressDay, weekStart = 1, l
 }
 function Booking({ name, time, unconfirmed, color, stripe, style, onOpen, bookingProps, ends, actions, mark, labelOutside, meta, fit, narrow, dragging, creating }) {
   const asButton = !!onOpen && !ends && actions == null;
-  const Tag2 = asButton ? "button" : "div";
+  const Tag = asButton ? "button" : "div";
   const hue = useHue(color);
   const kind = useNamedColour(stripe);
   const hooks = hooksOf3(bookingProps);
@@ -9576,7 +9573,7 @@ function Booking({ name, time, unconfirmed, color, stripe, style, onOpen, bookin
     grip("end", ends?.end)
   ] });
   const block = /* @__PURE__ */ jsxs51(
-    Tag2,
+    Tag,
     {
       ...hooks,
       ref: (n) => {
@@ -11360,7 +11357,6 @@ export {
   Switch,
   Table,
   Tabs,
-  Tag,
   TextArea,
   TextField,
   TextScramble,
