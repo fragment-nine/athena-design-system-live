@@ -2626,6 +2626,10 @@ button:hover > .ad-project-pill:not(.ad-project-pill--current) { color: var(--te
 /* A row's fill is set in the same from both sides of the list (the list's own right padding, 12), its words a step inside the fill, in line with the list's head, search and headings. */
 .ad-page-list .ad-side__item { width: calc(100% - var(--space-3)); margin-left: var(--space-3); padding-left: calc(var(--ad-page-list-in) - var(--space-3)); }
 .ad-page-list--inline .ad-side__item { width: 100%; margin-left: 0; padding-left: var(--ad-page-list-in); }
+/* A page's name too long for the side menu goes onto a second line, never cut with "…" (Jeremy, 2026-12-10, side menu
+   question: "wrap Setings onto another line"). The row grows to hold it; a one-line name keeps the row's height. */
+.ad-page-list .ad-side__item { height: auto; min-height: var(--h-btn); padding-block: var(--space-1); }
+.ad-page-list .ad-side__item > .ad-menu__label { white-space: normal; text-overflow: clip; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: break-word; }
 .ad-page-list--inline .ad-page-list__inside .ad-side__item { padding-left: calc(var(--ad-page-list-in) + var(--icon-sm) + var(--space-2)); }
 /* Inline, beside a pane: the same list on the ground, no glass and no edge, held at the top while the pane scrolls. Its rows' fill
    starts at the column's edge and spans it, their words one row's inset in (space-2), the head and headings on the words' line. */
