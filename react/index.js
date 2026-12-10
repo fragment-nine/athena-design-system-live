@@ -2711,7 +2711,7 @@ var InlineWords = forwardRef2(function InlineWords2({ value, onCommit, ariaLabel
     },
     className: cx("ad-inline-edit", `ad-inline-edit--${size}`, mono && "ad-inline-edit--mono", !draft && !placeholder && "ad-inline-edit--empty", !draft && !bare && "ad-inline-edit--blank", (!draft && !bare || boxed) && "ad-inline-edit--boxed", className, wrap && "ad-inline-edit--wrap")
   };
-  return inlineFrame(wrap ? /* @__PURE__ */ jsx10("textarea", { ref, rows: 1, ...shared }) : /* @__PURE__ */ jsx10("input", { ref, ...shared }), end, error, errorId, !draft && !placeholder && !bare);
+  return inlineFrame(wrap ? /* @__PURE__ */ jsx10("textarea", { ref, rows: 1, ...shared }) : /* @__PURE__ */ jsx10("input", { ref, ...shared }), end, error, errorId, !draft && !placeholder && !bare && !disabled);
 });
 var figureWords = (n, unit = "") => n == null ? "" : `${n.toLocaleString("en-US", { maximumFractionDigits: 2 })}${unit}`;
 var moneyWords = (minor) => minor == null ? "" : `${minor < 0 ? "-" : ""}$${(Math.abs(minor) / 100).toLocaleString("en-US", { minimumFractionDigits: minor % 100 ? 2 : 0, maximumFractionDigits: 2 })}`;
@@ -2788,7 +2788,7 @@ var InlineFigure = forwardRef2(function InlineFigure2({ value, onCommit, unit, m
     end,
     error,
     errorId,
-    (draft ?? typedNow) === "" && !placeholder
+    (draft ?? typedNow) === "" && !placeholder && !disabled
   );
 });
 var Select = forwardRef2(function Select2({ options, placeholder, quiet, fill, lead, small, className, value, defaultValue, onMouseDown, onKeyDown: onKeyDown2, ...rest }, ref) {
@@ -6086,7 +6086,7 @@ function PickField({ options: given, value, onPick: pickGiven, label, header, ic
             picked.length > cap2 && /* @__PURE__ */ jsx35("span", { className: "ad-pick-field__more", children: "\u2026" })
           ] }) }) : /* @__PURE__ */ jsx35("span", { className: cx("ad-pick-field__words", "ad-clamp-line", picked.length === 0 && (fallback ? "ad-pick-field__words--fallback" : "ad-pick-field__words--empty")), children: picked.length ? words2 : fallback ?? emptyWords }),
           /* @__PURE__ */ jsx35(Icon, { name: "caret-down", size: "sm", className: "ad-pick-field__caret ad-glyph-quiet" }),
-          /* @__PURE__ */ jsx35(Icon, { job: "plus", size: "sm", className: "ad-field__add" })
+          !readOnly && /* @__PURE__ */ jsx35(Icon, { job: "plus", size: "sm", className: "ad-field__add" })
         ]
       }
     ),
