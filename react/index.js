@@ -5230,7 +5230,7 @@ function ConfirmDialog({ open, act, thing, detail, onConfirm, onKeep, labels: l 
 }
 
 // src/components/Dialog/Lightbox.tsx
-import { useEffect as useEffect13, useId as useId12, useRef as useRef22 } from "react";
+import { useEffect as useEffect13, useId as useId12, useRef as useRef22, useState as useState19 } from "react";
 
 // src/components/Card/Card.tsx
 import { createContext as createContext10, forwardRef as forwardRef7, useContext as useContext11, useEffect as useEffect12, useId as useId11, useLayoutEffect as useLayoutEffect9, useRef as useRef21, useState as useState18 } from "react";
@@ -5541,7 +5541,7 @@ function Lightbox({ open, items, index, onIndex, onClose, actions, caption, side
             actions && actions.length > 0 && /* @__PURE__ */ jsx31("span", { className: "ad-lightbox__actions", children: actions.map((a) => /* @__PURE__ */ jsx31(IconButton, { label: a.label, active: a.active, "aria-pressed": a.active == null ? void 0 : a.active, danger: a.danger, onClick: a.onSelect, children: slotIcon(a.icon, { fill: !!a.active }) }, a.id)) })
           ] }),
           /* @__PURE__ */ jsxs27("div", { className: "ad-lightbox__stage", children: [
-            item && /* @__PURE__ */ jsx31(Picture, { src: item.src, video: item.video, controls: !!item.video, alt: item.alt, fit: "contain", focus: "centre" }, item.id),
+            item && (item.previewSrc && !item.video && item.previewSrc !== item.src ? /* @__PURE__ */ jsx31(PreviewPicture, { src: item.src, previewSrc: item.previewSrc, alt: item.alt }, item.id) : /* @__PURE__ */ jsx31(Picture, { src: item.src, video: item.video, controls: !!item.video, alt: item.alt, fit: "contain", focus: "centre" }, item.id)),
             count > 1 && /* @__PURE__ */ jsxs27(Fragment15, { children: [
               /* @__PURE__ */ jsx31("span", { className: "ad-lightbox__arrow ad-lightbox__arrow--previous", children: /* @__PURE__ */ jsx31(IconButton, { label: previousLabel, "aria-disabled": at === 0 || void 0, className: cx(at === 0 && "ad-lightbox__off"), onClick: () => go(at - 1), children: /* @__PURE__ */ jsx31(Icon, { job: "chevron-left" }) }) }),
               /* @__PURE__ */ jsx31("span", { className: "ad-lightbox__arrow ad-lightbox__arrow--next", children: /* @__PURE__ */ jsx31(IconButton, { label: nextLabel, "aria-disabled": at === count - 1 || void 0, className: cx(at === count - 1 && "ad-lightbox__off"), onClick: () => go(at + 1), children: /* @__PURE__ */ jsx31(Icon, { job: "chevron-right" }) }) })
@@ -5555,14 +5555,25 @@ function Lightbox({ open, items, index, onIndex, onClose, actions, caption, side
     )
   ] });
 }
+function PreviewPicture({ src, previewSrc, alt }) {
+  const full = useRef22(null);
+  const [loaded2, setLoaded] = useState19(false);
+  useEffect13(() => {
+    if (full.current?.complete && full.current.naturalWidth > 0) setLoaded(true);
+  }, []);
+  return /* @__PURE__ */ jsxs27("span", { className: "ad-picture ad-picture--contain ad-picture--centre ad-lightbox__preview", "data-loaded": loaded2 || void 0, children: [
+    /* @__PURE__ */ jsx31("img", { className: "ad-picture__img ad-lightbox__small", src: previewSrc, alt: "", "aria-hidden": "true" }),
+    /* @__PURE__ */ jsx31("img", { ref: full, className: "ad-picture__img ad-lightbox__full", src, alt: alt.trim(), onLoad: () => setLoaded(true) })
+  ] });
+}
 
 // src/components/Tooltip/HoverCard.tsx
-import { cloneElement as cloneElement2, isValidElement as isValidElement3, useEffect as useEffect14, useId as useId13, useRef as useRef23, useState as useState19 } from "react";
+import { cloneElement as cloneElement2, isValidElement as isValidElement3, useEffect as useEffect14, useId as useId13, useRef as useRef23, useState as useState20 } from "react";
 import { Fragment as Fragment16, jsx as jsx32, jsxs as jsxs28 } from "react/jsx-runtime";
 function HoverCard({ content, children, className }) {
   const doc = useFloatingDocument();
   const id = useId13();
-  const [open, setOpen] = useState19(false);
+  const [open, setOpen] = useState20(false);
   const anchor = useRef23(null);
   const box = useRef23(null);
   const timer = useRef23(void 0);
@@ -5633,7 +5644,7 @@ function HoverCard({ content, children, className }) {
 }
 
 // src/components/Pickers/ColourPicker.tsx
-import { useEffect as useEffect15, useId as useId14, useRef as useRef25, useState as useState20 } from "react";
+import { useEffect as useEffect15, useId as useId14, useRef as useRef25, useState as useState21 } from "react";
 
 // src/components/Slider/Slider.tsx
 import { useRef as useRef24 } from "react";
@@ -5753,10 +5764,10 @@ function pickHex(name, el) {
 function ColourPicker({ value, onChange, label, colours = pickColours, noFree, defaultOpen, labels: l = {} }) {
   const L = { more: "More colours", free: "Free colour", hue: "Hue", lightness: "Lightness", hex: "Hex", badHex: "Type a colour as # and six hex digits, like #3A7BD5.", ...l };
   const free = value != null && value.startsWith("#") ? readHex(value) : null;
-  const [open, setOpen] = useState20(!!defaultOpen && !noFree);
-  const [hsl, setHsl] = useState20(() => free ? hexToHsl(free) : SEED);
-  const [draft, setDraft] = useState20(free ?? "");
-  const [bad, setBad] = useState20(false);
+  const [open, setOpen] = useState21(!!defaultOpen && !noFree);
+  const [hsl, setHsl] = useState21(() => free ? hexToHsl(free) : SEED);
+  const [draft, setDraft] = useState21(free ?? "");
+  const [bad, setBad] = useState21(false);
   const root = useRef25(null);
   const panelId = useId14();
   useEffect15(() => {
@@ -5873,7 +5884,7 @@ function ColourPicker({ value, onChange, label, colours = pickColours, noFree, d
 }
 
 // src/components/Pickers/Pickers.tsx
-import { cloneElement as cloneElement3, isValidElement as isValidElement4, useContext as useContext12, useEffect as useEffect16, useRef as useRef26, useState as useState21 } from "react";
+import { cloneElement as cloneElement3, isValidElement as isValidElement4, useContext as useContext12, useEffect as useEffect16, useRef as useRef26, useState as useState22 } from "react";
 import { Fragment as Fragment17, jsx as jsx35, jsxs as jsxs31 } from "react/jsx-runtime";
 var CLEAR_ROW = "__ad-clear";
 function PersonPicker({ people, none, open, anchor, onClose, header, ...rest }) {
@@ -5900,9 +5911,9 @@ function PickField({ options: given, value, onPick: pickGiven, label, header, ic
   const onPick = (id) => id === CLEAR_ROW ? onClear?.() : pickGiven(id);
   const named = useContext12(RowLabel) != null;
   const emptyWords = named || compact ? "" : label;
-  const [open, setOpen] = useState21(false);
-  const [draft, setDraft] = useState21(null);
-  const [editing, setEditing] = useState21(false);
+  const [open, setOpen] = useState22(false);
+  const [draft, setDraft] = useState22(null);
+  const [editing, setEditing] = useState22(false);
   const settle = useRef26(false);
   const holding = useRef26(false);
   const pressed = useRef26(false);
@@ -6094,7 +6105,7 @@ function PickField({ options: given, value, onPick: pickGiven, label, header, ic
   ] });
 }
 function FieldPopover({ label, words: words2, placeholder, icon, title, children, width = "card", disabled, fill, compact, className }) {
-  const [open, setOpen] = useState21(false);
+  const [open, setOpen] = useState22(false);
   const anchor = useRef26(null);
   const close = () => {
     setOpen(false);
@@ -6129,11 +6140,11 @@ function FieldPopover({ label, words: words2, placeholder, icon, title, children
 }
 
 // src/components/Pickers/DatePicker.tsx
-import { useContext as useContext13, useEffect as useEffect17, useId as useId15, useMemo as useMemo4, useRef as useRef27, useState as useState22 } from "react";
+import { useContext as useContext13, useEffect as useEffect17, useId as useId15, useMemo as useMemo4, useRef as useRef27, useState as useState23 } from "react";
 import { Fragment as Fragment18, jsx as jsx36, jsxs as jsxs32 } from "react/jsx-runtime";
 var EN = { today: "Today", tomorrow: "Tomorrow", nextWeek: "Next week", inTwoWeeks: "In two weeks", previousMonth: "Previous month", nextMonth: "Next month", previousYear: "Previous year", nextYear: "Next year", noDate: "No date", repeat: "Repeat" };
 function DroppedDatePicker({ open, anchor, onClose, repeatEditor, backLabel, ...picker }) {
-  const [repeating, setRepeating] = useState22(false);
+  const [repeating, setRepeating] = useState23(false);
   const stay = repeating && repeatEditor != null;
   return /* @__PURE__ */ jsx36(
     Popover,
@@ -6157,7 +6168,7 @@ function DatePicker(props) {
 function DatePickerBody({ value, onChange, today: todayIn, weekStart = 1, locale = "en-US", labels: l, quickPicks, yearly, shadeWeekends = true, onClear, repeat, openOn, dayMarks, marksKey, className }) {
   const labels = { ...EN, ...l };
   const today = dayOf(todayIn);
-  const [focus, setFocus] = useState22(dayOf(value ?? openOn ?? today));
+  const [focus, setFocus] = useState23(dayOf(value ?? openOn ?? today));
   const grid = useRef27(null);
   const moved = useRef27(false);
   const said = (words2, fallback) => readDate(words2, today, { weekStart })?.date ?? fallback;
@@ -6272,13 +6283,13 @@ function DateField({ onParsed, label, error, text: given, onText, format, icon, 
     const r = readDate(t, picker.today, { weekStart: picker.weekStart });
     return r && { date: r.date, readback: r.readback, extra: r.recurrence };
   };
-  const [own, setOwn] = useState22(value ? fmt(value) : "");
+  const [own, setOwn] = useState23(value ? fmt(value) : "");
   const text = given ?? own;
   const setText = (t) => {
     if (given === void 0) setOwn(t);
     onText?.(t);
   };
-  const [open, setOpen] = useState22(false);
+  const [open, setOpen] = useState23(false);
   const dropId = useId15();
   const anchor = useRef27(null);
   const drop = useRef27(null);
@@ -6377,12 +6388,12 @@ function DateRange({ from, to, onChange, today, weekStart, fromLabel = "From", t
 }
 
 // src/components/Pickers/TimeField.tsx
-import { useEffect as useEffect18, useRef as useRef28, useState as useState23 } from "react";
+import { useEffect as useEffect18, useRef as useRef28, useState as useState24 } from "react";
 import { jsx as jsx37, jsxs as jsxs33 } from "react/jsx-runtime";
 function TimeField({ value, onChange, label, step = 30, bareHoursArePm, min, className }) {
   const shown = value == null ? "" : formatTimeOfDay(value);
-  const [text, setText] = useState23(shown);
-  const [open, setOpen] = useState23(false);
+  const [text, setText] = useState24(shown);
+  const [open, setOpen] = useState24(false);
   const anchor = useRef28(null);
   useEffect18(() => setText(shown), [shown]);
   const read2 = text.trim() && text !== shown ? parseTimeOfDay(text, void 0, { bareHoursArePm }) : null;
@@ -6647,13 +6658,13 @@ var PictureTile = forwardRef8(function PictureTile2({ src, video, alt, fit, focu
 });
 
 // src/components/PageHeader/PageHeader.tsx
-import { useEffect as useEffect20, useId as useId17, useLayoutEffect as useLayoutEffect11, useRef as useRef32, useState as useState26 } from "react";
+import { useEffect as useEffect20, useId as useId17, useLayoutEffect as useLayoutEffect11, useRef as useRef32, useState as useState27 } from "react";
 
 // src/components/ShowOptions/ShowOptions.tsx
-import { useRef as useRef31, useState as useState25 } from "react";
+import { useRef as useRef31, useState as useState26 } from "react";
 
 // src/components/Settings/Settings.tsx
-import { Children, forwardRef as forwardRef9, isValidElement as isValidElement5, useState as useState24 } from "react";
+import { Children, forwardRef as forwardRef9, isValidElement as isValidElement5, useState as useState25 } from "react";
 import { jsx as jsx41, jsxs as jsxs37 } from "react/jsx-runtime";
 function SettingsLayout({ nav, title, children, className }) {
   return /* @__PURE__ */ jsxs37("div", { className: cx("ad-settings", className), children: [
@@ -6702,7 +6713,7 @@ function AccessRow({ face, name, className, ...rest }) {
   ] }), className: cx("ad-setting", className) });
 }
 var SettingsList = forwardRef9(function SettingsList2({ title, help, end, ariaLabel, children, empty, adds, addsRef, collapsed, onToggle, className, ...rest }, ref) {
-  const [shutOwn, setShutOwn] = useState24(false);
+  const [shutOwn, setShutOwn] = useState25(false);
   const shut = collapsed ?? shutOwn;
   const rows = Children.toArray(children).length > 0;
   const name = ariaLabel ?? (typeof title === "string" ? title : "List");
@@ -6744,7 +6755,7 @@ var WORDS = {
   archive: "Show archive"
 };
 function ShowOptionsGear({ value, onChange, options = [...showOrder], labels: l = {}, extra, sections = [], appearance, look }) {
-  const [open, setOpen] = useState25(false);
+  const [open, setOpen] = useState26(false);
   const gear = useRef31(null);
   const now = { ...SHOW_DEFAULTS, ...value };
   const shown = showOrder.filter((o) => options.includes(o) && !(appearance != null && o === "lightMode"));
@@ -6841,7 +6852,7 @@ function PageHeader({ title, star, icon, stamp, back, trail, description, countd
   ] }) });
 }
 function TrailMenu({ label, items, ariaLabel }) {
-  const [open, setOpen] = useState26(false);
+  const [open, setOpen] = useState27(false);
   const at = useRef32(null);
   const toggle = () => setOpen((o) => !o);
   return /* @__PURE__ */ jsxs39(Fragment22, { children: [
@@ -6873,7 +6884,7 @@ function TrailMenu({ label, items, ariaLabel }) {
   ] });
 }
 function HeaderPick({ label, items, marked, ariaLabel, columns }) {
-  const [open, setOpen] = useState26(false);
+  const [open, setOpen] = useState27(false);
   const at = useRef32(null);
   return /* @__PURE__ */ jsxs39("span", { className: "ad-page-header__menu", children: [
     /* @__PURE__ */ jsxs39("button", { ref: at, type: "button", className: cx("ad-page-header__pick", open && "ad-page-header__pick--open"), "aria-label": ariaLabel ? `${ariaLabel}: ${label}` : void 0, "aria-haspopup": "menu", "aria-expanded": open, onClick: () => setOpen((o) => !o), children: [
@@ -6904,7 +6915,7 @@ function HeaderActions({ children, groupProps, pickerMenu, connection, connectio
   ] });
 }
 function HeaderHost({ ariaLabel, bug, apps, channel, me }) {
-  const [open, setOpen] = useState26(false);
+  const [open, setOpen] = useState27(false);
   const face = useRef32(null);
   const meLabel = me?.label ?? "Your account";
   return /* @__PURE__ */ jsxs39("div", { role: "group", "aria-label": ariaLabel, className: "ad-header-host", children: [
@@ -6939,7 +6950,7 @@ function Tabs({ tabs, value, onChange, ariaLabel, numbered = true, panelId, clas
 }
 
 // src/components/ShowOptions/Appearance.tsx
-import { useCallback as useCallback5, useState as useState27 } from "react";
+import { useCallback as useCallback5, useState as useState28 } from "react";
 import { jsx as jsx44 } from "react/jsx-runtime";
 function AppearanceRow({ value, onChange, labels: l = {} }) {
   const name = l.appearance ?? "Appearance";
@@ -6977,7 +6988,7 @@ function applyAppearance(value, storageKey) {
   }
 }
 function useAppearance({ storageKey } = {}) {
-  const [value, setValue] = useState27(() => readAppearance(storageKey));
+  const [value, setValue] = useState28(() => readAppearance(storageKey));
   const set = useCallback5((next) => {
     setValue(next);
     applyAppearance(next, storageKey);
@@ -6986,10 +6997,10 @@ function useAppearance({ storageKey } = {}) {
 }
 
 // src/components/Toolbar/Toolbar.tsx
-import { Children as Children2, createContext as createContext11, forwardRef as forwardRef11, useCallback as useCallback7, useContext as useContext14, useEffect as useEffect22, useId as useId19, useLayoutEffect as useLayoutEffect12, useMemo as useMemo5, useRef as useRef34, useState as useState29 } from "react";
+import { Children as Children2, createContext as createContext11, forwardRef as forwardRef11, useCallback as useCallback7, useContext as useContext14, useEffect as useEffect22, useId as useId19, useLayoutEffect as useLayoutEffect12, useMemo as useMemo5, useRef as useRef34, useState as useState30 } from "react";
 
 // src/components/Writing/Writing.tsx
-import { Fragment as Fragment23, forwardRef as forwardRef10, useCallback as useCallback6, useId as useId18, useRef as useRef33, useState as useState28 } from "react";
+import { Fragment as Fragment23, forwardRef as forwardRef10, useCallback as useCallback6, useId as useId18, useRef as useRef33, useState as useState29 } from "react";
 import { jsx as jsx45, jsxs as jsxs40 } from "react/jsx-runtime";
 function NoteBox({ heading = "Notes", className, value, ...rest }) {
   const { ref } = useGrowingBox(value);
@@ -7007,8 +7018,8 @@ function Composer({ label, placeholder, value, onChange, onSubmit, submitLabel, 
     else if (inputRef) inputRef.current = el;
   }, [ref, inputRef]);
   const text = value.trim();
-  const [mention, setMention] = useState28(null);
-  const [at, setAt] = useState28(0);
+  const [mention, setMention] = useState29(null);
+  const [at, setAt] = useState29(0);
   const mentioned = useRef33(/* @__PURE__ */ new Map());
   const listId = useId18();
   const list = useRef33(null);
@@ -7240,9 +7251,9 @@ function FoldingToolbar({ children, end, moreLabel, ariaLabel, className }) {
   const more = useRef34(null);
   const items = useRef34(/* @__PURE__ */ new Map());
   const widths = useRef34(/* @__PURE__ */ new Map());
-  const [folded, setFolded] = useState29(() => /* @__PURE__ */ new Set());
-  const [open, setOpen] = useState29(false);
-  const [tick, setTick] = useState29(0);
+  const [folded, setFolded] = useState30(() => /* @__PURE__ */ new Set());
+  const [open, setOpen] = useState30(false);
+  const [tick, setTick] = useState30(0);
   const put = useCallback7((id, e) => {
     const had = items.current.get(id);
     if (e) items.current.set(id, e);
@@ -7417,13 +7428,13 @@ function ToolbarSeparator() {
 function ViewPopover({ open, onClose, anchor, builtInViews = [], savedViews, currentView, onPickView, onStarView, viewActions, builtInViewActions, onSaveView, saveScopes, renaming, onRenameView, onCancelRename, onReorderViews, saveOff, query, rules, groupBy, sortBy, show, labels: l = {} }) {
   const L = { noSaved: "No saved views yet", noMatch: "No view by that name", or: "or", default: "Default", rename: "Rename", show: "Show", view: "View", builtInViews: "Views", savedViews: "Saved views", saveView: "Save this view\u2026", viewName: "View name", save: "Save", cancel: "Cancel", star: "Star", unstar: "Unstar", more: "More", filter: "Filter", groupBy: "Group by", sortBy: "Sort by", ascending: "Ascending", descending: "Descending", ...l };
   const SAVE = "__save";
-  const [naming, setNaming] = useState29(false);
-  const [name, setName] = useState29("");
-  const [scope, setScope] = useState29(saveScopes?.[0]?.value);
-  const [menuFor, setMenuFor] = useState29(null);
+  const [naming, setNaming] = useState30(false);
+  const [name, setName] = useState30("");
+  const [scope, setScope] = useState30(saveScopes?.[0]?.value);
+  const [menuFor, setMenuFor] = useState30(null);
   const menuAnchor = useRef34(null);
-  const [drag, setDrag] = useState29(null);
-  const [over, setOver] = useState29(null);
+  const [drag, setDrag] = useState30(null);
+  const [over, setOver] = useState30(null);
   const savedIds = (savedViews ?? []).map((v) => v.id);
   const movable = (id) => onReorderViews ? {
     draggable: true,
@@ -7453,7 +7464,7 @@ function ViewPopover({ open, onClose, anchor, builtInViews = [], savedViews, cur
       setOver(null);
     }
   } : {};
-  const [newName, setNewName] = useState29("");
+  const [newName, setNewName] = useState30("");
   const viewsShown = builtInViews.length > 0 || savedViews != null;
   const views = [
     ...(savedViews ?? []).map((v) => ({
@@ -7574,8 +7585,8 @@ function ViewPopover({ open, onClose, anchor, builtInViews = [], savedViews, cur
   ] });
 }
 function useOrderDrag(ids, onReorder) {
-  const [drag, setDrag] = useState29(null);
-  const [over, setOver] = useState29(null);
+  const [drag, setDrag] = useState30(null);
+  const [over, setOver] = useState30(null);
   const atOf = (e) => {
     const r = e.currentTarget.getBoundingClientRect();
     return e.clientY > r.top + r.height / 2 ? "after" : "before";
@@ -7624,7 +7635,7 @@ function OrderList({ label, items, onReorder }) {
   ] });
 }
 function ColumnSwitches({ setting: s, labels }) {
-  const [q, setQ] = useState29("");
+  const [q, setQ] = useState30("");
   const want = q.trim().toLowerCase();
   const listed = want ? s.columns.filter((c) => c.label.toLowerCase().includes(want)) : s.columns;
   const ordering = !!s.onReorder && !want;
@@ -7641,7 +7652,7 @@ function ColumnSwitches({ setting: s, labels }) {
   ] });
 }
 function ShowSwitch({ setting: s, grip, icon, iconRoom }) {
-  const [said, setSaid] = useState29(false);
+  const [said, setSaid] = useState30(false);
   const locked = s.on && !!s.reason;
   useEffect22(() => {
     if (!locked) setSaid(false);
@@ -7663,13 +7674,13 @@ function ShowSwitch({ setting: s, grip, icon, iconRoom }) {
 }
 
 // src/components/Warnings/Warnings.tsx
-import { forwardRef as forwardRef12, useId as useId20, useLayoutEffect as useLayoutEffect13, useRef as useRef35, useState as useState30 } from "react";
+import { forwardRef as forwardRef12, useId as useId20, useLayoutEffect as useLayoutEffect13, useRef as useRef35, useState as useState31 } from "react";
 import { Fragment as Fragment25, jsx as jsx47, jsxs as jsxs42 } from "react/jsx-runtime";
 function AlertsFloat({ open, onClose, anchor, ariaLabel = "Alerts", id, children }) {
   return /* @__PURE__ */ jsx47(Popover, { open, onClose, anchor, placement: "drop", width: "wide", ariaLabel, noClose: true, id, className: "ad-alerts-float", children: /* @__PURE__ */ jsx47("div", { role: "list", "aria-label": ariaLabel, className: "ad-alert-list", children }) });
 }
 function AlertsLine({ alerts, label = "Alerts", snoozeLabel = "Snooze", pillLabel = (p, n) => `${n} priority ${p}`, priorityLabel = (p) => `Priority ${p}`, defaultOpen = false, open, onOpenChange, className }) {
-  const [own, setOwn] = useState30(defaultOpen);
+  const [own, setOwn] = useState31(defaultOpen);
   const isOpen = open ?? own;
   const box = useRef35(null);
   const listId = useId20();
@@ -7734,7 +7745,7 @@ function AlertRow({ priority, priorityLabel = `Priority ${priority}`, sentence, 
     /* @__PURE__ */ jsx47("span", { className: "ad-alert__go", children: go && !go.fixes && /* @__PURE__ */ jsx47("span", { "aria-hidden": "true", className: "ad-alert__go-mark", onClick: go.onSelect, children: /* @__PURE__ */ jsx47(Icon, { job: "chevron-right", size: "sm" }) }) })
   ] });
   const box = useRef35(null);
-  const [narrow, setNarrow] = useState30(false);
+  const [narrow, setNarrow] = useState31(false);
   useLayoutEffect13(() => {
     const el = box.current;
     if (!el || typeof ResizeObserver === "undefined") return;
@@ -8048,10 +8059,10 @@ function sortRows(rows, value, direction, depth, group) {
 }
 
 // src/components/Table/Table.tsx
-import { useLayoutEffect as useLayoutEffect16, useRef as useRef41, useState as useState33 } from "react";
+import { useLayoutEffect as useLayoutEffect16, useRef as useRef41, useState as useState34 } from "react";
 
 // src/components/Timeline/Timeline.tsx
-import { useEffect as useEffect23, useLayoutEffect as useLayoutEffect15, useRef as useRef39, useState as useState31 } from "react";
+import { useEffect as useEffect23, useLayoutEffect as useLayoutEffect15, useRef as useRef39, useState as useState32 } from "react";
 import { Fragment as Fragment27, jsx as jsx53, jsxs as jsxs48 } from "react/jsx-runtime";
 var strip4 = (h) => {
   if (!h) return {};
@@ -8076,11 +8087,11 @@ function Bar({ code: code2, travel, dim, day: dayGiven, billing, label, unconfir
   const plain = !thin && !code2;
   const day = code2 ? dayGiven ?? (travel ? "travel" : dim ? "dark" : void 0) : void 0;
   const root = useRef39(null);
-  const [cramped, setCramped] = useState31(false);
-  const [suffixFits, setSuffixFits] = useState31(true);
-  const [suffixText, setSuffixText] = useState31("");
-  const [nameGone, setNameGone] = useState31(false);
-  const [leadGone, setLeadGone] = useState31(false);
+  const [cramped, setCramped] = useState32(false);
+  const [suffixFits, setSuffixFits] = useState32(true);
+  const [suffixText, setSuffixText] = useState32("");
+  const [nameGone, setNameGone] = useState32(false);
+  const [leadGone, setLeadGone] = useState32(false);
   const tell = useRef39(onCramped);
   tell.current = onCramped;
   useLayoutEffect15(() => {
@@ -8197,8 +8208,8 @@ function CueBlock({ name, meta, time, picture, stripe, selected, ghost, dim, end
   const hooks = strip4(blockProps);
   const { drawn, free } = useFreeColour(stripe);
   const root = useRef39(null);
-  const [lines, setLines] = useState31(null);
-  const [beside, setBeside] = useState31(false);
+  const [lines, setLines] = useState32(null);
+  const [beside, setBeside] = useState32(false);
   useLayoutEffect15(() => {
     const el = root.current;
     if (!el) return;
@@ -8329,7 +8340,7 @@ function DeliverableBar({ parts, ...props }) {
 function DeliverableRow({ lead, status, showStatus, statusLabel, markers: given, expandable, expanded, onToggle, toggleLabel = "Show parts", className, ...bar }) {
   const done = status === "good";
   const row = useRef39(null);
-  const [marksOff, setMarksOff] = useState31(null);
+  const [marksOff, setMarksOff] = useState32(null);
   const onCramped = (c) => {
     const width = row.current?.clientWidth ?? 0;
     if (c && marksOff === null && given.length) setMarksOff(width);
@@ -8365,7 +8376,7 @@ function Lanes({ children, marks, ariaLabel, nameWidth, lines, fill, fillWithin,
   const box = useRef39(null);
   const room = useRef39(null);
   useFill(fill ? room : null, fillWithin);
-  const [fit, setFit] = useState31(null);
+  const [fit, setFit] = useState32(null);
   useLayoutEffect15(() => {
     const el = box.current;
     if (!el || nameWidth !== "fit") return;
@@ -8451,7 +8462,7 @@ function Lane({ name, children, tall, wash, nameFill, dragging, laneProps }) {
   const { className: _c, style: _s, ...hooks } = laneProps ?? {};
   const { drawn } = useFreeColour(wash);
   const was = useRef39(dragging);
-  const [settling, setSettling] = useState31(false);
+  const [settling, setSettling] = useState32(false);
   useEffect23(() => {
     if (was.current && !dragging) setSettling(true);
     if (dragging) setSettling(false);
@@ -8657,12 +8668,12 @@ function PartStrip({ parts, duration, at, onSeek, ariaLabel, valueText, labelIns
 }
 
 // src/components/Table/sheet.tsx
-import { useEffect as useEffect24, useRef as useRef40, useState as useState32 } from "react";
+import { useEffect as useEffect24, useRef as useRef40, useState as useState33 } from "react";
 import { jsx as jsx54 } from "react/jsx-runtime";
 var typing = (t) => t instanceof HTMLElement && !!t.closest('input, textarea, select, [contenteditable="true"]');
 var ARROWS = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] };
 function useSheet(sheet, rowIds, colIds, table) {
-  const [fillTo, setFillTo] = useState32(null);
+  const [fillTo, setFillTo] = useState33(null);
   const anchor = useRef40(null);
   const sel = sheet?.selection ?? null;
   const ri = (id) => rowIds.indexOf(id);
@@ -8802,7 +8813,7 @@ function Table({ columns: named, rows: given, rowId, caption, sort, onSort, pick
   const columns = onOpen && !named.some((c) => c.id === "open") ? [...named, { id: "open", label: openLabel, labelHidden: true, frozen: "end", width: "var(--h-btn)", cell: (r) => opens?.(r) === false ? null : /* @__PURE__ */ jsx55(Icon, { job: "chevron-right", size: "sm", className: "ad-table__arrow ad-glyph-quiet" }) }] : named;
   const span = columns.length + (onPickedChange ? 1 : 0);
   const appSorts = sort !== void 0 || onSort !== void 0;
-  const [ownSort, setOwnSort] = useState33(null);
+  const [ownSort, setOwnSort] = useState34(null);
   const plain = (c) => typeof c.label === "string" && c.label.trim() !== "" || typeof c.label === "number";
   const sorts = (c) => !c.labelHidden && (appSorts ? !!c.sortable : c.sortable ?? plain(c));
   const by = !appSorts && ownSort ? columns.find((c) => c.id === ownSort.id && sorts(c)) : void 0;
@@ -8823,9 +8834,9 @@ function Table({ columns: named, rows: given, rowId, caption, sort, onSort, pick
     setOwnSort((was) => was?.id !== id ? { id, direction: "ascending" } : was.direction === "ascending" ? { id, direction: "descending" } : null);
   };
   const ownAt = (at2) => rows === given ? at2 : at2 >= rows.length ? given.length : given.indexOf(rows[at2]);
-  const [ownFolded, setOwnFolded] = useState33(() => /* @__PURE__ */ new Set());
+  const [ownFolded, setOwnFolded] = useState34(() => /* @__PURE__ */ new Set());
   const folded = foldedGroups ?? ownFolded;
-  const [ownRows, setOwnRows] = useState33(() => /* @__PURE__ */ new Set());
+  const [ownRows, setOwnRows] = useState34(() => /* @__PURE__ */ new Set());
   const rowsShut = foldedRows ?? ownRows;
   const foldRow = (id) => {
     const shut = !rowsShut.has(id);
@@ -8854,7 +8865,7 @@ function Table({ columns: named, rows: given, rowId, caption, sort, onSort, pick
   const nameAt = Math.max(0, nameColumn ? columns.findIndex((c) => c.id === nameColumn) : 0);
   const bare = !onPickedChange && columns.every((c) => c.labelHidden);
   const headRow = useRef41(null);
-  const [held, setHeld] = useState33({});
+  const [held, setHeld] = useState34({});
   const heldKey = columns.filter((c) => c.frozen === "start").map((c) => c.id).join(" ");
   useLayoutEffect16(() => {
     const tr = headRow.current;
@@ -8905,8 +8916,8 @@ function Table({ columns: named, rows: given, rowId, caption, sort, onSort, pick
   }, [firstHeld]);
   const wrap = useRef41(null);
   useKeyScroll(wrap);
-  const [wide, setWide] = useState33(false);
-  const [snug, setSnug] = useState33(false);
+  const [wide, setWide] = useState34(false);
+  const [snug, setSnug] = useState34(false);
   useLayoutEffect16(() => {
     const el = wrap.current;
     const t = el?.querySelector("table");
@@ -8933,8 +8944,8 @@ function Table({ columns: named, rows: given, rowId, caption, sort, onSort, pick
     ro.observe(t);
     return () => ro.disconnect();
   }, []);
-  const [moving, setMoving] = useState33(null);
-  const [landing, setLanding] = useState33(null);
+  const [moving, setMoving] = useState34(null);
+  const [landing, setLanding] = useState34(null);
   const pressedOn = useRef41(null);
   const moves = (c) => !!onMoveColumn && !c.labelHidden && c.movable !== false;
   const moveProps = (c) => {
@@ -8990,7 +9001,7 @@ function Table({ columns: named, rows: given, rowId, caption, sort, onSort, pick
     };
   };
   const at = (c) => c.frozen === "start" && held[c.id] ? { ["--ad-held"]: `${held[c.id]}px` } : {};
-  const [near, setNear] = useState33(null);
+  const [near, setNear] = useState34(null);
   const inserts = !!(onInsertRow || onInsertColumn);
   const findNear = (e) => {
     const el = wrap.current;
@@ -9218,7 +9229,7 @@ function Table({ columns: named, rows: given, rowId, caption, sort, onSort, pick
   ] });
 }
 function useDockRise(on) {
-  const [rise, setRise] = useState33(null);
+  const [rise, setRise] = useState34(null);
   useLayoutEffect16(() => {
     if (!on) {
       setRise(null);
@@ -9241,7 +9252,7 @@ function useDockRise(on) {
   return rise;
 }
 function SelectionBar({ count, countLabel = (n) => `${n} selected`, actions, lead, onClear, clearLabel = "Clear", showAtZero, emptyLabel = "Nothing selected", onExit, exitLabel = "Exit", aboveDock, className }) {
-  const [open, setOpen] = useState33(null);
+  const [open, setOpen] = useState34(null);
   const rise = useDockRise(!!aboveDock && (count > 0 || !!showAtZero));
   const anchor = useRef41(null);
   const ordered2 = [...actions.filter((a) => !a.danger), ...actions.filter((a) => a.danger)];
@@ -9291,7 +9302,7 @@ function SelectionBarRoom() {
 }
 
 // src/components/Timeline/Ruler.tsx
-import { useEffect as useEffect25, useRef as useRef42, useState as useState34 } from "react";
+import { useEffect as useEffect25, useRef as useRef42, useState as useState35 } from "react";
 import { jsx as jsx56, jsxs as jsxs50 } from "react/jsx-runtime";
 function DayLines({ days, dayWidth }) {
   if (!Number.isFinite(days) || !Number.isFinite(dayWidth) || days <= 0 || dayWidth <= 0) return null;
@@ -9300,7 +9311,7 @@ function DayLines({ days, dayWidth }) {
 function Ruler({ start, days, dayWidth, locale = "en-US", pinned, holdLeft, end, marks, className }) {
   const root = useRef42(null);
   const corner = useRef42(null);
-  const [under, setUnder] = useState34(null);
+  const [under, setUnder] = useState35(null);
   const hasEnd = end != null;
   useEffect25(() => {
     const el = root.current, c = corner.current;
@@ -9447,7 +9458,7 @@ function ZoomCluster({
 }
 
 // src/components/Calendar/Calendar.tsx
-import { useEffect as useEffect26, useLayoutEffect as useLayoutEffect17, useRef as useRef43, useState as useState35 } from "react";
+import { useEffect as useEffect26, useLayoutEffect as useLayoutEffect17, useRef as useRef43, useState as useState36 } from "react";
 import { Fragment as Fragment29, jsx as jsx57, jsxs as jsxs51 } from "react/jsx-runtime";
 var code = (it) => it.code ? /* @__PURE__ */ jsx57(ProjectPill, { code: it.code, color: it.color?.startsWith("project-") ? it.color : void 0 }) : null;
 var hooksOf3 = (h) => {
@@ -9549,7 +9560,7 @@ function Booking({ name, time, unconfirmed, color, stripe, style, onOpen, bookin
   const kind = useNamedColour(stripe);
   const hooks = hooksOf3(bookingProps);
   const boxRef = useRef43(null);
-  const [gone, setGone] = useState35(0);
+  const [gone, setGone] = useState36(0);
   useLayoutEffect17(() => {
     const el = boxRef.current;
     if (!el) return;
@@ -9641,7 +9652,7 @@ function scrollerAbove(el) {
 function TimeGrid({ headerEnd, startHour, endHour, bookings = [], columns, now, hourLabel = clockHour, onOpen, itemProps, columnProps, ariaLabel, bandHours, onPressAt, over, visibleHours, scrollTo, asideWidth = "narrow", hourHeight = "compact", bandHeading, allDayContent, todayLine, className }) {
   const hours = Math.max(1, endHour - startHour);
   const frame = useRef43(null);
-  const [barW, setBarW] = useState35(0);
+  const [barW, setBarW] = useState36(0);
   useEffect26(() => {
     const el = frame.current;
     if (!el || !headerEnd || !visibleHours) return;
@@ -9655,9 +9666,9 @@ function TimeGrid({ headerEnd, startHour, endHour, bookings = [], columns, now, 
     ro?.observe(el);
     return () => ro?.disconnect();
   }, [headerEnd, visibleHours]);
-  const [headH, setHeadH] = useState35(0);
-  const [asideCap, setAsideCap] = useState35(0);
-  const [contentH, setContentH] = useState35(0);
+  const [headH, setHeadH] = useState36(0);
+  const [asideCap, setAsideCap] = useState36(0);
+  const [contentH, setContentH] = useState36(0);
   useLayoutEffect17(() => {
     const el = frame.current;
     if (!el) return;
@@ -9887,7 +9898,7 @@ function PhaseBand({ label, color, unconfirmed }) {
 }
 
 // src/components/Map/Map.tsx
-import { useEffect as useEffect27, useMemo as useMemo6, useRef as useRef44, useState as useState36 } from "react";
+import { useEffect as useEffect27, useMemo as useMemo6, useRef as useRef44, useState as useState37 } from "react";
 
 // src/components/Map/worldGeo.ts
 var GEO_LAT_MAX = 84;
@@ -9956,10 +9967,10 @@ var LABEL_ALL_FROM = 760;
 var LABEL_SOME_FROM = 380;
 var PICKS = new Set(pickColours);
 function WorldMap({ pins, at, ariaLabel, onPin, hoverCard, pinProps }) {
-  const [hover, setHover] = useState36(null);
+  const [hover, setHover] = useState37(null);
   const night = useMemo6(() => nightPath(at), [at]);
   const wrap = useRef44(null);
-  const [w, setW] = useState36(0);
+  const [w, setW] = useState37(0);
   useEffect27(() => {
     const el = wrap.current;
     if (!el) return;
@@ -10347,7 +10358,7 @@ function CommandSearch({ open, onClose, query, onQuery, results, onPick, label =
 }
 
 // src/components/Guidance/Guidance.tsx
-import { useCallback as useCallback8, useEffect as useEffect28, useLayoutEffect as useLayoutEffect18, useRef as useRef46, useState as useState37 } from "react";
+import { useCallback as useCallback8, useEffect as useEffect28, useLayoutEffect as useLayoutEffect18, useRef as useRef46, useState as useState38 } from "react";
 import { Fragment as Fragment32, jsx as jsx63, jsxs as jsxs56 } from "react/jsx-runtime";
 var useIsoLayoutEffect4 = typeof window === "undefined" ? useEffect28 : useLayoutEffect18;
 function TourStep({ open, anchor, heading, step, total, title, children, onBack, onNext, onExit, backLabel = "Back", nextLabel = "Next", backOff, nextOff, exitLabel = "Skip tour", progressLabel = (s, t) => `${s} of ${t}`, placement, side: older, onClose, closeLabel, cardRef }) {
@@ -10357,8 +10368,8 @@ function TourStep({ open, anchor, heading, step, total, title, children, onBack,
     if (typeof cardRef === "function") cardRef(el);
     else if (cardRef) cardRef.current = el;
   }, [cardRef]);
-  const [rect, setRect] = useState37(null);
-  const [size, setSize] = useState37(null);
+  const [rect, setRect] = useState38(null);
+  const [size, setSize] = useState38(null);
   const asked = placement ?? older ?? "below";
   const doc = useFloatingDocument() ?? document;
   useFocusReturn(open, card);
@@ -10489,7 +10500,7 @@ var PIXX_BACKFLIP_MS = 820;
 var PIXX_HAPPY_MS = 960;
 var PIXX_FOCUS_DELAY_MS = 20;
 function useHeadBottom(open, doc) {
-  const [bottom, setBottom] = useState37(0);
+  const [bottom, setBottom] = useState38(0);
   useLayoutEffect18(() => {
     if (!open || !doc) return void 0;
     const win = doc.defaultView ?? window;
@@ -10501,7 +10512,7 @@ function useHeadBottom(open, doc) {
   return bottom;
 }
 function useDockTop(open, doc) {
-  const [top, setTop] = useState37(0);
+  const [top, setTop] = useState38(0);
   useLayoutEffect18(() => {
     if (!open || !doc) return void 0;
     const win = doc.defaultView ?? window;
@@ -10514,7 +10525,7 @@ function useDockTop(open, doc) {
 }
 function useWindowHeight(doc) {
   const win = doc?.defaultView ?? (typeof window !== "undefined" ? window : void 0);
-  const [h, setH] = useState37(() => win?.innerHeight ?? 0);
+  const [h, setH] = useState38(() => win?.innerHeight ?? 0);
   useLayoutEffect18(() => {
     if (!win) return void 0;
     const run = () => setH(win.innerHeight);
@@ -10524,7 +10535,7 @@ function useWindowHeight(doc) {
   return h;
 }
 function PixxAssistant({ body, tail, face, unread = 0, open: held, onOpenChange, children, onAsk, thinking, askPlaceholder = "Ask Pixx", sendLabel = "Send", chat, conversation, action, onMarkAllRead, markAllLabel = "Mark all read", eyebrow = "Assistant", title = "Pixx", tip = pixxTip, completed, calm, hooks, cardHooks, fab, bottomBar }) {
-  const [own, setOwn] = useState37(false);
+  const [own, setOwn] = useState38(false);
   const open = held ?? own;
   const latest = useRef46({ held, onOpenChange });
   latest.current = { held, onOpenChange };
@@ -10561,7 +10572,7 @@ function PixxAssistant({ body, tail, face, unread = 0, open: held, onOpenChange,
     if (!inMenu.current) close();
   }, [card, anchor]);
   useFocusReturn(open, card, "box");
-  const [talking, setTalking] = useState37(false);
+  const [talking, setTalking] = useState38(false);
   useEffect28(() => {
     if (open) setTalking(false);
   }, [open]);
@@ -10582,7 +10593,7 @@ function PixxAssistant({ body, tail, face, unread = 0, open: held, onOpenChange,
   const dockLift = dockTop > 0 && winH > dockTop ? Math.round(winH - dockTop + tokenPx("--space-2", 8, doc)) : 0;
   const lift = Math.max(baseLift, dockLift);
   const tallH = Math.max(0, winH - lift - headBottom - tokenPx("--space-4", 16, doc));
-  const [happy, setHappy] = useState37(false);
+  const [happy, setHappy] = useState38(false);
   const before = useRef46(unread);
   useEffect28(() => {
     const was = before.current;
@@ -10592,7 +10603,7 @@ function PixxAssistant({ body, tail, face, unread = 0, open: held, onOpenChange,
     const t = setTimeout(() => setHappy(false), PIXX_HAPPY_MS);
     return () => clearTimeout(t);
   }, [unread]);
-  const [flip, setFlip] = useState37(false);
+  const [flip, setFlip] = useState38(false);
   const firstDone = useRef46(completed);
   useEffect28(() => {
     if (completed === firstDone.current) return void 0;
@@ -10655,7 +10666,7 @@ function PixxAssistant({ body, tail, face, unread = 0, open: held, onOpenChange,
   );
 }
 function PixxComposer({ onAsk, talk, thinking, placeholder, sendLabel }) {
-  const [draft, setDraft] = useState37("");
+  const [draft, setDraft] = useState38("");
   const ready = !!draft.trim() && !thinking;
   const submit = () => {
     const t = draft.trim();
@@ -10683,7 +10694,7 @@ function PixxMessage({ from, pending: pending2, thinkingLabel = "Pixx is thinkin
 }
 
 // src/components/Furniture/Furniture.tsx
-import { createContext as createContext12, useContext as useContext15, useEffect as useEffect29, useId as useId22, useLayoutEffect as useLayoutEffect19, useMemo as useMemo7, useRef as useRef47, useState as useState38 } from "react";
+import { createContext as createContext12, useContext as useContext15, useEffect as useEffect29, useId as useId22, useLayoutEffect as useLayoutEffect19, useMemo as useMemo7, useRef as useRef47, useState as useState39 } from "react";
 import { createPortal as createPortal2 } from "react-dom";
 import { Fragment as Fragment33, jsx as jsx64, jsxs as jsxs57 } from "react/jsx-runtime";
 function useUndoTime(undo, held) {
@@ -10698,7 +10709,7 @@ function useUndoTime(undo, held) {
 }
 function useFooterMessage(message) {
   const key = message ? `${message.id ?? ""}\0${message.text}\0${message.tone ?? ""}` : "";
-  const [gone, setGone] = useState38(null);
+  const [gone, setGone] = useState39(null);
   const clear = useRef47(message?.onClear);
   clear.current = message?.onClear;
   useEffect29(() => {
@@ -10738,7 +10749,7 @@ function FooterTransport({
   extra
 }) {
   const slots = useContext15(FooterPlayerSlots);
-  const [volOpen, setVolOpen] = useState38(false);
+  const [volOpen, setVolOpen] = useState39(false);
   const volAnchor = useRef47(null);
   const volId = useId22();
   const on = title != null;
@@ -10832,13 +10843,13 @@ function FooterTransport({
 function Footer({ code: code2, number, venue, description, countdown: countdown2, page, undo, news, message: given, transport }) {
   const shown = useFooterMessage(given);
   const message = undo ? void 0 : shown;
-  const [held, setHeld] = useState38(false);
+  const [held, setHeld] = useState39(false);
   useUndoTime(undo, held);
   useEffect29(() => {
     if (!undo) setHeld(false);
   }, [!!undo]);
-  const [playerStart, setPlayerStart] = useState38(null);
-  const [playerEnd, setPlayerEnd] = useState38(null);
+  const [playerStart, setPlayerStart] = useState39(null);
+  const [playerEnd, setPlayerEnd] = useState39(null);
   const slots = useMemo7(() => ({ start: playerStart, end: playerEnd }), [playerStart, playerEnd]);
   const footerRef = useRef47(null);
   const hasTransport = transport != null;

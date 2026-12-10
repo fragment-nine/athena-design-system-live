@@ -1812,6 +1812,14 @@ button.ad-picture:focus-visible { outline: none; }
 .ad-lightbox--side > .ad-lightbox__head { grid-column: 1 / -1; }
 .ad-lightbox--side > .ad-lightbox__stage, .ad-lightbox--side > .ad-lightbox__caption { grid-column: 1; }
 .ad-lightbox__side { grid-column: 2; grid-row: 2 / span 2; min-height: 0; min-width: 0; overflow: auto; }
+/* previewSrc: the small version and the full picture share the stage's box; the full one fades in over it once loaded, and the
+   small one goes with it (a picture with clear parts never shows the soft one through). */
+.ad-lightbox__preview { position: relative; }
+.ad-lightbox__preview > .ad-picture__img { position: absolute; inset: 0; transition: opacity var(--dur) var(--ease-out); }
+.ad-lightbox__full { opacity: 0; }
+.ad-lightbox__preview[data-loaded] > .ad-lightbox__full { opacity: 1; }
+.ad-lightbox__preview[data-loaded] > .ad-lightbox__small { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .ad-lightbox__preview > .ad-picture__img { transition: none; } }
 
 /* src/components/EmptyState/EmptyState.css */
 /* EmptyState */
