@@ -3785,11 +3785,20 @@ button.ad-row__name:focus-visible { outline: none; }
 .ad-table.ad-table--compact :is(th[scope="col"], th[scope="row"], td), .ad-table.ad-table--compact .ad-table__group th { height: calc(var(--h-strip) - var(--space-1) - var(--border-w)); }
 /* A place to type in a compact cell keeps a hair inside the row and the column lines (Jeremy, 2026-12-06: "probably B"): its fill a hair
    short of the cell on every side, its words where the cell's words start. */
-.ad-table.ad-table--compact :is(td, th[scope="row"]) { --ad-compact-in: calc(var(--space-1) - var(--space-hair)); --ad-compact-field: calc(var(--h-strip) - var(--space-1) - var(--border-w) - var(--space-hair) * 2); }
-.ad-table.ad-table--compact :is(td, th[scope="row"]) .ad-inline-edit:not(.ad-inline-edit__box > *, .ad-inline-edit--wrap, .ad-inline-edit--title) { margin-inline: calc(var(--ad-compact-in) * -1); padding-inline: var(--ad-compact-in); line-height: var(--ad-compact-field); }
-.ad-table.ad-table--compact :is(td, th[scope="row"]) .ad-inline-edit--figure { width: calc(100% + var(--ad-compact-in) * 2); }
-.ad-table.ad-table--compact :is(td, th[scope="row"]) .ad-inline-edit__box { margin-inline: calc(var(--ad-compact-in) * -1); padding-right: var(--ad-compact-in); }
-.ad-table.ad-table--compact :is(td, th[scope="row"]) .ad-inline-edit__box > .ad-inline-edit { padding-left: var(--ad-compact-in); line-height: var(--ad-compact-field); }
+.ad-table.ad-table--compact :is(td, th[scope="row"]) { --ad-compact-in: calc(var(--space-1) - var(--space-hair)); --ad-compact-start: var(--ad-compact-in); --ad-compact-end: var(--ad-compact-in); --ad-compact-field: calc(var(--h-strip) - var(--space-1) - var(--border-w) - var(--space-hair) * 2); }
+.ad-table.ad-table--compact :is(td, th[scope="row"]) .ad-inline-edit:not(.ad-inline-edit__box > *, .ad-inline-edit--wrap, .ad-inline-edit--title) { margin-inline: calc(var(--ad-compact-start) * -1) calc(var(--ad-compact-end) * -1); padding-inline: var(--ad-compact-start) var(--ad-compact-end); line-height: var(--ad-compact-field); }
+.ad-table.ad-table--compact :is(td, th[scope="row"]) .ad-inline-edit--figure { width: calc(100% + var(--ad-compact-start) + var(--ad-compact-end)); }
+.ad-table.ad-table--compact :is(td, th[scope="row"]) .ad-inline-edit__box { margin-inline: calc(var(--ad-compact-start) * -1) calc(var(--ad-compact-end) * -1); padding-right: var(--ad-compact-end); }
+.ad-table.ad-table--compact :is(td, th[scope="row"]) .ad-inline-edit__box > .ad-inline-edit { padding-left: var(--ad-compact-start); line-height: var(--ad-compact-field); }
+/* A sheet's lined columns (Table columnLines) keep their words clear of the lines at every density, snug too (Jeremy, 10 Dec 2026: "I
+   think there's some padding / spacing / etc issues here. Kind of illegible"): a cell's words, heading and rows alike, start space-3 after
+   the line before them and end space-2 short of the line after, so the columns never run together; a name's depth steps from there,
+   a tick column keeps its tick whole, and a place to type in a compact cell keeps its hair inside the lines, its words where the cell's start. */
+.ad-table-wrap .ad-table.ad-table--column-lines :is(th[scope], td), .ad-table.ad-table--column-lines :is(th[scope], td) { padding-left: var(--space-3); padding-right: var(--space-2); }
+.ad-table-wrap .ad-table.ad-table--column-lines th.ad-table__name, .ad-table.ad-table--column-lines th.ad-table__name { padding-left: calc(var(--space-3) + var(--ad-depth) * var(--space-8)); }
+.ad-table--fixed.ad-table--column-lines .ad-table__pick { width: calc(var(--check-size) + var(--space-3) + var(--space-2)); }
+.ad-table.ad-table--compact.ad-table--column-lines :is(td, th[scope="row"]) { --ad-compact-start: calc(var(--space-3) - var(--space-hair)); --ad-compact-end: calc(var(--space-2) - var(--space-hair)); }
+.ad-table.ad-table--compact.ad-table--column-lines :is(td, th[scope="row"]) .ad-inline-edit:not(.ad-inline-edit__box > *, .ad-inline-edit--wrap, .ad-inline-edit--title) { width: calc(100% + var(--ad-compact-start) + var(--ad-compact-end)); }
 /* A column's floor (Column.minWidth): an empty line as wide as the floor, so auto layout never squeezes the column under it. */
 .ad-table__floor { display: block; height: 0; overflow: hidden; }
 .ad-table__frozen--start, .ad-table__frozen--end { position: sticky; z-index: 1; background-color: var(--ad-under); }
