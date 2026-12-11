@@ -8904,7 +8904,7 @@ function Table({ columns: named, rows: given, rowId, caption, sort, onSort, pick
       if (along > 0) t.setAttribute("data-ad-slid", "");
       else t.removeAttribute("data-ad-slid");
       if (!endHeld || !sc) return;
-      const padEnd = parseFloat(cs.paddingRight || "0");
+      const padEnd = parseFloat(cs.paddingRight || "0") - (parseFloat(cs.getPropertyValue("--ad-work-reach")) || 0);
       const seen2 = sc.getBoundingClientRect().left + sc.clientLeft + sc.clientWidth;
       const want = seen2 - padEnd - inset;
       for (let pass = 0; pass < 2; pass += 1) {
@@ -11087,7 +11087,47 @@ function FrameKey({ children }) {
   return /* @__PURE__ */ jsx64("div", { className: "ad-frame__key", children });
 }
 function FrameWork({ scroll, children }) {
-  return /* @__PURE__ */ jsx64("div", { className: cx("ad-frame__work", scroll === "columns" ? "ad-frame__work--columns" : scroll && "ad-frame__work--scroll"), children });
+  const work = useRef47(null);
+  const scrolls = scroll === true;
+  useLayoutEffect19(() => {
+    const el = work.current;
+    if (!scrolls || !el || typeof window === "undefined") return;
+    let reach = 0;
+    const measure = () => {
+      const max = el.scrollWidth - el.clientWidth;
+      let short = 0;
+      if (max > 0) {
+        const was = el.scrollLeft;
+        el.scrollLeft = max;
+        short = Math.max(0, Math.round(max - el.scrollLeft));
+        el.scrollLeft = was;
+      }
+      const next = max > 0 ? short : 0;
+      if (next !== reach) {
+        reach = next;
+        el.style.setProperty("--ad-work-reach", `${reach}px`);
+      }
+    };
+    measure();
+    const ro = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
+    const watch = () => {
+      ro?.disconnect();
+      ro?.observe(el);
+      for (const c of Array.from(el.children)) ro?.observe(c);
+    };
+    watch();
+    const mo = typeof MutationObserver === "undefined" ? null : new MutationObserver(() => {
+      watch();
+      measure();
+    });
+    mo?.observe(el, { childList: true });
+    return () => {
+      ro?.disconnect();
+      mo?.disconnect();
+      el.style.removeProperty("--ad-work-reach");
+    };
+  }, [scrolls]);
+  return /* @__PURE__ */ jsx64("div", { ref: work, className: cx("ad-frame__work", scroll === "columns" ? "ad-frame__work--columns" : scroll && "ad-frame__work--scroll"), children });
 }
 function CloudGlow() {
   return /* @__PURE__ */ jsx64("div", { className: "ad-cloud-glow", "aria-hidden": "true", children: /* @__PURE__ */ jsx64("div", { className: "ad-cloud-glow__drift" }) });

@@ -2172,7 +2172,10 @@ button.ad-contents__button:focus-visible { outline: none; }
 .ad-frame__work { display: flex; flex-direction: column; flex: 1; min-height: 0; min-width: 0; }
 /* A work slot that scrolls itself reaches past the page's end inset to the window's edge and keeps that inset inside: its scrollbar sits at the
    window's right edge, in the inset (its room held whether the work is long or short), so the work ends where the header's buttons do. */
-.ad-frame__work--scroll { overflow-y: auto; scrollbar-gutter: stable; margin-right: calc(var(--ad-page-end) * -1); padding-right: calc(var(--ad-page-end) - var(--w-scrollbar)); }
+/* Its sideways scroll reaches the content's true end: with the scrollbar's room held and no bar drawn in it (the work is short), the
+   browser's scroll range stops that room short, so the end of what scrolls stays under the room and a held end column covers the column
+   before it. FrameWork measures the shortfall and adds it at the end (--ad-work-reach, never room anything sits in). */
+.ad-frame__work--scroll { --ad-work-reach: 0px; overflow-y: auto; scrollbar-gutter: stable; margin-right: calc(var(--ad-page-end) * -1); padding-right: calc(var(--ad-page-end) - var(--w-scrollbar) + var(--ad-work-reach)); }
 /* Columns that scroll by themselves: each keeps its scrollbar's room outside its content, the last one's at the window's edge, and
    the gap between two is gap-section less that room, so their content sits gap-section apart and ends on the page's inset. */
 .ad-frame__work--columns { flex-direction: row; gap: calc(var(--gap-section) - var(--w-scrollbar)); overflow: hidden; margin-right: calc(var(--ad-page-end) * -1); padding-right: calc(var(--ad-page-end) - var(--w-scrollbar)); }
