@@ -4541,7 +4541,8 @@ button.ad-milestone:focus-visible { outline: none; }
 .ad-popover .ad-popover__section-body:has(> .ad-view-choice) { display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: var(--space-4); }
 .ad-popover .ad-popover__section-body:has(> .ad-view-choice) > * { grid-column: 1 / -1; min-width: 0; }
 .ad-popover .ad-popover__section-body > .ad-field-row.ad-view-choice { display: grid; grid-template-columns: subgrid; }
-.ad-view-save-row { margin-top: var(--space-4); padding-top: var(--space-2); border-top: var(--border-w) solid var(--border); }
+/* "Save this view…" is the card's pinned foot (Popover foot): it never scrolls away and keeps the foot's own room below it. */
+.ad-popover__foot > .ad-view-save { flex: 1; min-width: 0; margin-top: 0; }
 .ad-view-lock { color: var(--text-muted); }
 /* The views list: its group headings on the section labels' line, the saved group's heading not drawn twice (the section's label
    says it), and every view's lead in one fixed slot (a star, a lock or none), so every name starts on one x. */

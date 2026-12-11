@@ -7502,7 +7502,19 @@ function ViewPopover({ open, onClose, anchor, builtInViews = [], savedViews, cur
     setNaming(false);
     setName("");
   };
-  return /* @__PURE__ */ jsxs41(Popover, { open, onClose, anchor, ariaLabel: L.view, children: [
+  const saveFoot = savedViews && onSaveView ? !naming ? /* @__PURE__ */ jsx46(Button, { icon: "plus", unavailable: saveOff, onClick: () => setNaming(true), children: L.saveView }) : /* @__PURE__ */ jsxs41("div", { className: "ad-view-save", children: [
+    /* @__PURE__ */ jsx46(TextField, { autoFocus: true, "aria-label": L.viewName, placeholder: L.viewName, value: name, onChange: (e) => setName(e.target.value), onKeyDown: (e) => {
+      if (e.key === "Enter") finishSave();
+      if (e.key === "Escape") {
+        e.stopPropagation();
+        setNaming(false);
+      }
+    } }),
+    saveScopes && /* @__PURE__ */ jsx46(Select, { "aria-label": L.view, value: scope, onChange: (e) => setScope(e.target.value), options: saveScopes }),
+    /* @__PURE__ */ jsx46(Button, { onClick: () => setNaming(false), children: L.cancel }),
+    /* @__PURE__ */ jsx46(Button, { variant: "main", disabled: !name.trim(), onClick: finishSave, children: L.save })
+  ] }) : void 0;
+  return /* @__PURE__ */ jsxs41(Popover, { open, onClose, anchor, ariaLabel: L.view, foot: saveFoot, children: [
     viewsShown && /* @__PURE__ */ jsxs41(PopoverSection, { label: savedViews ? L.savedViews : L.builtInViews, children: [
       savedViews && savedViews.length === 0 && /* @__PURE__ */ jsx46("p", { className: "ad-view-none", children: L.noSaved }),
       views.length > 0 && /* @__PURE__ */ jsx46(
@@ -7567,21 +7579,7 @@ function ViewPopover({ open, onClose, anchor, builtInViews = [], savedViews, cur
         ) })
       ] }) })
     ] }),
-    show && show.length > 0 && /* @__PURE__ */ jsx46(PopoverSection, { label: L.show, children: show.map((s) => s.kind === "order" ? /* @__PURE__ */ jsx46(OrderList, { label: s.label, items: s.items, onReorder: s.onReorder }, s.id) : s.kind === "columns" ? /* @__PURE__ */ jsx46(ColumnSwitches, { setting: s, labels: { search: l.searchColumns ?? "Search columns", none: l.noColumn ?? "No column by that name" } }, s.id) : s.kind === "switch" ? /* @__PURE__ */ jsx46(ShowSwitch, { setting: s }, s.id) : /* @__PURE__ */ jsx46(FieldRow, { label: s.label, controlWidth: "fill", className: "ad-view-choice", children: /* @__PURE__ */ jsx46(Select, { "aria-label": s.label, value: s.value, onChange: (e) => s.onChange(e.target.value), options: s.options }) }, s.id)) }),
-    savedViews && onSaveView && /* @__PURE__ */ jsx46("div", { className: "ad-view-save-row", children: !naming ? /* @__PURE__ */ jsx46(ButtonSizeScope, { size: "row", children: /* @__PURE__ */ jsx46(Button, { icon: "plus", unavailable: saveOff, onClick: () => setNaming(true), children: L.saveView }) }) : /* @__PURE__ */ jsxs41("div", { className: "ad-view-save", children: [
-      /* @__PURE__ */ jsx46(TextField, { autoFocus: true, "aria-label": L.viewName, placeholder: L.viewName, value: name, onChange: (e) => setName(e.target.value), onKeyDown: (e) => {
-        if (e.key === "Enter") finishSave();
-        if (e.key === "Escape") {
-          e.stopPropagation();
-          setNaming(false);
-        }
-      } }),
-      saveScopes && /* @__PURE__ */ jsx46(Select, { "aria-label": L.view, value: scope, onChange: (e) => setScope(e.target.value), options: saveScopes }),
-      /* @__PURE__ */ jsxs41(ButtonSizeScope, { size: "row", children: [
-        /* @__PURE__ */ jsx46(Button, { onClick: () => setNaming(false), children: L.cancel }),
-        /* @__PURE__ */ jsx46(Button, { variant: "main", disabled: !name.trim(), onClick: finishSave, children: L.save })
-      ] })
-    ] }) })
+    show && show.length > 0 && /* @__PURE__ */ jsx46(PopoverSection, { label: L.show, children: show.map((s) => s.kind === "order" ? /* @__PURE__ */ jsx46(OrderList, { label: s.label, items: s.items, onReorder: s.onReorder }, s.id) : s.kind === "columns" ? /* @__PURE__ */ jsx46(ColumnSwitches, { setting: s, labels: { search: l.searchColumns ?? "Search columns", none: l.noColumn ?? "No column by that name" } }, s.id) : s.kind === "switch" ? /* @__PURE__ */ jsx46(ShowSwitch, { setting: s }, s.id) : /* @__PURE__ */ jsx46(FieldRow, { label: s.label, controlWidth: "fill", className: "ad-view-choice", children: /* @__PURE__ */ jsx46(Select, { "aria-label": s.label, value: s.value, onChange: (e) => s.onChange(e.target.value), options: s.options }) }, s.id)) })
   ] });
 }
 function useOrderDrag(ids, onReorder) {
