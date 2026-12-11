@@ -3790,7 +3790,7 @@ button.ad-row__name:focus-visible { outline: none; }
 /* A column's floor (Column.minWidth): an empty line as wide as the floor, so auto layout never squeezes the column under it. */
 .ad-table__floor { display: block; height: 0; overflow: hidden; }
 .ad-table__frozen--start, .ad-table__frozen--end { position: sticky; z-index: 1; background-color: var(--ad-under); }
-.ad-table { --ad-held-in: 0px; }
+.ad-table { --ad-held-in: 0px; --ad-held-end: 0px; --ad-end-cut: 0px; }
 .ad-table__frozen--start { --ad-held: 0px; left: calc(var(--ad-held) + var(--ad-held-in)); }
 /* Held columns hold where they start, never jumping to the scroll's edge; while the table is scrolled sideways the first held column
    covers the room between it and that edge in its own ground, so nothing scrolling shows beside it. */
@@ -3801,10 +3801,12 @@ button.ad-row__name:focus-visible { outline: none; }
 /* A fixed table cuts what overflows its cells; the first held cell cuts at its own edges as the others do, except on the side the cover
    above sits, so the cover draws whole and no strip of what scrolls shows beside the held column. */
 .ad-table--fixed :is(td, th).ad-table__frozen--first { overflow: clip; overflow-clip-margin: var(--ad-held-in); clip-path: inset(0 0 0 calc(var(--ad-held-in) * -1)); }
-.ad-table__frozen--end { right: 0; }
-/* In a work slot that scrolls itself the scroll stops one page inset short of the window's edge (its padding); a held end column holds at
-   the scroll's own edge instead, so no column, heading or cell shows in a strip past it (Story's Table and Tracks "…" column). */
-.ad-frame__work--scroll .ad-table__frozen--end { right: calc((var(--ad-page-end) - var(--w-scrollbar)) * -1); }
+/* A held end column holds the room the table keeps in from its scroll (a section's inset, as the start column holds it) in from the
+   scroll's visible edge, never at the window's edge (Jeremy, 10 Dec 2026: "padding issue on the right"); while held, the table is cut
+   where the column ends, so the strip from it to that edge shows the section's fill (or the page) and no column, heading or cell
+   passing under (Story's Table and Tracks "…" column). Table measures both. */
+.ad-table__frozen--end { right: var(--ad-held-end); }
+.ad-table[data-ad-end-held] { clip-path: inset(-100vmax var(--ad-end-cut) -100vmax -100vmax); }
 .ad-table th[scope="col"].ad-table__frozen--start, .ad-table th[scope="col"].ad-table__frozen--end { z-index: 2; }
 /* A group heading row is the timeline's band (Grids, 2026-11-13): the band plane (bg-band) a row tall, its name GroupBandName
    (Title at text-base 14 in the primary ink), its rows' hairline under it. The fold is the name itself with a chevron before it. */

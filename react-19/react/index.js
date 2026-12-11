@@ -8885,14 +8885,16 @@ function Table({ columns: named, rows: given, rowId, caption, sort, onSort, pick
   }, [heldKey, onPickedChange]);
   const firstHeld = columns.find((c) => c.frozen === "start")?.id;
   const lastHeld = [...columns].reverse().find((c) => c.frozen === "start")?.id;
+  const endHeld = columns.some((c) => c.frozen === "end");
   const heldClass = (c) => c.frozen && cx(`ad-table__frozen--${c.frozen}`, c.id === firstHeld && "ad-table__frozen--first", c.frozen === "start" && c.id === lastHeld && "ad-table__frozen--last");
   useLayoutEffect16(() => {
     const t = sheetTable.current;
-    if (!t || !firstHeld || typeof window === "undefined") return;
+    if (!t || !(firstHeld || endHeld) || typeof window === "undefined") return;
     let sc = t.parentElement;
     while (sc && !/(auto|scroll)/.test(getComputedStyle(sc).overflowX)) sc = sc.parentElement;
     const box = sc ?? document.documentElement;
     const scroller = sc ?? window;
+    let edgeOff = 0;
     const measure = () => {
       const cs = getComputedStyle(box);
       const edge = sc ? sc.getBoundingClientRect().left + sc.clientLeft + parseFloat(cs.paddingLeft || "0") : 0;
@@ -8901,6 +8903,25 @@ function Table({ columns: named, rows: given, rowId, caption, sort, onSort, pick
       t.style.setProperty("--ad-held-in", `${inset}px`);
       if (along > 0) t.setAttribute("data-ad-slid", "");
       else t.removeAttribute("data-ad-slid");
+      if (!endHeld || !sc) return;
+      const padEnd = parseFloat(cs.paddingRight || "0");
+      const seen2 = sc.getBoundingClientRect().left + sc.clientLeft + sc.clientWidth;
+      const want = seen2 - padEnd - inset;
+      for (let pass = 0; pass < 2; pass += 1) {
+        t.style.setProperty("--ad-held-end", `${inset + edgeOff}px`);
+        const cell2 = t.querySelector(".ad-table__frozen--end");
+        if (!cell2) return;
+        const at2 = cell2.getBoundingClientRect().right;
+        const held2 = t.getBoundingClientRect().right > at2 + 0.5;
+        if (!held2 || Math.abs(at2 - want) < 0.5) break;
+        edgeOff += at2 - want;
+      }
+      const cell = t.querySelector(".ad-table__frozen--end");
+      const cut = cell ? t.getBoundingClientRect().right - cell.getBoundingClientRect().right : 0;
+      if (cut > 0.5) {
+        t.style.setProperty("--ad-end-cut", `${cut}px`);
+        t.setAttribute("data-ad-end-held", "");
+      } else t.removeAttribute("data-ad-end-held");
     };
     measure();
     scroller.addEventListener("scroll", measure, { passive: true });
@@ -8911,7 +8932,7 @@ function Table({ columns: named, rows: given, rowId, caption, sort, onSort, pick
       scroller.removeEventListener("scroll", measure);
       ro?.disconnect();
     };
-  }, [firstHeld]);
+  }, [firstHeld, endHeld]);
   const wrap = useRef41(null);
   useKeyScroll(wrap);
   const [wide, setWide] = useState34(false);
