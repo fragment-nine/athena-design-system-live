@@ -1468,7 +1468,10 @@ button.ad-picture:focus-visible { outline: none; }
    12 round it and 16 at the left beside a stripe 4 wide, its parts 8 apart; the title as given, the "…" at the page's size. */
 .ad-card.ad-card--department { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4); border: 0; border-radius: var(--radius-page); background: var(--bg-surface); box-shadow: none; }
 .ad-card.ad-card--department::before { display: none; }
+/* The head is as tall as the title's line, so the title sits at the card's top inset (Jeremy, 2026-12-10: "can the card title go up a bit
+   higher so there is more room below?"); the "…" keeps its whole target, reaching past the line above and below by even negative margins. */
 .ad-card--department > .ad-card__head { margin: 0; justify-content: space-between; }
+.ad-card--department > .ad-card__head > .ad-card__dots { margin-block: calc((1lh - var(--h-btn)) / 2); }
 /* The end item (a cue's time) hugs the "…", a gap apart; the "…" takes the free space only when there is no end (Q17, 2026-12-06). */
 .ad-card--department > .ad-card__head > .ad-card__dots:not(.ad-card__end + .ad-card__dots) { margin-left: auto; }
 .ad-card--department .ad-card__name { margin-bottom: 0; }
