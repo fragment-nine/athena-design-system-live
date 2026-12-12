@@ -5453,14 +5453,14 @@ function PictureVideo({ video, poster, label, controls, draggable }) {
   useEffect12(() => controls ? void 0 : watchLoop(ref.current, video), [video, controls]);
   return controls ? /* @__PURE__ */ jsx30("video", { className: "ad-picture__img", src: video, poster: poster || void 0, "aria-label": label, controls: true, autoPlay: true, loop: true, playsInline: true, draggable: draggable ? false : void 0 }) : /* @__PURE__ */ jsx30("video", { ref, className: "ad-picture__img", poster: poster || void 0, "aria-label": label, muted: true, loop: true, playsInline: true, preload: "none", disablePictureInPicture: true, draggable: draggable ? false : void 0 });
 }
-function Picture({ src, alt, fit, focus, ratio: given, width, onOpen, openRef, draggable, video, controls, ...rest }) {
+function Picture({ src, alt, fit, focus, ratio: given, width, onOpen, openRef, draggable, video, controls, loading = "lazy", ...rest }) {
   const ratio = given ?? (width === "hero" ? 16 / 9 : void 0);
   const [failed, setFailed] = useState18(null);
   const said = typeof alt === "string" ? alt.trim() : "";
   const shown = !!said && (video ? true : !!src && failed !== src);
   const className = cx("ad-picture", fit === "contain" && "ad-picture--contain", focus && `ad-picture--${focus}`, ratio != null && ratio > 0 && "ad-picture--ratio", width === "hero" && "ad-picture--hero", onOpen && "ad-picture--opens");
   const style = ratio != null && ratio > 0 ? { aspectRatio: String(ratio) } : void 0;
-  const img = shown && video ? /* @__PURE__ */ jsx30(PictureVideo, { video, poster: src, label: said, controls, draggable }, video) : shown && /* @__PURE__ */ jsx30("img", { className: "ad-picture__img", src, alt: said, draggable: draggable ? false : void 0, onError: () => setFailed(src) });
+  const img = shown && video ? /* @__PURE__ */ jsx30(PictureVideo, { video, poster: src, label: said, controls, draggable }, video) : shown && /* @__PURE__ */ jsx30("img", { className: "ad-picture__img", src, alt: said, loading, decoding: "async", draggable: draggable ? false : void 0, onError: () => setFailed(src) });
   if (onOpen) {
     return /* @__PURE__ */ jsx30(
       "button",
@@ -5538,7 +5538,7 @@ function Lightbox({ open, items, index, onIndex, onClose, actions, caption, side
             actions && actions.length > 0 && /* @__PURE__ */ jsx31("span", { className: "ad-lightbox__actions", children: actions.map((a) => /* @__PURE__ */ jsx31(IconButton, { label: a.label, active: a.active, "aria-pressed": a.active == null ? void 0 : a.active, danger: a.danger, onClick: a.onSelect, children: slotIcon(a.icon, { fill: !!a.active }) }, a.id)) })
           ] }),
           /* @__PURE__ */ jsxs27("div", { className: "ad-lightbox__stage", children: [
-            item && (item.previewSrc && !item.video && item.previewSrc !== item.src ? /* @__PURE__ */ jsx31(PreviewPicture, { src: item.src, previewSrc: item.previewSrc, alt: item.alt }, item.id) : /* @__PURE__ */ jsx31(Picture, { src: item.src, video: item.video, controls: !!item.video, alt: item.alt, fit: "contain", focus: "centre" }, item.id)),
+            item && (item.previewSrc && !item.video && item.previewSrc !== item.src ? /* @__PURE__ */ jsx31(PreviewPicture, { src: item.src, previewSrc: item.previewSrc, alt: item.alt }, item.id) : /* @__PURE__ */ jsx31(Picture, { src: item.src, video: item.video, controls: !!item.video, alt: item.alt, fit: "contain", focus: "centre", loading: "eager" }, item.id)),
             count > 1 && /* @__PURE__ */ jsxs27(Fragment15, { children: [
               /* @__PURE__ */ jsx31("span", { className: "ad-lightbox__arrow ad-lightbox__arrow--previous", children: /* @__PURE__ */ jsx31(IconButton, { label: previousLabel, "aria-disabled": at === 0 || void 0, className: cx(at === 0 && "ad-lightbox__off"), onClick: () => go(at - 1), children: /* @__PURE__ */ jsx31(Icon, { job: "chevron-left" }) }) }),
               /* @__PURE__ */ jsx31("span", { className: "ad-lightbox__arrow ad-lightbox__arrow--next", children: /* @__PURE__ */ jsx31(IconButton, { label: nextLabel, "aria-disabled": at === count - 1 || void 0, className: cx(at === count - 1 && "ad-lightbox__off"), onClick: () => go(at + 1), children: /* @__PURE__ */ jsx31(Icon, { job: "chevron-right" }) }) })
@@ -6601,7 +6601,7 @@ function ShowStripPlayhead({ at }) {
 import { forwardRef as forwardRef8 } from "react";
 import { jsx as jsx40, jsxs as jsxs36 } from "react/jsx-runtime";
 var PICTURE_TILE_MAX_ACTIONS = 4;
-var PictureTile = forwardRef8(function PictureTile2({ src, video, alt, fit, focus, ratio: given, draggable, actions, marks, selected, onOpen, onMenu, width, openRef, className, onContextMenu, onKeyDown: onKeyDown2, ...rest }, ref) {
+var PictureTile = forwardRef8(function PictureTile2({ src, video, alt, fit, focus, ratio: given, draggable, loading, actions, marks, selected, onOpen, onMenu, width, openRef, className, onContextMenu, onKeyDown: onKeyDown2, ...rest }, ref) {
   const ratio = given ?? (width === "hero" ? 16 / 9 : void 0);
   const shown = (actions ?? []).slice(0, PICTURE_TILE_MAX_ACTIONS);
   const name = typeof alt === "string" ? alt.trim() : "";
@@ -6632,7 +6632,7 @@ var PictureTile = forwardRef8(function PictureTile2({ src, video, alt, fit, focu
         }
       },
       children: [
-        /* @__PURE__ */ jsx40(Picture, { src, video, alt, fit, focus, ratio, draggable, onOpen, openRef }),
+        /* @__PURE__ */ jsx40(Picture, { src, video, alt, fit, focus, ratio, draggable, loading, onOpen, openRef }),
         marks && marks.length > 0 && /* @__PURE__ */ jsx40("span", { className: "ad-picture-tile__marks", children: marks.map((m) => /* @__PURE__ */ jsx40(Tooltip, { text: m.label, children: /* @__PURE__ */ jsx40("span", { role: "img", "aria-label": m.label, className: "ad-picture-tile__mark", children: slotIcon(m.icon, { size: "sm" }) }) }, m.id)) }),
         shown.length > 0 && /* @__PURE__ */ jsx40("span", { role: "group", "aria-label": name ? `Actions for ${name}` : "Actions", className: "ad-picture-tile__actions", children: /* @__PURE__ */ jsx40(ButtonSizeScope, { size: "row", children: shown.map((a) => /* @__PURE__ */ jsx40(
           IconButton,
