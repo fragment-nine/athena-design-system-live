@@ -4355,6 +4355,11 @@ button.ad-milestone:focus-visible { outline: none; }
 .ad-lanes-fill { overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; }
 .ad-lanes-fill:focus-visible { outline: none; }
 :where(:root:not([data-ad-pointer])) .ad-lanes-fill:focus-visible { box-shadow: var(--ring-select); }
+/* Lane tall="share": with a sharing lane inside, the box is the whole room fill gives it (its max-height holds 100vh to that room), the
+   lanes fill the box, and every sharing lane takes an even share of what is left; a lane with a height of its own keeps it. */
+.ad-lanes-fill:has(> .ad-lanes > .ad-lane--share) { height: 100vh; }
+.ad-lanes-fill:has(> .ad-lanes > .ad-lane--share) > .ad-lanes { min-height: 100%; }
+.ad-lanes-fill > .ad-lanes > .ad-lane--share { flex: 1 0 auto; }
 .ad-lanes__marks { position: absolute; top: 0; bottom: 0; left: var(--ad-lane-name); right: 0; pointer-events: none; }
 .ad-lanes__marks > * { pointer-events: auto; }
 /* LaneWash: a named colour at tint-lane-wash behind the lanes. */

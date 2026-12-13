@@ -8578,7 +8578,7 @@ function Lane({ name, children, tall, wash, nameFill, dragging, laneProps }) {
     "div",
     {
       ...hooks,
-      className: cx("ad-lane", tall && "ad-lane--tall", drawn && "ad-lane--washed", nameFill && "ad-lane--name-fill"),
+      className: cx("ad-lane", tall && "ad-lane--tall", tall === "share" && "ad-lane--share", drawn && "ad-lane--washed", nameFill && "ad-lane--name-fill"),
       style: drawn ? { ["--ad-wash"]: drawn } : void 0,
       "data-dragging": dragging || void 0,
       "data-settling": settling || void 0,
