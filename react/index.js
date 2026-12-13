@@ -11259,7 +11259,7 @@ function CloudArt({ quiet = false, glow = true, caption, className }) {
     let gone = false;
     let stop = () => {
     };
-    void import("../chunk-DGUSDHN4.js").then((THREE) => {
+    void import("../chunk-LX5XJTXN.js").then((THREE) => {
       if (gone) return;
       stop = draw(THREE, el, pal, quiet, still);
     }).catch(() => {

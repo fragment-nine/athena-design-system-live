@@ -906,7 +906,8 @@ tr[data-ad-drop="after"] > :is(td, th) { box-shadow: inset 0 calc(var(--bw-selec
 [data-more-left]:not(.ad-popover) { -webkit-mask-image: linear-gradient(to left, var(--bg-base) calc(100% - var(--space-6)), transparent); mask-image: linear-gradient(to left, var(--bg-base) calc(100% - var(--space-6)), transparent); }
 [data-more-left][data-more-right]:not(.ad-popover) { -webkit-mask-image: linear-gradient(to right, transparent, var(--bg-base) var(--space-6), var(--bg-base) calc(100% - var(--space-6)), transparent); mask-image: linear-gradient(to right, transparent, var(--bg-base) var(--space-6), var(--bg-base) calc(100% - var(--space-6)), transparent); }
 .ad-close {
-  position: absolute; top: var(--space-3); right: var(--space-3);
+  /* Above the card's first heading, which reaches under it: the X is always the thing pressed. */
+  position: absolute; z-index: 1; top: var(--space-3); right: var(--space-3);
   display: inline-flex; align-items: center; justify-content: center; width: var(--h-close); height: var(--h-close);
   margin: 0; padding: 0; border: 0; border-radius: var(--radius-page); background: transparent; cursor: pointer;
 }
@@ -4520,11 +4521,14 @@ button.ad-milestone:focus-visible { outline: none; }
 .ad-view-save .ad-field-wrap { flex: 1; min-width: 0; }
 .ad-view-sort { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
 .ad-view-sort > .ad-select { flex: 1; min-width: 0; }
+/* Level with Group by's box beside it: a framed card's row padding is for rows, not for this pair. */
+.ad-popover--framed .ad-popover__section-body > .ad-view-sort.ad-view-sort { padding-block: 0; }
 /* Group by and Sort by share one row, in halves. */
 .ad-view-halves { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); column-gap: var(--space-4); margin-top: var(--space-4); }
 .ad-view-halves:first-child { margin-top: 0; }
 .ad-popover__section + .ad-view-halves, .ad-view-halves + .ad-popover__section { border-top: var(--border-w) solid var(--border); padding-top: var(--space-4); }
-.ad-view-halves > .ad-popover__section { margin-top: 0; border-top: 0; padding-top: 0; }
+/* Side by side, never ruled apart: doubled so it outranks the stacked sections' rule in Popover.css whatever loads last. */
+.ad-view-halves > .ad-popover__section.ad-popover__section { margin-top: 0; border-top: 0; padding-top: 0; }
 
 /* A narrowed view: the sliders in the primary ink, the word stays quiet. */
 .ad-button--view-narrowed .ad-icon { color: var(--text-primary); }
