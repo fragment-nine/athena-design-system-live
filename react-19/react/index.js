@@ -9145,7 +9145,7 @@ function Table({ columns: named, rows: given, rowId, caption, sort, onSort, pick
                 if (foot) closing.push(foot);
                 groupNow = g;
               }
-              const drawn = draw(r, rowAt);
+              const drawn = draw2(r, rowAt);
               const hidden = drawn == null || !!foldGroups && g != null && folded.has(g) || !!foldParents && rowsShut.has(rowId(r));
               open.push({ depth: dd, node: hidden ? null : addFor(r, dd, rowAt) });
               return closing.length ? [...closing, drawn] : drawn;
@@ -9162,7 +9162,7 @@ function Table({ columns: named, rows: given, rowId, caption, sort, onSort, pick
               for (const g of groups) if (!withRows.has(g) && !drawnEmpty.has(g)) out.push(...emptyGroup(g));
             }
             return out;
-            function draw(r, rowAt) {
+            function draw2(r, rowAt) {
               const id = rowId(r);
               if (foldParents) {
                 const deep = depth?.(r) ?? 0;
@@ -10709,6 +10709,98 @@ function PixxMessage({ from, pending: pending2, thinkingLabel = "Pixx is thinkin
   ] });
 }
 
+// src/components/CloudArt/CloudArt.tsx
+import { useEffect as useEffect30, useRef as useRef48, useState as useState40 } from "react";
+
+// src/components/CloudArt/cloudField.ts
+var HEX2 = /^#[0-9a-f]{6}$/i;
+function readPalette(root) {
+  const ink = root.getPropertyValue("--text-primary").trim();
+  const coral = root.getPropertyValue("--cloud-coral").trim();
+  return HEX2.test(ink) && HEX2.test(coral) ? { ink, coral } : null;
+}
+function cubeLattice(n) {
+  const out = new Float32Array(n * n * n * 3);
+  const step = n > 1 ? 2 / (n - 1) : 0;
+  let i = 0;
+  for (let x = 0; x < n; x++) for (let y = 0; y < n; y++) for (let z = 0; z < n; z++) {
+    out[i++] = n > 1 ? -1 + x * step : 0;
+    out[i++] = n > 1 ? -1 + y * step : 0;
+    out[i++] = n > 1 ? -1 + z * step : 0;
+  }
+  return out;
+}
+var CUBE_FIELD = {
+  radius: 0.4,
+  // how wide the cursor's tunnel is, in lattice units (marks sit 0.18 apart on the big cube)
+  push: 7,
+  // outward shove at the ray's centre
+  swirl: 11,
+  // sideways shove round the ray, so marks orbit rather than just part
+  spring: 38,
+  // pull back to the lattice spot
+  damp: 4.2,
+  // how quickly the wobble dies (low enough to overshoot once or twice)
+  drift: 0.022,
+  // the idle wander, in lattice units
+  knocked: 0.35,
+  // how hard a shove (0–1, strongest at the ray's centre) counts as fully hot
+  cool: 0.7,
+  // heat lost per second
+  still: 0.05,
+  // speed below which a mark does not tumble (the idle wander is slower)
+  settle: 2.5
+  // how quickly a tumbled mark turns back upright
+};
+var QUARTER = Math.PI / 2;
+var fract = (x) => x - Math.floor(x);
+var hash = (i) => fract(Math.sin(i * 12.9898 + 78.233) * 43758.5453);
+function makeSwarm(home) {
+  const n = home.length / 3, seed = new Float32Array(n);
+  for (let i = 0; i < n; i++) seed[i] = hash(i);
+  return { home, pos: home.slice(), vel: new Float32Array(home.length), heat: new Float32Array(n), spin: new Float32Array(n), seed };
+}
+function stepSwarm(s, probe, dt, t, { field = CUBE_FIELD } = {}) {
+  const { home, pos, vel, heat, spin, seed } = s, F = field, R2 = F.radius * F.radius, fade = Math.exp(-F.damp * dt);
+  for (let i = 0, j = 0; i < seed.length; i++, j += 3) {
+    const q = seed[i] * Math.PI * 2;
+    const hx = home[j], hy = home[j + 1], hz = home[j + 2];
+    let fx = (hx + F.drift * Math.sin(t * 0.7 + q) - pos[j]) * F.spring;
+    let fy = (hy + F.drift * Math.sin(t * 0.53 + q * 1.7) - pos[j + 1]) * F.spring;
+    let fz = (hz + F.drift * Math.sin(t * 0.61 + q * 2.3) - pos[j + 2]) * F.spring;
+    let touched = 0;
+    if (probe) {
+      const { o, d } = probe;
+      const vx = pos[j] - o[0], vy = pos[j + 1] - o[1], vz = pos[j + 2] - o[2];
+      const a = vx * d[0] + vy * d[1] + vz * d[2];
+      const px3 = vx - d[0] * a, py2 = vy - d[1] * a, pz = vz - d[2] * a;
+      const r2 = px3 * px3 + py2 * py2 + pz * pz;
+      if (r2 < R2) {
+        const r = Math.sqrt(r2) || 1e-4, f = 1 - r / F.radius;
+        touched = f;
+        const ux = px3 / r, uy = py2 / r, uz = pz / r;
+        fx += (ux * F.push + (d[1] * uz - d[2] * uy) * F.swirl) * f;
+        fy += (uy * F.push + (d[2] * ux - d[0] * uz) * F.swirl) * f;
+        fz += (uz * F.push + (d[0] * uy - d[1] * ux) * F.swirl) * f;
+      }
+    }
+    vel[j] = (vel[j] + fx * dt) * fade;
+    vel[j + 1] = (vel[j + 1] + fy * dt) * fade;
+    vel[j + 2] = (vel[j + 2] + fz * dt) * fade;
+    pos[j] += vel[j] * dt;
+    pos[j + 1] += vel[j + 1] * dt;
+    pos[j + 2] += vel[j + 2] * dt;
+    heat[i] = Math.max(Math.min(1, touched / F.knocked), heat[i] - F.cool * dt);
+    const speed = Math.sqrt(vel[j] * vel[j] + vel[j + 1] * vel[j + 1] + vel[j + 2] * vel[j + 2]);
+    spin[i] += Math.max(0, speed - F.still) * dt * (seed[i] > 0.5 ? 9 : -9);
+    const upright = Math.round(spin[i] / QUARTER) * QUARTER;
+    spin[i] += (upright - spin[i]) * (1 - Math.exp(-F.settle * dt));
+  }
+}
+
+// src/components/CloudArt/loudboxX.ts
+var LOUDBOX_X = "data:image/png;base64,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";
+
 // src/components/Furniture/Furniture.tsx
 import { createContext as createContext12, useContext as useContext15, useEffect as useEffect29, useId as useId22, useLayoutEffect as useLayoutEffect19, useMemo as useMemo7, useRef as useRef47, useState as useState39 } from "react";
 import { createPortal as createPortal2 } from "react-dom";
@@ -11133,9 +11225,184 @@ function Ground({ children, className, style }) {
   return /* @__PURE__ */ jsx64("div", { className: cx("ad-ground", className), style, children });
 }
 
+// src/components/CloudArt/CloudArt.tsx
+import { jsx as jsx65, jsxs as jsxs58 } from "react/jsx-runtime";
+var VERT = `
+  attribute float aHeat; attribute float aSpin;
+  uniform float uPx; uniform vec3 uInk; uniform vec3 uCoral;
+  varying vec3 vColor; varying float vSpin; varying float vDepth;
+  void main() {
+    vec4 mv = modelViewMatrix * vec4(position, 1.0);
+    vColor = mix(uInk, uCoral, smoothstep(0.0, 1.0, aHeat));
+    vSpin = aSpin;
+    vDepth = clamp((-mv.z - 4.0) / 2.0, 0.0, 1.0);        // 0 at the near face, 1 at the far one
+    gl_PointSize = uPx * (1.0 + aHeat * 0.6) / -mv.z;
+    gl_Position = projectionMatrix * mv;
+  }`;
+var FRAG = `
+  uniform sampler2D uMark; uniform float uAlpha; varying vec3 vColor; varying float vSpin; varying float vDepth;
+  void main() {
+    vec2 p = gl_PointCoord - 0.5; float c = cos(vSpin), s = sin(vSpin);
+    p = mat2(c, -s, s, c) * p * 1.42 + 0.5;               // turned, and shrunk so the corners never clip
+    if (p.x < 0.0 || p.x > 1.0 || p.y < 0.0 || p.y > 1.0) discard;
+    float a = texture2D(uMark, p).a; if (a < 0.05) discard;
+    gl_FragColor = vec4(vColor, a * uAlpha * mix(1.0, 0.45, vDepth));
+    #include <colorspace_fragment>
+  }`;
+function CloudArt({ quiet = false, glow = true, caption, className }) {
+  const host = useRef48(null);
+  const [still] = useState40(() => (typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) ?? false);
+  useEffect30(() => {
+    const el = host.current;
+    const pal = el && readPalette(getComputedStyle(el));
+    if (!el || !pal) return;
+    let gone = false;
+    let stop = () => {
+    };
+    void import("../chunk-DGUSDHN4.js").then((THREE) => {
+      if (gone) return;
+      stop = draw(THREE, el, pal, quiet, still);
+    }).catch(() => {
+    });
+    return () => {
+      gone = true;
+      stop();
+    };
+  }, [quiet, still]);
+  return /* @__PURE__ */ jsxs58("div", { className: cx("ad-cloud-art", className), "aria-hidden": "true", "data-cloud-art": quiet ? "quiet" : "full", children: [
+    glow && /* @__PURE__ */ jsx65(CloudGlow, {}),
+    /* @__PURE__ */ jsx65("div", { ref: host, className: "ad-cloud-art__stage" }),
+    !quiet && caption != null && /* @__PURE__ */ jsx65("span", { className: "ad-cloud-art__fig", children: /* @__PURE__ */ jsx65(Caption, { children: caption }) })
+  ] });
+}
+function LoadingScreen({ children, caption }) {
+  return /* @__PURE__ */ jsxs58("div", { className: "ad-ground ad-loading-screen", role: "status", "aria-live": "polite", children: [
+    /* @__PURE__ */ jsx65(CloudArt, { caption }),
+    children != null && /* @__PURE__ */ jsx65("div", { className: "ad-loading-screen__line ad-type-body", children })
+  ] });
+}
+function draw(THREE, el, pal, quiet, still) {
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+  } catch {
+    return () => {
+    };
+  }
+  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  renderer.setClearAlpha(0);
+  el.appendChild(renderer.domElement);
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 50);
+  camera.position.z = 5;
+  const tok = (name) => parseFloat(getComputedStyle(el).getPropertyValue(name)) || 1;
+  const k = quiet ? "-quiet" : "";
+  const n = quiet ? 8 : 12, half = quiet ? 0.6 : 0.85;
+  const swarm = makeSwarm(cubeLattice(n));
+  const geo = new THREE.BufferGeometry();
+  const posAttr = new THREE.BufferAttribute(swarm.pos, 3).setUsage(THREE.DynamicDrawUsage);
+  const heatAttr = new THREE.BufferAttribute(swarm.heat, 1).setUsage(THREE.DynamicDrawUsage);
+  const spinAttr = new THREE.BufferAttribute(swarm.spin, 1).setUsage(THREE.DynamicDrawUsage);
+  geo.setAttribute("position", posAttr);
+  geo.setAttribute("aHeat", heatAttr);
+  geo.setAttribute("aSpin", spinAttr);
+  const mark = new THREE.TextureLoader().load(LOUDBOX_X, () => {
+    if (still) renderer.render(scene, camera);
+  });
+  const mat = new THREE.ShaderMaterial({
+    vertexShader: VERT,
+    fragmentShader: FRAG,
+    transparent: true,
+    depthWrite: false,
+    uniforms: {
+      uPx: { value: 1 },
+      uInk: { value: new THREE.Color(pal.ink) },
+      uCoral: { value: new THREE.Color(pal.coral) },
+      uMark: { value: mark },
+      uAlpha: { value: tok(`--cloud-dot-alpha${k}`) }
+    }
+  });
+  const cube = new THREE.Points(geo, mat);
+  cube.scale.setScalar(half);
+  const edgeGeo = new THREE.EdgesGeometry(new THREE.BoxGeometry(2, 2, 2));
+  const edgeMat = new THREE.LineBasicMaterial({ color: new THREE.Color(pal.ink), transparent: true, opacity: tok(`--cloud-edge-alpha${k}`) });
+  cube.add(new THREE.LineSegments(edgeGeo, edgeMat));
+  scene.add(cube);
+  let raf = 0, tx = 0, ty = 0;
+  const size = () => {
+    const r = el.getBoundingClientRect();
+    const w = Math.max(1, r.width), h = Math.max(1, r.height);
+    renderer.setSize(w, h, false);
+    renderer.domElement.style.width = "100%";
+    renderer.domElement.style.height = "100%";
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    mat.uniforms.uPx.value = Math.min(w, h) * renderer.getPixelRatio() * 0.075;
+  };
+  let aim = null;
+  const eased = new THREE.Vector2(), ray = new THREE.Raycaster(), toLocal = new THREE.Matrix4(), local = new THREE.Ray();
+  const move = (e) => {
+    const r = el.getBoundingClientRect();
+    const nx = (e.clientX - r.left) / r.width * 2 - 1, ny = -((e.clientY - r.top) / r.height * 2 - 1);
+    const inside = Math.abs(nx) <= 1 && Math.abs(ny) <= 1;
+    if (inside && !aim) eased.set(nx, ny);
+    aim = inside ? new THREE.Vector2(nx, ny) : null;
+    tx = nx * 0.35;
+    ty = -ny * 0.25;
+  };
+  let last = 0, clock = 0, spun = 0.6;
+  const frame = (ms) => {
+    const dt = Math.min(1 / 30, last ? (ms - last) / 1e3 : 1 / 60);
+    last = ms;
+    clock += dt;
+    const ease = (rate) => 1 - Math.exp(-rate * dt);
+    spun += dt * 0.12;
+    cube.rotation.y += (spun + tx - cube.rotation.y) * ease(1.5);
+    cube.rotation.x += (0.35 + ty - cube.rotation.x) * ease(1.5);
+    cube.updateMatrixWorld();
+    let probe = null;
+    if (aim) {
+      eased.lerp(aim, ease(14));
+      ray.setFromCamera(eased, camera);
+      local.copy(ray.ray).applyMatrix4(toLocal.copy(cube.matrixWorld).invert());
+      probe = { o: [local.origin.x, local.origin.y, local.origin.z], d: [local.direction.x, local.direction.y, local.direction.z] };
+    }
+    stepSwarm(swarm, probe, dt, clock, { field: CUBE_FIELD });
+    posAttr.needsUpdate = true;
+    heatAttr.needsUpdate = true;
+    spinAttr.needsUpdate = true;
+    renderer.render(scene, camera);
+    raf = requestAnimationFrame(frame);
+  };
+  const ro = new ResizeObserver(() => {
+    size();
+    if (still) renderer.render(scene, camera);
+  });
+  ro.observe(el);
+  size();
+  cube.rotation.set(0.35, 0.6, 0);
+  if (still) renderer.render(scene, camera);
+  else {
+    window.addEventListener("pointermove", move);
+    raf = requestAnimationFrame(frame);
+  }
+  return () => {
+    cancelAnimationFrame(raf);
+    ro.disconnect();
+    window.removeEventListener("pointermove", move);
+    geo.dispose();
+    mat.dispose();
+    edgeGeo.dispose();
+    edgeMat.dispose();
+    mark.dispose();
+    renderer.dispose();
+    renderer.domElement.remove();
+  };
+}
+
 // src/runtime/AdsProvider.tsx
-import { useContext as useContext16, useEffect as useEffect30, useMemo as useMemo8 } from "react";
-import { jsx as jsx65 } from "react/jsx-runtime";
+import { useContext as useContext16, useEffect as useEffect31, useMemo as useMemo8 } from "react";
+import { jsx as jsx66 } from "react/jsx-runtime";
 var MODE = typeof process !== "undefined" && process.env && process.env.NODE_ENV || "development";
 var pending = [];
 var warned = /* @__PURE__ */ new Set();
@@ -11162,11 +11429,11 @@ ${describeViolations(all)}`);
 }
 function AdsProvider({ strict = false, show, children }) {
   const on = strict && MODE !== "production";
-  useEffect30(() => {
+  useEffect31(() => {
     if (!on) return;
     report(scanIn(document.body), true);
   });
-  useEffect30(() => {
+  useEffect31(() => {
     if (!on) return;
     const look = () => report(scanIn(document.body), false);
     const watch = new MutationObserver(look);
@@ -11186,50 +11453,50 @@ function AdsProvider({ strict = false, show, children }) {
   const value = useMemo8(() => ({ project, item, department, inProject: outer.inProject }), [project, item, department, outer.inProject]);
   const key = JSON.stringify(o);
   const options = useMemo8(() => o, [key]);
-  return /* @__PURE__ */ jsx65(HueSwitches.Provider, { value, children: /* @__PURE__ */ jsx65(Show.Provider, { value: options, children }) });
+  return /* @__PURE__ */ jsx66(HueSwitches.Provider, { value, children: /* @__PURE__ */ jsx66(Show.Provider, { value: options, children }) });
 }
 function AdsScope({ project, children }) {
   const outer = useContext16(HueSwitches);
   const value = useMemo8(() => ({ ...outer, inProject: true }), [outer]);
-  return /* @__PURE__ */ jsx65(HueSwitches.Provider, { value, children: /* @__PURE__ */ jsx65("div", { "data-ads-project": project, style: { display: "contents" }, children }) });
+  return /* @__PURE__ */ jsx66(HueSwitches.Provider, { value, children: /* @__PURE__ */ jsx66("div", { "data-ads-project": project, style: { display: "contents" }, children }) });
 }
 
 // src/components/ClockFace/ClockFace.tsx
 import { forwardRef as forwardRef13 } from "react";
-import { Fragment as Fragment34, jsx as jsx66, jsxs as jsxs58 } from "react/jsx-runtime";
+import { Fragment as Fragment34, jsx as jsx67, jsxs as jsxs59 } from "react/jsx-runtime";
 var ClockFace = forwardRef13(function ClockFace2({ label, time: given, period, daytime, detail, size, className, ...props }, ref) {
   const time = period ? given.replace(/^0(?=\d:)/, "") : given;
-  return /* @__PURE__ */ jsxs58("button", { type: "button", ...props, ref, title: detail, "aria-label": props["aria-label"] ?? `Options for ${label}, ${time}${period ? ` ${period}` : ""}${detail ? `, ${detail}` : ""}`, className: cx("ad-clock-face", size === "compact" && "ad-clock-face--compact", className), children: [
-    /* @__PURE__ */ jsxs58("span", { className: "ad-clock-face__label", children: [
+  return /* @__PURE__ */ jsxs59("button", { type: "button", ...props, ref, title: detail, "aria-label": props["aria-label"] ?? `Options for ${label}, ${time}${period ? ` ${period}` : ""}${detail ? `, ${detail}` : ""}`, className: cx("ad-clock-face", size === "compact" && "ad-clock-face--compact", className), children: [
+    /* @__PURE__ */ jsxs59("span", { className: "ad-clock-face__label", children: [
       label,
-      typeof daytime === "boolean" && /* @__PURE__ */ jsx66(Icon, { job: daytime ? "weather-clear" : "moon", size: "sm", label: daytime ? "Daytime" : "Nighttime" })
+      typeof daytime === "boolean" && /* @__PURE__ */ jsx67(Icon, { job: daytime ? "weather-clear" : "moon", size: "sm", label: daytime ? "Daytime" : "Nighttime" })
     ] }),
-    /* @__PURE__ */ jsxs58("span", { className: "ad-clock-face__bezel", children: [
-      /* @__PURE__ */ jsx66("span", { className: "ad-clock-face__digits", children: /* @__PURE__ */ jsx66(ClockDigits, { time }) }),
-      period && /* @__PURE__ */ jsx66("span", { className: "ad-clock-face__period", "aria-hidden": "true", children: /* @__PURE__ */ jsx66("span", { "data-active": "", children: period.toUpperCase() }) })
+    /* @__PURE__ */ jsxs59("span", { className: "ad-clock-face__bezel", children: [
+      /* @__PURE__ */ jsx67("span", { className: "ad-clock-face__digits", children: /* @__PURE__ */ jsx67(ClockDigits, { time }) }),
+      period && /* @__PURE__ */ jsx67("span", { className: "ad-clock-face__period", "aria-hidden": "true", children: /* @__PURE__ */ jsx67("span", { "data-active": "", children: period.toUpperCase() }) })
     ] })
   ] });
 });
 var segments = { 0: "abcdef", 1: "bc", 2: "abged", 3: "abgcd", 4: "fgbc", 5: "afgcd", 6: "afgecd", 7: "abc", 8: "abcdefg", 9: "abfgcd" };
 var bars = { a: [1.5, 0, 6, 2], g: [1.5, 9, 6, 2], d: [1.5, 18, 6, 2], b: [7, 2, 2, 7], f: [0, 2, 2, 7], c: [7, 11, 2, 7], e: [0, 11, 2, 7] };
 function ClockDigits({ time }) {
-  if (!/^\d{1,2}:\d{2}$/.test(time)) return /* @__PURE__ */ jsx66(Fragment34, { children: time });
+  if (!/^\d{1,2}:\d{2}$/.test(time)) return /* @__PURE__ */ jsx67(Fragment34, { children: time });
   let x = 0;
   const marks = time.split("").map((char, i) => {
     const left = x;
     x += (char === ":" ? 4 : 9) + 2;
-    return /* @__PURE__ */ jsx66("g", { transform: `translate(${left} 0)`, children: char === ":" ? /* @__PURE__ */ jsxs58(Fragment34, { children: [
-      /* @__PURE__ */ jsx66("circle", { cx: 2, cy: 6, r: 1 }),
-      /* @__PURE__ */ jsx66("circle", { cx: 2, cy: 14, r: 1 })
+    return /* @__PURE__ */ jsx67("g", { transform: `translate(${left} 0)`, children: char === ":" ? /* @__PURE__ */ jsxs59(Fragment34, { children: [
+      /* @__PURE__ */ jsx67("circle", { cx: 2, cy: 6, r: 1 }),
+      /* @__PURE__ */ jsx67("circle", { cx: 2, cy: 14, r: 1 })
     ] }) : segments[char].split("").map((name) => {
       const [x2, y, width2, height] = bars[name];
-      return /* @__PURE__ */ jsx66("rect", { x: x2, y, width: width2, height, rx: 1 }, name);
+      return /* @__PURE__ */ jsx67("rect", { x: x2, y, width: width2, height, rx: 1 }, name);
     }) }, i);
   });
   const width = x - 2;
-  return /* @__PURE__ */ jsxs58(Fragment34, { children: [
-    /* @__PURE__ */ jsx66("span", { className: "ad-sr", children: time }),
-    /* @__PURE__ */ jsx66("svg", { className: "ad-clock-face__segments", viewBox: `0 0 ${width} 20`, width, height: 20, "aria-hidden": "true", fill: "currentColor", children: marks })
+  return /* @__PURE__ */ jsxs59(Fragment34, { children: [
+    /* @__PURE__ */ jsx67("span", { className: "ad-sr", children: time }),
+    /* @__PURE__ */ jsx67("svg", { className: "ad-clock-face__segments", viewBox: `0 0 ${width} 20`, width, height: 20, "aria-hidden": "true", fill: "currentColor", children: marks })
   ] });
 }
 export {
@@ -11267,6 +11534,7 @@ export {
   Clash,
   ClockFace,
   CloseButton,
+  CloudArt,
   CloudGlow,
   ColourPicker,
   Columns,
@@ -11343,6 +11611,7 @@ export {
   ListSection,
   LoadError,
   LoadingRows,
+  LoadingScreen,
   MapNightDot,
   Menu,
   MenuButton,

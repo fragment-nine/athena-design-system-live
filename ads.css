@@ -1742,6 +1742,15 @@ button.ad-picture:focus-visible { outline: none; }
 :where(:root:not([data-ad-pointer])) .ad-clock-face:focus-visible { box-shadow: var(--ring-select); }
 .ad-clock-face:disabled { cursor: default; opacity: var(--opacity-disabled); }
 
+/* src/components/CloudArt/CloudArt.css */
+/* CloudArt: the Cube over its glow. Fills its nearest positioned parent, behind everything in it, never catches a click. */
+.ad-cloud-art { position: absolute; inset: 0; overflow: hidden; pointer-events: none; isolation: isolate; }
+.ad-cloud-art__stage { position: absolute; inset: 0; }
+.ad-cloud-art__fig { position: absolute; left: var(--space-6); bottom: var(--space-6); }
+/* LoadingScreen: the whole window, the Cube full size, the app's one line in the middle over it. */
+.ad-loading-screen { position: fixed; inset: 0; display: grid; place-items: center; }
+.ad-loading-screen__line { position: relative; color: var(--text-secondary); }
+
 /* src/components/Columns/Columns.css */
 /* Columns: main and a fixed side, the side dropping under the main when there is no room for both. */
 .ad-columns { --ad-side: var(--w-card); display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-6); }
