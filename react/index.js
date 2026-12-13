@@ -3439,7 +3439,7 @@ var studioDepartments = [
       "Video Programmer",
       "Notch Artist",
       "Screens Producer",
-      "Engineer",
+      "Video Engineer",
       "Camera Director",
       "Video Operator"
     ]

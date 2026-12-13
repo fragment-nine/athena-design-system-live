@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "version": "0.19.1",
-  "sourceHash": "685837e6e1b3a19eb71021d8de45e43f2aefe97c23afa943e003ec82060b5eae",
+  "sourceHash": "3238e712c9be4ab1103bbeed32429635da57d61f6ea9f8557dc865303a964458",
   "departments": [
     {
       "id": "lighting",
@@ -210,7 +210,7 @@
         "Video Programmer",
         "Notch Artist",
         "Screens Producer",
-        "Engineer",
+        "Video Engineer",
         "Camera Director",
         "Video Operator"
       ]
