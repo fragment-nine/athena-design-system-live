@@ -1,11 +1,11 @@
 {
   "version": "0.19.1",
-  "fingerprint": "b983479abf51",
+  "fingerprint": "7729d1cdba1d",
   "react": "19.2.9",
   "modules": [
+    "chunk-26YFIWPQ.js",
     "chunk-LX5XJTXN.js",
     "chunk-OAARYIGS.js",
-    "chunk-Y7FCI2EB.js",
     "language/index.js",
     "react/index.js",
     "vendor/react-all.js",

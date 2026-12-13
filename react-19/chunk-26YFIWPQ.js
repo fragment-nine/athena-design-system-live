@@ -839,9 +839,10 @@ var DATE_RULES = [
     }
   },
   {
-    // "next week", "the following week": the next first day of the week, never today.
+    // "next week", "the following week": a week from today, the way "in two weeks" is two weeks from today (Jeremy, 2026-12-13:
+    // "B, A week from today"; before, it was the next first day of the week, so on the week's last day it said the same as tomorrow).
     re: /\b(?:next|(?:the\s+)?following)\s+week\b/gi,
-    resolve: (_m, today, weekStart) => ({ date: addDays(today, (weekStart - today.getDay() + 7) % 7 || 7) })
+    resolve: (_m, today) => ({ date: addDays(today, 7) })
   },
   {
     re: new RegExp("\\b(this|next)\\s+(" + WEEKDAY_ALT + ")\\b", "gi"),
@@ -1950,4 +1951,4 @@ export {
   parseDurationHours,
   formatDurationHours
 };
-//# sourceMappingURL=chunk-Y7FCI2EB.js.map
+//# sourceMappingURL=chunk-26YFIWPQ.js.map

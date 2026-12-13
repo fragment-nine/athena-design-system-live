@@ -12,7 +12,6 @@ import {
   formatTimeOfDay,
   initials,
   keyChord,
-  nextWeekday,
   parseTask,
   parseTimeOfDay,
   queryTokens,
@@ -20,7 +19,7 @@ import {
   sameDay,
   searchRank,
   weekStartOf
-} from "../chunk-Y7FCI2EB.js";
+} from "../chunk-26YFIWPQ.js";
 import {
   describeViolations,
   scanIn
@@ -6280,7 +6279,7 @@ function DatePickerBody({ value, onChange, today: todayIn, weekStart = 1, locale
   const grid = useRef27(null);
   const moved = useRef27(false);
   const said = (words2, fallback) => readDate(words2, today, { weekStart })?.date ?? fallback;
-  const nextWeekStart = said("next week", nextWeekday(today, weekStart, { forceNext: true }));
+  const nextWeekStart = said("next week", addDays(today, 7));
   const picks = yearly ? [] : quickPicks ?? [
     { id: "today", label: labels.today, date: today },
     { id: "tomorrow", label: labels.tomorrow, date: addDays(today, 1) },
