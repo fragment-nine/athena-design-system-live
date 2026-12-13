@@ -1,6 +1,6 @@
 {
   "version": "0.19.1",
-  "fingerprint": "8e642a519108",
+  "fingerprint": "7f732502a3af",
   "react": "18.3.1",
   "modules": [
     "chunk-LX5XJTXN.js",
@@ -17,6 +17,6 @@
   ],
   "loader": {
     "file": "loader/index.js",
-    "sha256": "96f0e3993e69d44a16dd3db043fedd53866c472011fc4cb67bf38eb09f9dec69"
+    "sha256": "9c8de5992db2e1b3bc00c7d9dbdb5fc95717dc635ff21ed39f3aa5cb795cd8c6"
   }
 }
