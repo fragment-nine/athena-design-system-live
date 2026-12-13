@@ -3554,7 +3554,7 @@ button.ad-row__name:focus-visible { outline: none; }
 .ad-show-strip__item { display: flex; flex: none; width: calc((var(--space-8) + var(--space-1)) * 16 / 9); }
 .ad-show-strip__card {
   position: relative; flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; overflow: hidden;
-  border-radius: var(--radius-page); background: var(--bg-raised); container-type: inline-size;
+  border-radius: var(--radius-mark); background: var(--bg-raised); container-type: inline-size;
   --ad-strip-colour: var(--border);
 }
 /* A card too narrow for its picture to read (under 24, a container query takes no token, so in the query's own em) draws no
@@ -3572,9 +3572,11 @@ button.ad-row__name:focus-visible { outline: none; }
   content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; pointer-events: none;
   border: calc(var(--border-w) * 2) solid var(--accent);
 }
-/* The picture: 16:9 at the base width, cropped round its middle. */
+/* The picture: the card's whole width, cropped round its middle, square to the card, whose small corners (the mark's) are the only
+   rounding (Jeremy, 2026-12-13: "less rounding more image", then on the picture page: "B, Small corners, picture fills the card"). */
 .ad-show-strip__pic { flex: none; display: flex; width: 100%; height: calc(var(--space-8) + var(--space-1)); }
 .ad-show-strip__pic > * { flex: 1 1 auto; min-width: 0; }
+.ad-show-strip__pic > .ad-picture { border-radius: 0; }
 /* The name in the data face a step under small, at 11 (Jeremy, 2026-12-06: "the text for the song name in the bottom full show timeline on
    most screens is too big. make it smaller"), cut with "…" inside the card's padding. */
 .ad-show-strip__name {
