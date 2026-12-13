@@ -3306,10 +3306,11 @@ var departmentDefinitions = [
   },
   {
     "id": "direction",
-    "name": "Show direction",
+    "name": "Direction",
     "iconJob": "dept-direction",
     "aliases": [
-      "Direction"
+      "Direction",
+      "Show direction"
     ],
     "colorToken": "dept-direction"
   },
@@ -3340,20 +3341,20 @@ var departmentDefinitions = [
   },
   {
     "id": "choreo",
-    "name": "Choreo",
+    "name": "Choreography",
     "iconJob": "dept-choreo",
     "aliases": [
-      "Choreography"
+      "Choreo"
     ],
     "colorToken": "dept-choreo"
   },
   {
     "id": "costume",
-    "name": "Costume",
+    "name": "Wardrobe",
     "iconJob": "dept-costume",
     "aliases": [
-      "Wardrobe",
-      "Costume/Wardrobe"
+      "Costume/Wardrobe",
+      "Costume"
     ],
     "colorToken": "dept-costume"
   },
@@ -3397,6 +3398,116 @@ var departmentDefinitions = [
       "Prop"
     ],
     "colorToken": "dept-props"
+  }
+];
+var studioDepartments = [
+  {
+    "department": "direction",
+    "roles": [
+      "Show Director",
+      "Associate Show Director",
+      "Assistant Show Director",
+      "Creative Director"
+    ]
+  },
+  {
+    "department": "scenic",
+    "roles": [
+      "Scenic Designer",
+      "Associate Scenic Designer",
+      "Assistant Scenic Designer",
+      "Production Designer",
+      "Associate Production Designer",
+      "Assistant Production Designer"
+    ]
+  },
+  {
+    "department": "lighting",
+    "roles": [
+      "Lighting Designer",
+      "Associate Lighting Designer",
+      "Assistant Lighting Designer",
+      "Lighting Programmer",
+      "Lighting Operator"
+    ]
+  },
+  {
+    "department": "video",
+    "roles": [
+      "Video Designer",
+      "Associate Video Designer",
+      "Assistant Video Designer",
+      "Video Programmer",
+      "Notch Artist",
+      "Screens Producer",
+      "Engineer",
+      "Camera Director",
+      "Video Operator"
+    ]
+  },
+  {
+    "department": "content",
+    "roles": [
+      "Art Director",
+      "Associate Art Director",
+      "Assistant Art Director",
+      "Content Manager",
+      "Animator"
+    ]
+  },
+  {
+    "department": "sfx",
+    "roles": [
+      "Special FX Designer",
+      "Associate Special FX Designer",
+      "Special FX Programmer",
+      "Special FX Operator"
+    ]
+  },
+  {
+    "department": "admin",
+    "roles": [
+      "Project Lead",
+      "Operations Manager",
+      "Creative Producer"
+    ]
+  },
+  {
+    "department": "eng",
+    "roles": [
+      "Engineer",
+      "Technical Director"
+    ]
+  },
+  {
+    "department": "choreo",
+    "roles": [
+      "Choreographer",
+      "Associate Choreographer"
+    ]
+  },
+  {
+    "department": "costume",
+    "roles": [
+      "Wardrobe Designer",
+      "Associate Wardrobe Designer"
+    ]
+  },
+  {
+    "department": "audio",
+    "roles": [
+      "Sound Designer",
+      "Musical Director",
+      "Tracks Programmer",
+      "FOH Engineer"
+    ]
+  },
+  {
+    "department": "automation",
+    "roles": [
+      "Automation Programmer",
+      "Automation Operator"
+    ]
   }
 ];
 
@@ -11743,6 +11854,7 @@ export {
   resetDesignViolations,
   scanIn,
   showOrder,
+  studioDepartments,
   useAppearance,
   useContextMenu,
   useFloatingDocument,

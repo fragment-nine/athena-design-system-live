@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "version": "0.19.1",
-  "sourceHash": "549b9f55ff614378ab67d0bc7823c0d84cacc87e965f0baef115abde4a6f2b52",
+  "sourceHash": "685837e6e1b3a19eb71021d8de45e43f2aefe97c23afa943e003ec82060b5eae",
   "departments": [
     {
       "id": "lighting",
@@ -65,10 +65,11 @@
     },
     {
       "id": "direction",
-      "name": "Show direction",
+      "name": "Direction",
       "iconJob": "dept-direction",
       "aliases": [
-        "Direction"
+        "Direction",
+        "Show direction"
       ],
       "colorToken": "dept-direction",
       "glyph": "megaphone"
@@ -103,21 +104,21 @@
     },
     {
       "id": "choreo",
-      "name": "Choreo",
+      "name": "Choreography",
       "iconJob": "dept-choreo",
       "aliases": [
-        "Choreography"
+        "Choreo"
       ],
       "colorToken": "dept-choreo",
       "glyph": "person-simple-run"
     },
     {
       "id": "costume",
-      "name": "Costume",
+      "name": "Wardrobe",
       "iconJob": "dept-costume",
       "aliases": [
-        "Wardrobe",
-        "Costume/Wardrobe"
+        "Costume/Wardrobe",
+        "Costume"
       ],
       "colorToken": "dept-costume",
       "glyph": "t-shirt"
@@ -167,6 +168,116 @@
       ],
       "colorToken": "dept-props",
       "glyph": "armchair"
+    }
+  ],
+  "studio": [
+    {
+      "department": "direction",
+      "roles": [
+        "Show Director",
+        "Associate Show Director",
+        "Assistant Show Director",
+        "Creative Director"
+      ]
+    },
+    {
+      "department": "scenic",
+      "roles": [
+        "Scenic Designer",
+        "Associate Scenic Designer",
+        "Assistant Scenic Designer",
+        "Production Designer",
+        "Associate Production Designer",
+        "Assistant Production Designer"
+      ]
+    },
+    {
+      "department": "lighting",
+      "roles": [
+        "Lighting Designer",
+        "Associate Lighting Designer",
+        "Assistant Lighting Designer",
+        "Lighting Programmer",
+        "Lighting Operator"
+      ]
+    },
+    {
+      "department": "video",
+      "roles": [
+        "Video Designer",
+        "Associate Video Designer",
+        "Assistant Video Designer",
+        "Video Programmer",
+        "Notch Artist",
+        "Screens Producer",
+        "Engineer",
+        "Camera Director",
+        "Video Operator"
+      ]
+    },
+    {
+      "department": "content",
+      "roles": [
+        "Art Director",
+        "Associate Art Director",
+        "Assistant Art Director",
+        "Content Manager",
+        "Animator"
+      ]
+    },
+    {
+      "department": "sfx",
+      "roles": [
+        "Special FX Designer",
+        "Associate Special FX Designer",
+        "Special FX Programmer",
+        "Special FX Operator"
+      ]
+    },
+    {
+      "department": "admin",
+      "roles": [
+        "Project Lead",
+        "Operations Manager",
+        "Creative Producer"
+      ]
+    },
+    {
+      "department": "eng",
+      "roles": [
+        "Engineer",
+        "Technical Director"
+      ]
+    },
+    {
+      "department": "choreo",
+      "roles": [
+        "Choreographer",
+        "Associate Choreographer"
+      ]
+    },
+    {
+      "department": "costume",
+      "roles": [
+        "Wardrobe Designer",
+        "Associate Wardrobe Designer"
+      ]
+    },
+    {
+      "department": "audio",
+      "roles": [
+        "Sound Designer",
+        "Musical Director",
+        "Tracks Programmer",
+        "FOH Engineer"
+      ]
+    },
+    {
+      "department": "automation",
+      "roles": [
+        "Automation Programmer",
+        "Automation Operator"
+      ]
     }
   ],
   "tokens": {
