@@ -5133,7 +5133,7 @@ var FrameSection = forwardRef5(function FrameSection2({ title, day, beside, chil
 import { forwardRef as forwardRef6 } from "react";
 import { jsx as jsx27, jsxs as jsxs23 } from "react/jsx-runtime";
 var PICTURE_TILE_MAX_ACTIONS = 4;
-var PictureTile = forwardRef6(function PictureTile2({ src, video, alt, fit, focus, ratio: given, draggable, loading, actions, marks, selected, onOpen, onMenu, width, openRef, className, onContextMenu, onKeyDown: onKeyDown2, ...rest }, ref) {
+var PictureTile = forwardRef6(function PictureTile2({ src, video, alt, fit, focus, ratio: given, draggable, loading, actions, marks, hero, selected, onOpen, onMenu, width, openRef, className, onContextMenu, onKeyDown: onKeyDown2, ...rest }, ref) {
   const ratio = given ?? (width === "hero" ? 16 / 9 : void 0);
   const shown = (actions ?? []).slice(0, PICTURE_TILE_MAX_ACTIONS);
   const name = typeof alt === "string" ? alt.trim() : "";
@@ -5166,6 +5166,7 @@ var PictureTile = forwardRef6(function PictureTile2({ src, video, alt, fit, focu
       children: [
         /* @__PURE__ */ jsx27(PictureFrame, { src, video, alt, fit, focus, ratio, draggable, loading, onOpen, openRef }),
         marks && marks.length > 0 && /* @__PURE__ */ jsx27("span", { className: "ad-picture-tile__marks", children: marks.map((m) => /* @__PURE__ */ jsx27(Tooltip, { text: m.label, children: /* @__PURE__ */ jsx27("span", { role: "img", "aria-label": m.label, className: "ad-picture-tile__mark", children: slotIcon(m.icon, { size: "sm" }) }) }, m.id)) }),
+        hero && /* @__PURE__ */ jsx27(Tooltip, { text: "Hero image", children: /* @__PURE__ */ jsx27("span", { role: "img", "aria-label": "Hero image", className: "ad-picture-tile__hero", children: slotIcon("star", { size: "sm", fill: true }) }) }),
         shown.length > 0 && /* @__PURE__ */ jsx27("span", { role: "group", "aria-label": name ? `Actions for ${name}` : "Actions", className: "ad-picture-tile__actions", children: /* @__PURE__ */ jsx27(ButtonSizeScope, { size: "row", children: shown.map((a) => /* @__PURE__ */ jsx27(
           IconButton,
           {
@@ -10568,16 +10569,65 @@ function Steps({ steps, current, onPress, ariaLabel, compact, late, complete, wa
   );
 }
 
+// src/components/Comment/Comment.tsx
+import { jsx as jsx64, jsxs as jsxs58 } from "react/jsx-runtime";
+function Comment({ author, date, children, internal, resolved, onResolve, onReply, assignee, menu, replies, actions, selected, onContextMenu, labels: l = {}, id, className }) {
+  const L = { resolve: "Resolve", reopen: "Reopen", reply: "Reply", menu: "Comment actions", assignee: "Assigned to", ...l };
+  const foot = onReply != null || assignee != null || actions != null;
+  return /* @__PURE__ */ jsxs58(
+    "article",
+    {
+      id,
+      className: cx("ad-comment", selected && "ad-comment--selected", resolved && "ad-comment--resolved", className),
+      onContextMenu,
+      "aria-label": `${author.name}${typeof date === "string" ? `, ${date}` : ""}`,
+      children: [
+        /* @__PURE__ */ jsx64(Avatar, { name: author.name, initials: author.initials, src: author.src, decorative: true }),
+        /* @__PURE__ */ jsx64(ButtonSizeScope, { size: "row", children: /* @__PURE__ */ jsxs58("div", { className: "ad-comment__body", children: [
+          /* @__PURE__ */ jsxs58("header", { className: "ad-comment__head", children: [
+            /* @__PURE__ */ jsxs58("span", { className: "ad-comment__who", children: [
+              internal && /* @__PURE__ */ jsx64(InternalBlock, { inline: true, children: null }),
+              /* @__PURE__ */ jsx64("span", { className: "ad-comment__author ad-clamp-line", children: author.name }),
+              date != null && /* @__PURE__ */ jsx64("span", { className: "ad-comment__date", children: date })
+            ] }),
+            (onResolve != null || menu && menu.length > 0) && /* @__PURE__ */ jsxs58("span", { className: "ad-comment__tools", children: [
+              onResolve != null && /* @__PURE__ */ jsx64(Button, { icon: "check", onClick: () => onResolve(!resolved), children: resolved ? L.reopen : L.resolve }),
+              menu && menu.length > 0 && /* @__PURE__ */ jsx64(
+                MenuButton,
+                {
+                  label: L.menu,
+                  items: menu,
+                  face: (p) => /* @__PURE__ */ jsx64(IconButton, { ref: p.ref, onClick: p.onClick, "aria-haspopup": p["aria-haspopup"], "aria-expanded": p["aria-expanded"], label: L.menu, children: /* @__PURE__ */ jsx64(Icon, { job: "more" }) })
+                }
+              )
+            ] })
+          ] }),
+          /* @__PURE__ */ jsx64("div", { className: "ad-comment__text", children }),
+          foot && /* @__PURE__ */ jsxs58("div", { className: "ad-comment__foot", children: [
+            onReply != null && /* @__PURE__ */ jsx64(Button, { onClick: onReply, children: L.reply }),
+            assignee != null && /* @__PURE__ */ jsxs58("span", { className: "ad-comment__assignee", "aria-label": `${L.assignee} ${assignee.name}`, children: [
+              /* @__PURE__ */ jsx64(Avatar, { name: assignee.name, initials: assignee.initials, src: assignee.src, decorative: true }),
+              /* @__PURE__ */ jsx64("span", { className: "ad-clamp-line", children: assignee.name })
+            ] }),
+            actions
+          ] }),
+          replies != null && /* @__PURE__ */ jsx64("div", { className: "ad-comment__replies", children: replies })
+        ] }) })
+      ]
+    }
+  );
+}
+
 // src/components/Search/Search.tsx
 import { useRef as useRef46 } from "react";
-import { jsx as jsx64 } from "react/jsx-runtime";
+import { jsx as jsx65 } from "react/jsx-runtime";
 function CommandSearch({ open, onClose, query, onQuery, results, onPick, label = "Search everything", noMatch = "Nothing by that name" }) {
   const box = useRef46(null);
   const z = useLayer(open, onClose, [box], "dialog");
   usePageInert(open, [box]);
   useFocusReturn(open, box);
   if (!open) return null;
-  return /* @__PURE__ */ jsx64(Portal, { children: /* @__PURE__ */ jsx64("div", { ref: box, role: "dialog", "aria-modal": "true", "aria-label": label, onKeyDown: (e) => trapTab(e, box.current), style: { zIndex: z }, className: "ad-float ad-search", children: /* @__PURE__ */ jsx64(
+  return /* @__PURE__ */ jsx65(Portal, { children: /* @__PURE__ */ jsx65("div", { ref: box, role: "dialog", "aria-modal": "true", "aria-label": label, onKeyDown: (e) => trapTab(e, box.current), style: { zIndex: z }, className: "ad-float ad-search", children: /* @__PURE__ */ jsx65(
     PickList,
     {
       searchLabel: label,
@@ -10588,7 +10638,7 @@ function CommandSearch({ open, onClose, query, onQuery, results, onPick, label =
         onPick(id);
         onClose();
       },
-      options: results.map((r) => ({ id: r.id, label: r.label, group: r.group, lead: slotIcon(r.icon), hint: r.code ? /* @__PURE__ */ jsx64(ProjectPill, { code: r.code }) : void 0 })),
+      options: results.map((r) => ({ id: r.id, label: r.label, group: r.group, lead: slotIcon(r.icon), hint: r.code ? /* @__PURE__ */ jsx65(ProjectPill, { code: r.code }) : void 0 })),
       className: "ad-search__list"
     }
   ) }) });
@@ -10596,7 +10646,7 @@ function CommandSearch({ open, onClose, query, onQuery, results, onPick, label =
 
 // src/components/Guidance/Guidance.tsx
 import { useCallback as useCallback8, useEffect as useEffect28, useLayoutEffect as useLayoutEffect18, useRef as useRef47, useState as useState39 } from "react";
-import { Fragment as Fragment32, jsx as jsx65, jsxs as jsxs58 } from "react/jsx-runtime";
+import { Fragment as Fragment32, jsx as jsx66, jsxs as jsxs59 } from "react/jsx-runtime";
 var useIsoLayoutEffect4 = typeof window === "undefined" ? useEffect28 : useLayoutEffect18;
 function TourStep({ open, anchor, heading, step, total, title, children, onBack, onNext, onExit, backLabel = "Back", nextLabel = "Next", backOff, nextOff, exitLabel = "Skip tour", progressLabel = (s, t) => `${s} of ${t}`, placement, side: older, onClose, closeLabel, cardRef }) {
   const card = useRef47(null);
@@ -10637,25 +10687,25 @@ function TourStep({ open, anchor, heading, step, total, title, children, onBack,
     setSize((o) => o && o.w === next.w && o.h === next.h ? o : next);
   });
   const centred = anchor == null;
-  const foot = /* @__PURE__ */ jsx65("div", { className: "ad-tour-card__foot", children: /* @__PURE__ */ jsxs58(ButtonSizeScope, { size: "bar", children: [
-    onExit && /* @__PURE__ */ jsx65(Button, { className: "ad-tour-card__exit", onClick: onExit, children: exitLabel }),
-    onBack && /* @__PURE__ */ jsx65(Button, { onClick: onBack, disabled: backOff ?? step <= 1, children: backLabel }),
-    /* @__PURE__ */ jsx65(Button, { variant: "main", onClick: onNext, unavailable: nextOff, "data-autofocus": true, children: nextLabel })
+  const foot = /* @__PURE__ */ jsx66("div", { className: "ad-tour-card__foot", children: /* @__PURE__ */ jsxs59(ButtonSizeScope, { size: "bar", children: [
+    onExit && /* @__PURE__ */ jsx66(Button, { className: "ad-tour-card__exit", onClick: onExit, children: exitLabel }),
+    onBack && /* @__PURE__ */ jsx66(Button, { onClick: onBack, disabled: backOff ?? step <= 1, children: backLabel }),
+    /* @__PURE__ */ jsx66(Button, { variant: "main", onClick: onNext, unavailable: nextOff, "data-autofocus": true, children: nextLabel })
   ] }) });
-  const body = /* @__PURE__ */ jsxs58(Fragment32, { children: [
-    onClose && /* @__PURE__ */ jsx65(CloseButton, { onClose, label: closeLabel }),
-    /* @__PURE__ */ jsxs58("div", { className: "ad-tour-card__top", children: [
-      heading != null && /* @__PURE__ */ jsx65("span", { className: "ad-tour-card__heading", children: heading }),
-      /* @__PURE__ */ jsx65("div", { className: "ad-tour-card__ticks", "aria-label": progressLabel(step, total), role: "img", children: Array.from({ length: total }, (_, i) => /* @__PURE__ */ jsx65("i", { "data-done": i < step || void 0 }, i)) })
+  const body = /* @__PURE__ */ jsxs59(Fragment32, { children: [
+    onClose && /* @__PURE__ */ jsx66(CloseButton, { onClose, label: closeLabel }),
+    /* @__PURE__ */ jsxs59("div", { className: "ad-tour-card__top", children: [
+      heading != null && /* @__PURE__ */ jsx66("span", { className: "ad-tour-card__heading", children: heading }),
+      /* @__PURE__ */ jsx66("div", { className: "ad-tour-card__ticks", "aria-label": progressLabel(step, total), role: "img", children: Array.from({ length: total }, (_, i) => /* @__PURE__ */ jsx66("i", { "data-done": i < step || void 0 }, i)) })
     ] }),
-    /* @__PURE__ */ jsx65("h2", { className: "ad-tour-card__title", children: title }),
-    /* @__PURE__ */ jsx65("div", { className: "ad-tour-card__text", children }),
+    /* @__PURE__ */ jsx66("h2", { className: "ad-tour-card__title", children: title }),
+    /* @__PURE__ */ jsx66("div", { className: "ad-tour-card__text", children }),
     foot
   ] });
   if (open && centred) {
-    return /* @__PURE__ */ jsxs58(Portal, { children: [
-      /* @__PURE__ */ jsx65("div", { className: "ad-tour-dim", "aria-hidden": "true" }),
-      /* @__PURE__ */ jsx65("div", { ref: holdCard, role: "dialog", "aria-label": typeof title === "string" ? title : void 0, tabIndex: -1, className: cx("ad-tour-card", "ad-tour-card--centre", onClose && "ad-tour-card--closes"), children: body })
+    return /* @__PURE__ */ jsxs59(Portal, { children: [
+      /* @__PURE__ */ jsx66("div", { className: "ad-tour-dim", "aria-hidden": "true" }),
+      /* @__PURE__ */ jsx66("div", { ref: holdCard, role: "dialog", "aria-label": typeof title === "string" ? title : void 0, tabIndex: -1, className: cx("ad-tour-card", "ad-tour-card--centre", onClose && "ad-tour-card--closes"), children: body })
     ] });
   }
   if (!open || !rect) return null;
@@ -10689,30 +10739,30 @@ function TourStep({ open, anchor, heading, step, total, title, children, onBack,
     cardStyle = { top, left: side === "right" ? rect.right + pad + gap : rect.left - pad - gap - w, ["--ad-notch-y"]: `${Math.round(notch)}px` };
   }
   if (!size) cardStyle.visibility = "hidden";
-  return /* @__PURE__ */ jsxs58(Portal, { children: [
-    /* @__PURE__ */ jsx65("div", { className: "ad-spotlight", "aria-hidden": "true", style: { top: rect.top - pad, left: rect.left - pad, width: rect.width + pad * 2, height: rect.height + pad * 2 } }),
-    /* @__PURE__ */ jsx65("div", { ref: holdCard, role: "dialog", "aria-label": typeof title === "string" ? title : void 0, tabIndex: -1, className: cx("ad-tour-card", `ad-tour-card--${side}`, onClose && "ad-tour-card--closes"), style: cardStyle, children: body })
+  return /* @__PURE__ */ jsxs59(Portal, { children: [
+    /* @__PURE__ */ jsx66("div", { className: "ad-spotlight", "aria-hidden": "true", style: { top: rect.top - pad, left: rect.left - pad, width: rect.width + pad * 2, height: rect.height + pad * 2 } }),
+    /* @__PURE__ */ jsx66("div", { ref: holdCard, role: "dialog", "aria-label": typeof title === "string" ? title : void 0, tabIndex: -1, className: cx("ad-tour-card", `ad-tour-card--${side}`, onClose && "ad-tour-card--closes"), style: cardStyle, children: body })
   ] });
 }
 function PixxBrief({ open, face, greeting, children, onSnooze, onGotIt, snoozeLabel = "Snooze", gotItLabel = "Got it" }) {
   if (!open) return null;
-  return /* @__PURE__ */ jsx65(Portal, { children: /* @__PURE__ */ jsxs58("section", { className: "ad-float ad-brief", "aria-label": typeof greeting === "string" ? greeting : "Pixx", role: "complementary", children: [
-    /* @__PURE__ */ jsxs58("div", { className: "ad-brief__head", children: [
-      /* @__PURE__ */ jsx65("img", { className: "ad-brief__face", src: face, alt: "" }),
-      /* @__PURE__ */ jsx65("h2", { className: "ad-brief__greeting", children: greeting })
+  return /* @__PURE__ */ jsx66(Portal, { children: /* @__PURE__ */ jsxs59("section", { className: "ad-float ad-brief", "aria-label": typeof greeting === "string" ? greeting : "Pixx", role: "complementary", children: [
+    /* @__PURE__ */ jsxs59("div", { className: "ad-brief__head", children: [
+      /* @__PURE__ */ jsx66("img", { className: "ad-brief__face", src: face, alt: "" }),
+      /* @__PURE__ */ jsx66("h2", { className: "ad-brief__greeting", children: greeting })
     ] }),
-    /* @__PURE__ */ jsx65("div", { className: "ad-brief__text", children }),
-    /* @__PURE__ */ jsxs58("div", { className: "ad-brief__foot", children: [
-      /* @__PURE__ */ jsx65(Button, { onClick: onSnooze, children: snoozeLabel }),
-      /* @__PURE__ */ jsx65(Button, { onClick: onGotIt, children: gotItLabel })
+    /* @__PURE__ */ jsx66("div", { className: "ad-brief__text", children }),
+    /* @__PURE__ */ jsxs59("div", { className: "ad-brief__foot", children: [
+      /* @__PURE__ */ jsx66(Button, { onClick: onSnooze, children: snoozeLabel }),
+      /* @__PURE__ */ jsx66(Button, { onClick: onGotIt, children: gotItLabel })
     ] })
   ] }) });
 }
 function PixxFigure({ onPress, open, unread = 0, tip = "Pixx", motion, body, tail, hooks, className }) {
   const { triggerProps, node } = useTooltip(tip, { describes: false });
   const data = hooks ? Object.fromEntries(Object.entries(hooks).filter(([k]) => k.startsWith("data-"))) : {};
-  return /* @__PURE__ */ jsxs58(Fragment32, { children: [
-    /* @__PURE__ */ jsxs58(
+  return /* @__PURE__ */ jsxs59(Fragment32, { children: [
+    /* @__PURE__ */ jsxs59(
       "button",
       {
         type: "button",
@@ -10723,9 +10773,9 @@ function PixxFigure({ onPress, open, unread = 0, tip = "Pixx", motion, body, tai
         className: cx("ad-pixx", open && "ad-pixx--open", unread > 0 && "ad-pixx--unread", motion && `ad-pixx--${motion}`, className),
         onClick: onPress,
         children: [
-          /* @__PURE__ */ jsx65("img", { className: "ad-pixx__tail", src: tail, alt: "", draggable: false }),
-          /* @__PURE__ */ jsx65("img", { className: "ad-pixx__body", src: body, alt: "", draggable: false }),
-          unread > 0 && /* @__PURE__ */ jsx65(UnreadDot, { className: "ad-pixx__dot", label: `${unread} need you` })
+          /* @__PURE__ */ jsx66("img", { className: "ad-pixx__tail", src: tail, alt: "", draggable: false }),
+          /* @__PURE__ */ jsx66("img", { className: "ad-pixx__body", src: body, alt: "", draggable: false }),
+          unread > 0 && /* @__PURE__ */ jsx66(UnreadDot, { className: "ad-pixx__dot", label: `${unread} need you` })
         ]
       }
     ),
@@ -10859,9 +10909,9 @@ function PixxAssistant({ body, tail, face, unread = 0, open: held, onOpenChange,
   }, [completed]);
   const motion = calm ? void 0 : flip ? "backflip" : happy ? "happy" : void 0;
   const shown = open ? 0 : unread;
-  const figure = /* @__PURE__ */ jsx65(PixxFigure, { body, tail, onPress: () => setOpen(!open), open, unread: shown, tip: tip(shown), motion, hooks: { ...hooks, "data-pixx-unread": String(unread) } });
+  const figure = /* @__PURE__ */ jsx66(PixxFigure, { body, tail, onPress: () => setOpen(!open), open, unread: shown, tip: tip(shown), motion, hooks: { ...hooks, "data-pixx-unread": String(unread) } });
   const cardData = { ...cardHooks, "data-pixx-panel": "", ...phone ? { "data-pixx-phone": "" } : null };
-  return /* @__PURE__ */ jsxs58(
+  return /* @__PURE__ */ jsxs59(
     "span",
     {
       ref: anchor,
@@ -10873,8 +10923,8 @@ function PixxAssistant({ body, tail, face, unread = 0, open: held, onOpenChange,
         }
       },
       children: [
-        fab ? /* @__PURE__ */ jsx65("span", { className: cx("ad-pixx-fab", bottomBar && "ad-pixx-fab--bar"), "data-open": open ? "" : void 0, children: figure }) : figure,
-        open && /* @__PURE__ */ jsx65(Portal, { children: /* @__PURE__ */ jsx65(
+        fab ? /* @__PURE__ */ jsx66("span", { className: cx("ad-pixx-fab", bottomBar && "ad-pixx-fab--bar"), "data-open": open ? "" : void 0, children: figure }) : figure,
+        open && /* @__PURE__ */ jsx66(Portal, { children: /* @__PURE__ */ jsx66(
           PopoverCard,
           {
             cardRef: card,
@@ -10885,17 +10935,17 @@ function PixxAssistant({ body, tail, face, unread = 0, open: held, onOpenChange,
             sheet: phone,
             className: cx("ad-pixx-card", phone && "ad-pixx-card--phone", bottomBar && "ad-pixx-card--bar"),
             style: { zIndex: z, ...phone ? null : { maxHeight: tallH, ...lift > baseLift ? { bottom: lift } : null } },
-            foot: chat != null ? typeof chat === "function" ? chat(talk) : chat : onAsk ? /* @__PURE__ */ jsx65(PixxComposer, { onAsk, talk, thinking, placeholder: askPlaceholder, sendLabel }) : void 0,
-            header: /* @__PURE__ */ jsx65(
+            foot: chat != null ? typeof chat === "function" ? chat(talk) : chat : onAsk ? /* @__PURE__ */ jsx66(PixxComposer, { onAsk, talk, thinking, placeholder: askPlaceholder, sendLabel }) : void 0,
+            header: /* @__PURE__ */ jsx66(
               PopoverHeader,
               {
                 eyebrow,
-                lead: /* @__PURE__ */ jsx65(Avatar, { name: title, src: face, size: "md", decorative: true, className: "ad-pixx-card__face" }),
-                title: /* @__PURE__ */ jsx65("span", { "data-pop-title": "", children: title }),
-                action: action ?? (onMarkAllRead && unread > 0 ? /* @__PURE__ */ jsx65(Button, { onClick: onMarkAllRead, children: markAllLabel }) : void 0)
+                lead: /* @__PURE__ */ jsx66(Avatar, { name: title, src: face, size: "md", decorative: true, className: "ad-pixx-card__face" }),
+                title: /* @__PURE__ */ jsx66("span", { "data-pop-title": "", children: title }),
+                action: action ?? (onMarkAllRead && unread > 0 ? /* @__PURE__ */ jsx66(Button, { onClick: onMarkAllRead, children: markAllLabel }) : void 0)
               }
             ),
-            children: showTalk ? /* @__PURE__ */ jsx65("div", { ref: talkBox, className: "ad-pixx-card__talk", children: conversation }) : typeof children === "function" ? children(close) : children
+            children: showTalk ? /* @__PURE__ */ jsx66("div", { ref: talkBox, className: "ad-pixx-card__talk", children: conversation }) : typeof children === "function" ? children(close) : children
           }
         ) })
       ]
@@ -10912,21 +10962,21 @@ function PixxComposer({ onAsk, talk, thinking, placeholder, sendLabel }) {
     talk();
     onAsk(t);
   };
-  return /* @__PURE__ */ jsxs58("div", { className: "ad-pixx-composer", "data-pop-composer": "", children: [
-    /* @__PURE__ */ jsx65(TextField, { value: draft, onChange: (e) => setDraft(e.target.value), onKeyDown: (e) => {
+  return /* @__PURE__ */ jsxs59("div", { className: "ad-pixx-composer", "data-pop-composer": "", children: [
+    /* @__PURE__ */ jsx66(TextField, { value: draft, onChange: (e) => setDraft(e.target.value), onKeyDown: (e) => {
       if (e.key === "Enter") {
         e.preventDefault();
         submit();
       }
     }, placeholder, "aria-label": placeholder }),
-    /* @__PURE__ */ jsx65(Button, { variant: ready ? "main" : "quiet", onClick: submit, disabled: !ready, "aria-label": sendLabel, "data-ready": ready ? "" : void 0, children: thinking ? "\u2026" : "\u2191" })
+    /* @__PURE__ */ jsx66(Button, { variant: ready ? "main" : "quiet", onClick: submit, disabled: !ready, "aria-label": sendLabel, "data-ready": ready ? "" : void 0, children: thinking ? "\u2026" : "\u2191" })
   ] });
 }
 function PixxMessage({ from, pending: pending2, thinkingLabel = "Pixx is thinking", children, proposal, chips }) {
-  return /* @__PURE__ */ jsxs58("div", { className: "ad-pixx-msg", "data-pixx-msg": from, children: [
-    /* @__PURE__ */ jsx65("div", { className: "ad-pixx-msg__bubble", children: /* @__PURE__ */ jsx65("div", { "data-pixx-text": "", children: /* @__PURE__ */ jsx65("div", { className: "ad-pixx-msg__words ad-type-detail", children: pending2 ? /* @__PURE__ */ jsx65("span", { className: "ad-pixx-msg__dots", "aria-label": thinkingLabel, children: [0, 1, 2].map((i) => /* @__PURE__ */ jsx65(Dot, { tone: "neutral" }, i)) }) : children }) }) }),
-    from === "pixx" && proposal != null && /* @__PURE__ */ jsx65("div", { className: "ad-pixx-msg__proposal", role: "alert", children: proposal }),
-    from === "pixx" && chips != null && /* @__PURE__ */ jsx65("div", { className: "ad-pixx-msg__chips", children: chips })
+  return /* @__PURE__ */ jsxs59("div", { className: "ad-pixx-msg", "data-pixx-msg": from, children: [
+    /* @__PURE__ */ jsx66("div", { className: "ad-pixx-msg__bubble", children: /* @__PURE__ */ jsx66("div", { "data-pixx-text": "", children: /* @__PURE__ */ jsx66("div", { className: "ad-pixx-msg__words ad-type-detail", children: pending2 ? /* @__PURE__ */ jsx66("span", { className: "ad-pixx-msg__dots", "aria-label": thinkingLabel, children: [0, 1, 2].map((i) => /* @__PURE__ */ jsx66(Dot, { tone: "neutral" }, i)) }) : children }) }) }),
+    from === "pixx" && proposal != null && /* @__PURE__ */ jsx66("div", { className: "ad-pixx-msg__proposal", role: "alert", children: proposal }),
+    from === "pixx" && chips != null && /* @__PURE__ */ jsx66("div", { className: "ad-pixx-msg__chips", children: chips })
   ] });
 }
 
@@ -11025,7 +11075,7 @@ var LOUDBOX_X = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALEAAACxCAYAAACLK
 // src/components/Furniture/Furniture.tsx
 import { createContext as createContext13, useContext as useContext16, useEffect as useEffect29, useId as useId22, useLayoutEffect as useLayoutEffect19, useMemo as useMemo7, useRef as useRef48, useState as useState40 } from "react";
 import { createPortal as createPortal2 } from "react-dom";
-import { Fragment as Fragment33, jsx as jsx66, jsxs as jsxs59 } from "react/jsx-runtime";
+import { Fragment as Fragment33, jsx as jsx67, jsxs as jsxs60 } from "react/jsx-runtime";
 function useUndoTime(undo, held) {
   const dismiss = useRef48(undo?.onDismiss);
   dismiss.current = undo?.onDismiss;
@@ -11084,13 +11134,13 @@ function FooterTransport({
   const on = title != null;
   const rep = repeat && REPEAT_SAID[repeat] ? repeat : "off";
   const clock = [time, duration].filter(Boolean).join(" / ");
-  const buttons = /* @__PURE__ */ jsxs59(Fragment33, { children: [
-    /* @__PURE__ */ jsx66(IconButton, { label: "Previous", disabled: !onPrevious, onClick: onPrevious, "data-player": "prev", children: /* @__PURE__ */ jsx66(Icon, { job: "previous-track", fill: true }) }),
-    /* @__PURE__ */ jsx66(IconButton, { label: `Back ${skipSeconds} seconds`, disabled: !onSkip, unavailable: onSkip ? void 0 : skipOff, onClick: onSkip ? () => onSkip(-skipSeconds) : void 0, "data-player": "back", children: /* @__PURE__ */ jsx66(Icon, { job: "skip-back-10", fill: true }) }),
-    /* @__PURE__ */ jsx66(IconButton, { label: playing ? "Pause" : "Play", disabled: !onPlay, onClick: onPlay, "aria-pressed": playing, "data-player": "play", children: /* @__PURE__ */ jsx66(Icon, { job: playing ? "pause" : "play", fill: true }) }),
-    /* @__PURE__ */ jsx66(IconButton, { label: `Forward ${skipSeconds} seconds`, disabled: !onSkip, unavailable: onSkip ? void 0 : skipOff, onClick: onSkip ? () => onSkip(skipSeconds) : void 0, "data-player": "forward", children: /* @__PURE__ */ jsx66(Icon, { job: "skip-forward-10", fill: true }) }),
-    /* @__PURE__ */ jsx66(IconButton, { label: "Next", disabled: !onNext, onClick: onNext, "data-player": "next", children: /* @__PURE__ */ jsx66(Icon, { job: "next-track", fill: true }) }),
-    onRepeat && /* @__PURE__ */ jsxs59(
+  const buttons = /* @__PURE__ */ jsxs60(Fragment33, { children: [
+    /* @__PURE__ */ jsx67(IconButton, { label: "Previous", disabled: !onPrevious, onClick: onPrevious, "data-player": "prev", children: /* @__PURE__ */ jsx67(Icon, { job: "previous-track", fill: true }) }),
+    /* @__PURE__ */ jsx67(IconButton, { label: `Back ${skipSeconds} seconds`, disabled: !onSkip, unavailable: onSkip ? void 0 : skipOff, onClick: onSkip ? () => onSkip(-skipSeconds) : void 0, "data-player": "back", children: /* @__PURE__ */ jsx67(Icon, { job: "skip-back-10", fill: true }) }),
+    /* @__PURE__ */ jsx67(IconButton, { label: playing ? "Pause" : "Play", disabled: !onPlay, onClick: onPlay, "aria-pressed": playing, "data-player": "play", children: /* @__PURE__ */ jsx67(Icon, { job: playing ? "pause" : "play", fill: true }) }),
+    /* @__PURE__ */ jsx67(IconButton, { label: `Forward ${skipSeconds} seconds`, disabled: !onSkip, unavailable: onSkip ? void 0 : skipOff, onClick: onSkip ? () => onSkip(skipSeconds) : void 0, "data-player": "forward", children: /* @__PURE__ */ jsx67(Icon, { job: "skip-forward-10", fill: true }) }),
+    /* @__PURE__ */ jsx67(IconButton, { label: "Next", disabled: !onNext, onClick: onNext, "data-player": "next", children: /* @__PURE__ */ jsx67(Icon, { job: "next-track", fill: true }) }),
+    onRepeat && /* @__PURE__ */ jsxs60(
       IconButton,
       {
         label: `${REPEAT_SAID[rep]}. Press for ${REPEAT_PRESS[REPEAT_NEXT[rep]]}`,
@@ -11101,14 +11151,14 @@ function FooterTransport({
         "data-player": "loop",
         "data-repeat": rep,
         children: [
-          /* @__PURE__ */ jsx66(Icon, { name: "repeat" }),
-          rep === "one" && /* @__PURE__ */ jsx66("span", { "aria-hidden": "true", children: /* @__PURE__ */ jsx66(DataText, { small: true, children: "1" }) })
+          /* @__PURE__ */ jsx67(Icon, { name: "repeat" }),
+          rep === "one" && /* @__PURE__ */ jsx67("span", { "aria-hidden": "true", children: /* @__PURE__ */ jsx67(DataText, { small: true, children: "1" }) })
         ]
       }
     ),
-    volume && /* @__PURE__ */ jsxs59(Fragment33, { children: [
-      /* @__PURE__ */ jsx66(IconButton, { ref: volAnchor, label: "Volume", active: volOpen, "aria-expanded": volOpen, "aria-haspopup": "dialog", onClick: () => setVolOpen((o) => !o), "data-player": "volume", children: volume.muted ? /* @__PURE__ */ jsx66(Icon, { job: "mute" }) : /* @__PURE__ */ jsx66(Icon, { name: "speaker-high" }) }),
-      /* @__PURE__ */ jsx66("span", { className: "ad-footer__volume", "data-player": "volume-bar", children: /* @__PURE__ */ jsx66(
+    volume && /* @__PURE__ */ jsxs60(Fragment33, { children: [
+      /* @__PURE__ */ jsx67(IconButton, { ref: volAnchor, label: "Volume", active: volOpen, "aria-expanded": volOpen, "aria-haspopup": "dialog", onClick: () => setVolOpen((o) => !o), "data-player": "volume", children: volume.muted ? /* @__PURE__ */ jsx67(Icon, { job: "mute" }) : /* @__PURE__ */ jsx67(Icon, { name: "speaker-high" }) }),
+      /* @__PURE__ */ jsx67("span", { className: "ad-footer__volume", "data-player": "volume-bar", children: /* @__PURE__ */ jsx67(
         Slider,
         {
           ariaLabel: "Volume level",
@@ -11125,9 +11175,9 @@ function FooterTransport({
           }
         }
       ) }),
-      /* @__PURE__ */ jsx66(Popover, { open: volOpen, onClose: () => setVolOpen(false), anchor: volAnchor, width: "menu", ariaLabel: "Volume", children: /* @__PURE__ */ jsxs59(PopoverSection, { label: "Volume", children: [
-        /* @__PURE__ */ jsx66(FieldRow, { look: "setting", label: "Mute", children: /* @__PURE__ */ jsx66(Switch, { checked: !!volume.muted, "aria-label": "Mute", onChange: (m) => volume.onMute(m) }) }),
-        volume.choices?.map((c) => /* @__PURE__ */ jsxs59(
+      /* @__PURE__ */ jsx67(Popover, { open: volOpen, onClose: () => setVolOpen(false), anchor: volAnchor, width: "menu", ariaLabel: "Volume", children: /* @__PURE__ */ jsxs60(PopoverSection, { label: "Volume", children: [
+        /* @__PURE__ */ jsx67(FieldRow, { look: "setting", label: "Mute", children: /* @__PURE__ */ jsx67(Switch, { checked: !!volume.muted, "aria-label": "Mute", onChange: (m) => volume.onMute(m) }) }),
+        volume.choices?.map((c) => /* @__PURE__ */ jsxs60(
           "div",
           {
             role: "group",
@@ -11136,8 +11186,8 @@ function FooterTransport({
             className: "ad-menu__choice ad-footer__choice",
             "data-player-choice": c.id,
             children: [
-              c.label && /* @__PURE__ */ jsx66("div", { id: `${volId}-${c.id}`, className: "ad-menu__choice-label", children: c.label }),
-              /* @__PURE__ */ jsx66(Segmented, { ariaLabel: c.label ?? c.ariaLabel ?? c.id, value: c.value, onChange: c.onChange, options: c.options, className: "ad-menu__segmented" })
+              c.label && /* @__PURE__ */ jsx67("div", { id: `${volId}-${c.id}`, className: "ad-menu__choice-label", children: c.label }),
+              /* @__PURE__ */ jsx67(Segmented, { ariaLabel: c.label ?? c.ariaLabel ?? c.id, value: c.value, onChange: c.onChange, options: c.options, className: "ad-menu__segmented" })
             ]
           },
           c.id
@@ -11146,24 +11196,24 @@ function FooterTransport({
       ] }) })
     ] })
   ] });
-  const now = /* @__PURE__ */ jsxs59(Fragment33, { children: [
-    /* @__PURE__ */ jsx66("span", { className: "ad-footer__sep", role: "separator", "aria-orientation": "vertical" }),
-    /* @__PURE__ */ jsx66("span", { className: "ad-footer__now", "data-player": "name", children: on ? /* @__PURE__ */ jsxs59(Fragment33, { children: [
-      loading ? /* @__PURE__ */ jsx66(TextScramble, { as: "span", text: title }, `loading:${title}`) : title,
+  const now = /* @__PURE__ */ jsxs60(Fragment33, { children: [
+    /* @__PURE__ */ jsx67("span", { className: "ad-footer__sep", role: "separator", "aria-orientation": "vertical" }),
+    /* @__PURE__ */ jsx67("span", { className: "ad-footer__now", "data-player": "name", children: on ? /* @__PURE__ */ jsxs60(Fragment33, { children: [
+      loading ? /* @__PURE__ */ jsx67(TextScramble, { as: "span", text: title }, `loading:${title}`) : title,
       note ? ` \xB7 ${note}` : ""
-    ] }) : /* @__PURE__ */ jsx66(Hint, { children: idle }) }),
-    on && clock && /* @__PURE__ */ jsx66("span", { className: "ad-footer__clock", "data-player": "time", children: /* @__PURE__ */ jsx66(DataText, { children: clock }) }),
-    total && /* @__PURE__ */ jsxs59(Fragment33, { children: [
-      /* @__PURE__ */ jsx66("span", { className: "ad-footer__sep", role: "separator", "aria-orientation": "vertical", "data-footer-total": "" }),
-      /* @__PURE__ */ jsx66("span", { className: "ad-footer__clock", "data-player": "total", "data-footer-total": "", title: totalLabel, children: /* @__PURE__ */ jsx66(DataText, { dim: true, children: total }) })
+    ] }) : /* @__PURE__ */ jsx67(Hint, { children: idle }) }),
+    on && clock && /* @__PURE__ */ jsx67("span", { className: "ad-footer__clock", "data-player": "time", children: /* @__PURE__ */ jsx67(DataText, { children: clock }) }),
+    total && /* @__PURE__ */ jsxs60(Fragment33, { children: [
+      /* @__PURE__ */ jsx67("span", { className: "ad-footer__sep", role: "separator", "aria-orientation": "vertical", "data-footer-total": "" }),
+      /* @__PURE__ */ jsx67("span", { className: "ad-footer__clock", "data-player": "total", "data-footer-total": "", title: totalLabel, children: /* @__PURE__ */ jsx67(DataText, { dim: true, children: total }) })
     ] })
   ] });
-  if (slots) return /* @__PURE__ */ jsxs59(Fragment33, { children: [
+  if (slots) return /* @__PURE__ */ jsxs60(Fragment33, { children: [
     extra != null && slots.start && createPortal2(extra, slots.start),
     buttons,
     slots.end && createPortal2(now, slots.end)
   ] });
-  return /* @__PURE__ */ jsxs59(Fragment33, { children: [
+  return /* @__PURE__ */ jsxs60(Fragment33, { children: [
     extra,
     buttons,
     now
@@ -11245,24 +11295,24 @@ function Footer({ code: code2, number, venue, description, countdown: countdown2
       window.removeEventListener("resize", both);
     };
   }, [hasTransport]);
-  return transport != null ? /* @__PURE__ */ jsxs59("footer", { ref: footerRef, className: "ad-footer ad-footer--transport", children: [
-    /* @__PURE__ */ jsxs59("span", { className: "ad-footer__side", children: [
-      /* @__PURE__ */ jsxs59("span", { className: "ad-footer__cell ad-footer__code", children: [
-        news && /* @__PURE__ */ jsx66(ButtonSizeScope, { size: "row", children: /* @__PURE__ */ jsx66(IconButton, { ref: news.anchorRef, className: "ad-footer__news", label: news.label, onClick: news.onOpen, children: /* @__PURE__ */ jsx66("span", { className: "ad-unread", "aria-hidden": "true" }) }) }),
+  return transport != null ? /* @__PURE__ */ jsxs60("footer", { ref: footerRef, className: "ad-footer ad-footer--transport", children: [
+    /* @__PURE__ */ jsxs60("span", { className: "ad-footer__side", children: [
+      /* @__PURE__ */ jsxs60("span", { className: "ad-footer__cell ad-footer__code", children: [
+        news && /* @__PURE__ */ jsx67(ButtonSizeScope, { size: "row", children: /* @__PURE__ */ jsx67(IconButton, { ref: news.anchorRef, className: "ad-footer__news", label: news.label, onClick: news.onOpen, children: /* @__PURE__ */ jsx67("span", { className: "ad-unread", "aria-hidden": "true" }) }) }),
         code2 ?? "LOUDBOX",
-        number && /* @__PURE__ */ jsx66("span", { className: "ad-footer__number", children: number })
+        number && /* @__PURE__ */ jsx67("span", { className: "ad-footer__number", children: number })
       ] }),
-      /* @__PURE__ */ jsxs59("span", { className: "ad-footer__cell ad-footer__venue", children: [
-        venue != null && /* @__PURE__ */ jsx66("span", { className: "ad-footer__venue-words", "data-footer-venue": "", title: typeof venue === "string" ? venue : void 0, children: venue }),
-        description != null && /* @__PURE__ */ jsx66("span", { className: "ad-footer__description", title: typeof description === "string" ? description : void 0, children: description })
+      /* @__PURE__ */ jsxs60("span", { className: "ad-footer__cell ad-footer__venue", children: [
+        venue != null && /* @__PURE__ */ jsx67("span", { className: "ad-footer__venue-words", "data-footer-venue": "", title: typeof venue === "string" ? venue : void 0, children: venue }),
+        description != null && /* @__PURE__ */ jsx67("span", { className: "ad-footer__description", title: typeof description === "string" ? description : void 0, children: description })
       ] }),
-      /* @__PURE__ */ jsx66("span", { className: "ad-footer__cell ad-footer__run", children: countdown2 }),
-      /* @__PURE__ */ jsx66("span", { className: "ad-footer__player-start", "data-footer-player": "start", ref: setPlayerStart })
+      /* @__PURE__ */ jsx67("span", { className: "ad-footer__cell ad-footer__run", children: countdown2 }),
+      /* @__PURE__ */ jsx67("span", { className: "ad-footer__player-start", "data-footer-player": "start", ref: setPlayerStart })
     ] }),
-    /* @__PURE__ */ jsx66("span", { className: "ad-footer__transport", role: "group", "aria-label": "Player", children: /* @__PURE__ */ jsx66(ButtonSizeScope, { size: "row", children: /* @__PURE__ */ jsx66(FooterPlayerSlots.Provider, { value: slots, children: transport }) }) }),
-    /* @__PURE__ */ jsxs59("span", { className: "ad-footer__side ad-footer__side--end", children: [
-      /* @__PURE__ */ jsx66("span", { className: "ad-footer__player-end", "data-footer-player": "end", ref: setPlayerEnd }),
-      /* @__PURE__ */ jsx66(
+    /* @__PURE__ */ jsx67("span", { className: "ad-footer__transport", role: "group", "aria-label": "Player", children: /* @__PURE__ */ jsx67(ButtonSizeScope, { size: "row", children: /* @__PURE__ */ jsx67(FooterPlayerSlots.Provider, { value: slots, children: transport }) }) }),
+    /* @__PURE__ */ jsxs60("span", { className: "ad-footer__side ad-footer__side--end", children: [
+      /* @__PURE__ */ jsx67("span", { className: "ad-footer__player-end", "data-footer-player": "end", ref: setPlayerEnd }),
+      /* @__PURE__ */ jsx67(
         "span",
         {
           className: "ad-footer__undo",
@@ -11275,35 +11325,35 @@ function Footer({ code: code2, number, venue, description, countdown: countdown2
           onBlur: undo ? (e) => {
             if (!e.currentTarget.contains(e.relatedTarget)) setHeld(false);
           } : void 0,
-          children: (undo || message) && /* @__PURE__ */ jsxs59("span", { className: "ad-footer__toast ad-float", children: [
-            undo && /* @__PURE__ */ jsxs59(Fragment33, { children: [
-              /* @__PURE__ */ jsx66("span", { className: "ad-footer__undo-words", children: undo.message }),
-              (undo.onUndo || undo.onDismiss) && /* @__PURE__ */ jsxs59(ButtonSizeScope, { size: "row", children: [
-                undo.onUndo && /* @__PURE__ */ jsx66(Button, { onClick: undo.onUndo, children: undo.label ?? "Undo" }),
-                undo.onDismiss && /* @__PURE__ */ jsx66(IconButton, { label: undo.dismissLabel ?? "Dismiss", onClick: undo.onDismiss, children: /* @__PURE__ */ jsx66(Icon, { job: "x" }) })
+          children: (undo || message) && /* @__PURE__ */ jsxs60("span", { className: "ad-footer__toast ad-float", children: [
+            undo && /* @__PURE__ */ jsxs60(Fragment33, { children: [
+              /* @__PURE__ */ jsx67("span", { className: "ad-footer__undo-words", children: undo.message }),
+              (undo.onUndo || undo.onDismiss) && /* @__PURE__ */ jsxs60(ButtonSizeScope, { size: "row", children: [
+                undo.onUndo && /* @__PURE__ */ jsx67(Button, { onClick: undo.onUndo, children: undo.label ?? "Undo" }),
+                undo.onDismiss && /* @__PURE__ */ jsx67(IconButton, { label: undo.dismissLabel ?? "Dismiss", onClick: undo.onDismiss, children: /* @__PURE__ */ jsx67(Icon, { job: "x" }) })
               ] })
             ] }),
-            message && /* @__PURE__ */ jsxs59("span", { className: "ad-footer__undo-words ad-footer__message", "data-tone": message.tone && message.tone !== "neutral" ? message.tone : void 0, children: [
-              message.tone && message.tone !== "neutral" && /* @__PURE__ */ jsx66(Dot, { tone: message.tone }),
+            message && /* @__PURE__ */ jsxs60("span", { className: "ad-footer__undo-words ad-footer__message", "data-tone": message.tone && message.tone !== "neutral" ? message.tone : void 0, children: [
+              message.tone && message.tone !== "neutral" && /* @__PURE__ */ jsx67(Dot, { tone: message.tone }),
               message.text
             ] })
           ] })
         }
       ),
-      /* @__PURE__ */ jsx66("span", { className: "ad-footer__cell ad-footer__page", "data-footer-page": "", children: page })
+      /* @__PURE__ */ jsx67("span", { className: "ad-footer__cell ad-footer__page", "data-footer-page": "", children: page })
     ] })
-  ] }) : /* @__PURE__ */ jsxs59("footer", { className: "ad-footer", children: [
-    /* @__PURE__ */ jsxs59("span", { className: "ad-footer__cell ad-footer__code", children: [
-      news && /* @__PURE__ */ jsx66(ButtonSizeScope, { size: "row", children: /* @__PURE__ */ jsx66(IconButton, { ref: news.anchorRef, className: "ad-footer__news", label: news.label, onClick: news.onOpen, children: /* @__PURE__ */ jsx66("span", { className: "ad-unread", "aria-hidden": "true" }) }) }),
+  ] }) : /* @__PURE__ */ jsxs60("footer", { className: "ad-footer", children: [
+    /* @__PURE__ */ jsxs60("span", { className: "ad-footer__cell ad-footer__code", children: [
+      news && /* @__PURE__ */ jsx67(ButtonSizeScope, { size: "row", children: /* @__PURE__ */ jsx67(IconButton, { ref: news.anchorRef, className: "ad-footer__news", label: news.label, onClick: news.onOpen, children: /* @__PURE__ */ jsx67("span", { className: "ad-unread", "aria-hidden": "true" }) }) }),
       code2 ?? "LOUDBOX",
-      number && /* @__PURE__ */ jsx66("span", { className: "ad-footer__number", children: number })
+      number && /* @__PURE__ */ jsx67("span", { className: "ad-footer__number", children: number })
     ] }),
-    /* @__PURE__ */ jsxs59("span", { className: "ad-footer__cell ad-footer__venue", children: [
-      venue != null && /* @__PURE__ */ jsx66("span", { className: "ad-footer__venue-words", title: typeof venue === "string" ? venue : void 0, children: venue }),
-      description != null && /* @__PURE__ */ jsx66("span", { className: "ad-footer__description", title: typeof description === "string" ? description : void 0, children: description })
+    /* @__PURE__ */ jsxs60("span", { className: "ad-footer__cell ad-footer__venue", children: [
+      venue != null && /* @__PURE__ */ jsx67("span", { className: "ad-footer__venue-words", title: typeof venue === "string" ? venue : void 0, children: venue }),
+      description != null && /* @__PURE__ */ jsx67("span", { className: "ad-footer__description", title: typeof description === "string" ? description : void 0, children: description })
     ] }),
-    /* @__PURE__ */ jsx66("span", { className: "ad-footer__cell ad-footer__run", children: countdown2 }),
-    /* @__PURE__ */ jsx66(
+    /* @__PURE__ */ jsx67("span", { className: "ad-footer__cell ad-footer__run", children: countdown2 }),
+    /* @__PURE__ */ jsx67(
       "span",
       {
         className: "ad-footer__undo",
@@ -11316,48 +11366,48 @@ function Footer({ code: code2, number, venue, description, countdown: countdown2
         onBlur: undo ? (e) => {
           if (!e.currentTarget.contains(e.relatedTarget)) setHeld(false);
         } : void 0,
-        children: (undo || message) && /* @__PURE__ */ jsxs59("span", { className: "ad-footer__toast ad-float", children: [
-          undo && /* @__PURE__ */ jsxs59(Fragment33, { children: [
-            /* @__PURE__ */ jsx66("span", { className: "ad-footer__undo-words", children: undo.message }),
-            (undo.onUndo || undo.onDismiss) && /* @__PURE__ */ jsxs59(ButtonSizeScope, { size: "row", children: [
-              undo.onUndo && /* @__PURE__ */ jsx66(Button, { onClick: undo.onUndo, children: undo.label ?? "Undo" }),
-              undo.onDismiss && /* @__PURE__ */ jsx66(IconButton, { label: undo.dismissLabel ?? "Dismiss", onClick: undo.onDismiss, children: /* @__PURE__ */ jsx66(Icon, { job: "x" }) })
+        children: (undo || message) && /* @__PURE__ */ jsxs60("span", { className: "ad-footer__toast ad-float", children: [
+          undo && /* @__PURE__ */ jsxs60(Fragment33, { children: [
+            /* @__PURE__ */ jsx67("span", { className: "ad-footer__undo-words", children: undo.message }),
+            (undo.onUndo || undo.onDismiss) && /* @__PURE__ */ jsxs60(ButtonSizeScope, { size: "row", children: [
+              undo.onUndo && /* @__PURE__ */ jsx67(Button, { onClick: undo.onUndo, children: undo.label ?? "Undo" }),
+              undo.onDismiss && /* @__PURE__ */ jsx67(IconButton, { label: undo.dismissLabel ?? "Dismiss", onClick: undo.onDismiss, children: /* @__PURE__ */ jsx67(Icon, { job: "x" }) })
             ] })
           ] }),
-          message && /* @__PURE__ */ jsxs59("span", { className: "ad-footer__undo-words ad-footer__message", "data-tone": message.tone && message.tone !== "neutral" ? message.tone : void 0, children: [
-            message.tone && message.tone !== "neutral" && /* @__PURE__ */ jsx66(Dot, { tone: message.tone }),
+          message && /* @__PURE__ */ jsxs60("span", { className: "ad-footer__undo-words ad-footer__message", "data-tone": message.tone && message.tone !== "neutral" ? message.tone : void 0, children: [
+            message.tone && message.tone !== "neutral" && /* @__PURE__ */ jsx67(Dot, { tone: message.tone }),
             message.text
           ] })
         ] })
       }
     ),
-    /* @__PURE__ */ jsx66("span", { className: "ad-footer__cell ad-footer__page", children: page })
+    /* @__PURE__ */ jsx67("span", { className: "ad-footer__cell ad-footer__page", children: page })
   ] });
 }
 function Contents({ entries, ariaLabel = "Contents" }) {
-  return /* @__PURE__ */ jsx66("ol", { className: "ad-contents", "aria-label": ariaLabel, children: entries.map((e, i) => {
-    const inner = /* @__PURE__ */ jsxs59(Fragment33, { children: [
-      /* @__PURE__ */ jsx66("span", { className: "ad-contents__numeral", children: e.numeral ?? String(i + 1).padStart(2, "0") }),
-      /* @__PURE__ */ jsxs59("span", { className: "ad-contents__body", children: [
-        /* @__PURE__ */ jsx66("span", { className: "ad-contents__name", children: e.name }),
-        e.summary && /* @__PURE__ */ jsx66("span", { className: "ad-contents__summary", children: e.summary })
+  return /* @__PURE__ */ jsx67("ol", { className: "ad-contents", "aria-label": ariaLabel, children: entries.map((e, i) => {
+    const inner = /* @__PURE__ */ jsxs60(Fragment33, { children: [
+      /* @__PURE__ */ jsx67("span", { className: "ad-contents__numeral", children: e.numeral ?? String(i + 1).padStart(2, "0") }),
+      /* @__PURE__ */ jsxs60("span", { className: "ad-contents__body", children: [
+        /* @__PURE__ */ jsx67("span", { className: "ad-contents__name", children: e.name }),
+        e.summary && /* @__PURE__ */ jsx67("span", { className: "ad-contents__summary", children: e.summary })
       ] })
     ] });
-    return /* @__PURE__ */ jsx66("li", { className: "ad-contents__entry", "data-needs-you": e.needsYou || void 0, children: e.onOpen ? /* @__PURE__ */ jsx66("button", { type: "button", className: "ad-contents__button", onClick: e.onOpen, children: inner }) : /* @__PURE__ */ jsx66("div", { className: "ad-contents__button", children: inner }) }, e.id);
+    return /* @__PURE__ */ jsx67("li", { className: "ad-contents__entry", "data-needs-you": e.needsYou || void 0, children: e.onOpen ? /* @__PURE__ */ jsx67("button", { type: "button", className: "ad-contents__button", onClick: e.onOpen, children: inner }) : /* @__PURE__ */ jsx67("div", { className: "ad-contents__button", children: inner }) }, e.id);
   }) });
 }
 function Caption({ children, bracket = "none", className }) {
-  return /* @__PURE__ */ jsxs59("span", { className: cx("ad-caption", className), children: [
+  return /* @__PURE__ */ jsxs60("span", { className: cx("ad-caption", className), children: [
     bracket !== "none" && "[ ",
     children,
     bracket === "closed" && " ]"
   ] });
 }
 function DualUnit({ primary, secondary }) {
-  return /* @__PURE__ */ jsxs59("span", { className: "ad-dual", children: [
+  return /* @__PURE__ */ jsxs60("span", { className: "ad-dual", children: [
     primary,
     " ",
-    /* @__PURE__ */ jsxs59("span", { className: "ad-caption", children: [
+    /* @__PURE__ */ jsxs60("span", { className: "ad-caption", children: [
       "[ ",
       secondary,
       " ]"
@@ -11366,35 +11416,35 @@ function DualUnit({ primary, secondary }) {
 }
 function Frame({ rail, pages, corner, header, toolbar, key, dock, footer, spacing, dockLook, dockStrip, dockSize, scroll, children, className }) {
   const slots = header !== void 0 || toolbar !== void 0 || footer !== void 0;
-  return /* @__PURE__ */ jsxs59("div", { className: cx("ad-frame", corner != null && "ad-frame--corner", spacing === "tight" && "ad-frame--tight", className), children: [
+  return /* @__PURE__ */ jsxs60("div", { className: cx("ad-frame", corner != null && "ad-frame--corner", spacing === "tight" && "ad-frame--tight", className), children: [
     rail,
     pages,
-    /* @__PURE__ */ jsx66("div", { className: "ad-frame__page", children: slots ? /* @__PURE__ */ jsxs59(Fragment33, { children: [
+    /* @__PURE__ */ jsx67("div", { className: "ad-frame__page", children: slots ? /* @__PURE__ */ jsxs60(Fragment33, { children: [
       header,
-      toolbar != null && /* @__PURE__ */ jsx66(FrameToolbar, { children: toolbar }),
-      key != null && /* @__PURE__ */ jsx66(FrameKey, { children: key }),
-      /* @__PURE__ */ jsx66(FrameWork, { scroll, children }),
-      dock != null && /* @__PURE__ */ jsx66(FrameDock, { look: dockLook, strip: dockStrip, size: dockSize, children: dock }),
+      toolbar != null && /* @__PURE__ */ jsx67(FrameToolbar, { children: toolbar }),
+      key != null && /* @__PURE__ */ jsx67(FrameKey, { children: key }),
+      /* @__PURE__ */ jsx67(FrameWork, { scroll, children }),
+      dock != null && /* @__PURE__ */ jsx67(FrameDock, { look: dockLook, strip: dockStrip, size: dockSize, children: dock }),
       footer
     ] }) : children }),
-    corner != null && /* @__PURE__ */ jsx66("div", { className: "ad-frame__corner", children: corner })
+    corner != null && /* @__PURE__ */ jsx67("div", { className: "ad-frame__corner", children: corner })
   ] });
 }
 function FrameToolbar({ children }) {
-  return /* @__PURE__ */ jsx66("div", { className: "ad-frame__toolbar", children });
+  return /* @__PURE__ */ jsx67("div", { className: "ad-frame__toolbar", children });
 }
 function FrameDock({ children, look, strip: strip4, size }) {
-  const row = size === "slim" ? /* @__PURE__ */ jsx66(ButtonSizeScope, { size: "row", children }) : children;
+  const row = size === "slim" ? /* @__PURE__ */ jsx67(ButtonSizeScope, { size: "row", children }) : children;
   if (look === "panel" || strip4 != null) {
-    return /* @__PURE__ */ jsxs59("div", { className: cx("ad-frame__dock", look === "panel" && "ad-frame__dock--panel", look !== "panel" && "ad-frame__dock--stacked", size === "slim" && "ad-frame__dock--slim"), children: [
-      strip4 != null && /* @__PURE__ */ jsx66("div", { className: "ad-frame__dock-strip", children: strip4 }),
-      /* @__PURE__ */ jsx66("div", { className: "ad-frame__dock-row", children: row })
+    return /* @__PURE__ */ jsxs60("div", { className: cx("ad-frame__dock", look === "panel" && "ad-frame__dock--panel", look !== "panel" && "ad-frame__dock--stacked", size === "slim" && "ad-frame__dock--slim"), children: [
+      strip4 != null && /* @__PURE__ */ jsx67("div", { className: "ad-frame__dock-strip", children: strip4 }),
+      /* @__PURE__ */ jsx67("div", { className: "ad-frame__dock-row", children: row })
     ] });
   }
-  return /* @__PURE__ */ jsx66("div", { className: cx("ad-frame__dock", size === "slim" && "ad-frame__dock--slim"), children: row });
+  return /* @__PURE__ */ jsx67("div", { className: cx("ad-frame__dock", size === "slim" && "ad-frame__dock--slim"), children: row });
 }
 function FrameKey({ children }) {
-  return /* @__PURE__ */ jsx66("div", { className: "ad-frame__key", children });
+  return /* @__PURE__ */ jsx67("div", { className: "ad-frame__key", children });
 }
 function FrameWork({ scroll, children }) {
   const work = useRef48(null);
@@ -11437,17 +11487,17 @@ function FrameWork({ scroll, children }) {
       el.style.removeProperty("--ad-work-reach");
     };
   }, [scrolls]);
-  return /* @__PURE__ */ jsx66("div", { ref: work, className: cx("ad-frame__work", scroll === "columns" ? "ad-frame__work--columns" : scroll && "ad-frame__work--scroll"), children });
+  return /* @__PURE__ */ jsx67("div", { ref: work, className: cx("ad-frame__work", scroll === "columns" ? "ad-frame__work--columns" : scroll && "ad-frame__work--scroll"), children });
 }
 function CloudGlow() {
-  return /* @__PURE__ */ jsx66("div", { className: "ad-cloud-glow", "aria-hidden": "true", children: /* @__PURE__ */ jsx66("div", { className: "ad-cloud-glow__drift" }) });
+  return /* @__PURE__ */ jsx67("div", { className: "ad-cloud-glow", "aria-hidden": "true", children: /* @__PURE__ */ jsx67("div", { className: "ad-cloud-glow__drift" }) });
 }
 function Ground({ children, className, style }) {
-  return /* @__PURE__ */ jsx66("div", { className: cx("ad-ground", className), style, children });
+  return /* @__PURE__ */ jsx67("div", { className: cx("ad-ground", className), style, children });
 }
 
 // src/components/CloudArt/CloudArt.tsx
-import { jsx as jsx67, jsxs as jsxs60 } from "react/jsx-runtime";
+import { jsx as jsx68, jsxs as jsxs61 } from "react/jsx-runtime";
 var VERT = `
   attribute float aHeat; attribute float aSpin;
   uniform float uPx; uniform vec3 uInk; uniform vec3 uCoral;
@@ -11490,16 +11540,16 @@ function CloudArt({ quiet = false, glow = true, caption, className }) {
       stop();
     };
   }, [quiet, still]);
-  return /* @__PURE__ */ jsxs60("div", { className: cx("ad-cloud-art", className), "aria-hidden": "true", "data-cloud-art": quiet ? "quiet" : "full", children: [
-    glow && /* @__PURE__ */ jsx67(CloudGlow, {}),
-    /* @__PURE__ */ jsx67("div", { ref: host, className: "ad-cloud-art__stage" }),
-    !quiet && caption != null && /* @__PURE__ */ jsx67("span", { className: "ad-cloud-art__fig", children: /* @__PURE__ */ jsx67(Caption, { children: caption }) })
+  return /* @__PURE__ */ jsxs61("div", { className: cx("ad-cloud-art", className), "aria-hidden": "true", "data-cloud-art": quiet ? "quiet" : "full", children: [
+    glow && /* @__PURE__ */ jsx68(CloudGlow, {}),
+    /* @__PURE__ */ jsx68("div", { ref: host, className: "ad-cloud-art__stage" }),
+    !quiet && caption != null && /* @__PURE__ */ jsx68("span", { className: "ad-cloud-art__fig", children: /* @__PURE__ */ jsx68(Caption, { children: caption }) })
   ] });
 }
 function LoadingScreen({ children, caption }) {
-  return /* @__PURE__ */ jsxs60("div", { className: "ad-ground ad-loading-screen", role: "status", "aria-live": "polite", children: [
-    /* @__PURE__ */ jsx67(CloudArt, { caption }),
-    children != null && /* @__PURE__ */ jsx67("div", { className: "ad-loading-screen__line ad-type-body", children })
+  return /* @__PURE__ */ jsxs61("div", { className: "ad-ground ad-loading-screen", role: "status", "aria-live": "polite", children: [
+    /* @__PURE__ */ jsx68(CloudArt, { caption }),
+    children != null && /* @__PURE__ */ jsx68("div", { className: "ad-loading-screen__line ad-type-body", children })
   ] });
 }
 function draw(THREE, el, pal, quiet, still) {
@@ -11623,7 +11673,7 @@ function draw(THREE, el, pal, quiet, still) {
 
 // src/runtime/AdsProvider.tsx
 import { useContext as useContext17, useEffect as useEffect31, useMemo as useMemo8 } from "react";
-import { jsx as jsx68 } from "react/jsx-runtime";
+import { jsx as jsx69 } from "react/jsx-runtime";
 var MODE = typeof process !== "undefined" && process.env && process.env.NODE_ENV || "development";
 var pending = [];
 var warned = /* @__PURE__ */ new Set();
@@ -11674,50 +11724,50 @@ function AdsProvider({ strict = false, show, children }) {
   const value = useMemo8(() => ({ project, item, department, inProject: outer.inProject }), [project, item, department, outer.inProject]);
   const key = JSON.stringify(o);
   const options = useMemo8(() => o, [key]);
-  return /* @__PURE__ */ jsx68(HueSwitches.Provider, { value, children: /* @__PURE__ */ jsx68(Show.Provider, { value: options, children }) });
+  return /* @__PURE__ */ jsx69(HueSwitches.Provider, { value, children: /* @__PURE__ */ jsx69(Show.Provider, { value: options, children }) });
 }
 function AdsScope({ project, children }) {
   const outer = useContext17(HueSwitches);
   const value = useMemo8(() => ({ ...outer, inProject: true }), [outer]);
-  return /* @__PURE__ */ jsx68(HueSwitches.Provider, { value, children: /* @__PURE__ */ jsx68("div", { "data-ads-project": project, style: { display: "contents" }, children }) });
+  return /* @__PURE__ */ jsx69(HueSwitches.Provider, { value, children: /* @__PURE__ */ jsx69("div", { "data-ads-project": project, style: { display: "contents" }, children }) });
 }
 
 // src/components/ClockFace/ClockFace.tsx
 import { forwardRef as forwardRef13 } from "react";
-import { Fragment as Fragment34, jsx as jsx69, jsxs as jsxs61 } from "react/jsx-runtime";
+import { Fragment as Fragment34, jsx as jsx70, jsxs as jsxs62 } from "react/jsx-runtime";
 var ClockFace = forwardRef13(function ClockFace2({ label, time: given, period, daytime, detail, size, className, ...props }, ref) {
   const time = period ? given.replace(/^0(?=\d:)/, "") : given;
-  return /* @__PURE__ */ jsxs61("button", { type: "button", ...props, ref, title: detail, "aria-label": props["aria-label"] ?? `Options for ${label}, ${time}${period ? ` ${period}` : ""}${detail ? `, ${detail}` : ""}`, className: cx("ad-clock-face", size === "compact" && "ad-clock-face--compact", className), children: [
-    /* @__PURE__ */ jsxs61("span", { className: "ad-clock-face__label", children: [
+  return /* @__PURE__ */ jsxs62("button", { type: "button", ...props, ref, title: detail, "aria-label": props["aria-label"] ?? `Options for ${label}, ${time}${period ? ` ${period}` : ""}${detail ? `, ${detail}` : ""}`, className: cx("ad-clock-face", size === "compact" && "ad-clock-face--compact", className), children: [
+    /* @__PURE__ */ jsxs62("span", { className: "ad-clock-face__label", children: [
       label,
-      typeof daytime === "boolean" && /* @__PURE__ */ jsx69(Icon, { job: daytime ? "weather-clear" : "moon", size: "sm", label: daytime ? "Daytime" : "Nighttime" })
+      typeof daytime === "boolean" && /* @__PURE__ */ jsx70(Icon, { job: daytime ? "weather-clear" : "moon", size: "sm", label: daytime ? "Daytime" : "Nighttime" })
     ] }),
-    /* @__PURE__ */ jsxs61("span", { className: "ad-clock-face__bezel", children: [
-      /* @__PURE__ */ jsx69("span", { className: "ad-clock-face__digits", children: /* @__PURE__ */ jsx69(ClockDigits, { time }) }),
-      period && /* @__PURE__ */ jsx69("span", { className: "ad-clock-face__period", "aria-hidden": "true", children: /* @__PURE__ */ jsx69("span", { "data-active": "", children: period.toUpperCase() }) })
+    /* @__PURE__ */ jsxs62("span", { className: "ad-clock-face__bezel", children: [
+      /* @__PURE__ */ jsx70("span", { className: "ad-clock-face__digits", children: /* @__PURE__ */ jsx70(ClockDigits, { time }) }),
+      period && /* @__PURE__ */ jsx70("span", { className: "ad-clock-face__period", "aria-hidden": "true", children: /* @__PURE__ */ jsx70("span", { "data-active": "", children: period.toUpperCase() }) })
     ] })
   ] });
 });
 var segments = { 0: "abcdef", 1: "bc", 2: "abged", 3: "abgcd", 4: "fgbc", 5: "afgcd", 6: "afgecd", 7: "abc", 8: "abcdefg", 9: "abfgcd" };
 var bars = { a: [1.5, 0, 6, 2], g: [1.5, 9, 6, 2], d: [1.5, 18, 6, 2], b: [7, 2, 2, 7], f: [0, 2, 2, 7], c: [7, 11, 2, 7], e: [0, 11, 2, 7] };
 function ClockDigits({ time }) {
-  if (!/^\d{1,2}:\d{2}$/.test(time)) return /* @__PURE__ */ jsx69(Fragment34, { children: time });
+  if (!/^\d{1,2}:\d{2}$/.test(time)) return /* @__PURE__ */ jsx70(Fragment34, { children: time });
   let x = 0;
   const marks = time.split("").map((char, i) => {
     const left = x;
     x += (char === ":" ? 4 : 9) + 2;
-    return /* @__PURE__ */ jsx69("g", { transform: `translate(${left} 0)`, children: char === ":" ? /* @__PURE__ */ jsxs61(Fragment34, { children: [
-      /* @__PURE__ */ jsx69("circle", { cx: 2, cy: 6, r: 1 }),
-      /* @__PURE__ */ jsx69("circle", { cx: 2, cy: 14, r: 1 })
+    return /* @__PURE__ */ jsx70("g", { transform: `translate(${left} 0)`, children: char === ":" ? /* @__PURE__ */ jsxs62(Fragment34, { children: [
+      /* @__PURE__ */ jsx70("circle", { cx: 2, cy: 6, r: 1 }),
+      /* @__PURE__ */ jsx70("circle", { cx: 2, cy: 14, r: 1 })
     ] }) : segments[char].split("").map((name) => {
       const [x2, y, width2, height] = bars[name];
-      return /* @__PURE__ */ jsx69("rect", { x: x2, y, width: width2, height, rx: 1 }, name);
+      return /* @__PURE__ */ jsx70("rect", { x: x2, y, width: width2, height, rx: 1 }, name);
     }) }, i);
   });
   const width = x - 2;
-  return /* @__PURE__ */ jsxs61(Fragment34, { children: [
-    /* @__PURE__ */ jsx69("span", { className: "ad-sr", children: time }),
-    /* @__PURE__ */ jsx69("svg", { className: "ad-clock-face__segments", viewBox: `0 0 ${width} 20`, width, height: 20, "aria-hidden": "true", fill: "currentColor", children: marks })
+  return /* @__PURE__ */ jsxs62(Fragment34, { children: [
+    /* @__PURE__ */ jsx70("span", { className: "ad-sr", children: time }),
+    /* @__PURE__ */ jsx70("svg", { className: "ad-clock-face__segments", viewBox: `0 0 ${width} 20`, width, height: 20, "aria-hidden": "true", fill: "currentColor", children: marks })
   ] });
 }
 export {
@@ -11761,6 +11811,7 @@ export {
   ColourPicker,
   Columns,
   CommandSearch,
+  Comment,
   CommentPin,
   Composer,
   ConfirmDialog,

@@ -51,6 +51,7 @@
   --status-info-blue: #6f9fc4;
   --status-neutral: #7c7a77;
   --work-light: var(--dept-lighting);
+  --mark-hero: var(--dept-lighting);
   --day-work: var(--status-good);
   --day-travel: var(--status-warn);
   --day-dark: var(--status-neutral);
@@ -132,6 +133,7 @@
   --shadow-float: 0 2px 6px rgba(0, 0, 0, 0.35), 0 24px 60px rgba(0, 0, 0, 0.6);
   --elev-float: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 2px 6px rgba(0, 0, 0, 0.35), 0 24px 60px rgba(0, 0, 0, 0.6);
   --elev-raised: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 1px 2px rgba(0, 0, 0, 0.5), 0 4px 10px rgba(0, 0, 0, 0.3);
+  --shadow-mark: drop-shadow(0 0 1px rgba(0, 0, 0, 0.9)) drop-shadow(0 1px 2px rgba(0, 0, 0, 0.6));
   --shadow-bar: 0 10px 24px -12px rgba(0, 0, 0, 0.7);
   --shadow-side: 10px 0 24px -12px rgba(0, 0, 0, 0.7);
   --ring-select: inset 0 0 0 2px #aaa6a1;
@@ -190,6 +192,7 @@
   --status-info-blue: #3f739b;
   --status-neutral: #7c7a77;
   --work-light: var(--dept-lighting);
+  --mark-hero: var(--dept-lighting);
   --day-work: var(--status-good);
   --day-travel: var(--status-warn);
   --day-dark: var(--status-neutral);
@@ -271,6 +274,7 @@
   --shadow-float: 0 1px 3px rgba(0, 0, 0, 0.06), 0 10px 28px rgba(0, 0, 0, 0.08);
   --elev-float: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 1px 3px rgba(0, 0, 0, 0.06), 0 10px 28px rgba(0, 0, 0, 0.08);
   --elev-raised: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 1px 2px rgba(0, 0, 0, 0.1), 0 3px 8px rgba(0, 0, 0, 0.06);
+  --shadow-mark: drop-shadow(0 0 1px rgba(0, 0, 0, 0.9)) drop-shadow(0 1px 2px rgba(0, 0, 0, 0.6));
   --shadow-bar: 0 8px 18px -12px rgba(0, 0, 0, 0.12);
   --shadow-side: 8px 0 18px -12px rgba(0, 0, 0, 0.12);
   --ring-select: inset 0 0 0 2px #6b6b73;
@@ -1511,7 +1515,7 @@ button.ad-picture:focus-visible { outline: none; }
 
 /* src/components/Card/PictureTile.css */
 /* PictureTile (built 2026-12-02 for Story, G14): the Picture fills the tile; its actions in a glass tray at the top right, shown on
-   hover and while the keyboard is inside (always under a finger); its marks on glass at the bottom left; picked, a coral ring (3 Dec). */
+   hover and while the keyboard is inside (always under a finger); its marks on glass at the bottom left, the hero's star at the top right; picked, a coral ring (3 Dec). */
 .ad-picture-tile { position: relative; display: block; width: 100%; height: 100%; border-radius: var(--radius-page); }
 .ad-picture-tile--ratio { height: auto; }
 .ad-picture-tile:focus-visible { outline: none; }
@@ -1522,6 +1526,10 @@ button.ad-picture:focus-visible { outline: none; }
 @media (hover: none) { .ad-picture-tile__actions { opacity: 1; } }
 .ad-picture-tile__marks { position: absolute; left: var(--space-1); bottom: var(--space-1); display: flex; gap: var(--space-hair); pointer-events: none; }
 .ad-picture-tile__mark { display: inline-flex; align-items: center; justify-content: center; min-width: var(--h-btn-row); height: var(--h-btn-row); border-radius: var(--radius-control); background: var(--glass-bg); backdrop-filter: var(--blur-glass); -webkit-backdrop-filter: var(--blur-glass); color: var(--text-primary); pointer-events: auto; }
+/* The hero picture (14 Dec): a small filled yellow star at the top right, on no box, a thin dark edge round it so it reads on any picture; it gives way to the tray, which sits there. */
+.ad-picture-tile__hero { position: absolute; top: var(--space-1); right: var(--space-1); display: inline-flex; color: var(--mark-hero); filter: var(--shadow-mark); }
+.ad-picture-tile:has(> .ad-picture-tile__actions):hover > .ad-picture-tile__hero, .ad-picture-tile:has(> .ad-picture-tile__actions):focus-within > .ad-picture-tile__hero { opacity: 0; }
+@media (hover: none) { .ad-picture-tile:has(> .ad-picture-tile__actions) > .ad-picture-tile__hero { opacity: 0; } }
 /* width hero (Story's boards 20 and 21): the head of a section's or song's page, as wide as its column up to w-section-hero. */
 .ad-picture-tile.ad-picture-tile--hero { max-width: var(--w-section-hero); }
 
@@ -1761,6 +1769,24 @@ button.ad-picture:focus-visible { outline: none; }
 .ad-columns--side { --ad-side: var(--w-side); }
 .ad-columns__main { flex: 1 1 var(--ad-side); min-width: min(100%, var(--ad-side)); overflow-x: clip; } /* what runs past the main column is clipped at its edge, never drawn over the side */
 .ad-columns__side { flex: 0 0 var(--ad-side); max-width: 100%; }
+
+/* src/components/Comment/Comment.css */
+/* Comment: the face at the left, then the name and date on one line, the words on the name's edge under it, Reply and the read-only
+   assignee under the words; Resolve and the "…" at the top right. */
+.ad-comment { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--space-3); align-items: start; min-width: 0; border-radius: var(--radius-control); }
+.ad-comment--selected { background: var(--tint-selected); }
+.ad-comment__body { display: grid; grid-template-columns: minmax(0, 1fr); row-gap: var(--space-hair); min-width: 0; }
+.ad-comment__head { display: flex; align-items: center; gap: var(--space-2); min-width: 0; min-height: var(--avatar-sm); }
+.ad-comment__who { display: flex; align-items: baseline; gap: var(--space-2); flex: 1; min-width: 0; }
+.ad-comment__author { font: var(--type-name); font-weight: 600; color: var(--text-primary); }
+.ad-comment__date { font: var(--type-data); color: var(--text-muted); white-space: nowrap; }
+.ad-comment__tools { display: flex; align-items: center; gap: var(--space-1); flex: none; margin-left: auto; }
+.ad-comment__text { font: var(--type-body); overflow-wrap: anywhere; white-space: pre-wrap; }
+.ad-comment__foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-top: var(--space-hair); }
+.ad-comment__foot > .ad-button:first-child { margin-left: calc(-1 * var(--space-2)); }
+.ad-comment__assignee { display: inline-flex; align-items: center; gap: var(--space-1); max-width: 100%; min-width: 0; height: var(--h-btn-row); padding-inline: var(--space-2); border-radius: var(--radius-control); background: var(--bg-hover); font: var(--type-detail); }
+.ad-comment__replies { display: flex; flex-direction: column; gap: var(--space-3); margin-top: var(--space-3); }
+.ad-comment--resolved .ad-comment__text { color: var(--text-muted); }
 
 /* src/components/Department/Department.css */
 /* Department: the glyph grey, coral under the cursor, its own colour only while Department colours is on. */
@@ -3071,6 +3097,8 @@ button.ad-steps__press:focus-visible { outline: none; }
 /* Title, then the heading, then the field labels: a heading is brighter than the labels under it, and they sit on the Detail rung. */
 .ad-popover .ad-popover__eyebrow, .ad-popover .ad-popover__section-label { margin: 0; color: var(--text-secondary); }
 .ad-popover .ad-field-row__label { font: var(--type-detail); color: var(--text-muted); }
+/* A department in the eyebrow (a comment card: "Notch/IMAG · RED MENT") keeps its own name as written, in the Name rung, before the caps. */
+.ad-popover__eyebrow .ad-dept { font: var(--type-name); text-transform: none; letter-spacing: normal; }
 .ad-popover__chip { margin-top: var(--space-1); display: flex; }
 .ad-popover__title-row { display: flex; align-items: center; gap: var(--space-3); margin-top: var(--space-1); }
 .ad-popover__title { margin: 0; }
