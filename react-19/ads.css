@@ -2059,11 +2059,10 @@ button.ad-picture:focus-visible { outline: none; }
 .ad-footer__cell { display: flex; align-items: center; padding: 0 var(--space-4); border-right: var(--border-w) solid var(--border); }
 .ad-footer__code { gap: var(--space-2); }
 /* New since you were here: the unread mark after the code, pressed to open what is new; coral under the cursor. */
-.ad-footer__news { display: inline-flex; align-items: center; justify-content: center; width: var(--h-btn-row); height: var(--h-btn-row); margin: 0; padding: 0; border: 0; border-radius: var(--radius-page); background: transparent; cursor: pointer; }
+/* The news mark is the one icon button (IconButton, row size): its tile and tip are the button's; the dot lights as an icon does. */
+.ad-footer__news { flex: none; }
 .ad-footer__news .ad-unread { margin-left: 0; }
 .ad-footer__news:hover .ad-unread { background: var(--accent); }
-.ad-footer__news:focus-visible { outline: none; }
-:where(:root:not([data-ad-pointer])) .ad-footer__news:focus-visible { box-shadow: var(--ring-select); }
 .ad-footer__number { color: var(--text-secondary); }
 .ad-footer__venue { gap: var(--space-4); overflow: hidden; white-space: nowrap; }
 /* Where the footer runs out of room (a player in its centre), the venue is cut at its cell with "…", its words on hover, as the description is. */
@@ -2429,12 +2428,10 @@ button.ad-contents__button:focus-visible { outline: none; }
  hairline under it; a section inside is a sub-deliverable, two deep. */
 .ad-list-section__bar { display: flex; align-items: center; gap: var(--space-1); }
 .ad-list-section__bar > .ad-row { flex: 1; min-width: 0; }
-.ad-list-section__fold { display: inline-flex; align-items: center; justify-content: center; flex: none; width: var(--h-btn-row); height: var(--h-btn-row); margin: 0; padding: 0; border: 0; border-radius: var(--radius-page); background: transparent; color: var(--text-muted); cursor: pointer; }
+/* The fold is the one icon button (IconButton, row size): its tile and tip are the button's; here it only keeps its width. */
+.ad-list-section__fold { flex: none; }
 /* With a second line, the chevron stays level with the name. */
 .ad-list-section__bar:has(> .ad-row--two) > .ad-list-section__fold { align-self: flex-start; margin-top: var(--space-1); }
-.ad-list-section__fold:hover { color: var(--accent); }
-.ad-list-section__fold:focus-visible { outline: none; }
-:where(:root:not([data-ad-pointer])) .ad-list-section__fold:focus-visible { box-shadow: var(--ring-select); }
 /* Under a deliverable, always the tree: each child continues the trunk, the last ends at its elbow. The parent joins at its lead. */
 .ad-list-section--tree { --ad-branch-offset: calc(var(--space-2) + var(--icon-sm) / 2); }
 .ad-list-section--tree:has(> .ad-list-section__bar > .ad-list-section__fold) { --ad-branch-offset: calc(var(--h-btn-row) + var(--space-1) + var(--space-2) + var(--icon-sm) / 2); }
@@ -3145,13 +3142,10 @@ button.ad-steps__press:focus-visible { outline: none; }
 .ad-popover__title .ad-inline-edit--title { margin-left: calc(var(--space-2) * -1); }
 .ad-popover__title:has(.ad-inline-edit) { flex: 1; min-width: 0; }
 
-/* A section that folds: the chevron before its label. */
-.ad-popover__section-fold { display: inline-flex; align-items: center; justify-content: center; width: var(--h-btn-row); height: var(--h-btn-row); margin: 0; padding: 0; border: 0; background: transparent; color: var(--text-muted); cursor: pointer; }
-.ad-popover__section-fold:hover { color: var(--accent); }
+/* A section that folds: the chevron before its label, the one icon button (IconButton, row size), its tile and tip the button's. */
+.ad-popover__section-fold { flex: none; }
 .ad-popover__section-label--fold { cursor: pointer; }
 .ad-popover__section-head:has(> .ad-popover__section-label--fold:hover) > .ad-popover__section-fold { color: var(--accent); }
-.ad-popover__section-fold:focus-visible { outline: none; }
-:where(:root:not([data-ad-pointer])) .ad-popover__section-fold:focus-visible { box-shadow: var(--ring-select); border-radius: var(--radius-page); }
 
 /* A title renamed through the writing box is the title itself, as InlineEdit's is: Work Sans 600 at 20, no edge, the raised fill under
    the cursor and the hover fill while typing; it wraps to as many lines as it needs, never cut. */
@@ -4134,11 +4128,6 @@ button.ad-row__name:focus-visible { outline: none; }
 .ad-ruler__day { position: absolute; bottom: var(--space-2); left: calc(var(--ad-day-w) / 2); transform: translateX(-50%); color: var(--text-secondary); white-space: nowrap; }
 /* The cluster: row-size icon buttons in a row on one ground, the today button a plain dot, always compact. It is the one period control on every screen. */
 .ad-zoom { font: var(--type-data); font-size: var(--text-xs); line-height: var(--lh-none); color: var(--text-muted); }
-.ad-zoom__btn { display: inline-flex; align-items: center; justify-content: center; width: var(--h-btn); height: var(--h-seg); margin: 0; padding: 0; border: 0; border-radius: var(--radius-page); background: transparent; color: var(--text-muted); cursor: pointer; }
-.ad-zoom__btn:hover { color: var(--accent); }
-.ad-zoom__btn:focus-visible { outline: none; }
-:where(:root:not([data-ad-pointer])) .ad-zoom__btn:focus-visible { box-shadow: var(--ring-select); }
-.ad-zoom__btn:disabled { color: var(--text-muted); cursor: default; }
 /* Pinned: held at the top of the scroller, above the lanes, on the plane it sits on, so a row passing under its dates is covered. */
 .ad-ruler--pinned { position: sticky; top: 0; z-index: 2; background: var(--ad-under); }
 /* In a section or a dashboard widget that plane is the page's ground under the section's fill, and a flat tone would read as a dark bar
@@ -4157,11 +4146,12 @@ button.ad-row__name:focus-visible { outline: none; }
 .ad-zoom.ad-zoom--compact { height: var(--h-btn-row); min-height: 0; padding: 0; border: 0; border-radius: var(--radius-page); background: var(--bg-held); }
 .ad-zoom--compact .ad-icon-button { width: var(--h-btn-row); height: var(--h-btn-row); }
 .ad-zoom--compact .ad-zoom__today { height: var(--space-3); }
-/* The level after the plus: the mono figure in the muted ink, as wide as "100%" so the bar holds still as it changes; pressable, it lights as an icon button does. */
-.ad-zoom__level { display: inline-flex; align-items: center; justify-content: flex-end; min-width: 4ch; height: var(--h-btn-row); margin: 0; padding: 0 var(--space-1); border: 0; border-radius: var(--radius-control); background: transparent; font: inherit; font-variant-numeric: tabular-nums; color: var(--text-muted); white-space: nowrap; }
-button.ad-zoom__level { cursor: pointer; }
-button.ad-zoom__level:hover { color: var(--text-primary); background: var(--bg-hover); }
-button.ad-zoom__level:focus-visible { outline: none; box-shadow: var(--ring-select); }
+/* The level after the plus: the mono figure in the muted ink, as wide as "100%" so the bar holds still as it changes. Pressable, it is the
+   one icon button (IconButton): its grey tile under the pointer and its name the tip, as wide as its figure; a figure is words, so the
+   pointer gives it the primary ink, never coral. */
+.ad-zoom__level { display: inline-flex; align-items: center; justify-content: flex-end; min-width: 4ch; height: var(--h-btn-row); padding: 0 var(--space-1); font: inherit; font-variant-numeric: tabular-nums; color: var(--text-muted); white-space: nowrap; }
+.ad-zoom .ad-icon-button.ad-zoom__level { width: auto; min-width: 4ch; padding: 0 var(--space-1); color: var(--text-muted); }
+.ad-zoom .ad-icon-button.ad-zoom__level:hover { color: var(--text-primary); }
 /* A day worth a quiet mark (a federal holiday): a tiny neutral dot under the day's number, in the gap above the line; the day's
    width is its hover target, its name the tip. */
 .ad-ruler__marks { position: absolute; left: 0; right: 0; bottom: 0; height: var(--space-2); }
@@ -4268,12 +4258,11 @@ button.ad-bar { cursor: pointer; }
 .ad-deliverable .ad-bar { flex: 1; }
 .ad-deliverable--expandable .ad-bar { padding-left: calc(var(--space-2) + var(--icon-sm) + var(--space-2)); }
 .ad-deliverable--expandable .ad-bar--unconfirmed .ad-bar__label { margin-left: 0; }
-.ad-deliverable__caret { position: absolute; left: 0; top: 0; bottom: 0; z-index: 3; display: inline-flex; align-items: center; justify-content: center; width: calc(var(--space-2) + var(--icon-sm) + var(--space-2)); margin: 0; padding: 0; border: 0; border-radius: var(--radius-page); background: transparent; color: var(--text-muted); cursor: pointer; }
+/* The caret is the one icon button (IconButton, row size): its tile and tip are the button's; here it only takes its place, centred in the
+   strip before the name, level with the bar's middle. */
+.ad-deliverable__caret { position: absolute; z-index: 3; left: calc((var(--space-2) + var(--icon-sm) + var(--space-2) - var(--h-btn-row)) / 2); top: 0; bottom: 0; margin: auto 0; }
 .ad-deliverable__chevron { transition: transform var(--dur-fast) var(--ease-out); }
 .ad-deliverable__chevron.ad-is-open { transform: rotate(90deg); }
-.ad-deliverable__caret:hover { color: var(--accent); }
-.ad-deliverable__caret:focus-visible { outline: none; }
-:where(:root:not([data-ad-pointer])) .ad-deliverable__caret:focus-visible { box-shadow: var(--ring-select); }
 /* The status mark on a deliverable bar: the ring or dot at icon-sm, a strong hairline when empty. */
 .ad-deliverable__status { display: inline-flex; }
 .ad-deliverable-group { display: flex; flex-direction: column; width: 100%; }
@@ -4694,8 +4683,6 @@ button.ad-milestone:focus-visible { outline: none; }
 .ad-bell svg { width: var(--icon-lg); height: var(--icon-lg); }
 .ad-bell[data-unread]::after { content: ""; position: absolute; top: var(--space-2); right: var(--space-2); width: var(--dot-size); height: var(--dot-size); border-radius: var(--radius-round); background: var(--text-primary); box-shadow: 0 0 0 var(--bw-select) var(--bg-base); }
 .ad-notifications { display: flex; flex-direction: column; gap: var(--space-4); }
-.ad-notifications__heading { display: flex; align-items: baseline; gap: var(--space-3); margin: 0 0 var(--space-1); padding-bottom: var(--space-2); border-bottom: var(--border-w) solid var(--border); }
-.ad-notifications__date { font: var(--type-data); font-size: var(--text-xs); color: var(--text-muted); }
 .ad-notification { display: flex; align-items: flex-start; gap: var(--space-3); box-sizing: border-box; width: 100%; margin: 0; padding: var(--space-2) 0; border: 0; border-bottom: var(--border-w) solid var(--border); background: transparent; font: var(--type-body); line-height: var(--lh-normal); color: var(--text-secondary); text-align: left; }
 .ad-notification:last-child { border-bottom: 0; }
 button.ad-notification { cursor: pointer; }

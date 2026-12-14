@@ -4911,7 +4911,7 @@ function ListSection({ title, children, collapsible, collapsed, onCollapsedChang
   const rows = bar && !tree ? React.Children.map(kept, (c) => React.isValidElement(c) && c.type === ListBranch ? c : c == null || c === false ? c : /* @__PURE__ */ jsx25(ListBranch, { children: c })) : kept;
   return /* @__PURE__ */ jsxs21("section", { role: inList ? "listitem" : void 0, className: cx("ad-section ad-list-section", bar && !shut && !none && "ad-list-section--tree", dropTarget?.over && "ad-list-section--over", className), children: [
     day ? /* @__PURE__ */ jsx25(DayHeading, { day: day.day, today: day.today }) : bar ? /* @__PURE__ */ jsxs21("div", { className: "ad-list-section__bar", children: [
-      collapsible && /* @__PURE__ */ jsx25("button", { type: "button", className: "ad-list-section__fold", "aria-expanded": !shut, "aria-controls": bodyId, "aria-label": bar.foldLabel ?? String(title), onClick: toggle, children: /* @__PURE__ */ jsx25(Icon, { job: shut ? "chevron-right" : "chevron-down", size: "sm" }) }),
+      collapsible && /* @__PURE__ */ jsx25(ButtonSizeScope, { size: "row", children: /* @__PURE__ */ jsx25(IconButton, { className: "ad-list-section__fold", "aria-expanded": !shut, "aria-controls": bodyId, label: bar.foldLabel ?? String(title), onClick: toggle, children: /* @__PURE__ */ jsx25(Icon, { job: shut ? "chevron-right" : "chevron-down", size: "sm" }) }) }),
       /* @__PURE__ */ jsx25(InList2.Provider, { value: false, children: /* @__PURE__ */ jsx25(Row, { heading: true, name: title, lead: bar.lead, meta: bar.meta, status: bar.status, dates: bar.dates, onOpen: bar.onOpen, trail: bar.end }) })
     ] }) : !bare && /* @__PURE__ */ jsx25(GroupHeading, { ...heading, collapsible, collapsed: shut, onToggle: toggle, controls: bodyId, children: title }),
     /* @__PURE__ */ jsxs21("div", { id: bodyId, role: none ? void 0 : "list", hidden: collapsible && !bare ? shut : void 0, className: cx("ad-list-section__body", bar && "ad-list-branches", (dropTarget?.empty || none) && "ad-list-section__body--empty"), children: [
@@ -4920,13 +4920,13 @@ function ListSection({ title, children, collapsible, collapsed, onCollapsedChang
     ] })
   ] });
 }
-function DayHeading({ day, today, level = 3, caption }) {
+function DayHeading({ level = 3, caption, ...given }) {
   const H = `h${level}`;
-  const { name, date } = dayHeading(day, today);
+  const { name, date } = given.words ?? dayHeading(given.day, given.today);
   return /* @__PURE__ */ jsxs21(Fragment10, { children: [
     /* @__PURE__ */ jsxs21(H, { className: "ad-day-heading", children: [
       /* @__PURE__ */ jsx25("span", { className: "ad-day-heading__name ad-type-heading", children: name }),
-      /* @__PURE__ */ jsx25("span", { className: "ad-day-heading__date", children: date })
+      date != null && date !== "" && /* @__PURE__ */ jsx25("span", { className: "ad-day-heading__date", children: date })
     ] }),
     caption != null && /* @__PURE__ */ jsx25("p", { className: "ad-day-heading__caption", children: caption })
   ] });
@@ -5472,7 +5472,7 @@ function PopoverSection({ label, children, end, collapsible, collapsed, onToggle
   const headed = label != null || end != null || collapsible || !!help;
   return /* @__PURE__ */ jsxs25("section", { className: "ad-popover__section", children: [
     headed && /* @__PURE__ */ jsxs25("div", { className: "ad-popover__section-head", children: [
-      collapsible && /* @__PURE__ */ jsx29("button", { type: "button", className: `ad-popover__section-fold${mark === "add" ? " ad-popover__section-fold--add" : ""}`, "aria-expanded": !shut, "aria-controls": bodyId, "aria-label": label != null ? String(label) : "Section", onClick: toggle, children: /* @__PURE__ */ jsx29(Icon, { job: shut ? mark === "add" ? "plus" : "chevron-right" : "chevron-down", size: "sm" }) }),
+      collapsible && /* @__PURE__ */ jsx29(ButtonSizeScope, { size: "row", children: /* @__PURE__ */ jsx29(IconButton, { className: cx("ad-popover__section-fold", mark === "add" && "ad-popover__section-fold--add"), "aria-expanded": !shut, "aria-controls": bodyId, label: label != null ? String(label) : "Section", onClick: toggle, children: /* @__PURE__ */ jsx29(Icon, { job: shut ? mark === "add" ? "plus" : "chevron-right" : "chevron-down", size: "sm" }) }) }),
       label != null && /* @__PURE__ */ jsx29("h3", { className: cx("ad-popover__section-label ad-type-heading", collapsible && "ad-popover__section-label--fold"), onClick: collapsible ? toggle : void 0, children: label }),
       help && /* @__PURE__ */ jsx29(Help, { text: help }),
       end != null && /* @__PURE__ */ jsx29("div", { className: "ad-popover__section-end", children: end })
@@ -7965,10 +7965,7 @@ var Bell = forwardRef12(function Bell2({ unread, label = "Notifications", unread
 });
 function NotificationList({ days, unreadLabel = "Unread" }) {
   return /* @__PURE__ */ jsx49("div", { className: "ad-notifications", children: days.map((d) => /* @__PURE__ */ jsxs44("section", { className: "ad-notifications__day", children: [
-    /* @__PURE__ */ jsxs44("h3", { className: "ad-notifications__heading", children: [
-      /* @__PURE__ */ jsx49("span", { className: "ad-notifications__name ad-type-heading", children: d.name }),
-      /* @__PURE__ */ jsx49("span", { className: "ad-notifications__date", children: d.date })
-    ] }),
+    /* @__PURE__ */ jsx49(DayHeading, { words: { name: d.name, date: d.date } }),
     d.items.map((n) => {
       const body = /* @__PURE__ */ jsxs44(Fragment25, { children: [
         n.unread ? /* @__PURE__ */ jsx49(UnreadDot, { className: "ad-notification__unread", label: unreadLabel }) : /* @__PURE__ */ jsx49("span", { className: "ad-notification__read" }),
@@ -8521,7 +8518,7 @@ function DeliverableRow({ lead, status, showStatus, statusLabel, markers: given,
     ...cap2 !== void 0 ? { ["--ad-label-max"]: `calc(${(cap2 * 100).toFixed(2)}% - var(--icon-md) - var(--space-2) - var(--space-2) * 2)` } : {}
   };
   return /* @__PURE__ */ jsxs50("div", { ref: row, className: cx("ad-deliverable", expandable && "ad-deliverable--expandable", marksOff !== null && "ad-deliverable--no-marks", className), style, children: [
-    expandable && /* @__PURE__ */ jsx55("button", { type: "button", className: "ad-deliverable__caret", "aria-expanded": !!expanded, "aria-label": toggleLabel, onClick: onToggle, children: /* @__PURE__ */ jsx55(Icon, { name: "caret-right", size: "sm", className: cx("ad-deliverable__chevron", expanded && "ad-is-open") }) }),
+    expandable && /* @__PURE__ */ jsx55(ButtonSizeScope, { size: "row", children: /* @__PURE__ */ jsx55(IconButton, { className: "ad-deliverable__caret", "aria-expanded": !!expanded, label: toggleLabel, onClick: onToggle, children: /* @__PURE__ */ jsx55(Icon, { name: "caret-right", size: "sm", className: cx("ad-deliverable__chevron", expanded && "ad-is-open") }) }) }),
     /* @__PURE__ */ jsx55(Bar, { ...bar, style: void 0, onCramped, lead: /* @__PURE__ */ jsxs50(Fragment27, { children: [
       showStatus ? /* @__PURE__ */ jsx55("span", { role: "img", "aria-label": statusLabel, className: "ad-deliverable__status", children: /* @__PURE__ */ jsx55(Dot, { tone: status }) }) : /* @__PURE__ */ jsx55("span", { className: "ad-sr", children: statusLabel }),
       lead
@@ -9627,7 +9624,7 @@ function ZoomCluster({
     !noPaging && btn(L.today, "today", onToday, todayOff),
     !noPaging && btn(L.next, "chevron-right", onNext, nextOff),
     btn(inLabel, "plus", inside, zoomInOff, !onZoomIn && i === 0),
-    level != null && (onLevel ? /* @__PURE__ */ jsx58(Tooltip, { text: levelLabel ?? "Zoom to 100%", children: /* @__PURE__ */ jsx58("button", { type: "button", className: "ad-zoom__level", "aria-label": `${levelLabel ?? "Zoom to 100%"}, now ${level}`, onClick: onLevel, children: level }) }) : /* @__PURE__ */ jsx58("span", { className: "ad-zoom__level", "aria-live": "polite", children: level }))
+    level != null && (onLevel ? /* @__PURE__ */ jsx58(IconButton, { className: "ad-zoom__level", label: `${levelLabel ?? "Zoom to 100%"}, now ${level}`, onClick: onLevel, children: level }) : /* @__PURE__ */ jsx58("span", { className: "ad-zoom__level", "aria-live": "polite", children: level }))
   ] }) });
   return range ? /* @__PURE__ */ jsxs52("div", { ...attrs, className: "ad-zoom-range", children: [
     cluster,
@@ -11205,7 +11202,7 @@ function Footer({ code: code2, number, venue, description, countdown: countdown2
   return transport != null ? /* @__PURE__ */ jsxs59("footer", { ref: footerRef, className: "ad-footer ad-footer--transport", children: [
     /* @__PURE__ */ jsxs59("span", { className: "ad-footer__side", children: [
       /* @__PURE__ */ jsxs59("span", { className: "ad-footer__cell ad-footer__code", children: [
-        news && /* @__PURE__ */ jsx66("button", { type: "button", ref: news.anchorRef, className: "ad-footer__news", "aria-label": news.label, title: news.label, onClick: news.onOpen, children: /* @__PURE__ */ jsx66("span", { className: "ad-unread", "aria-hidden": "true" }) }),
+        news && /* @__PURE__ */ jsx66(ButtonSizeScope, { size: "row", children: /* @__PURE__ */ jsx66(IconButton, { ref: news.anchorRef, className: "ad-footer__news", label: news.label, onClick: news.onOpen, children: /* @__PURE__ */ jsx66("span", { className: "ad-unread", "aria-hidden": "true" }) }) }),
         code2 ?? "LOUDBOX",
         number && /* @__PURE__ */ jsx66("span", { className: "ad-footer__number", children: number })
       ] }),
@@ -11251,7 +11248,7 @@ function Footer({ code: code2, number, venue, description, countdown: countdown2
     ] })
   ] }) : /* @__PURE__ */ jsxs59("footer", { className: "ad-footer", children: [
     /* @__PURE__ */ jsxs59("span", { className: "ad-footer__cell ad-footer__code", children: [
-      news && /* @__PURE__ */ jsx66("button", { type: "button", ref: news.anchorRef, className: "ad-footer__news", "aria-label": news.label, title: news.label, onClick: news.onOpen, children: /* @__PURE__ */ jsx66("span", { className: "ad-unread", "aria-hidden": "true" }) }),
+      news && /* @__PURE__ */ jsx66(ButtonSizeScope, { size: "row", children: /* @__PURE__ */ jsx66(IconButton, { ref: news.anchorRef, className: "ad-footer__news", label: news.label, onClick: news.onOpen, children: /* @__PURE__ */ jsx66("span", { className: "ad-unread", "aria-hidden": "true" }) }) }),
       code2 ?? "LOUDBOX",
       number && /* @__PURE__ */ jsx66("span", { className: "ad-footer__number", children: number })
     ] }),
