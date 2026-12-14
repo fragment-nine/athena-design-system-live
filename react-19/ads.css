@@ -1849,7 +1849,7 @@ button.ad-picture:focus-visible { outline: none; }
 .ad-empty__actions { display: flex; gap: var(--space-2); }
 
 /* src/components/Field/Field.css */
-/* TextField, Select, FieldRow (a TextArea draws the note box: Writing.css) */
+/* TextField, FieldRow (a TextArea draws the note box: Writing.css; the pick box is PickField: Pickers.css) */
 .ad-field-wrap { display: inline-flex; flex-direction: column; min-width: 0; }
 .ad-field { display: inline-flex; align-items: center; gap: var(--space-2); box-sizing: border-box; height: var(--h-field); padding: 0 var(--space-3); min-width: 0; border: 0; border-radius: var(--radius-page); background: var(--bg-raised); color: var(--text-primary); font: var(--type-name); line-height: var(--lh-tight); }
 /* Focus = one tone lighter, no edge (approved Controls card). */
@@ -1864,7 +1864,7 @@ button.ad-picture:focus-visible { outline: none; }
 .ad-field-wrap:not(.ad-field-wrap--wide) > .ad-field__error { width: 0; min-width: 100%; overflow: visible; }
 .ad-field-wrap:not(.ad-field-wrap--wide) > .ad-field__error > .ad-field__error-words { display: block; width: max-content; max-width: var(--w-card); }
 .ad-field--disabled { opacity: var(--opacity-disabled); }
-.ad-field__input, .ad-select__native { all: unset; box-sizing: border-box; flex: 1; min-width: 0; height: 100%; font: inherit; color: inherit; }
+.ad-field__input { all: unset; box-sizing: border-box; flex: 1; min-width: 0; height: 100%; font: inherit; color: inherit; }
 .ad-field__input::placeholder { color: var(--text-muted); }
 .ad-field__icon, .ad-field__end { display: inline-flex; color: var(--text-muted); }
 /* The + an empty fact shows in a card (Popover.css); hidden everywhere else. It is an icon, so the hiding names both classes and
@@ -1872,35 +1872,22 @@ button.ad-picture:focus-visible { outline: none; }
 .ad-icon.ad-field__add, .ad-field__end:has(> .ad-field__add:only-child) { display: none; }
 .ad-field__icon svg { width: var(--icon-md); height: var(--icon-md); }
 .ad-field__parsed { margin-top: var(--space-2); font: var(--type-data); font-size: var(--text-xs); text-transform: lowercase; color: var(--text-secondary); }
-.ad-select { position: relative; cursor: pointer; padding-right: var(--space-8); }
-.ad-select__native { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; height: var(--h-field); line-height: var(--h-field); cursor: pointer; padding-right: var(--space-6); margin-right: calc(var(--space-6) * -1); }
-.ad-select__native option { background: var(--bg-float); color: var(--text-primary); }
-.ad-select__caret { position: absolute; right: var(--space-3); width: var(--icon-sm); height: var(--icon-sm); color: var(--text-muted); pointer-events: none; }
-.ad-select:hover .ad-select__caret { color: var(--accent); }
-/* Select small (and PriorityPicker small's none): PickField small's box, 24 high, its words at the detail size, the caret a step in. */
-.ad-field.ad-select.ad-select--small { --h-field: var(--h-btn-row); padding: 0 calc(var(--space-2) + var(--icon-sm) + var(--space-1)) 0 var(--space-2); font: var(--type-detail); }
-.ad-select--small .ad-select__caret { right: var(--space-2); }
-/* PriorityPicker: the closed box drawn as the alerts line's count pill (its height, round corner, mono caps, the priority's colour as
-   the fill, the on-colour ink), with its caret. */
-.ad-priority-pick { --ad-pick-ink: var(--priority-p4); height: var(--h-pill); padding: 0 calc(var(--space-2) + var(--icon-sm) + var(--space-1)) 0 var(--space-2); border-radius: var(--radius-pill); background: var(--ad-pick-ink); color: var(--on-signal); font: var(--type-data); font-size: var(--text-xs); font-variant-numeric: tabular-nums; }
-.ad-priority-pick:focus-within { background: var(--ad-pick-ink); }
-.ad-priority-pick .ad-select__native { height: var(--h-pill); line-height: var(--h-pill); field-sizing: content; }
+/* PriorityPicker (a PickField): the closed box drawn as the alerts line's count pill (its height, round corner, the alert bar's
+   typewriter face at its size, the priority's colour as the fill, the on-colour ink), with its caret (Jeremy, 13 Dec 2026, on the
+   question page: "11. A priority pill: A, Typewriter letters"). */
+.ad-priority-pick { --ad-pick-ink: var(--priority-p4); }
+.ad-field.ad-pick-field.ad-priority-pick:where(:not(.ad-priority-pick--p0)) { height: var(--h-pill); padding: 0 var(--space-2); gap: var(--space-1); border-radius: var(--radius-pill); background: var(--ad-pick-ink); color: var(--on-signal); font: var(--type-data); font-size: var(--text-xs); font-variant-numeric: tabular-nums; }
+.ad-field.ad-pick-field.ad-priority-pick:where(:not(.ad-priority-pick--p0)):is(:focus-within, [aria-expanded="true"]) { background: var(--ad-pick-ink); }
 /* The pill is as wide as the priority it shows ("P1"), never as its longest choice ("No priority"); it never stretches in a row. */
-.ad-field-row .ad-field-row__control .ad-select.ad-priority-pick { flex: none; width: max-content; }
+.ad-field-row .ad-field-row__control .ad-pick-field.ad-priority-pick { flex: none; width: max-content; }
 .ad-priority-pick--p1 { --ad-pick-ink: var(--priority-p1); }
 .ad-priority-pick--p2 { --ad-pick-ink: var(--priority-p2); }
 .ad-priority-pick--p3 { --ad-pick-ink: var(--priority-p3); }
-/* No priority: an empty pick like any other, the field's skin (its height, corner and fill) with the muted words in the body face; no pill. */
-.ad-priority-pick.ad-priority-pick--p0 { height: var(--h-field); padding: 0 var(--space-8) 0 var(--space-3); border-radius: var(--radius-page); background: var(--bg-raised); color: var(--text-muted); font: var(--type-name); line-height: var(--lh-tight); font-variant-numeric: normal; }
-.ad-priority-pick.ad-priority-pick--p0:focus-within { background: var(--bg-hover); }
-.ad-priority-pick--p0 .ad-select__native { height: var(--h-field); line-height: var(--h-field); }
-.ad-priority-pick .ad-select__caret, .ad-priority-pick:hover .ad-select__caret { right: var(--space-2); color: var(--on-signal); }
-.ad-priority-pick--p0 .ad-select__caret { right: var(--space-3); color: var(--text-muted); }
-.ad-priority-pick--p0:hover .ad-select__caret { right: var(--space-3); color: var(--accent); }
-.ad-priority-pick.ad-priority-pick--p0.ad-select--small { padding: 0 calc(var(--space-2) + var(--icon-sm) + var(--space-1)) 0 var(--space-2); font: var(--type-detail); }
-.ad-priority-pick--p0.ad-select--small .ad-select__caret, .ad-priority-pick--p0.ad-select--small:hover .ad-select__caret { right: var(--space-2); }
+.ad-pick-field.ad-priority-pick:where(:not(.ad-priority-pick--p0)) .ad-pick-field__caret, .ad-pick-field.ad-priority-pick:where(:not(.ad-priority-pick--p0)):hover .ad-pick-field__caret { color: var(--on-signal); }
+/* No priority: an empty pick like any other, the pick box's own skin with the muted words in the body face; no pill. */
+.ad-pick-field.ad-priority-pick--p0 { color: var(--text-muted); }
 /* A pick box in a row's trail: its closed words at the detail size (the row's meta line), so the row's name reads larger. */
-.ad-row__trail :is(.ad-select, .ad-pick-field):not(.ad-priority-pick) { font: var(--type-detail); }
+.ad-row__trail .ad-pick-field:not(.ad-priority-pick) { font: var(--type-detail); }
 /* A settings row: the label in one column, its control right beside it (never across the screen), a hairline under. */
 /* Its words' column is a menu wide; narrower than a menu and a menu-wide field (a card's settings), it is a card's name column, so the
    field keeps the room. Read off the row's own width: nothing for the app to pass. */
@@ -1918,7 +1905,7 @@ button.ad-picture:focus-visible { outline: none; }
  words ending in "…"; a button beside it keeps its whole label. Nothing runs past the row. */
 .ad-field-row--beside .ad-field-row__control { flex: 1 1 0; min-width: 0; max-width: 100%; gap: var(--space-2); }
 .ad-field-row--beside .ad-field-row__control > * { min-width: 0; max-width: 100%; }
-.ad-field-row--beside .ad-field-row__control > :is(.ad-button, .ad-icon-button, .ad-segmented, .ad-select) { flex: none; }
+.ad-field-row--beside .ad-field-row__control > :is(.ad-button, .ad-icon-button, .ad-segmented) { flex: none; }
 .ad-field-row--beside .ad-segmented__option:not(.ad-segmented__option--icon) { padding: 0 var(--space-1); }
 /* One straight column: the names sit in a fixed column, so every field starts on one vertical line; a longer
  name wraps inside it. */
@@ -1934,8 +1921,6 @@ button.ad-picture:focus-visible { outline: none; }
 :where(:root:not([data-ad-pointer])) .ad-field-row__help:focus-visible { box-shadow: var(--ring-select); }
 /* A field holding a plain number (a rate, a count) is mono; a date or a time in a field is Roboto, as the rest of the card is. */
 .ad-field__input--mono { font: var(--type-data); font-size: var(--text-xs); }
-/* A chosen option that means "nothing" reads grey. */
-.ad-select__native--quiet { color: var(--text-muted); }
 /* FormSection, FormActions: a long form */
 .ad-form-section { display: flex; flex-direction: column; margin-top: var(--space-4); }
 .ad-form-section__error { margin: 0 0 var(--space-2); }
@@ -2000,7 +1985,7 @@ button.ad-picture:focus-visible { outline: none; }
    so a stack's right edges are one line; a switch, a button, a segmented control and the priority pick keep their own size. */
 .ad-field-row--fill .ad-field-row__control { justify-self: stretch; }
 .ad-field-row--fill .ad-field-row__control > :not(.ad-switch, .ad-button, .ad-icon-button, .ad-segmented, .ad-priority-pick) { flex: 1 1 0; width: 100%; }
-.ad-field-row--fill .ad-field-row__control :is(.ad-field-wrap, .ad-datefield, .ad-timefield, .ad-pick-field, .ad-select) { width: 100%; }
+.ad-field-row--fill .ad-field-row__control :is(.ad-field-wrap, .ad-datefield, .ad-timefield, .ad-pick-field) { width: 100%; }
 /* A pick box on its own, outside a FieldRow, taking its cell's whole width (`PickField fill`, `Select fill`). */
 .ad-field.ad-field--fill { box-sizing: border-box; width: 100%; min-width: 0; }
 /* A wide text field: as wide as what holds it, so a long name is never cut at the box's own width. */
@@ -2995,7 +2980,8 @@ button.ad-steps__press:focus-visible { outline: none; }
 .ad-pick-field__icon { flex: none; color: var(--text-muted); }
 /* Its words never run past its own box: a value too long ends in "…" inside it (the compact cell pick below never cuts). */
 .ad-pick-field__words { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ad-pick-field__words--empty, .ad-pick-field__words--fallback { color: var(--text-muted); }
+/* Empty, a fallback, or a picked choice that means "nothing" (`quiet`, "No access"): grey. */
+.ad-pick-field__words--empty, .ad-pick-field__words--fallback, .ad-pick-field__words--quiet { color: var(--text-muted); }
 /* Read, not picked: the filled look, no hover, no caret, no +; it never opens. */
 .ad-field.ad-pick-field--read { cursor: default; }
 .ad-pick-field.ad-pick-field--read:has(> .ad-pick-field__words) > :is(.ad-pick-field__caret, .ad-icon.ad-field__add) { display: none; }
@@ -3180,16 +3166,16 @@ button.ad-steps__press:focus-visible { outline: none; }
 .ad-popover--framed .ad-field-row--beside:not(.ad-setting) > .ad-field-row__label { width: auto; font: var(--type-body); line-height: var(--lh-tight); color: var(--text-muted); white-space: normal; }
 .ad-popover--framed .ad-field-row--beside:not(.ad-setting) > .ad-field-row__control { flex: none; justify-content: flex-start; width: 100%; }
 /* Only a pick stretches into the bar across the card (itself, or the app's wrapper around one); a switch, a button, a typed box keep their own size. */
-.ad-popover--framed .ad-field-row--beside:not(.ad-setting) > .ad-field-row__control > :is(.ad-pick-field, .ad-select, .ad-datefield, :has(.ad-pick-field, .ad-select, .ad-datefield)) { flex: 1 1 auto; }
+.ad-popover--framed .ad-field-row--beside:not(.ad-setting) > .ad-field-row__control > :is(.ad-pick-field, .ad-datefield, :has(.ad-pick-field, .ad-datefield)) { flex: 1 1 auto; }
 .ad-popover--framed .ad-field-row--beside:not(.ad-setting) :is(.ad-datefield, .ad-datefield > .ad-field-wrap) { display: flex; flex: 1 1 auto; width: auto; }
-.ad-popover--framed .ad-field-row--beside:not(.ad-setting) :is(.ad-pick-field, .ad-select, .ad-datefield .ad-field, .ad-timefield .ad-field) { position: relative; flex: 1 1 auto; width: auto; max-width: none; height: var(--h-field); margin-left: calc(var(--space-2) * -1); padding: 0 calc(var(--space-2) + var(--icon-sm) + var(--space-2)) 0 var(--space-2); border-radius: var(--radius-page); background: transparent; color: var(--text-primary); font: var(--type-name); line-height: var(--lh-tight); }
-.ad-popover--framed .ad-field-row--beside:not(.ad-setting) :is(.ad-pick-field, .ad-select, .ad-datefield .ad-field, .ad-timefield .ad-field):is(:hover, :focus-within, [aria-expanded="true"], :has([aria-expanded="true"])) { background: color-mix(in srgb, var(--accent) var(--tint-field-bar), transparent); }
-.ad-popover--framed .ad-field-row--beside:not(.ad-setting) :is(.ad-pick-field__caret, .ad-select__caret) { position: absolute; right: var(--space-2); visibility: hidden; color: var(--text-secondary); }
-.ad-popover--framed .ad-field-row--beside:not(.ad-setting) :is(.ad-pick-field, .ad-select):is(:hover, :focus-within, [aria-expanded="true"], :has([aria-expanded="true"])) :is(.ad-pick-field__caret, .ad-select__caret) { visibility: visible; color: var(--accent); }
+.ad-popover--framed .ad-field-row--beside:not(.ad-setting) :is(.ad-pick-field, .ad-datefield .ad-field, .ad-timefield .ad-field) { position: relative; flex: 1 1 auto; width: auto; max-width: none; height: var(--h-field); margin-left: calc(var(--space-2) * -1); padding: 0 calc(var(--space-2) + var(--icon-sm) + var(--space-2)) 0 var(--space-2); border-radius: var(--radius-page); background: transparent; color: var(--text-primary); font: var(--type-name); line-height: var(--lh-tight); }
+.ad-popover--framed .ad-field-row--beside:not(.ad-setting) :is(.ad-pick-field, .ad-datefield .ad-field, .ad-timefield .ad-field):is(:hover, :focus-within, [aria-expanded="true"], :has([aria-expanded="true"])) { background: color-mix(in srgb, var(--accent) var(--tint-field-bar), transparent); }
+.ad-popover--framed .ad-field-row--beside:not(.ad-setting) .ad-pick-field__caret { position: absolute; right: var(--space-2); visibility: hidden; color: var(--text-secondary); }
+.ad-popover--framed .ad-field-row--beside:not(.ad-setting) .ad-pick-field:is(:hover, :focus-within, [aria-expanded="true"], :has([aria-expanded="true"])) .ad-pick-field__caret { visibility: visible; color: var(--accent); }
 .ad-popover--framed .ad-field-row--beside:not(.ad-setting) .ad-pick-field__words { flex: 1 1 auto; }
-.ad-popover--framed .ad-field-row--beside:not(.ad-setting) .ad-select__native { height: var(--h-field); line-height: var(--h-field); }
-/* The priority: its words with its colour as a small round dot before them, never a pill. */
-.ad-popover--framed .ad-field-row--beside:not(.ad-setting) .ad-select.ad-priority-pick { gap: var(--space-2); font-variant-numeric: normal; }
+/* The priority: its words with its colour as a small round dot before them, never a pill; the words in the alert bar's typewriter
+   face at the card's size (Jeremy, 13 Dec 2026, on the question page: "11. A priority pill: A, Typewriter letters"). */
+.ad-popover--framed .ad-field-row--beside:not(.ad-setting) .ad-pick-field.ad-priority-pick:not(.ad-priority-pick--p0) { gap: var(--space-2); font: var(--type-data); font-size: var(--text-base); font-variant-numeric: normal; }
 .ad-popover--framed .ad-field-row--beside:not(.ad-setting) .ad-priority-pick::before { content: ''; flex: none; width: var(--space-3); height: var(--space-3); border-radius: var(--radius-round); background: var(--ad-pick-ink); }
 /* A fact's sign before its value, Todoist's way: # a project, + a person, P a priority, the calendar a date; in the name's ink, the
    date's in the date's. Only in a card. */
@@ -3216,13 +3202,15 @@ button.ad-steps__press:focus-visible { outline: none; }
 /* With help, an empty fact's question mark sits right after its name, not at the end of the name's column where the + is: a hair or more
    between them, and the mark takes the pointer, for its tip. */
 .ad-popover--framed .ad-field-row--beside:not(.ad-setting):has(:is(.ad-pick-field__words--empty, .ad-priority-pick--p0, .ad-datefield .ad-field__input:placeholder-shown), > .ad-field-row__control .ad-inline-edit--empty, > .ad-field-row__control .ad-pick-field__input--empty):not(:has(.ad-datefield .ad-field__input:focus, .ad-inline-edit:focus, .ad-pick-field--typed .ad-field__input:focus)) > .ad-field-row__label > .ad-field-row__help { margin-left: 0; pointer-events: auto; }
-.ad-popover--framed .ad-field-row--beside:not(.ad-setting):has(:is(.ad-pick-field__words--empty, .ad-priority-pick--p0, .ad-datefield .ad-field__input:placeholder-shown), > .ad-field-row__control .ad-inline-edit--empty, > .ad-field-row__control .ad-pick-field__input--empty):not(:has(.ad-datefield .ad-field__input:focus, .ad-inline-edit:focus, .ad-pick-field--typed .ad-field__input:focus)) :is(.ad-pick-field, .ad-select, .ad-datefield .ad-field) { color: transparent; }
-.ad-popover--framed .ad-field-row--beside:not(.ad-setting):has(:is(.ad-pick-field__words--empty, .ad-priority-pick--p0, .ad-datefield .ad-field__input:placeholder-shown), > .ad-field-row__control .ad-inline-edit--empty, > .ad-field-row__control .ad-pick-field__input--empty):not(:has(.ad-datefield .ad-field__input:focus, .ad-inline-edit:focus, .ad-pick-field--typed .ad-field__input:focus)) :is(.ad-pick-field__words, .ad-pick-field__lead, .ad-pick-field__icon, .ad-select__native, .ad-field__input) { color: transparent; }
+.ad-popover--framed .ad-field-row--beside:not(.ad-setting):has(:is(.ad-pick-field__words--empty, .ad-priority-pick--p0, .ad-datefield .ad-field__input:placeholder-shown), > .ad-field-row__control .ad-inline-edit--empty, > .ad-field-row__control .ad-pick-field__input--empty):not(:has(.ad-datefield .ad-field__input:focus, .ad-inline-edit:focus, .ad-pick-field--typed .ad-field__input:focus)) :is(.ad-pick-field, .ad-datefield .ad-field) { color: transparent; }
+.ad-popover--framed .ad-field-row--beside:not(.ad-setting):has(:is(.ad-pick-field__words--empty, .ad-priority-pick--p0, .ad-datefield .ad-field__input:placeholder-shown), > .ad-field-row__control .ad-inline-edit--empty, > .ad-field-row__control .ad-pick-field__input--empty):not(:has(.ad-datefield .ad-field__input:focus, .ad-inline-edit:focus, .ad-pick-field--typed .ad-field__input:focus)) :is(.ad-pick-field__words, .ad-pick-field__lead, .ad-pick-field__icon, .ad-field__input) { color: transparent; }
+/* No priority is a picked choice, so its words are there under the name: hidden, not only clear, as the + line shows the name alone. */
+.ad-popover--framed .ad-field-row--beside:not(.ad-setting):has(:is(.ad-pick-field__words--empty, .ad-priority-pick--p0, .ad-datefield .ad-field__input:placeholder-shown), > .ad-field-row__control .ad-inline-edit--empty, > .ad-field-row__control .ad-pick-field__input--empty):not(:has(.ad-datefield .ad-field__input:focus, .ad-inline-edit:focus, .ad-pick-field--typed .ad-field__input:focus)) .ad-priority-pick--p0 .ad-pick-field__words { visibility: hidden; }
 .ad-popover--framed .ad-field-row--beside:not(.ad-setting):has(:is(.ad-pick-field__words--empty, .ad-priority-pick--p0, .ad-datefield .ad-field__input:placeholder-shown), > .ad-field-row__control .ad-inline-edit--empty, > .ad-field-row__control .ad-pick-field__input--empty):not(:has(.ad-datefield .ad-field__input:focus, .ad-inline-edit:focus, .ad-pick-field--typed .ad-field__input:focus)) .ad-field__input::placeholder { color: transparent; }
-.ad-popover--framed .ad-field-row--beside:not(.ad-setting):has(:is(.ad-pick-field__words--empty, .ad-priority-pick--p0, .ad-datefield .ad-field__input:placeholder-shown), > .ad-field-row__control .ad-inline-edit--empty, > .ad-field-row__control .ad-pick-field__input--empty):not(:has(.ad-datefield .ad-field__input:focus, .ad-inline-edit:focus, .ad-pick-field--typed .ad-field__input:focus)) :is(.ad-pick-field__caret, .ad-select__caret), .ad-popover--framed .ad-field-row--beside:not(.ad-setting):has(:is(.ad-pick-field__words--empty, .ad-priority-pick--p0, .ad-datefield .ad-field__input:placeholder-shown), > .ad-field-row__control .ad-inline-edit--empty, > .ad-field-row__control .ad-pick-field__input--empty):not(:has(.ad-datefield .ad-field__input:focus, .ad-inline-edit:focus, .ad-pick-field--typed .ad-field__input:focus)) .ad-priority-pick::before { display: none; }
+.ad-popover--framed .ad-field-row--beside:not(.ad-setting):has(:is(.ad-pick-field__words--empty, .ad-priority-pick--p0, .ad-datefield .ad-field__input:placeholder-shown), > .ad-field-row__control .ad-inline-edit--empty, > .ad-field-row__control .ad-pick-field__input--empty):not(:has(.ad-datefield .ad-field__input:focus, .ad-inline-edit:focus, .ad-pick-field--typed .ad-field__input:focus)) .ad-pick-field__caret, .ad-popover--framed .ad-field-row--beside:not(.ad-setting):has(:is(.ad-pick-field__words--empty, .ad-priority-pick--p0, .ad-datefield .ad-field__input:placeholder-shown), > .ad-field-row__control .ad-inline-edit--empty, > .ad-field-row__control .ad-pick-field__input--empty):not(:has(.ad-datefield .ad-field__input:focus, .ad-inline-edit:focus, .ad-pick-field--typed .ad-field__input:focus)) .ad-priority-pick::before { display: none; }
 .ad-popover--framed .ad-field-row--beside:not(.ad-setting):has(:is(.ad-pick-field__words--empty, .ad-priority-pick--p0, .ad-datefield .ad-field__input:placeholder-shown), > .ad-field-row__control .ad-inline-edit--empty, > .ad-field-row__control .ad-pick-field__input--empty):not(:has(.ad-datefield .ad-field__input:focus, .ad-inline-edit:focus, .ad-pick-field--typed .ad-field__input:focus)) .ad-field__add { display: inline-flex; color: var(--text-secondary); }
-.ad-popover--framed .ad-field-row--beside:not(.ad-setting):has(:is(.ad-pick-field__words--empty, .ad-priority-pick--p0, .ad-datefield .ad-field__input:placeholder-shown), > .ad-field-row__control .ad-inline-edit--empty, > .ad-field-row__control .ad-pick-field__input--empty):not(:has(.ad-datefield .ad-field__input:focus, .ad-inline-edit:focus, .ad-pick-field--typed .ad-field__input:focus)) :is(.ad-pick-field, .ad-select) > .ad-field__add, .ad-popover--framed .ad-field-row--beside:not(.ad-setting):has(:is(.ad-pick-field__words--empty, .ad-priority-pick--p0, .ad-datefield .ad-field__input:placeholder-shown), > .ad-field-row__control .ad-inline-edit--empty, > .ad-field-row__control .ad-pick-field__input--empty):not(:has(.ad-datefield .ad-field__input:focus, .ad-inline-edit:focus, .ad-pick-field--typed .ad-field__input:focus)) .ad-field__end:has(> .ad-field__add) { display: inline-flex; position: absolute; right: var(--space-2); top: 50%; translate: 0 -50%; pointer-events: none; }
-.ad-popover--framed .ad-field-row--beside:not(.ad-setting):has(:is(.ad-pick-field__words--empty, .ad-priority-pick--p0, .ad-datefield .ad-field__input:placeholder-shown), > .ad-field-row__control .ad-inline-edit--empty, > .ad-field-row__control .ad-pick-field__input--empty):not(:has(.ad-datefield .ad-field__input:focus, .ad-inline-edit:focus, .ad-pick-field--typed .ad-field__input:focus)) :is(.ad-pick-field, .ad-select, .ad-datefield .ad-field):hover .ad-field__add { color: var(--accent); }
+.ad-popover--framed .ad-field-row--beside:not(.ad-setting):has(:is(.ad-pick-field__words--empty, .ad-priority-pick--p0, .ad-datefield .ad-field__input:placeholder-shown), > .ad-field-row__control .ad-inline-edit--empty, > .ad-field-row__control .ad-pick-field__input--empty):not(:has(.ad-datefield .ad-field__input:focus, .ad-inline-edit:focus, .ad-pick-field--typed .ad-field__input:focus)) .ad-pick-field > .ad-field__add, .ad-popover--framed .ad-field-row--beside:not(.ad-setting):has(:is(.ad-pick-field__words--empty, .ad-priority-pick--p0, .ad-datefield .ad-field__input:placeholder-shown), > .ad-field-row__control .ad-inline-edit--empty, > .ad-field-row__control .ad-pick-field__input--empty):not(:has(.ad-datefield .ad-field__input:focus, .ad-inline-edit:focus, .ad-pick-field--typed .ad-field__input:focus)) .ad-field__end:has(> .ad-field__add) { display: inline-flex; position: absolute; right: var(--space-2); top: 50%; translate: 0 -50%; pointer-events: none; }
+.ad-popover--framed .ad-field-row--beside:not(.ad-setting):has(:is(.ad-pick-field__words--empty, .ad-priority-pick--p0, .ad-datefield .ad-field__input:placeholder-shown), > .ad-field-row__control .ad-inline-edit--empty, > .ad-field-row__control .ad-pick-field__input--empty):not(:has(.ad-datefield .ad-field__input:focus, .ad-inline-edit:focus, .ad-pick-field--typed .ad-field__input:focus)) :is(.ad-pick-field, .ad-datefield .ad-field):hover .ad-field__add { color: var(--accent); }
 .ad-popover--framed .ad-field-row--beside:not(.ad-setting):has(:is(.ad-pick-field__words--empty, .ad-priority-pick--p0, .ad-datefield .ad-field__input:placeholder-shown), > .ad-field-row__control .ad-inline-edit--empty, > .ad-field-row__control .ad-pick-field__input--empty):not(:has(.ad-datefield .ad-field__input:focus, .ad-inline-edit:focus, .ad-pick-field--typed .ad-field__input:focus)) .ad-datefield__repeat, .ad-popover--framed .ad-field-row--beside:not(.ad-setting):has(:is(.ad-pick-field__words--empty, .ad-priority-pick--p0, .ad-datefield .ad-field__input:placeholder-shown), > .ad-field-row__control .ad-inline-edit--empty, > .ad-field-row__control .ad-pick-field__input--empty):not(:has(.ad-datefield .ad-field__input:focus, .ad-inline-edit:focus, .ad-pick-field--typed .ad-field__input:focus)) .ad-fact-sign, .ad-popover--framed .ad-field-row--beside:not(.ad-setting):has(:is(.ad-pick-field__words--empty, .ad-priority-pick--p0, .ad-datefield .ad-field__input:placeholder-shown), > .ad-field-row__control .ad-inline-edit--empty, > .ad-field-row__control .ad-pick-field__input--empty):not(:has(.ad-datefield .ad-field__input:focus, .ad-inline-edit:focus, .ad-pick-field--typed .ad-field__input:focus)) .ad-datefield--signed .ad-field__icon { display: none; }
 
 /* An empty typed fact (words or a figure, with no grey stand-in) is an empty pick's line too: its box lies under the whole line, so
@@ -3274,8 +3262,8 @@ button.ad-steps__press:focus-visible { outline: none; }
 .ad-popover--framed .ad-token-input__field:focus-within { background: transparent; }
 .ad-popover--framed .ad-token-input__field:hover { background: var(--bg-raised); }
 /* The rules' "Match all of these rules" pick reads as its sentence: no fill at rest, only under the pointer, as the filter box over it. */
-.ad-popover--framed .ad-rules__match .ad-select, .ad-popover--framed .ad-rules__match .ad-select:focus-within { background: transparent; }
-.ad-popover--framed .ad-rules__match .ad-select:hover { background: var(--bg-raised); }
+.ad-popover--framed .ad-rules__match .ad-pick-field, .ad-popover--framed .ad-rules__match .ad-pick-field:is(:focus-within, [aria-expanded="true"]) { background: transparent; }
+.ad-popover--framed .ad-rules__match .ad-pick-field:hover { background: var(--bg-raised); }
 .ad-popover--framed .ad-popover__title-read .ad-token-input__field:focus-within { background: transparent; }
 .ad-popover--framed .ad-popover__title-read .ad-token-input__field:hover { background: var(--bg-raised); }
 /* Repeat: a todo that repeats shows the small repeat mark right after its date's words, inside the bar, in the date's ink. */
@@ -4505,12 +4493,12 @@ button.ad-milestone:focus-visible { outline: none; }
 .ad-toolbar__end > .ad-zoom, .ad-toolbar__end > .ad-button--view { border-radius: 0; box-shadow: calc(var(--border-w) * -1) 0 0 var(--border); }
 /* No hairline before the first group; only the pieces that draw one lose it, so a first field keeps its keyboard ring. */
 .ad-toolbar__end > :is(.ad-zoom, .ad-button--view):first-child { box-shadow: none; }
-/* A pick in the right-hand group (the screen's PickField or Select, `Toolbar pick`) is the bar's button height, as the buttons beside it,
+/* A pick in the right-hand group (the screen's PickField, `Toolbar pick`) is the bar's button height, as the buttons beside it,
    inside the group's padding, never filling it edge to edge (Jeremy, 2026-12-06: "padding issues"). The group is a tray, so the pick is
    drawn as a switcher's chosen tile is in its tray: the raised fill (bg-raised) at the controls' corner (radius-control), never the
    tray's own 8, so a pick and a switcher side by side in a toolbar read as one kind of thing (Jeremy, 2026-12-06: "direction and
    setlist have different button settings for fill or rounding or something. is that intentional"). */
-.ad-toolbar__end .ad-field:is(.ad-pick-field, .ad-select) { --h-field: var(--h-btn-bar); min-height: 0; border-radius: var(--radius-control); }
+.ad-toolbar__end .ad-field.ad-pick-field { --h-field: var(--h-btn-bar); min-height: 0; border-radius: var(--radius-control); }
 /* The bar on its own: a section's or a tab's own tools, in its corner. Each tool is a group with a hairline before it; a switcher
    draws no bar of its own in it and a button is the View button's bare words, so nothing in it has a box of its own. */
 .ad-toolbar__end--alone { margin-left: 0; }
@@ -4539,7 +4527,7 @@ button.ad-milestone:focus-visible { outline: none; }
 .ad-view-save { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-top: var(--space-2); }
 .ad-view-save .ad-field-wrap { flex: 1; min-width: 0; }
 .ad-view-sort { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
-.ad-view-sort > .ad-select { flex: 1; min-width: 0; }
+.ad-view-sort > .ad-pick-field { flex: 1; min-width: 0; }
 /* Level with Group by's box beside it: a framed card's row padding is for rows, not for this pair. */
 .ad-popover--framed .ad-popover__section-body > .ad-view-sort.ad-view-sort { padding-block: 0; }
 /* Group by and Sort by share one row, in halves. */
@@ -4803,9 +4791,7 @@ button.ad-notification:focus-visible { outline: none; }
 .ad-rules__match { display: flex; align-items: center; gap: var(--space-2); font: var(--type-body); line-height: var(--lh-tight); color: var(--text-secondary); }
 .ad-rules__row { display: flex; align-items: center; gap: var(--space-2); }
 /* Dropdowns 28 tall, each as wide as its words; the value takes the rest of the line. */
-.ad-rules .ad-select { height: var(--h-btn-bar); padding-left: var(--space-2); padding-right: var(--space-6); }
-.ad-rules .ad-select__native { height: var(--h-btn-bar); line-height: var(--h-btn-bar); padding-right: var(--space-4); margin-right: calc(var(--space-4) * -1); }
-.ad-rules .ad-select__caret { right: var(--space-2); }
+.ad-rules .ad-pick-field, .ad-rule-groups__join .ad-pick-field { height: var(--h-btn-bar); padding: 0 var(--space-2); }
 .ad-rules__value { display: flex; flex: 1; min-width: 0; }
 .ad-rules__value > * { flex: 1; min-width: 0; }
 .ad-rule-value { display: inline-flex; align-items: center; gap: var(--space-2); box-sizing: border-box; height: var(--h-btn-bar); margin: 0; padding: 0 var(--space-2); border: 0; border-radius: var(--radius-page); background: var(--bg-raised); color: var(--text-primary); font: var(--type-name); line-height: var(--lh-none); text-align: left; white-space: nowrap; cursor: pointer; }
@@ -4834,7 +4820,6 @@ button.ad-notification:focus-visible { outline: none; }
 .ad-rule-groups { display: flex; flex-direction: column; gap: var(--space-2); }
 .ad-rule-groups__group { padding: var(--space-3); border-radius: var(--radius-page); box-shadow: inset 0 0 0 var(--border-w) var(--border); }
 .ad-rule-groups__join { display: flex; align-items: center; }
-.ad-rule-groups__join .ad-select { height: var(--h-btn-bar); padding-left: var(--space-2); padding-right: var(--space-6); }
 .ad-rules__match-end { margin-left: auto; }
 /* The mention list drops under the box at the menu's width, never stretched to the box's. */
 .ad-pick-field__list.ad-composer__people { min-width: var(--w-menu); }

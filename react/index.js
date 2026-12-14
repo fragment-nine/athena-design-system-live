@@ -19,7 +19,7 @@ import {
   sameDay,
   searchRank,
   weekStartOf
-} from "../chunk-26YFIWPQ.js";
+} from "../chunk-NV2WE2YD.js";
 import {
   describeViolations,
   scanIn
@@ -2382,7 +2382,7 @@ function HelpMark({ text }) {
 var Help = HelpMark;
 
 // src/components/Field/Field.tsx
-import { createContext as createContext5, forwardRef as forwardRef2, isValidElement as isValidElement2, useContext as useContext5, useEffect as useEffect4, useId as useId4, useRef as useRef7, useState as useState7 } from "react";
+import { Children, createContext as createContext8, forwardRef as forwardRef2, isValidElement as isValidElement3, useContext as useContext9, useEffect as useEffect8, useId as useId6, useImperativeHandle, useRef as useRef13, useState as useState12 } from "react";
 
 // src/components/GroupHeading/GroupHeading.tsx
 import { useId as useId2 } from "react";
@@ -2413,6 +2413,9 @@ function useRowLabel(own, namesItself = false) {
   if (own["aria-label"] != null || namesItself) return void 0;
   return row;
 }
+
+// src/components/Pickers/Pickers.tsx
+import { cloneElement as cloneElement2, isValidElement as isValidElement2, useContext as useContext8, useEffect as useEffect7, useRef as useRef12, useState as useState11 } from "react";
 
 // src/components/Pickers/PickList.tsx
 import { useId as useId3, useLayoutEffect as useLayoutEffect3, useMemo, useRef as useRef6, useState as useState6 } from "react";
@@ -2590,29 +2593,1476 @@ function PickList({ options, value, onPick, searchLabel, noMatch = "Nothing matc
   ] });
 }
 
+// src/components/Navigation/Navigation.tsx
+import { useLayoutEffect as useLayoutEffect4, useMemo as useMemo2, useRef as useRef7, useState as useState7 } from "react";
+
+// src/components/dropLine.ts
+function dropLineProps(at, axis = "y") {
+  if (!at) return {};
+  return { "data-ad-drop": axis === "x" ? `${at}-x` : at };
+}
+
+// src/components/Navigation/MenuPieces.tsx
+import { createContext as createContext5, useContext as useContext5 } from "react";
+import { jsx as jsx10, jsxs as jsxs8 } from "react/jsx-runtime";
+var strip = (h) => {
+  if (!h) return {};
+  const { className: _c, style: _s, ...rest } = h;
+  return rest;
+};
+var Folded = createContext5(false);
+var InList = createContext5(false);
+function MenuFrame({ rail = false, ariaLabel, children, frameProps }) {
+  return /* @__PURE__ */ jsx10(Folded.Provider, { value: rail, children: /* @__PURE__ */ jsx10("nav", { ...strip(frameProps), "aria-label": ariaLabel, className: cx(rail ? "ad-rail" : "ad-side", "ad-menu-frame"), children }) });
+}
+function MenuList({ children, listProps, form }) {
+  const rail = useContext5(Folded);
+  const cls = rail ? cx(form === "nested" ? "ad-rail__pinned" : "ad-rail__group", form === "projects" && "ad-rail__group--projects") : cx("ad-side__list", form === "nested" && "ad-side__list--nested");
+  return /* @__PURE__ */ jsx10("ul", { ...strip(listProps), className: cx(cls, "ad-menu__list"), children: /* @__PURE__ */ jsx10(InList.Provider, { value: true, children }) });
+}
+function MenuItem({ icon, home, pill, label, current, onPress, trail, children, itemProps, ariaLabel, codeSlot, expanded }) {
+  const rail = useContext5(Folded);
+  const Row3 = useContext5(InList) ? "li" : "div";
+  const name = ariaLabel ?? (typeof label === "string" ? label : void 0);
+  const tip = useQuietTip(home || rail ? name : void 0, { folds: true });
+  return /* @__PURE__ */ jsxs8(Row3, { ...strip(itemProps), className: "ad-menu__row", children: [
+    /* @__PURE__ */ jsxs8("div", { className: "ad-menu__line", children: [
+      /* @__PURE__ */ jsxs8("button", { type: "button", className: cx(rail ? pill ? "ad-rail__project" : "ad-rail__item" : "ad-side__item", home && (rail ? "ad-rail__home" : "ad-side__home")), "aria-current": current ? "page" : void 0, "aria-expanded": expanded, "aria-label": rail || home ? name : void 0, ...home || rail ? tip.hover : {}, onClick: onPress, children: [
+        home ? rail ? /* @__PURE__ */ jsx10("span", { className: "ad-rail__x", "aria-hidden": "true" }) : /* @__PURE__ */ jsx10("span", { className: "ad-side__icon", "aria-hidden": "true", children: /* @__PURE__ */ jsx10("span", { className: "ad-rail__x" }) }) : pill ? !rail && codeSlot ? /* @__PURE__ */ jsx10("span", { className: "ad-side__icon ad-menu__code", "aria-hidden": "true", children: /* @__PURE__ */ jsx10(ProjectPill, { code: pill.code, current: pill.current, color: pill.color }) }) : /* @__PURE__ */ jsx10(ProjectPill, { code: pill.code, current: pill.current, color: pill.color }) : icon != null && /* @__PURE__ */ jsx10("span", { className: rail ? void 0 : cx("ad-side__icon", codeSlot && "ad-menu__code"), "aria-hidden": typeof label === "string" ? true : void 0, children: typeof icon === "string" ? slotIcon(icon, { size: "lg", weight: "light" }) : icon }),
+        !rail && !home && /* @__PURE__ */ jsx10("span", { className: cx("ad-menu__label", "ad-clamp-line", pill && "ad-menu__label--project"), children: label })
+      ] }),
+      (home || rail) && tip.node,
+      !rail && trail != null && /* @__PURE__ */ jsx10("span", { className: "ad-menu__trail", children: /* @__PURE__ */ jsx10(ButtonSizeScope, { size: "row", children: trail }) })
+    ] }),
+    children
+  ] });
+}
+function MenuFoot({ children }) {
+  const rail = useContext5(Folded);
+  return /* @__PURE__ */ jsx10("div", { className: cx(rail ? "ad-rail__foot" : "ad-side__foot", "ad-menu__foot"), children });
+}
+function MenuSeparator({ itemProps, onRemove, removeLabel = "Remove separator" }) {
+  if (useContext5(InList)) return /* @__PURE__ */ jsxs8("li", { ...strip(itemProps), className: cx("ad-menu__sep", onRemove && "ad-menu__sep--removable"), children: [
+    /* @__PURE__ */ jsx10("span", { role: "separator" }),
+    onRemove && /* @__PURE__ */ jsx10(ButtonSizeScope, { size: "row", children: /* @__PURE__ */ jsx10(IconButton, { className: "ad-menu__sep-remove", label: removeLabel, onClick: onRemove, children: /* @__PURE__ */ jsx10(Icon, { job: "x" }) }) })
+  ] });
+  const Row3 = "div";
+  return /* @__PURE__ */ jsx10(Row3, { ...strip(itemProps), role: "separator", className: "ad-menu__sep" });
+}
+
+// src/components/Navigation/Navigation.tsx
+import { jsx as jsx11, jsxs as jsxs9 } from "react/jsx-runtime";
+var dataOnly = (hooks) => hooks ? Object.fromEntries(Object.entries(hooks).filter(([k]) => k.startsWith("data-"))) : {};
+var isSep = (s) => s.kind === "separator";
+var landBeside = (ids, id, target) => {
+  const down = ids.indexOf(id) < ids.indexOf(target);
+  const n = ids.filter((x) => x !== id);
+  n.splice(n.indexOf(target) + (down ? 1 : 0), 0, id);
+  return n;
+};
+function useMenuDrag(onReorder) {
+  const [drag, setDrag] = useState7(null);
+  const [over, setOver] = useState7(null);
+  return (group, id, ids) => onReorder ? {
+    draggable: true,
+    ...dropLineProps(over === id && drag?.group === group && drag.id !== id ? ids.indexOf(drag.id) < ids.indexOf(id) ? "after" : "before" : null),
+    onDragStart: (e) => {
+      e.stopPropagation();
+      e.dataTransfer.effectAllowed = "move";
+      setDrag({ group, id });
+    },
+    onDragOver: (e) => {
+      if (drag?.group === group) {
+        e.preventDefault();
+        e.stopPropagation();
+        setOver(id);
+      }
+    },
+    onDragEnd: () => {
+      setDrag(null);
+      setOver(null);
+    },
+    onDrop: (e) => {
+      if (drag?.group !== group) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (drag.id !== id) onReorder(group, landBeside(ids, drag.id, id));
+      setDrag(null);
+      setOver(null);
+    },
+    onKeyDown: (e) => {
+      if (!e.altKey || e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
+      const row = e.target.closest('[draggable="true"], li');
+      if (row !== e.currentTarget) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const at = ids.indexOf(id), to = at + (e.key === "ArrowUp" ? -1 : 1);
+      if (to < 0 || to >= ids.length) return;
+      const n = [...ids];
+      n.splice(at, 1);
+      n.splice(to, 0, id);
+      const held = e.target;
+      onReorder(group, n);
+      requestAnimationFrame(() => held.focus());
+    }
+  } : {};
+}
+var X = () => /* @__PURE__ */ jsx11("span", { className: "ad-rail__x", "aria-hidden": "true" });
+function ProjectPill({ code: code2, current, color, onPress, pressLabel, column }) {
+  const hue = projectPillHue(color);
+  const shown = hue && !current ? hue : void 0;
+  const style = { ["--ad-code-len"]: code2.length, ...shown ? { ["--ad-pill"]: shown } : {} };
+  if (onPress) return /* @__PURE__ */ jsx11("button", { type: "button", "aria-label": pressLabel ?? code2, onClick: (e) => {
+    e.stopPropagation();
+    onPress();
+  }, className: cx("ad-project-pill", "ad-project-pill--press", current && "ad-project-pill--current", column && "ad-project-pill--column"), style, "data-coloured": shown ? true : void 0, children: code2 });
+  return /* @__PURE__ */ jsx11("span", { className: cx("ad-project-pill", current && "ad-project-pill--current", column && "ad-project-pill--column"), style, "data-coloured": shown ? true : void 0, children: code2 });
+}
+function Rail({ foot = [], screens, projects, projectsScreen, current, onSelect, onHome, onSettings, onToggle, onReorder, labels: l = {} }) {
+  const L = { home: "Home", settings: "Settings", expand: "Open the menu", menu: "Main", ...l };
+  const movable = useMenuDrag(onReorder);
+  const projectIds = projects.map((x) => x.id);
+  const nested = !!projectsScreen && screens.some((x) => x.id === projectsScreen);
+  const pills = projects.map((p) => /* @__PURE__ */ jsx11(MenuItem, { pill: { code: p.code, current: current === p.id, color: p.color }, label: p.name, ariaLabel: `${p.code} ${p.name}`, current: current === p.id, onPress: () => onSelect(p.id), itemProps: { ...dataOnly(p.hooks), ...movable("projects", p.id, projectIds) } }, p.id));
+  return /* @__PURE__ */ jsxs9(MenuFrame, { rail: true, ariaLabel: L.menu, children: [
+    onToggle ? /* @__PURE__ */ jsx11(MenuItem, { home: true, label: L.expand, expanded: false, onPress: onToggle }) : /* @__PURE__ */ jsx11(MenuItem, { home: true, label: L.home, onPress: onHome ?? (() => {
+    }) }),
+    /* @__PURE__ */ jsx11(MenuList, { children: screens.map((s) => isSep(s) ? /* @__PURE__ */ jsx11(MenuSeparator, { itemProps: { ...dataOnly(s.hooks), ...movable("screens", s.id, screens.map((x) => x.id)) } }, s.id) : /* @__PURE__ */ jsx11(MenuItem, { icon: s.icon, label: s.label, current: current === s.id, onPress: () => onSelect(s.id), itemProps: { ...dataOnly(s.hooks), ...movable("screens", s.id, screens.map((x) => x.id)) }, children: nested && projectsScreen === s.id && projects.length > 0 && /* @__PURE__ */ jsx11(MenuList, { form: "nested", children: pills }) }, s.id)) }),
+    !nested && projects.length > 0 && /* @__PURE__ */ jsx11(MenuList, { form: "projects", children: pills }),
+    /* @__PURE__ */ jsxs9(MenuFoot, { children: [
+      foot.map((s) => /* @__PURE__ */ jsx11(MenuItem, { icon: s.icon, label: s.label, current: current === s.id, onPress: () => onSelect(s.id), itemProps: dataOnly(s.hooks) }, s.id)),
+      /* @__PURE__ */ jsx11(MenuItem, { icon: "gear", label: L.settings, current: current === "settings", onPress: onSettings })
+    ] })
+  ] });
+}
+function SideMenu({ foot = [], screens, projects, views = [], current, onSelect, onHome, onSettings, onToggle, onReorder, onAddSeparator, onRemoveSeparator, projectsScreen, labels: l = {} }) {
+  const L = { home: "Home", menu: "Main", settings: "Settings", fold: "Fold the menu", addSeparator: "Add a separator here", removeSeparator: "Remove separator", ...l };
+  const [gap, setGap] = useState7(null);
+  const findGap = (e) => {
+    const list = e.currentTarget, nav = list.closest(".ad-menu-frame");
+    if (!nav) return;
+    const nb = nav.getBoundingClientRect(), lb = list.getBoundingClientRect();
+    const items = Array.from(list.children).slice(1);
+    let best = null, dist = tokenPx("--space-2", 8) + 1;
+    for (let i = 0; i + 1 < items.length && i + 1 < screens.length; i++) {
+      if (isSep(screens[i]) || isSep(screens[i + 1])) continue;
+      const y = (items[i].getBoundingClientRect().bottom + items[i + 1].getBoundingClientRect().top) / 2;
+      const d = Math.abs(e.clientY - y);
+      if (d < dist) {
+        dist = d;
+        best = { after: screens[i].id, y: y - nb.top + nav.scrollTop, x: lb.left - nb.left, w: lb.width };
+      }
+    }
+    setGap((was) => was && best && was.after === best.after && was.y === best.y ? was : best);
+  };
+  const movable = useMenuDrag(onReorder);
+  const nested = !!projectsScreen && screens.some((x) => x.id === projectsScreen);
+  const projectIds = projects.map((x) => x.id);
+  const projectRows = projects.map((p) => /* @__PURE__ */ jsx11(MenuItem, { pill: { code: p.code, current: current === p.id, color: p.color }, label: p.name, current: current === p.id, onPress: () => onSelect(p.id), itemProps: { ...dataOnly(p.hooks), ...movable("projects", p.id, projectIds) } }, p.id));
+  return /* @__PURE__ */ jsxs9(MenuFrame, { ariaLabel: L.menu, children: [
+    /* @__PURE__ */ jsxs9(MenuList, { listProps: onAddSeparator ? { onPointerMove: findGap, onPointerLeave: (e) => {
+      if (!e.relatedTarget?.closest?.(".ad-insert")) setGap(null);
+    } } : void 0, children: [
+      onToggle ? /* @__PURE__ */ jsx11(MenuItem, { home: true, label: L.fold, expanded: true, onPress: onToggle }) : /* @__PURE__ */ jsx11(MenuItem, { home: true, label: L.home, onPress: onHome ?? (() => {
+      }) }),
+      screens.map((s) => isSep(s) ? /* @__PURE__ */ jsx11(MenuSeparator, { onRemove: onRemoveSeparator ? () => onRemoveSeparator(s.id) : void 0, removeLabel: L.removeSeparator, itemProps: { ...dataOnly(s.hooks), ...movable("screens", s.id, screens.map((x) => x.id)) } }, s.id) : /* @__PURE__ */ jsx11(MenuItem, { icon: s.icon, label: s.label, current: current === s.id, onPress: () => onSelect(s.id), itemProps: { ...dataOnly(s.hooks), ...movable("screens", s.id, screens.map((x) => x.id)) }, children: projectsScreen === s.id && projects.length > 0 && /* @__PURE__ */ jsx11(MenuList, { form: "nested", children: projectRows }) }, s.id))
+    ] }),
+    gap && onAddSeparator && /* @__PURE__ */ jsx11("div", { className: "ad-insert ad-insert--row ad-menu__insert", style: { left: gap.x, top: gap.y, width: gap.w }, onPointerLeave: () => setGap(null), children: /* @__PURE__ */ jsx11("button", { type: "button", className: "ad-insert__mark", "aria-label": L.addSeparator, title: L.addSeparator, onClick: () => {
+      const g = gap;
+      setGap(null);
+      onAddSeparator(g.after);
+    }, children: /* @__PURE__ */ jsx11(Icon, { name: "plus", size: "sm" }) }) }),
+    !nested && projects.length > 0 && /* @__PURE__ */ jsx11(MenuList, { children: projectRows }),
+    views.length > 0 && /* @__PURE__ */ jsx11(MenuList, { children: views.map((v) => /* @__PURE__ */ jsx11(MenuItem, { icon: "star", label: v.label, current: current === v.id, onPress: () => onSelect(v.id), itemProps: dataOnly(v.hooks) }, v.id)) }),
+    (foot.length > 0 || onSettings) && /* @__PURE__ */ jsxs9(MenuFoot, { children: [
+      foot.map((s) => /* @__PURE__ */ jsx11(MenuItem, { icon: s.icon, label: s.label, current: current === s.id, onPress: () => onSelect(s.id), itemProps: dataOnly(s.hooks) }, s.id)),
+      onSettings && /* @__PURE__ */ jsx11(MenuItem, { icon: "gear", label: L.settings, current: current === "settings", onPress: onSettings })
+    ] })
+  ] });
+}
+var TITLE_STEPS = 3;
+function useFitTitle(text) {
+  const ref = useRef7(null);
+  const [step, setStep] = useState7(0);
+  useLayoutEffect4(() => {
+    const el = ref.current;
+    if (!el) return void 0;
+    const fit = () => {
+      for (let i = 0; i < TITLE_STEPS; i += 1) {
+        el.dataset.fit = String(i);
+        const line = parseFloat(getComputedStyle(el).lineHeight) || 0;
+        const fits = el.scrollWidth <= el.clientWidth + 0.5 && (line === 0 || el.getBoundingClientRect().height <= line * 2 + 1);
+        if (fits || i === TITLE_STEPS - 1) {
+          setStep(i);
+          return;
+        }
+      }
+    };
+    fit();
+    if (typeof ResizeObserver === "undefined") return void 0;
+    let width = -1;
+    const ro = new ResizeObserver((entries) => {
+      const w = Math.round(entries[entries.length - 1]?.contentRect.width ?? -1);
+      if (w === width) return;
+      width = w;
+      fit();
+    });
+    ro.observe(el.parentElement ?? el);
+    return () => ro.disconnect();
+  }, [text]);
+  return { ref, step };
+}
+function PageList({ ariaLabel, head, search, groups: given, current, onPick, onReorder, order, inline, onToggle, lead, foot = [], onSettings, labels: l = {} }) {
+  const searching = !!search && search.value.trim() !== "" && search.results != null;
+  const top = !!onToggle || !!lead;
+  const L = { fold: "Fold the menu", settings: "Settings", ...l };
+  const groups = useMemo2(() => {
+    if (!order || order.length === 0) return given;
+    const rank = new Map(order.map((id, i) => [id, i]));
+    return given.map((g) => ({ ...g, pages: [...g.pages.filter((p) => rank.has(p.id)).sort((a, b) => rank.get(a.id) - rank.get(b.id)), ...g.pages.filter((p) => !rank.has(p.id))] }));
+  }, [given, order]);
+  const movable = useMenuDrag(onReorder ? (group, ids) => onReorder(groups.flatMap((g, i) => String(i) === group ? ids : g.pages.map((p) => p.id))) : void 0);
+  const foldTip = useQuietTip(L.fold, { folds: true }), gearTip = useQuietTip(L.settings);
+  const title = useFitTitle(head?.title);
+  return /* @__PURE__ */ jsxs9("nav", { className: cx("ad-side ad-page-list", inline && "ad-page-list--inline", top && "ad-page-list--menu"), "aria-label": ariaLabel, children: [
+    top && /* @__PURE__ */ jsxs9("div", { className: "ad-page-list__top", children: [
+      onToggle && /* @__PURE__ */ jsx11("button", { type: "button", className: "ad-rail__item ad-page-list__x", "aria-label": L.fold, ...foldTip.hover, "aria-expanded": true, onClick: onToggle, children: /* @__PURE__ */ jsx11(X, {}) }),
+      onToggle && foldTip.node,
+      lead && /* @__PURE__ */ jsx11("span", { className: "ad-page-list__lead", ...dataOnly(lead.hooks), children: /* @__PURE__ */ jsx11(IconButton, { label: lead.label, onClick: lead.onPress, children: slotIcon(lead.icon, { size: "lg", weight: "light" }) }) })
+    ] }),
+    head && /* @__PURE__ */ jsxs9("div", { className: "ad-page-list__head", children: [
+      head.eyebrow != null && /* @__PURE__ */ jsx11("span", { className: "ad-page-list__eyebrow ad-type-heading", children: head.eyebrow }),
+      /* @__PURE__ */ jsx11("span", { ref: title.ref, className: "ad-page-list__title", "data-fit": title.step, children: head.title }),
+      head.sub != null && /* @__PURE__ */ jsx11("span", { className: "ad-page-list__sub", children: head.sub }),
+      head.state != null && /* @__PURE__ */ jsx11("span", { className: "ad-page-list__state", children: head.state })
+    ] }),
+    search && /* @__PURE__ */ jsx11("div", { className: "ad-page-list__search", children: /* @__PURE__ */ jsx11(
+      TextField,
+      {
+        wide: true,
+        icon: "search",
+        "aria-label": search.label ?? search.placeholder ?? "Search",
+        placeholder: search.placeholder,
+        value: search.value,
+        end: search.value ? /* @__PURE__ */ jsx11(ButtonSizeScope, { size: "row", children: /* @__PURE__ */ jsx11(IconButton, { label: search.clearLabel ?? "Clear search", onClick: () => search.onChange(""), children: /* @__PURE__ */ jsx11(Icon, { job: "x" }) }) }) : void 0,
+        onChange: (e) => search.onChange(e.target.value),
+        onKeyDown: (e) => {
+          if (e.key === "Escape" && search.value) {
+            e.preventDefault();
+            e.stopPropagation();
+            search.onChange("");
+          }
+          if (e.key === "ArrowDown") {
+            const first = e.currentTarget.closest(".ad-page-list")?.querySelector(".ad-page-list__results button, .ad-page-list__results [tabindex], .ad-page-list__group button");
+            if (first) {
+              e.preventDefault();
+              first.focus();
+            }
+          }
+        }
+      }
+    ) }),
+    searching && /* @__PURE__ */ jsx11("div", { className: "ad-page-list__results", children: search.results }),
+    !searching && groups.map((g, gi) => /* @__PURE__ */ jsxs9("div", { className: "ad-page-list__group", children: [
+      g.label !== "" && /* @__PURE__ */ jsx11(GroupHeading, { rule: "none", children: g.label }),
+      /* @__PURE__ */ jsx11("ul", { className: "ad-side__list", children: g.pages.map((p) => /* @__PURE__ */ jsxs9("li", { ...dataOnly(p.hooks), ...movable(String(gi), p.id, g.pages.map((x) => x.id)), children: [
+        /* @__PURE__ */ jsxs9("button", { type: "button", className: "ad-side__item", "aria-current": p.id === current ? "page" : void 0, onClick: () => onPick(p.id), children: [
+          (p.face || p.icon) && /* @__PURE__ */ jsx11("span", { className: "ad-side__icon", "aria-hidden": "true", children: p.face ? /* @__PURE__ */ jsx11(Avatar, { name: p.face.name, src: p.face.src, decorative: true }) : slotIcon(p.icon) }),
+          /* @__PURE__ */ jsx11("span", { className: "ad-menu__label ad-clamp-line", children: p.label }),
+          p.count != null && /* @__PURE__ */ jsx11("span", { className: "ad-page-list__count", children: p.count })
+        ] }),
+        p.pages != null && p.pages.length > 0 && /* @__PURE__ */ jsx11("ul", { className: "ad-side__list ad-side__list--nested ad-page-list__inside", children: p.pages.map((s) => /* @__PURE__ */ jsx11("li", { ...dataOnly(s.hooks), children: /* @__PURE__ */ jsxs9("button", { type: "button", className: "ad-side__item", "aria-current": s.id === current ? "page" : void 0, onClick: () => onPick(s.id), children: [
+          s.icon && /* @__PURE__ */ jsx11("span", { className: "ad-side__icon", "aria-hidden": "true", children: slotIcon(s.icon) }),
+          /* @__PURE__ */ jsx11("span", { className: "ad-menu__label ad-clamp-line", children: s.label })
+        ] }) }, s.id)) })
+      ] }, p.id)) })
+    ] }, g.label || g.pages[0]?.id)),
+    (foot.length > 0 || onSettings) && /* @__PURE__ */ jsxs9(MenuFoot, { children: [
+      foot.map((s) => /* @__PURE__ */ jsx11(MenuItem, { icon: s.icon, label: s.label, current: current === s.id, onPress: () => onPick(s.id), itemProps: dataOnly(s.hooks) }, s.id)),
+      onSettings && /* @__PURE__ */ jsx11("button", { type: "button", className: "ad-rail__item ad-page-list__gear", "aria-label": L.settings, ...gearTip.hover, "aria-current": current === "settings" ? "page" : void 0, onClick: onSettings, children: slotIcon("gear", { size: "lg", weight: "light" }) }),
+      onSettings && gearTip.node
+    ] })
+  ] });
+}
+
+// src/components/Popover/Popover.tsx
+import { createContext as createContext6, useCallback as useCallback2, useContext as useContext6, useEffect as useEffect5, useId as useId4, useRef as useRef9, useState as useState9 } from "react";
+
+// src/components/Writing/TokenInput.tsx
+import { useEffect as useEffect4, useLayoutEffect as useLayoutEffect5, useRef as useRef8, useState as useState8 } from "react";
+
+// src/components/Tag/Tag.tsx
+import { Fragment as Fragment6, jsx as jsx12, jsxs as jsxs10 } from "react/jsx-runtime";
+function FilterTag({ axis, value, icon, face, onRemove, removeLabel = "Remove filter", size = "bar", className }) {
+  return /* @__PURE__ */ jsxs10("span", { className: cx("ad-filter-tag", size === "row" && "ad-filter-tag--row", className), children: [
+    (face || icon != null) && /* @__PURE__ */ jsx12("span", { className: "ad-filter-tag__icon", "aria-hidden": "true", children: face ? /* @__PURE__ */ jsx12(Avatar, { name: face.name, src: face.src, size: "sm", decorative: true }) : slotIcon(icon, { size: "sm" }) }),
+    axis != null && /* @__PURE__ */ jsx12("span", { className: "ad-filter-tag__axis", children: axis }),
+    /* @__PURE__ */ jsx12("span", { className: "ad-filter-tag__value ad-clamp-line", title: typeof value === "string" ? value : void 0, children: value }),
+    /* @__PURE__ */ jsx12(ButtonSizeScope, { size: "row", children: /* @__PURE__ */ jsx12(IconButton, { className: "ad-filter-tag__remove", label: removeLabel, onClick: onRemove, children: /* @__PURE__ */ jsx12(Icon, { job: "x" }) }) })
+  ] });
+}
+function ActiveFilters({ filters, onRemove, onClear, clearLabel = "Clear", label = "Active filters" }) {
+  if (!filters.length) return null;
+  return /* @__PURE__ */ jsxs10("div", { className: "ad-active-filters", role: "group", "aria-label": label, children: [
+    filters.map((f) => /* @__PURE__ */ jsx12(FilterTag, { icon: f.icon, axis: f.axis, value: f.value, onRemove: () => onRemove(f.id), removeLabel: `Remove filter ${f.axis}: ${f.value}` }, f.id)),
+    onClear && /* @__PURE__ */ jsx12(ButtonSizeScope, { size: "bar", children: /* @__PURE__ */ jsx12(Button, { onClick: onClear, children: clearLabel }) })
+  ] });
+}
+function TokenPill({ children }) {
+  return /* @__PURE__ */ jsx12("span", { className: "ad-token", children: String(children) });
+}
+function UnreadDot({ label = "unread", className }) {
+  return /* @__PURE__ */ jsx12("span", { role: "img", "aria-label": label, className: cx("ad-unread", className) });
+}
+function CommentPin({ count, label, mine, mineLabel = "waiting on you", className, type = "button", onPointerEnter, onPointerLeave, onFocus, onBlur, ...rest }) {
+  const { triggerProps: tip, node } = useTooltip(label, { describes: false });
+  return /* @__PURE__ */ jsxs10(Fragment6, { children: [
+    /* @__PURE__ */ jsx12(
+      "button",
+      {
+        type,
+        ...rest,
+        "aria-label": mine && count > 0 ? `${label}, ${mineLabel}` : label,
+        "data-open": count > 0 || void 0,
+        onPointerEnter: (e) => {
+          onPointerEnter?.(e);
+          tip.onPointerEnter(e);
+        },
+        onPointerLeave: (e) => {
+          onPointerLeave?.(e);
+          tip.onPointerLeave(e);
+        },
+        onFocus: (e) => {
+          onFocus?.(e);
+          tip.onFocus(e);
+        },
+        onBlur: (e) => {
+          onBlur?.(e);
+          tip.onBlur();
+        },
+        className: cx("ad-comment-pin", className),
+        children: /* @__PURE__ */ jsx12(Icon, { job: "comment", size: "sm", fill: count > 0 })
+      }
+    ),
+    node
+  ] });
+}
+
+// src/components/Writing/TokenInput.tsx
+import { jsx as jsx13, jsxs as jsxs11 } from "react/jsx-runtime";
+var CHIP = { project: "project", track: "kind-track", from: "from", date: "calendar", deadline: "calendar", priority: "flag", person: "user", recurrence: "repeat", reminder: "bell" };
+var DEPTS = /* @__PURE__ */ new Set(["lighting", "video", "eng", "sfx", "content", "scenic", "direction", "admin", "pm", "lasers"]);
+function readTokens(value, read2) {
+  if (read2.kind === "query") return queryTokens(value, read2.vocabulary);
+  const { projects, sections } = read2.vocabulary;
+  return parseTask(value, { today: read2.today, vocabulary: read2.vocabulary, projectId: read2.projectId, fromSign: read2.fromSign }).tokens.map((t) => {
+    let icon;
+    let resolved = t.meaning;
+    if (t.kind === "project") resolved = projects.find((p) => p.id === t.id)?.name ?? t.meaning;
+    if (t.kind === "section") {
+      const name = sections.find((x) => x.id === t.id)?.name ?? t.meaning;
+      resolved = name.charAt(0).toUpperCase() + name.slice(1);
+      const dept = name.toLowerCase();
+      if (DEPTS.has(dept)) icon = `dept-${dept}`;
+    } else if (CHIP[t.kind]) icon = CHIP[t.kind];
+    return { start: t.start, end: t.end, label: t.label, resolved, icon };
+  });
+}
+var useIso = typeof window === "undefined" ? useEffect4 : useLayoutEffect5;
+function readRaw(root) {
+  let s = "";
+  root.childNodes.forEach((n) => {
+    if (n.nodeType === Node.TEXT_NODE) s += n.textContent ?? "";
+    else if (n instanceof HTMLElement) s += n.dataset.raw ?? n.textContent ?? "";
+  });
+  return s.replace(/\u00a0/g, " ");
+}
+function caretOffset(root) {
+  const sel = window.getSelection();
+  if (!sel || !sel.rangeCount || !root.contains(sel.anchorNode)) return null;
+  let off = 0;
+  for (const n of Array.from(root.childNodes)) {
+    if (n === sel.anchorNode || n.contains(sel.anchorNode)) {
+      if (n.nodeType === Node.TEXT_NODE) return off + sel.anchorOffset;
+      return off + (n.dataset.raw ?? "").length;
+    }
+    off += n.nodeType === Node.TEXT_NODE ? (n.textContent ?? "").length : (n.dataset.raw ?? n.textContent ?? "").length;
+  }
+  if (sel.anchorNode === root) {
+    let o = 0;
+    Array.from(root.childNodes).slice(0, sel.anchorOffset).forEach((n) => {
+      o += n.nodeType === Node.TEXT_NODE ? (n.textContent ?? "").length : (n.dataset.raw ?? "").length;
+    });
+    return o;
+  }
+  return off;
+}
+function placeCaret(root, at) {
+  const sel = window.getSelection();
+  if (!sel) return;
+  const range = document.createRange();
+  let off = 0;
+  for (const n of Array.from(root.childNodes)) {
+    const len = n.nodeType === Node.TEXT_NODE ? (n.textContent ?? "").length : (n.dataset.raw ?? "").length;
+    if (at <= off + len) {
+      if (n.nodeType === Node.TEXT_NODE) range.setStart(n, at - off);
+      else range.setStartAfter(n);
+      range.collapse(true);
+      sel.removeAllRanges();
+      sel.addRange(range);
+      return;
+    }
+    off += len;
+  }
+  range.selectNodeContents(root);
+  range.collapse(false);
+  sel.removeAllRanges();
+  sel.addRange(range);
+}
+function TokenInput({ value, onChange, read: read2, onSubmit, label, placeholder, suggestions, lead, showResolved = true, onRemoveToken, removeLabel = "Remove", resolvedLabel = "Understood", onKeyDown: onKeys, size, className }) {
+  const kind = read2.kind;
+  const box = useRef8(null);
+  const caret = useRef8(null);
+  const blurred = useRef8(false);
+  const composing = useRef8(false);
+  const justComposed = useRef8(false);
+  const [moved, setMoved] = useState8(0);
+  const tokens = readTokens(value, read2);
+  const refresh = (leaving = false) => {
+    const el = box.current;
+    if (!el) return;
+    blurred.current = leaving;
+    caret.current = leaving ? null : caretOffset(el);
+    setMoved((n) => n + 1);
+  };
+  useIso(() => {
+    const el = box.current;
+    if (!el || composing.current) return;
+    const at = blurred.current || document.activeElement !== el ? null : caret.current ?? caretOffset(el);
+    const frag = document.createDocumentFragment();
+    let i = 0;
+    for (const t of tokens) {
+      const live = at != null && at > t.start && at < t.end;
+      if (live) continue;
+      if (t.start > i) frag.append(document.createTextNode(value.slice(i, t.start)));
+      const pill = document.createElement("span");
+      pill.className = "ad-token";
+      pill.contentEditable = "false";
+      pill.dataset.raw = value.slice(t.start, t.end);
+      pill.textContent = t.label;
+      frag.append(pill);
+      i = t.end;
+    }
+    if (i < value.length) frag.append(document.createTextNode(value.slice(i)));
+    el.replaceChildren(frag);
+    if (at != null) placeCaret(el, at);
+    caret.current = null;
+  }, [value, moved]);
+  const onInput = () => {
+    const el = box.current;
+    if (!el || composing.current) return;
+    caret.current = caretOffset(el);
+    onChange(readRaw(el));
+  };
+  const onKeyDown2 = (e) => {
+    if (e.nativeEvent.isComposing || composing.current || e.keyCode === 229 || justComposed.current) return;
+    onKeys?.(e);
+    if (e.defaultPrevented) return;
+    if (e.key === "Enter") {
+      e.preventDefault();
+      onSubmit?.(value);
+    }
+  };
+  return /* @__PURE__ */ jsxs11("div", { className: cx("ad-token-input", `ad-token-input--${kind}`, size === "roomy" && "ad-token-input--roomy", className), children: [
+    /* @__PURE__ */ jsxs11("div", { className: "ad-token-input__field", onClick: (e) => {
+      if (e.target === e.currentTarget) box.current?.focus();
+    }, children: [
+      lead && /* @__PURE__ */ jsx13("span", { className: "ad-token-input__lead", children: lead }),
+      /* @__PURE__ */ jsx13(
+        "div",
+        {
+          ref: box,
+          role: "textbox",
+          "aria-label": label,
+          "aria-multiline": "false",
+          contentEditable: true,
+          suppressContentEditableWarning: true,
+          "data-empty": value ? void 0 : "",
+          "data-placeholder": placeholder ?? label,
+          spellCheck: kind === "todo",
+          className: "ad-token-input__box",
+          onInput,
+          onCompositionStart: () => {
+            composing.current = true;
+          },
+          onCompositionEnd: () => {
+            composing.current = false;
+            justComposed.current = true;
+            setTimeout(() => {
+              justComposed.current = false;
+            }, 0);
+            onInput();
+          },
+          onKeyDown: onKeyDown2,
+          onKeyUp: (e) => {
+            if (e.key.startsWith("Arrow") || e.key === "Home" || e.key === "End") refresh();
+          },
+          onMouseUp: () => refresh(),
+          onFocus: () => {
+            blurred.current = false;
+          },
+          onBlur: () => refresh(true),
+          onPaste: (e) => {
+            e.preventDefault();
+            document.execCommand("insertText", false, e.clipboardData.getData("text/plain").replace(/\n/g, " "));
+          }
+        }
+      )
+    ] }),
+    suggestions,
+    showResolved && tokens.length > 0 && /* @__PURE__ */ jsx13("div", { className: "ad-token-input__resolved", role: "group", "aria-label": resolvedLabel, children: tokens.map((t, i) => /* @__PURE__ */ jsx13(
+      FilterTag,
+      {
+        size: "row",
+        icon: t.icon,
+        value: t.resolved ?? t.label,
+        removeLabel: `${removeLabel} ${t.resolved ?? t.label}`,
+        onRemove: () => {
+          if (onRemoveToken) return onRemoveToken(t, i);
+          const before = value.slice(0, t.start).replace(/\s+$/, "");
+          const after = value.slice(t.end).replace(/^\s+/, "");
+          onChange(before && after ? `${before} ${after}` : before + after);
+        }
+      },
+      i
+    )) })
+  ] });
+}
+
+// src/components/keyScroll.ts
+import { useLayoutEffect as useLayoutEffect6 } from "react";
+var REACHABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"]), [contenteditable="true"]';
+function useKeyScroll(ref) {
+  useLayoutEffect6(() => {
+    const el = ref.current;
+    if (!el) return;
+    const update = () => {
+      const over = el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1;
+      if (over && !el.querySelector(REACHABLE)) el.tabIndex = 0;
+      else el.removeAttribute("tabindex");
+    };
+    update();
+    const ro = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(update);
+    ro?.observe(el);
+    for (const c of Array.from(el.children)) ro?.observe(c);
+    const mo = typeof MutationObserver === "undefined" ? null : new MutationObserver(update);
+    mo?.observe(el, { childList: true, subtree: true });
+    return () => {
+      ro?.disconnect();
+      mo?.disconnect();
+    };
+  }, [ref]);
+}
+
+// src/components/Popover/Popover.tsx
+import { Fragment as Fragment7, jsx as jsx14, jsxs as jsxs12 } from "react/jsx-runtime";
+var TitleId = createContext6(void 0);
+function CloseButton({ onClose, label = "Close" }) {
+  return /* @__PURE__ */ jsx14("button", { type: "button", className: "ad-close", "aria-label": label, title: label, onClick: onClose });
+}
+function Popover({ open, onClose, anchor: given, at, within, placement = "drop", width = "card", ariaLabel, noClose, closeLabel, fromBar, keepFocus, id, children, foot, header, className }) {
+  const box = useRef9(null);
+  const mark = useRef9(null);
+  const anchor = at ? mark : given;
+  const coarse = useCoarsePointer();
+  const style = usePlacement(open, anchor, box, within && coarse ? "foot" : placement, within);
+  const z = useLayer(open, onClose, [box, anchor]);
+  useFocusReturn(open && !keepFocus, box, "box");
+  if (!open) return null;
+  return /* @__PURE__ */ jsxs12(Portal, { children: [
+    at && /* @__PURE__ */ jsx14("span", { ref: mark, "aria-hidden": "true", className: "ad-menu__at", style: { left: at.x, top: at.y } }),
+    /* @__PURE__ */ jsx14(PopoverCard, { cardRef: box, id, onClose, width, ariaLabel, noClose, closeLabel, foot, header, className: cx("ad-popover--placed", fromBar && "ad-popover--from-bar", className), style: { ...style, zIndex: z }, children })
+  ] });
+}
+function PopoverCard({ onClose, width = "card", ariaLabel, noClose, closeLabel, id, header, children, rail, foot, sheet, style, cardRef, cardProps, className }) {
+  const titleId = useId4();
+  const { className: _c, style: _s, ...hooks } = cardProps ?? {};
+  const framed = header != null || rail != null || foot != null;
+  const own = useRef9(null);
+  const setCard = useCallback2((el) => {
+    own.current = el;
+    if (typeof cardRef === "function") cardRef(el);
+    else if (cardRef) cardRef.current = el;
+  }, [cardRef]);
+  useStaysInWindow(own);
+  useScrollFade(own);
+  const pos = {};
+  if (style) {
+    for (const k of ["position", "top", "left", "right", "bottom", "inset", "maxHeight", "zIndex", "visibility", "--ad-trigger-w"]) if (style[k] !== void 0) pos[k] = style[k];
+  }
+  return /* @__PURE__ */ jsxs12(
+    "div",
+    {
+      ...hooks,
+      ref: setCard,
+      id,
+      role: "dialog",
+      "aria-label": ariaLabel,
+      "aria-labelledby": ariaLabel ? void 0 : titleId,
+      tabIndex: -1,
+      style: pos,
+      className: cx("ad-float", "ad-popover", `ad-popover--${width}`, framed && "ad-popover--framed", foot != null && "ad-popover--with-foot", rail != null && "ad-popover--rail", sheet && "ad-popover--sheet", className),
+      children: [
+        !noClose && /* @__PURE__ */ jsx14(CloseButton, { onClose, label: closeLabel }),
+        /* @__PURE__ */ jsx14(TitleId.Provider, { value: titleId, children: !framed ? children : /* @__PURE__ */ jsxs12(Fragment7, { children: [
+          header != null && /* @__PURE__ */ jsx14("div", { className: "ad-popover__head", children: header }),
+          rail != null ? /* @__PURE__ */ jsxs12("div", { className: "ad-popover__cols", children: [
+            /* @__PURE__ */ jsx14(Body, { children }),
+            /* @__PURE__ */ jsx14(Body, { rail: true, children: rail })
+          ] }) : /* @__PURE__ */ jsx14(Body, { children })
+        ] }) }),
+        foot != null && /* @__PURE__ */ jsx14("div", { className: "ad-popover__foot", children: /* @__PURE__ */ jsx14(ButtonSizeScope, { size: "row", children: foot }) })
+      ]
+    }
+  );
+}
+function Body({ rail, children }) {
+  const ref = useRef9(null);
+  useKeyScroll(ref);
+  useScrollFade(ref);
+  return /* @__PURE__ */ jsx14("div", { ref, className: cx("ad-popover__body", rail && "ad-popover__rail"), children });
+}
+function PopoverHeader({ eyebrow, title, chip, lead, description, onRename, renameLabel, action, read: read2, suggestions }) {
+  const own = useId4();
+  const [draft, setDraft] = useState9(null);
+  const abandoned = useRef9(false);
+  const id = useContext6(TitleId) ?? own;
+  return /* @__PURE__ */ jsxs12("header", { className: "ad-popover__header", children: [
+    eyebrow && /* @__PURE__ */ jsx14("div", { id: title == null ? id : void 0, className: "ad-popover__eyebrow ad-type-heading", children: eyebrow }),
+    chip != null && /* @__PURE__ */ jsx14("div", { className: "ad-popover__chip", children: chip }),
+    (title != null || lead != null || action != null) && /* @__PURE__ */ jsxs12("div", { className: "ad-popover__title-row", children: [
+      lead,
+      title != null && /* @__PURE__ */ jsx14("h2", { id, className: "ad-popover__title ad-type-title", children: onRename && read2 ? /* @__PURE__ */ jsx14(
+        "span",
+        {
+          className: "ad-popover__title-read",
+          onKeyDownCapture: (e) => {
+            if (e.key !== "Escape" || draft == null || draft === String(title)) return;
+            e.stopPropagation();
+            abandoned.current = true;
+            e.target.blur();
+          },
+          onBlur: () => {
+            if (!abandoned.current && draft != null && draft !== String(title)) onRename(draft);
+            abandoned.current = false;
+            setDraft(null);
+          },
+          children: /* @__PURE__ */ jsx14(TokenInput, { value: draft ?? String(title), onChange: setDraft, read: read2, onSubmit: (v) => {
+            if (v !== String(title)) onRename(v);
+            setDraft(null);
+          }, label: renameLabel ?? "Name", suggestions })
+        }
+      ) : onRename ? /* @__PURE__ */ jsx14(InlineEdit, { size: "title", value: String(title), onCommit: onRename, ariaLabel: renameLabel ?? "Name" }) : title }),
+      action && /* @__PURE__ */ jsx14("span", { className: "ad-popover__action", children: /* @__PURE__ */ jsx14(ButtonSizeScope, { size: "row", children: action }) })
+    ] }),
+    description && /* @__PURE__ */ jsx14("p", { className: "ad-popover__description", children: description })
+  ] });
+}
+function Facts({ children }) {
+  return /* @__PURE__ */ jsx14("div", { className: "ad-facts", role: "list", children });
+}
+function Fact({ icon, label, children, full }) {
+  return /* @__PURE__ */ jsxs12("div", { role: "listitem", className: cx("ad-facts__cell", full && "ad-facts__cell--full"), title: label, children: [
+    icon && /* @__PURE__ */ jsx14("span", { className: "ad-facts__icon", "aria-hidden": "true", children: slotIcon(icon, { size: "sm" }) }),
+    label && /* @__PURE__ */ jsxs12("span", { className: "ad-sr", children: [
+      label,
+      ": "
+    ] }),
+    /* @__PURE__ */ jsx14(ButtonSizeScope, { size: "row", children })
+  ] });
+}
+function PopoverSection({ label, children, end, collapsible, collapsed, onToggle, mark, help }) {
+  const [own, setOwn] = useState9(false);
+  const shut = collapsed ?? own;
+  const bodyId = useId4();
+  const toggle = () => {
+    const next = !shut;
+    setOwn(next);
+    onToggle?.(next);
+  };
+  const headed = label != null || end != null || collapsible || !!help;
+  return /* @__PURE__ */ jsxs12("section", { className: "ad-popover__section", children: [
+    headed && /* @__PURE__ */ jsxs12("div", { className: "ad-popover__section-head", children: [
+      collapsible && /* @__PURE__ */ jsx14(ButtonSizeScope, { size: "row", children: /* @__PURE__ */ jsx14(IconButton, { className: cx("ad-popover__section-fold", mark === "add" && "ad-popover__section-fold--add"), "aria-expanded": !shut, "aria-controls": bodyId, label: label != null ? String(label) : "Section", onClick: toggle, children: /* @__PURE__ */ jsx14(Icon, { job: shut ? mark === "add" ? "plus" : "chevron-right" : "chevron-down", size: "sm" }) }) }),
+      label != null && /* @__PURE__ */ jsx14("h3", { className: cx("ad-popover__section-label ad-type-heading", collapsible && "ad-popover__section-label--fold"), onClick: collapsible ? toggle : void 0, children: label }),
+      help && /* @__PURE__ */ jsx14(Help, { text: help }),
+      end != null && /* @__PURE__ */ jsx14("div", { className: "ad-popover__section-end", children: end })
+    ] }),
+    /* @__PURE__ */ jsx14("div", { id: bodyId, className: "ad-popover__section-body", hidden: collapsible ? shut : void 0, children })
+  ] });
+}
+function EditorCard({ open, onClose, anchor: given, at, kind, title, lead, chip, sub, action, onRename, renameLabel, read: read2, suggestions, head, rail, foot, noClose, closeLabel, cardProps, flushRef, children }) {
+  const box = useRef9(null);
+  const mark = useRef9(null);
+  const anchor = at ? mark : given;
+  const phone = useIsPhone();
+  const style = usePlacement(open && !phone, anchor, box, "side");
+  const flush = () => {
+    const on = box.current?.ownerDocument.activeElement;
+    if (on && box.current?.contains(on)) on.blur();
+  };
+  const close = () => {
+    flush();
+    onClose();
+  };
+  const z = useLayer(open, close, [box, anchor]);
+  useFocusReturn(open, box, "box");
+  useEffect5(() => {
+    if (!open) return;
+    if (flushRef) flushRef.current = flush;
+    const win = box.current?.ownerDocument.defaultView ?? window;
+    win.addEventListener("pagehide", flush);
+    win.addEventListener("beforeunload", flush);
+    return () => {
+      if (flushRef) flushRef.current = null;
+      win.removeEventListener("pagehide", flush);
+      win.removeEventListener("beforeunload", flush);
+    };
+  }, [open]);
+  if (!open) return null;
+  const words2 = onRename && typeof title === "string" ? { title, onRename, renameLabel, read: read2, suggestions } : { title };
+  return /* @__PURE__ */ jsxs12(Portal, { children: [
+    at && /* @__PURE__ */ jsx14("span", { ref: mark, "aria-hidden": "true", className: "ad-menu__at", style: { left: at.x, top: at.y } }),
+    /* @__PURE__ */ jsxs12(
+      PopoverCard,
+      {
+        cardRef: box,
+        onClose: close,
+        noClose,
+        closeLabel,
+        ariaLabel: title == null ? kind : void 0,
+        width: rail != null ? "wide" : "card",
+        sheet: phone,
+        style: phone ? { position: "fixed", inset: 0, zIndex: z } : { ...style, zIndex: z },
+        cardProps,
+        foot,
+        rail: phone ? void 0 : rail,
+        header: /* @__PURE__ */ jsx14(PopoverHeader, { eyebrow: kind, chip, lead, description: sub, action, ...words2 }),
+        children: [
+          head,
+          phone && rail,
+          children
+        ]
+      }
+    )
+  ] });
+}
+
+// src/components/Menu/Menu.tsx
+import { createContext as createContext7, useContext as useContext7, useEffect as useEffect6, useId as useId5, useMemo as useMemo3, useRef as useRef11, useState as useState10 } from "react";
+
+// src/components/Segmented/Segmented.tsx
+import { useRef as useRef10 } from "react";
+import { jsx as jsx15 } from "react/jsx-runtime";
+function Segmented({ options, value, onChange, ariaLabel, disabled, icons, className }) {
+  const group = useRef10(null);
+  const live = options.filter((o) => !o.disabled);
+  const choose = (o) => {
+    onChange(o.value);
+    requestAnimationFrame(() => group.current?.querySelector(`[data-value="${CSS.escape(o.value)}"]`)?.focus());
+  };
+  const onKeyDown2 = (e) => {
+    if (disabled || !live.length) return;
+    const at = live.findIndex((o) => o.value === value);
+    const go = (i) => {
+      e.preventDefault();
+      choose(live[(i + live.length) % live.length]);
+    };
+    if (e.key === "ArrowRight" || e.key === "ArrowDown") go(at + 1);
+    else if (e.key === "ArrowLeft" || e.key === "ArrowUp") go(at - 1);
+    else if (e.key === "Home") go(0);
+    else if (e.key === "End") go(live.length - 1);
+  };
+  return /* @__PURE__ */ jsx15("div", { ref: group, role: "radiogroup", "aria-label": ariaLabel, "aria-disabled": disabled || void 0, onKeyDown: onKeyDown2, className: cx("ad-segmented", disabled && "ad-segmented--disabled", className), children: options.map((o) => {
+    const on = o.value === value;
+    return /* @__PURE__ */ jsx15(
+      "button",
+      {
+        type: "button",
+        role: "radio",
+        "aria-checked": on,
+        "aria-label": icons ? o.ariaLabel ?? (typeof o.label === "string" ? o.label : void 0) : o.ariaLabel,
+        title: typeof o.label === "string" ? o.label : void 0,
+        "data-value": o.value,
+        tabIndex: on ? 0 : -1,
+        disabled: disabled || o.disabled,
+        onClick: () => choose(o),
+        className: cx("ad-segmented__option", icons && "ad-segmented__option--icon"),
+        children: icons ? slotIcon(o.icon) : /* @__PURE__ */ jsx15("span", { className: "ad-clamp-line", children: o.label })
+      },
+      o.value
+    );
+  }) });
+}
+
+// src/components/Menu/Menu.tsx
+import { Fragment as Fragment8, jsx as jsx16, jsxs as jsxs13 } from "react/jsx-runtime";
+var SubLevel = createContext7(null);
+function closingAll(entries, closeAll) {
+  return entries.map((e) => {
+    if (!isItem(e)) return e;
+    if (e.children) return { ...e, children: closingAll(e.children, closeAll) };
+    if (e.files) return e;
+    const pick = e.onSelect;
+    return e.keepOpen ? e : { ...e, onSelect: () => {
+      closeAll();
+      pick();
+    } };
+  });
+}
+var TYPE_GAP = 700;
+var isItem = (i) => i.kind !== "separator" && i.kind !== "heading" && i.kind !== "title" && i.kind !== "choice";
+var isStop = (i) => isItem(i) || i.kind === "choice";
+var isChoice = (i) => i?.kind === "choice";
+var CHOICE_KEYS = /* @__PURE__ */ new Set(["ArrowLeft", "ArrowRight", "Home", "End", "Enter", " "]);
+function ordered(items) {
+  const danger = items.filter((i) => isItem(i) && i.danger);
+  const rest = items.filter((i) => !isItem(i) || !i.danger);
+  const all = danger.length ? [...rest, { kind: "separator", id: "__danger" }, ...danger] : rest;
+  return all.filter((i, n) => i.kind !== "separator" || n > 0 && n < all.length - 1 && all[n - 1].kind !== "separator" && all[n - 1].kind !== "heading" && all[n - 1].kind !== "title");
+}
+function MenuRow({ item, i, lit, keepCursor, focusable, checks, onEnter, onChoose, sub, onSubClose, closeAll }) {
+  const { triggerProps, node } = useTooltip(item.tip);
+  const row = useRef11(null);
+  const at = useRef11(null);
+  const parent = !!item.children && !keepCursor;
+  return /* @__PURE__ */ jsxs13(Fragment8, { children: [
+    /* @__PURE__ */ jsxs13(
+      "button",
+      {
+        ref: row,
+        ...Object.fromEntries(Object.entries(item.hooks ?? {}).filter(([k]) => k.startsWith("data-"))),
+        type: "button",
+        role: item.checked != null ? "menuitemcheckbox" : "menuitem",
+        "aria-checked": item.checked,
+        "aria-haspopup": parent ? "menu" : void 0,
+        "aria-expanded": parent ? !!sub : void 0,
+        "aria-description": item.sub,
+        "aria-disabled": item.disabled || void 0,
+        "aria-describedby": triggerProps["aria-describedby"],
+        tabIndex: !keepCursor && focusable ? 0 : -1,
+        "data-index": i,
+        "data-active": lit || void 0,
+        onPointerEnter: (e) => {
+          triggerProps.onPointerEnter(e);
+          onEnter();
+        },
+        onPointerLeave: triggerProps.onPointerLeave,
+        onFocus: triggerProps.onFocus,
+        onBlur: triggerProps.onBlur,
+        onMouseEnter: onEnter,
+        onClick: (e) => {
+          if (item.disabled && item.tip) triggerProps.onClick(e, true);
+          onChoose();
+        },
+        className: cx("ad-menu__item", item.danger && "ad-menu__item--danger", item.sub && "ad-menu__item--two", parent && "ad-menu__item--parent"),
+        children: [
+          parent && /* @__PURE__ */ jsx16("span", { ref: at, className: "ad-menu__sub-at", "aria-hidden": "true" }),
+          (item.icon || item.face || item.pill || item.dot) && /* @__PURE__ */ jsx16("span", { className: "ad-menu__icon", "aria-hidden": "true", children: item.face ? /* @__PURE__ */ jsx16(Avatar, { name: item.face.name, src: item.face.src, size: "sm", decorative: true }) : item.pill ? /* @__PURE__ */ jsx16(ProjectPill, { code: item.pill.code, color: item.pill.color }) : item.dot ? /* @__PURE__ */ jsx16(Dot, { tone: item.dot }) : slotIcon(item.icon) }),
+          item.sub ? /* @__PURE__ */ jsxs13("span", { className: "ad-menu__words", children: [
+            /* @__PURE__ */ jsx16("span", { className: "ad-menu__label ad-clamp-line", children: item.label }),
+            /* @__PURE__ */ jsx16("span", { className: "ad-menu__sub", children: item.sub })
+          ] }) : /* @__PURE__ */ jsx16("span", { className: "ad-menu__label ad-clamp-line", children: item.label }),
+          item.shortcut && /* @__PURE__ */ jsx16("kbd", { className: "ad-menu__shortcut", children: keyChord(item.shortcut) }),
+          (checks || item.checked) && /* @__PURE__ */ jsx16("span", { className: "ad-menu__check", "aria-hidden": "true", children: item.checked && /* @__PURE__ */ jsx16(Icon, { job: "check", size: "sm" }) }),
+          parent && /* @__PURE__ */ jsx16("span", { className: "ad-menu__more", "aria-hidden": "true", children: /* @__PURE__ */ jsx16(Icon, { name: "caret-right", size: "sm" }) })
+        ]
+      }
+    ),
+    node,
+    parent && /* @__PURE__ */ jsx16(SubLevel.Provider, { value: row, children: /* @__PURE__ */ jsx16(Menu, { open: !!sub, onClose: () => onSubClose?.(), anchor: at, placement: "side", ariaLabel: item.label, items: closingAll(item.children ?? [], () => closeAll?.()) }) })
+  ] });
+}
+function Menu({ open, onClose, anchor: given_anchor, at: point, items: given, ariaLabel, placement = "drop", keepCursor, active, onActiveChange, columns, className }) {
+  const items = ordered(given);
+  const box = useRef11(null);
+  const mark = useRef11(null);
+  const anchor = point ? mark : given_anchor;
+  const headId = useId5();
+  const style = usePlacement(open, anchor, box, placement);
+  const z = useLayer(open, onClose, [box, anchor]);
+  const live = items.filter((i) => isStop(i) && !(isItem(i) && i.disabled));
+  const [at, setAt] = useState10(0);
+  const [moved, setMoved] = useState10(false);
+  const typed = useRef11({ word: "", at: 0 });
+  const doc = useFloatingDocument() ?? document;
+  const [sub, setSub] = useState10(null);
+  const home = useContext7(SubLevel);
+  const chooser = useRef11(null);
+  const pending2 = useRef11(null);
+  const fileInput = !given.some((e) => isItem(e) && e.files) ? null : /* @__PURE__ */ jsx16(
+    "input",
+    {
+      ref: chooser,
+      type: "file",
+      hidden: true,
+      "aria-hidden": "true",
+      tabIndex: -1,
+      onChange: (e) => {
+        const files = [...e.target.files ?? []];
+        if (files.length) pending2.current?.onFiles(files);
+        e.target.value = "";
+      }
+    }
+  );
+  useEffect6(() => {
+    if (!open || keepCursor) return;
+    setAt(0);
+    setMoved(false);
+    setSub(null);
+    const before = doc.activeElement;
+    return () => {
+      const back = home?.current ?? before;
+      if (back && doc.contains(back)) back.focus({ preventScroll: true });
+    };
+  }, [open]);
+  useEffect6(() => {
+    if (!open || keepCursor) return;
+    const id = requestAnimationFrame(() => box.current?.querySelector(`[data-index="${at}"]`)?.focus({ preventScroll: true }));
+    return () => cancelAnimationFrame(id);
+  }, [open, at]);
+  if (!open) return fileInput;
+  const lit = keepCursor ? active ?? 0 : moved ? at : -1;
+  const choose = (i) => {
+    const item = live[i];
+    if (!item || isChoice(item)) return;
+    if (item.children) {
+      if (!keepCursor) {
+        setAt(i);
+        setMoved(true);
+        setSub(item.id);
+      }
+      return;
+    }
+    if (item.files && chooser.current) {
+      pending2.current = item.files;
+      chooser.current.accept = item.files.accept ?? "";
+      chooser.current.multiple = !!item.files.multiple;
+      chooser.current.click();
+      onClose();
+      return;
+    }
+    if (!item.keepOpen) onClose();
+    item.onSelect?.();
+  };
+  const onKeyDown2 = (e) => {
+    if (!box.current?.contains(e.target)) return;
+    if (e.target.closest?.(".ad-menu__choice") && CHOICE_KEYS.has(e.key)) return;
+    const now_at = live[at];
+    if (e.key === "ArrowRight" && !isChoice(now_at) && now_at?.children) {
+      e.preventDefault();
+      choose(at);
+      return;
+    }
+    if (e.key === "ArrowLeft" && home) {
+      e.preventDefault();
+      onClose();
+      return;
+    }
+    const n = nextIndex(e.key, at, live.length);
+    if (n != null) {
+      e.preventDefault();
+      setMoved(true);
+      if (moved || e.key !== "ArrowDown" && e.key !== "ArrowUp") setAt(n);
+      return;
+    }
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      choose(at);
+      return;
+    }
+    if (e.key === "Tab") {
+      onClose();
+      return;
+    }
+    if (e.key.length === 1 && /\S/.test(e.key)) {
+      const k = e.key.toLowerCase();
+      const now = Date.now();
+      const word = now - typed.current.at < TYPE_GAP ? typed.current.word + k : k;
+      typed.current = { word, at: now };
+      const same = [...word].every((c) => c === k);
+      const from = word.length > 1 && !same ? 0 : 1;
+      const seek = same ? k : word;
+      for (let s = from; s <= live.length; s++) {
+        const j = (at + s) % live.length;
+        if ((live[j].label ?? "").toLowerCase().startsWith(seek)) {
+          setAt(j);
+          setMoved(true);
+          break;
+        }
+      }
+    }
+  };
+  const checks = items.some((e) => isItem(e) && e.checked);
+  let index = -1;
+  const row = (item) => {
+    const i = item.disabled ? -1 : ++index;
+    return /* @__PURE__ */ jsx16(
+      MenuRow,
+      {
+        item,
+        i,
+        lit: i >= 0 && i === lit,
+        keepCursor,
+        focusable: i === at,
+        checks,
+        onEnter: () => {
+          if (i < 0) return;
+          if (keepCursor) onActiveChange?.(i);
+          else {
+            setAt(i);
+            setMoved(true);
+            setSub(item.children ? item.id : null);
+          }
+        },
+        onChoose: () => {
+          if (i >= 0) choose(i);
+        },
+        sub: sub === item.id,
+        onSubClose: () => setSub(null),
+        closeAll: onClose
+      },
+      item.id
+    );
+  };
+  const choice = (c) => {
+    const i = ++index;
+    const lid = `${headId}-${c.id}`;
+    return /* @__PURE__ */ jsxs13(
+      "div",
+      {
+        role: "group",
+        "aria-labelledby": c.label ? lid : void 0,
+        "aria-label": c.label ? void 0 : c.ariaLabel,
+        className: "ad-menu__choice",
+        "data-index": i,
+        tabIndex: -1,
+        onFocus: (e) => {
+          if (e.target === e.currentTarget) e.currentTarget.querySelector('[aria-checked="true"]')?.focus({ preventScroll: true });
+        },
+        onPointerEnter: () => {
+          if (keepCursor) onActiveChange?.(i);
+          else {
+            setAt(i);
+            setMoved(true);
+            setSub(null);
+          }
+        },
+        onKeyDownCapture: (e) => {
+          if (keepCursor || e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
+          onKeyDown2(e);
+          e.stopPropagation();
+        },
+        children: [
+          c.label && /* @__PURE__ */ jsx16("div", { id: lid, className: "ad-menu__choice-label", children: c.label }),
+          /* @__PURE__ */ jsx16(Segmented, { ariaLabel: c.label ?? c.ariaLabel ?? c.id, value: c.value, onChange: c.onChange, options: c.options, className: "ad-menu__segmented" })
+        ]
+      },
+      c.id
+    );
+  };
+  const closable = placement !== "side" && !keepCursor;
+  const body = [];
+  for (let n = 0; n < items.length; n++) {
+    const e = items[n];
+    if (e.kind === "separator") {
+      body.push(/* @__PURE__ */ jsx16("div", { role: "separator", className: "ad-menu__separator" }, e.id));
+      continue;
+    }
+    if (e.kind === "title") {
+      body.push(/* @__PURE__ */ jsx16("div", { className: "ad-menu__title ad-type-title", title: e.label, children: e.label }, e.id));
+      continue;
+    }
+    if (e.kind === "heading") {
+      const members = [];
+      while (n + 1 < items.length && isStop(items[n + 1])) members.push(items[++n]);
+      const hid = `${headId}-${e.id}`;
+      body.push(
+        /* @__PURE__ */ jsxs13("div", { role: "group", "aria-labelledby": hid, className: "ad-menu__group", children: [
+          /* @__PURE__ */ jsx16("div", { id: hid, className: "ad-group-heading ad-menu__heading", children: /* @__PURE__ */ jsx16("span", { className: "ad-group-heading__title", title: e.label, children: e.label }) }),
+          members.map((m) => isChoice(m) ? choice(m) : row(m))
+        ] }, e.id)
+      );
+      continue;
+    }
+    body.push(e.kind === "choice" ? choice(e) : row(e));
+  }
+  return /* @__PURE__ */ jsxs13(Fragment8, { children: [
+    fileInput,
+    /* @__PURE__ */ jsxs13(Portal, { children: [
+      point && /* @__PURE__ */ jsx16("span", { ref: mark, "aria-hidden": "true", className: "ad-menu__at", style: { left: point.x, top: point.y } }),
+      /* @__PURE__ */ jsxs13(
+        "div",
+        {
+          ref: box,
+          role: "menu",
+          "aria-label": ariaLabel,
+          style: { ...style, zIndex: z },
+          onKeyDown: keepCursor ? void 0 : onKeyDown2,
+          onMouseDown: keepCursor ? (e) => e.preventDefault() : void 0,
+          className: cx("ad-float", "ad-menu", closable && "ad-menu--closable", columns && "ad-menu--columns", className),
+          children: [
+            closable && /* @__PURE__ */ jsx16("button", { type: "button", tabIndex: -1, className: "ad-close", "aria-label": "Close", title: "Close", onClick: onClose }),
+            body
+          ]
+        }
+      )
+    ] })
+  ] });
+}
+function MenuButton({ face, items, label }) {
+  const [open, setOpen] = useState10(false);
+  const anchor = useRef11(null);
+  return /* @__PURE__ */ jsxs13(Fragment8, { children: [
+    face({ ref: anchor, onClick: () => setOpen((o) => !o), "aria-haspopup": "menu", "aria-expanded": open }),
+    /* @__PURE__ */ jsx16(Menu, { open, onClose: () => setOpen(false), anchor, ariaLabel: label, items })
+  ] });
+}
+var isMenuKey = (e) => e.key === "ContextMenu" || e.key === "F10" && !!e.shiftKey;
+var typingIn = (t) => !!t?.closest?.('input, textarea, select, [contenteditable="true"], [contenteditable=""]');
+var canPick = (items) => items.some(isItem);
+function useContextMenu(ariaLabel = "Actions") {
+  const [at, setAt] = useState10(null);
+  const [items, setItems] = useState10(null);
+  const handlers = useMemo3(() => {
+    const openAt = (point, list) => {
+      setItems(list ?? null);
+      setAt(point);
+    };
+    const open = (e, list) => {
+      if (typingIn(e.target)) return;
+      if (list && !canPick(list)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const keyed = isMenuKey(e) || !e.clientX && !e.clientY;
+      const r = e.currentTarget?.getBoundingClientRect?.();
+      const point = !keyed || !r ? { x: e.clientX ?? 0, y: e.clientY ?? 0 } : { x: Math.round(r.left + Math.min(tokenPx("--space-4", 16), r.width / 2)), y: Math.round(r.top + Math.min(r.height, tokenPx("--space-6", 24))) };
+      openAt(point, list);
+    };
+    const onKeyDown2 = (e, list) => {
+      if (isMenuKey(e)) open(e, list);
+    };
+    const close = () => {
+      setAt(null);
+      setItems(null);
+    };
+    const triggerProps = (list) => ({ onContextMenu: (e) => open(e, list), onKeyDown: (e) => onKeyDown2(e, list) });
+    return { open, onKeyDown: onKeyDown2, openAt, close, triggerProps };
+  }, []);
+  return { ...handlers, at, menu: at && items ? /* @__PURE__ */ jsx16(Menu, { open: true, at, items, ariaLabel, onClose: handlers.close }) : null };
+}
+
+// src/components/Pickers/Pickers.tsx
+import { Fragment as Fragment9, jsx as jsx17, jsxs as jsxs14 } from "react/jsx-runtime";
+var CLEAR_ROW = "__ad-clear";
+function PersonPicker({ people, none, open, anchor, onClose, header, ...rest }) {
+  const list = /* @__PURE__ */ jsx17(PickList, { ...rest, options: [...none ? [{ id: none.id, label: none.label, lead: /* @__PURE__ */ jsx17(Icon, { job: "user", size: "sm" }) }] : [], ...people.map((p) => ({ id: p.id, label: p.name, keywords: p.email, hint: p.hint, lead: /* @__PURE__ */ jsx17(Avatar, { name: p.name, initials: p.initials, src: p.src }) }))] });
+  if (!anchor) return list;
+  return /* @__PURE__ */ jsxs14(Popover, { open: open ?? true, onClose: onClose ?? (() => {
+  }), anchor, placement: "drop", noClose: true, ariaLabel: rest.searchLabel, children: [
+    header && /* @__PURE__ */ jsx17(PopoverHeader, { title: header.title, description: header.description }),
+    list
+  ] });
+}
+function ProjectPicker({ projects, ...rest }) {
+  return /* @__PURE__ */ jsx17(PickList, { ...rest, options: projects.map((p) => ({ id: p.id, label: p.name, keywords: p.code, lead: /* @__PURE__ */ jsx17(ProjectPill, { code: p.code }) })) });
+}
+function StatusPicker({ statuses, noSearch = true, open, anchor, onClose, header: _h, ...rest }) {
+  if (anchor) return /* @__PURE__ */ jsx17(Menu, { open: open ?? true, onClose: onClose ?? (() => {
+  }), anchor, ariaLabel: rest.searchLabel, items: statuses.map((s) => ({ id: s.id, label: s.label, dot: s.tone ?? "neutral", checked: s.id === rest.value, onSelect: () => rest.onPick(s.id) })) });
+  return /* @__PURE__ */ jsx17(PickList, { ...rest, noSearch, options: statuses.map((s) => ({ id: s.id, label: s.label, lead: /* @__PURE__ */ jsx17(Dot, { tone: s.tone }), hint: s.hint })) });
+}
+function PickField(props) {
+  return "options" in props && props.options !== void 0 ? /* @__PURE__ */ jsx17(PickFromList, { ...props }) : /* @__PURE__ */ jsx17(PickCard, { ...props });
+}
+function PickCard({ label, words: words2, placeholder, icon, title, children, width = "card", disabled, fill, compact, small, className, id, ...rest }) {
+  const data = Object.fromEntries(Object.entries(rest).filter(([k]) => k.startsWith("data-")));
+  const [open, setOpen] = useState11(false);
+  const anchor = useRef12(null);
+  const close = () => {
+    setOpen(false);
+    anchor.current?.focus({ preventScroll: true });
+  };
+  const empty = words2 == null || words2 === "" || words2 === false;
+  return /* @__PURE__ */ jsxs14(Fragment9, { children: [
+    /* @__PURE__ */ jsxs14(
+      "button",
+      {
+        ...data,
+        ref: anchor,
+        id,
+        type: "button",
+        "aria-label": label,
+        "aria-haspopup": "dialog",
+        "aria-expanded": open,
+        disabled,
+        onClick: () => setOpen((o) => !o),
+        className: cx("ad-field", "ad-pick-field", "ad-pick-field--card", compact && "ad-pick-field--compact", small && "ad-pick-field--small", fill && "ad-field--fill", disabled && "ad-field--disabled", className),
+        children: [
+          icon && /* @__PURE__ */ jsx17(Icon, { job: icon, size: "md", className: "ad-pick-field__icon" }),
+          /* @__PURE__ */ jsx17("span", { className: cx("ad-pick-field__words", "ad-clamp-line", empty && "ad-pick-field__words--empty"), children: empty ? placeholder ?? label : words2 }),
+          /* @__PURE__ */ jsx17(Icon, { name: "caret-down", size: "sm", className: "ad-pick-field__caret ad-glyph-quiet" }),
+          /* @__PURE__ */ jsx17(Icon, { job: "plus", size: "sm", className: "ad-field__add" })
+        ]
+      }
+    ),
+    /* @__PURE__ */ jsxs14(Popover, { open, onClose: close, anchor, placement: "drop", width, noClose: true, ariaLabel: title == null ? label : void 0, children: [
+      title != null && /* @__PURE__ */ jsx17(PopoverHeader, { title }),
+      typeof children === "function" ? children(close) : children
+    ] })
+  ] });
+}
+function PickFromList({ options: given, value, onPick: pickGiven, label, header, icon, disabled, className, trigger, marks, footer, typed, onTyped, compact, small, fill, onAdd, addLabel, onClear, clearLabel, sign, readOnly, fallback, hideLead, placeholder, quiet: grey, lead, id, "aria-labelledby": labelledBy, ...rest }) {
+  const data = Object.fromEntries(Object.entries(rest).filter(([k]) => k.startsWith("data-")));
+  const clearing = !!onClear && !Array.isArray(value);
+  const options = clearing ? [{ id: CLEAR_ROW, label: clearLabel ?? `No ${label.toLowerCase()}` }, ...given] : given;
+  const listValue = clearing && value == null ? CLEAR_ROW : value;
+  const onPick = (id2) => id2 === CLEAR_ROW ? onClear?.() : pickGiven(id2);
+  const named = useContext8(RowLabel) != null;
+  const emptyWords = placeholder ?? (named || compact ? "" : label);
+  const [open, setOpen] = useState11(false);
+  const [draft, setDraft] = useState11(null);
+  const [editing, setEditing] = useState11(false);
+  const settle = useRef12(false);
+  const holding = useRef12(false);
+  const pressed = useRef12(false);
+  const quiet = !!(compact && typed && !editing);
+  const anchor = useRef12(null);
+  const box = useRef12(null);
+  const style = usePlacement(open, anchor, box, "drop");
+  const opener = () => (anchor.current?.matches("button, [tabindex]") ? anchor.current : anchor.current?.querySelector("button, [tabindex], input")) ?? null;
+  const close = () => {
+    setOpen(false);
+    opener()?.focus({ preventScroll: true });
+  };
+  const z = useLayer(open, close, [box, anchor]);
+  useEffect7(() => {
+    if (!open || typed) return;
+    const id2 = requestAnimationFrame(() => box.current?.querySelector("[data-autofocus]")?.focus({ preventScroll: true }));
+    return () => cancelAnimationFrame(id2);
+  }, [open, typed]);
+  const many = Array.isArray(value);
+  const picked = given.filter((o) => many ? value.includes(o.id) : o.id === value);
+  const face = picked.length === 1 ? picked[0] : null;
+  const cap2 = marks === true ? 3 : typeof marks === "number" && marks > 0 ? Math.floor(marks) : 0;
+  const asMarks = cap2 > 0 && picked.length > 1;
+  const words2 = picked.map((o) => o.label).join(", ");
+  const foot = typeof footer === "function" ? footer(close) : footer;
+  const list = open && /* @__PURE__ */ jsx17(Portal, { children: /* @__PURE__ */ jsxs14("div", { ref: box, style: { ...style, zIndex: z }, className: "ad-float ad-pick-field__list", children: [
+    header && /* @__PURE__ */ jsx17("div", { className: "ad-pick-field__head", children: /* @__PURE__ */ jsx17(PopoverHeader, { title: header.title, description: header.description }) }),
+    /* @__PURE__ */ jsx17(
+      PickList,
+      {
+        options,
+        value: listValue,
+        searchLabel: label,
+        footer: foot,
+        onAdd: onAdd && ((words3) => {
+          onAdd(words3);
+          if (!many) close();
+        }),
+        addLabel,
+        onPick: (id2) => {
+          onPick(id2);
+          if (!many) close();
+        }
+      }
+    )
+  ] }) });
+  const leave = (refocus) => {
+    setDraft(null);
+    setOpen(false);
+    setEditing(false);
+    holding.current = false;
+    if (refocus) {
+      settle.current = true;
+      requestAnimationFrame(() => anchor.current?.focus({ preventScroll: true }));
+    }
+  };
+  if (typed && !quiet) {
+    const words22 = draft ?? words2;
+    const narrowed = draft ? searchOptions(options, draft) : options;
+    return /* @__PURE__ */ jsxs14(Fragment9, { children: [
+      /* @__PURE__ */ jsxs14("span", { ref: anchor, className: cx("ad-field", "ad-pick-field", "ad-pick-field--typed", compact && "ad-pick-field--compact", small && "ad-pick-field--small", fill && "ad-field--fill", disabled && "ad-field--disabled", className), children: [
+        icon && /* @__PURE__ */ jsx17(Icon, { job: icon, size: "md", className: "ad-pick-field__icon" }),
+        /* @__PURE__ */ jsx17(
+          "input",
+          {
+            ...data,
+            id,
+            "aria-labelledby": labelledBy,
+            className: cx("ad-field__input", !words22 && !(fallback ?? emptyWords) && "ad-pick-field__input--empty"),
+            role: "combobox",
+            "aria-label": label || void 0,
+            "aria-haspopup": "listbox",
+            "aria-expanded": open,
+            disabled,
+            placeholder: fallback ?? emptyWords,
+            value: words22,
+            autoFocus: compact,
+            onFocus: compact ? (e) => e.currentTarget.select() : void 0,
+            onBlur: compact ? (e) => {
+              if (!holding.current && !box.current?.contains(e.relatedTarget)) leave(false);
+            } : void 0,
+            onChange: (e) => {
+              setDraft(e.target.value);
+              setOpen(true);
+            },
+            onClick: () => setOpen(true),
+            onKeyDown: (e) => {
+              if (e.key === "Enter" && draft?.trim()) {
+                e.preventDefault();
+                onTyped?.(draft.trim());
+                if (compact) leave(true);
+                else {
+                  setDraft(null);
+                  setOpen(false);
+                }
+              }
+              if (e.key === "Escape" && compact) {
+                e.preventDefault();
+                leave(true);
+              }
+              if (e.key === "ArrowDown") {
+                e.preventDefault();
+                setOpen(true);
+                requestAnimationFrame(() => box.current?.querySelector('[role="listbox"]')?.focus());
+              }
+            }
+          }
+        ),
+        /* @__PURE__ */ jsx17(Icon, { name: "caret-down", size: "sm", className: "ad-pick-field__caret ad-glyph-quiet" }),
+        /* @__PURE__ */ jsx17(Icon, { job: "plus", size: "sm", className: "ad-field__add" })
+      ] }),
+      open && narrowed.length > 0 && /* @__PURE__ */ jsx17(Portal, { children: /* @__PURE__ */ jsx17("div", { ref: box, style: { ...style, zIndex: z }, className: "ad-float ad-pick-field__list", onPointerDownCapture: () => {
+        holding.current = true;
+      }, children: /* @__PURE__ */ jsx17(PickList, { options: narrowed, value: listValue, searchLabel: label, noSearch: true, footer: foot, onPick: (id2) => {
+        onPick(id2);
+        if (compact) leave(true);
+        else {
+          setDraft(null);
+          close();
+        }
+      } }) }) })
+    ] });
+  }
+  if (trigger && isValidElement2(trigger)) {
+    const own = trigger;
+    return /* @__PURE__ */ jsxs14(Fragment9, { children: [
+      /* @__PURE__ */ jsx17(
+        "span",
+        {
+          ref: anchor,
+          className: "ad-pick-field__trigger",
+          onClickCapture: (e) => {
+            if (!disabled && e.target.closest?.(".ad-row__press")) setOpen((o) => !o);
+          },
+          onClick: (e) => {
+            if (!disabled && !e.defaultPrevented) setOpen((o) => !o);
+          },
+          children: cloneElement2(own, { "aria-haspopup": "listbox", "aria-expanded": open, ...own.type === Button || own.type === IconButton ? { active: open } : {} })
+        }
+      ),
+      list
+    ] });
+  }
+  return /* @__PURE__ */ jsxs14(Fragment9, { children: [
+    /* @__PURE__ */ jsxs14(
+      "button",
+      {
+        ref: anchor,
+        ...data,
+        id,
+        type: "button",
+        "aria-label": label || void 0,
+        "aria-labelledby": labelledBy,
+        "aria-haspopup": readOnly ? void 0 : "listbox",
+        "aria-expanded": readOnly ? void 0 : open,
+        "aria-disabled": readOnly || void 0,
+        disabled,
+        onClick: readOnly ? void 0 : quiet ? () => {
+          setEditing(true);
+          setOpen(true);
+        } : () => setOpen((o) => !o),
+        onKeyDown: readOnly || quiet ? void 0 : (e) => {
+          if ((e.key === "ArrowDown" || e.key === "ArrowUp") && !open) {
+            e.preventDefault();
+            setOpen(true);
+          }
+        },
+        onPointerDown: quiet ? () => {
+          pressed.current = true;
+        } : void 0,
+        onFocus: quiet ? () => {
+          if (settle.current) {
+            settle.current = false;
+            return;
+          }
+          setEditing(true);
+          if (pressed.current) {
+            pressed.current = false;
+            setOpen(true);
+          }
+        } : void 0,
+        className: cx("ad-field", "ad-pick-field", compact && "ad-pick-field--compact", small && "ad-pick-field--small", fill && "ad-field--fill", disabled && "ad-field--disabled", readOnly && "ad-pick-field--read", className),
+        title: compact && words2 ? words2 : void 0,
+        children: [
+          icon && /* @__PURE__ */ jsx17(Icon, { job: icon, size: "md", className: "ad-pick-field__icon" }),
+          sign && /* @__PURE__ */ jsx17("span", { className: cx("ad-fact-sign", `ad-fact-sign--${sign}`, sign === "person" && picked.length > 0 && "ad-fact-sign--held"), "aria-hidden": "true", children: sign === "project" ? "#" : "+" }),
+          lead,
+          face?.lead != null && !hideLead && /* @__PURE__ */ jsx17("span", { className: "ad-pick-field__lead", "aria-hidden": "true", children: face.lead }),
+          compact && picked.length > 0 && (asMarks || picked.every((o) => o.lead != null)) ? picked.length > 1 ? /* @__PURE__ */ jsxs14("span", { className: "ad-pick-field__marks", "aria-hidden": "true", children: [
+            picked.slice(0, cap2 || 3).map((o) => /* @__PURE__ */ jsx17("span", { className: "ad-pick-field__mark", children: o.lead ?? /* @__PURE__ */ jsx17(Dot, {}) }, o.id)),
+            picked.length > (cap2 || 3) && /* @__PURE__ */ jsx17("span", { className: "ad-pick-field__more", children: "\u2026" })
+          ] }) : null : asMarks ? /* @__PURE__ */ jsx17("span", { className: "ad-pick-field__words ad-clamp-line", title: words2, children: /* @__PURE__ */ jsxs14("span", { className: "ad-pick-field__marks", "aria-hidden": "true", children: [
+            picked.slice(0, cap2).map((o) => /* @__PURE__ */ jsx17("span", { className: "ad-pick-field__mark", children: o.lead ?? /* @__PURE__ */ jsx17(Dot, {}) }, o.id)),
+            picked.length > cap2 && /* @__PURE__ */ jsx17("span", { className: "ad-pick-field__more", children: "\u2026" })
+          ] }) }) : /* @__PURE__ */ jsx17("span", { className: cx("ad-pick-field__words", "ad-clamp-line", picked.length === 0 && (fallback ? "ad-pick-field__words--fallback" : "ad-pick-field__words--empty"), picked.length > 0 && grey && "ad-pick-field__words--quiet"), children: picked.length ? words2 : fallback ?? emptyWords }),
+          /* @__PURE__ */ jsx17(Icon, { name: "caret-down", size: "sm", className: "ad-pick-field__caret ad-glyph-quiet" }),
+          !readOnly && /* @__PURE__ */ jsx17(Icon, { job: "plus", size: "sm", className: "ad-field__add" })
+        ]
+      }
+    ),
+    list
+  ] });
+}
+function FieldPopover(props) {
+  return /* @__PURE__ */ jsx17(PickField, { ...props });
+}
+
 // src/components/Field/Field.tsx
-import { Fragment as Fragment6, jsx as jsx10, jsxs as jsxs8 } from "react/jsx-runtime";
+import { Fragment as Fragment10, jsx as jsx18, jsxs as jsxs15 } from "react/jsx-runtime";
 var TextField = forwardRef2(function TextField2({ icon, end, parsed, error, mono, wide, className, style, ...rest }, ref) {
-  const parsedId = useId4();
-  const errorId = useId4();
+  const parsedId = useId6();
+  const errorId = useId6();
   const describedBy = [parsed != null ? parsedId : null, error != null ? errorId : null, rest["aria-describedby"]].filter(Boolean).join(" ") || void 0;
   const labelledBy = useRowLabel(rest);
-  return /* @__PURE__ */ jsxs8("span", { className: cx("ad-field-wrap", wide && "ad-field-wrap--wide", className), style, children: [
-    /* @__PURE__ */ jsxs8("span", { className: cx("ad-field", rest.disabled && "ad-field--disabled"), children: [
-      icon && /* @__PURE__ */ jsx10("span", { className: "ad-field__icon", "aria-hidden": "true", children: slotIcon(icon) }),
-      /* @__PURE__ */ jsx10("input", { ref, ...rest, "aria-labelledby": labelledBy, "aria-invalid": error != null || void 0, "aria-describedby": describedBy, className: cx("ad-field__input", mono && "ad-field__input--mono") }),
-      end && /* @__PURE__ */ jsx10("span", { className: "ad-field__end", children: end })
+  return /* @__PURE__ */ jsxs15("span", { className: cx("ad-field-wrap", wide && "ad-field-wrap--wide", className), style, children: [
+    /* @__PURE__ */ jsxs15("span", { className: cx("ad-field", rest.disabled && "ad-field--disabled"), children: [
+      icon && /* @__PURE__ */ jsx18("span", { className: "ad-field__icon", "aria-hidden": "true", children: slotIcon(icon) }),
+      /* @__PURE__ */ jsx18("input", { ref, ...rest, "aria-labelledby": labelledBy, "aria-invalid": error != null || void 0, "aria-describedby": describedBy, className: cx("ad-field__input", mono && "ad-field__input--mono") }),
+      end && /* @__PURE__ */ jsx18("span", { className: "ad-field__end", children: end })
     ] }),
-    parsed != null && /* @__PURE__ */ jsxs8("span", { id: parsedId, className: "ad-field__parsed", "aria-live": "polite", children: [
+    parsed != null && /* @__PURE__ */ jsxs15("span", { id: parsedId, className: "ad-field__parsed", "aria-live": "polite", children: [
       "[ ",
       parsed,
       " ]"
     ] }),
-    error != null && /* @__PURE__ */ jsx10("span", { id: errorId, className: "ad-field__error", role: "alert", children: /* @__PURE__ */ jsx10("span", { className: "ad-field__error-words", children: error }) })
+    error != null && /* @__PURE__ */ jsx18("span", { id: errorId, className: "ad-field__error", role: "alert", children: /* @__PURE__ */ jsx18("span", { className: "ad-field__error-words", children: error }) })
   ] });
 });
 function useGrowingBox(value) {
-  const ref = useRef7(null);
+  const ref = useRef13(null);
   const grow = () => {
     const el = ref.current;
     if (el) {
@@ -2620,7 +4070,7 @@ function useGrowingBox(value) {
       el.style.height = `${el.scrollHeight}px`;
     }
   };
-  useEffect4(grow, [value]);
+  useEffect8(grow, [value]);
   return { ref, grow };
 }
 var TextArea = forwardRef2(function TextArea2({ className, value, onInput, ...rest }, ref) {
@@ -2631,32 +4081,32 @@ var TextArea = forwardRef2(function TextArea2({ className, value, onInput, ...re
     if (typeof ref === "function") ref(el);
     else if (ref) ref.current = el;
   };
-  return /* @__PURE__ */ jsx10("textarea", { ref: setRef, rows: 2, ...rest, value, onInput: (e) => {
+  return /* @__PURE__ */ jsx18("textarea", { ref: setRef, rows: 2, ...rest, value, onInput: (e) => {
     onInput?.(e);
     box.grow();
   }, "aria-labelledby": labelledBy, className: cx("ad-note-box", className) });
 });
 var hooksOf = (rest) => Object.fromEntries(Object.entries(rest).filter(([k]) => k.startsWith("data-")));
 function inlineFrame(box, end, error, errorId, empty = false) {
-  return /* @__PURE__ */ jsxs8(Fragment6, { children: [
-    end != null ? /* @__PURE__ */ jsxs8("span", { className: "ad-inline-edit__box", children: [
+  return /* @__PURE__ */ jsxs15(Fragment10, { children: [
+    end != null ? /* @__PURE__ */ jsxs15("span", { className: "ad-inline-edit__box", children: [
       box,
-      /* @__PURE__ */ jsx10("span", { className: "ad-inline-edit__end", children: /* @__PURE__ */ jsx10(ButtonSizeScope, { size: "row", children: end }) })
+      /* @__PURE__ */ jsx18("span", { className: "ad-inline-edit__end", children: /* @__PURE__ */ jsx18(ButtonSizeScope, { size: "row", children: end }) })
     ] }) : box,
-    empty && end == null && /* @__PURE__ */ jsx10(Icon, { job: "plus", size: "sm", className: "ad-field__add" }),
-    error != null && /* @__PURE__ */ jsx10("span", { id: errorId, className: "ad-field__error ad-inline-edit__error", role: "alert", children: error })
+    empty && end == null && /* @__PURE__ */ jsx18(Icon, { job: "plus", size: "sm", className: "ad-field__add" }),
+    error != null && /* @__PURE__ */ jsx18("span", { id: errorId, className: "ad-field__error ad-inline-edit__error", role: "alert", children: error })
   ] });
 }
 var InlineEdit = forwardRef2(function InlineEdit2(props, ref) {
-  return props.figure ? /* @__PURE__ */ jsx10(InlineFigure, { ...props, ref }) : /* @__PURE__ */ jsx10(InlineWords, { ...props, ref });
+  return props.figure ? /* @__PURE__ */ jsx18(InlineFigure, { ...props, ref }) : /* @__PURE__ */ jsx18(InlineWords, { ...props, ref });
 });
 var InlineWords = forwardRef2(function InlineWords2({ value, onCommit, ariaLabel, placeholder, size = "body", onType, onLeaveDown, disabled, wrap, bare, className, mono, error, end, onKeyDown: onKeyDown2, onFocus, ...rest }, ref) {
-  const errorId = useId4();
-  const [draft, setDraft] = useState7(value);
-  const [boxed, setBoxed] = useState7(false);
-  const editing = useRef7(false);
-  const cancelled = useRef7(false);
-  useEffect4(() => {
+  const errorId = useId6();
+  const [draft, setDraft] = useState12(value);
+  const [boxed, setBoxed] = useState12(false);
+  const editing = useRef13(false);
+  const cancelled = useRef13(false);
+  useEffect8(() => {
     if (!editing.current) setDraft(value);
   }, [value]);
   const commit = () => {
@@ -2706,7 +4156,7 @@ var InlineWords = forwardRef2(function InlineWords2({ value, onCommit, ariaLabel
     },
     className: cx("ad-inline-edit", `ad-inline-edit--${size}`, mono && "ad-inline-edit--mono", !draft && !placeholder && "ad-inline-edit--empty", !draft && !bare && "ad-inline-edit--blank", (!draft && !bare || boxed) && "ad-inline-edit--boxed", className, wrap && "ad-inline-edit--wrap")
   };
-  return inlineFrame(wrap ? /* @__PURE__ */ jsx10("textarea", { ref, rows: 1, ...shared }) : /* @__PURE__ */ jsx10("input", { ref, ...shared }), end, error, errorId, !draft && !placeholder && !bare && !disabled);
+  return inlineFrame(wrap ? /* @__PURE__ */ jsx18("textarea", { ref, rows: 1, ...shared }) : /* @__PURE__ */ jsx18("input", { ref, ...shared }), end, error, errorId, !draft && !placeholder && !bare && !disabled);
 });
 var figureWords = (n, unit = "") => n == null ? "" : `${n.toLocaleString("en-US", { maximumFractionDigits: 2 })}${unit}`;
 var moneyWords = (minor) => minor == null ? "" : `${minor < 0 ? "-" : ""}$${(Math.abs(minor) / 100).toLocaleString("en-US", { minimumFractionDigits: minor % 100 ? 2 : 0, maximumFractionDigits: 2 })}`;
@@ -2719,9 +4169,9 @@ function moneyRead(typed) {
   return Number.isSafeInteger(minor) ? minor : void 0;
 }
 var InlineFigure = forwardRef2(function InlineFigure2({ value, onCommit, unit, money, onRefuse, ariaLabel, placeholder, onLeaveDown, disabled, className, error, end, onKeyDown: onKeyDown2, onFocus, ...rest }, ref) {
-  const errorId = useId4();
-  const [draft, setDraft] = useState7(null);
-  const cancelled = useRef7(false);
+  const errorId = useId6();
+  const [draft, setDraft] = useState12(null);
+  const cancelled = useRef13(false);
   const typedNow = money ? moneyTyped(value) : value == null ? "" : String(value);
   const commit = () => {
     const typed = draft;
@@ -2744,7 +4194,7 @@ var InlineFigure = forwardRef2(function InlineFigure2({ value, onCommit, unit, m
     if (next !== value) onCommit(next);
   };
   return inlineFrame(
-    /* @__PURE__ */ jsx10(
+    /* @__PURE__ */ jsx18(
       "input",
       {
         ref,
@@ -2786,111 +4236,116 @@ var InlineFigure = forwardRef2(function InlineFigure2({ value, onCommit, unit, m
     (draft ?? typedNow) === "" && !placeholder && !disabled
   );
 });
-var Select = forwardRef2(function Select2({ options, placeholder, quiet, fill, lead, small, className, value, defaultValue, onMouseDown, onKeyDown: onKeyDown2, ...rest }, ref) {
-  const labelledBy = useRowLabel(rest);
-  const own = useRef7(null);
-  const wrap = useRef7(null);
-  const box = useRef7(null);
-  const [open, setOpen] = useState7(null);
-  const style = usePlacement(open != null, wrap, box, "drop");
-  const close = () => {
-    setOpen(null);
-    own.current?.focus({ preventScroll: true });
-  };
-  const z = useLayer(open != null, close, [box, wrap]);
-  useEffect4(() => {
-    if (open == null) return;
-    const id = requestAnimationFrame(() => box.current?.querySelector("[data-autofocus]")?.focus({ preventScroll: true }));
-    return () => cancelAnimationFrame(id);
-  }, [open]);
-  const setRef = (el) => {
-    own.current = el;
-    if (typeof ref === "function") ref(el);
-    else if (ref) ref.current = el;
-  };
-  const show = () => {
-    if (!rest.disabled && own.current) setOpen(own.current.value);
-  };
-  const pick = (v) => {
-    const el = own.current;
-    setOpen(null);
-    if (!el) return;
-    if (el.value !== v) {
-      el.value = v;
-      el.dispatchEvent(new Event("change", { bubbles: true }));
+var asPicks = (o) => o.map((c) => ({ id: c.value, label: c.label, disabled: c.disabled }));
+function optionsOf(children) {
+  const out = [];
+  const words2 = (n) => n == null || typeof n === "boolean" ? "" : Array.isArray(n) ? n.map(words2).join("") : isValidElement3(n) ? words2(n.props.children) : String(n);
+  Children.forEach(children, (c) => {
+    if (!isValidElement3(c)) return;
+    if (c.type === "optgroup") {
+      out.push(...optionsOf(c.props.children));
+      return;
     }
-    el.focus({ preventScroll: true });
+    if (c.type !== "option") return;
+    const label = words2(c.props.children);
+    out.push({ value: String(c.props.value ?? label), label, disabled: c.props.disabled });
+  });
+  return out;
+}
+var Select = forwardRef2(function Select2({ options: given, children, placeholder, quiet, fill, lead, small, className, value, defaultValue, onChange, disabled, id, name, "aria-label": ariaLabel, "aria-labelledby": ownLabelledBy, ...rest }, ref) {
+  const labelledBy = useRowLabel({ "aria-label": ariaLabel, "aria-labelledby": ownLabelledBy });
+  const options = given ?? optionsOf(children);
+  const [own, setOwn] = useState12(() => String(defaultValue ?? (placeholder != null ? "" : options.find((o) => !o.disabled)?.value ?? "")));
+  const current = value != null ? String(value) : own;
+  const shown = options.some((o) => o.value === current) ? current : placeholder != null ? null : options.find((o) => !o.disabled)?.value ?? null;
+  const now = useRef13(shown);
+  now.current = shown;
+  const made = useId6();
+  const boxId = id ?? `ad-pick-${made}`;
+  useImperativeHandle(ref, () => ({
+    get value() {
+      return now.current ?? "";
+    },
+    name: name ?? "",
+    id: boxId,
+    focus: (o) => document.getElementById(boxId)?.focus(o),
+    blur: () => document.getElementById(boxId)?.blur()
+  }), [boxId, name]);
+  const data = Object.fromEntries(Object.entries(rest).filter(([k]) => k.startsWith("data-")));
+  const pick = (v) => {
+    if (value == null) setOwn(v);
+    const target = { value: v, name: name ?? "", id: boxId };
+    onChange?.({
+      target,
+      currentTarget: target,
+      type: "change",
+      bubbles: true,
+      defaultPrevented: false,
+      nativeEvent: new Event("change"),
+      preventDefault() {
+      },
+      isDefaultPrevented: () => false,
+      stopPropagation() {
+      },
+      isPropagationStopped: () => false,
+      persist() {
+      }
+    });
   };
-  return /* @__PURE__ */ jsxs8("span", { ref: wrap, className: cx("ad-field", "ad-select", small && "ad-select--small", fill && "ad-field--fill", rest.disabled && "ad-field--disabled", className), children: [
-    lead,
-    /* @__PURE__ */ jsxs8(
-      "select",
+  return /* @__PURE__ */ jsxs15(Fragment10, { children: [
+    /* @__PURE__ */ jsx18(
+      PickField,
       {
-        ref: setRef,
-        ...rest,
+        ...data,
+        id: boxId,
+        label: ariaLabel ?? placeholder ?? "",
         "aria-labelledby": labelledBy,
-        "aria-expanded": open != null,
-        value,
-        defaultValue: value === void 0 ? defaultValue ?? (placeholder ? "" : void 0) : void 0,
-        className: cx("ad-select__native", quiet && "ad-select__native--quiet"),
-        onMouseDown: (e) => {
-          onMouseDown?.(e);
-          if (e.defaultPrevented || e.button !== 0) return;
-          e.preventDefault();
-          e.currentTarget.focus({ preventScroll: true });
-          if (open != null) setOpen(null);
-          else show();
-        },
-        onKeyDown: (e) => {
-          onKeyDown2?.(e);
-          if (e.defaultPrevented) return;
-          if (e.key === " " || e.key === "Enter" || e.key === "ArrowDown" || e.key === "ArrowUp") {
-            e.preventDefault();
-            show();
-          }
-        },
-        children: [
-          placeholder != null && /* @__PURE__ */ jsx10("option", { value: "", disabled: true, children: placeholder }),
-          options.map((o) => /* @__PURE__ */ jsx10("option", { value: o.value, disabled: o.disabled, children: o.label }, o.value))
-        ]
+        value: shown,
+        onPick: pick,
+        options: asPicks(options),
+        placeholder,
+        quiet,
+        lead,
+        small,
+        fill,
+        disabled,
+        className
       }
     ),
-    /* @__PURE__ */ jsx10(Icon, { name: "caret-down", size: "sm", className: "ad-select__caret" }),
-    /* @__PURE__ */ jsx10(Icon, { job: "plus", size: "sm", className: "ad-field__add" }),
-    open != null && /* @__PURE__ */ jsx10(Portal, { children: /* @__PURE__ */ jsx10("div", { ref: box, style: { ...style, zIndex: z }, className: "ad-float ad-pick-field__list", children: /* @__PURE__ */ jsx10(PickList, { options: options.map((o) => ({ id: o.value, label: o.label, disabled: o.disabled })), value: open, searchLabel: String(rest["aria-label"] ?? placeholder ?? ""), onPick: pick }) }) })
+    name != null && /* @__PURE__ */ jsx18("input", { type: "hidden", name, value: shown ?? "" })
   ] });
 });
 function PriorityPicker({ value, onChange, label = "Priority", words: words2 = ["P1", "P2", "P3", "P4"], none, disabled, small, className, ...rest }) {
   const data = Object.fromEntries(Object.entries(rest).filter(([k]) => k.startsWith("data-")));
-  return /* @__PURE__ */ jsx10(
-    Select,
+  return /* @__PURE__ */ jsx18(
+    PickField,
     {
       ...data,
       small,
-      "aria-label": label,
+      label,
       value: String(value),
       disabled,
-      onChange: (e) => onChange(Number(e.target.value)),
-      options: [...none != null ? [{ value: "0", label: none }] : [], ...words2.map((w, i) => ({ value: String(i + 1), label: w }))],
+      onPick: (id) => onChange(Number(id)),
+      options: [...none != null ? [{ id: "0", label: none }] : [], ...words2.map((w, i) => ({ id: String(i + 1), label: w }))],
       className: cx("ad-priority-pick", `ad-priority-pick--p${value}`, className),
-      lead: /* @__PURE__ */ jsx10("span", { className: "ad-fact-sign ad-fact-sign--priority", "aria-hidden": "true", children: "P" })
+      lead: /* @__PURE__ */ jsx18("span", { className: "ad-fact-sign ad-fact-sign--priority", "aria-hidden": "true", children: "P" })
     }
   );
 }
-var InLine = createContext5(false);
+var InLine = createContext8(false);
 function FieldLine({ children }) {
-  return /* @__PURE__ */ jsx10("div", { className: "ad-field-line", children: /* @__PURE__ */ jsx10(InLine.Provider, { value: true, children }) });
+  return /* @__PURE__ */ jsx18("div", { className: "ad-field-line", children: /* @__PURE__ */ jsx18(InLine.Provider, { value: true, children }) });
 }
 function FieldRow({ label, children, help, hint, beside, nameFits, controlWidth, look, wrap, stack, inset, height, htmlFor, className }) {
-  const inLine = useContext5(InLine);
+  const inLine = useContext9(InLine);
   if (inLine) {
     look = "eyebrow";
     stack = true;
   }
-  const labelId = useId4();
-  const hintId = useId4();
-  const box = useRef7(null);
-  useEffect4(() => {
+  const labelId = useId6();
+  const hintId = useId6();
+  const box = useRef13(null);
+  useEffect8(() => {
     if (hint == null) return;
     const control = box.current?.querySelector('input:not([type="hidden"]), select, textarea, button, [role="switch"], [role="checkbox"], [role="combobox"]');
     if (!control) return;
@@ -2912,65 +4367,65 @@ function FieldRow({ label, children, help, hint, beside, nameFits, controlWidth,
     if (types || oneOfMany || control instanceof HTMLSelectElement || control instanceof HTMLTextAreaElement || control.isContentEditable) control.focus();
     else control.click();
   };
-  return /* @__PURE__ */ jsxs8("div", { className: cx("ad-field-row", beside && "ad-field-row--beside", nameFits && "ad-field-row--name-fits", controlWidth === "fill" && "ad-field-row--fill", look === "eyebrow" && "ad-field-row--eyebrow", look === "eyebrow" && wrap && "ad-field-row--wrap", look === "eyebrow" && stack && "ad-field-row--stack", inset === "flush" && "ad-field-row--flush", height && `ad-field-row--h-${height}`, hint != null && "ad-field-row--hinted", className), children: [
-    /* @__PURE__ */ jsxs8("span", { className: "ad-field-row__label", children: [
-      /* @__PURE__ */ jsx10("label", { id: labelId, htmlFor, onClick: pressLabel, className: look === "eyebrow" ? "ad-eyebrow" : void 0, children: label }),
-      help && /* @__PURE__ */ jsx10(Help, { text: help })
+  return /* @__PURE__ */ jsxs15("div", { className: cx("ad-field-row", beside && "ad-field-row--beside", nameFits && "ad-field-row--name-fits", controlWidth === "fill" && "ad-field-row--fill", look === "eyebrow" && "ad-field-row--eyebrow", look === "eyebrow" && wrap && "ad-field-row--wrap", look === "eyebrow" && stack && "ad-field-row--stack", inset === "flush" && "ad-field-row--flush", height && `ad-field-row--h-${height}`, hint != null && "ad-field-row--hinted", className), children: [
+    /* @__PURE__ */ jsxs15("span", { className: "ad-field-row__label", children: [
+      /* @__PURE__ */ jsx18("label", { id: labelId, htmlFor, onClick: pressLabel, className: look === "eyebrow" ? "ad-eyebrow" : void 0, children: label }),
+      help && /* @__PURE__ */ jsx18(Help, { text: help })
     ] }),
-    /* @__PURE__ */ jsxs8("div", { ref: box, className: "ad-field-row__control", children: [
-      /* @__PURE__ */ jsx10(RowLabel.Provider, { value: htmlFor ? void 0 : labelId, children }),
-      hint != null && /* @__PURE__ */ jsx10("span", { id: hintId, className: "ad-hint ad-field-row__hint", children: hint })
+    /* @__PURE__ */ jsxs15("div", { ref: box, className: "ad-field-row__control", children: [
+      /* @__PURE__ */ jsx18(RowLabel.Provider, { value: htmlFor ? void 0 : labelId, children }),
+      hint != null && /* @__PURE__ */ jsx18("span", { id: hintId, className: "ad-hint ad-field-row__hint", children: hint })
     ] })
   ] });
 }
 function FormSection({ number, title, children, error, className, done, summary, onChange, changeLabel = "Change", doneLabel = "done" }) {
-  const errorId = useId4();
+  const errorId = useId6();
   const num = String(number).padStart(3, "0");
-  if (done) return /* @__PURE__ */ jsx10("section", { role: "group", "aria-label": `${num} ${title}, ${doneLabel}`, className: cx("ad-section ad-form-section ad-form-section--done", className), children: /* @__PURE__ */ jsxs8("div", { className: "ad-form-section__done", children: [
-    /* @__PURE__ */ jsx10("span", { className: "ad-form-section__tick", "aria-hidden": "true", children: /* @__PURE__ */ jsx10(Icon, { job: "check", size: "sm" }) }),
-    /* @__PURE__ */ jsx10("span", { className: "ad-form-section__name", children: title }),
-    summary != null && /* @__PURE__ */ jsx10("span", { className: "ad-form-section__summary", children: summary }),
-    onChange && /* @__PURE__ */ jsx10(Button, { onClick: onChange, children: changeLabel })
+  if (done) return /* @__PURE__ */ jsx18("section", { role: "group", "aria-label": `${num} ${title}, ${doneLabel}`, className: cx("ad-section ad-form-section ad-form-section--done", className), children: /* @__PURE__ */ jsxs15("div", { className: "ad-form-section__done", children: [
+    /* @__PURE__ */ jsx18("span", { className: "ad-form-section__tick", "aria-hidden": "true", children: /* @__PURE__ */ jsx18(Icon, { job: "check", size: "sm" }) }),
+    /* @__PURE__ */ jsx18("span", { className: "ad-form-section__name", children: title }),
+    summary != null && /* @__PURE__ */ jsx18("span", { className: "ad-form-section__summary", children: summary }),
+    onChange && /* @__PURE__ */ jsx18(Button, { onClick: onChange, children: changeLabel })
   ] }) });
-  return /* @__PURE__ */ jsxs8("section", { role: "group", "aria-label": `${num} ${title}`, "aria-describedby": error != null ? errorId : void 0, className: cx("ad-section ad-form-section", className), children: [
-    /* @__PURE__ */ jsx10(GroupHeading, { number, children: title }),
-    /* @__PURE__ */ jsx10("div", { className: "ad-form-section__body", children }),
-    error != null && /* @__PURE__ */ jsx10("p", { id: errorId, className: "ad-field__error ad-form-section__error", children: error })
+  return /* @__PURE__ */ jsxs15("section", { role: "group", "aria-label": `${num} ${title}`, "aria-describedby": error != null ? errorId : void 0, className: cx("ad-section ad-form-section", className), children: [
+    /* @__PURE__ */ jsx18(GroupHeading, { number, children: title }),
+    /* @__PURE__ */ jsx18("div", { className: "ad-form-section__body", children }),
+    error != null && /* @__PURE__ */ jsx18("p", { id: errorId, className: "ad-field__error ad-form-section__error", children: error })
   ] });
 }
-var isTools = (x) => Array.isArray(x) && x.length > 0 && x.every((t) => t != null && typeof t === "object" && !isValidElement2(t) && "onSelect" in t);
+var isTools = (x) => Array.isArray(x) && x.length > 0 && x.every((t) => t != null && typeof t === "object" && !isValidElement3(t) && "onSelect" in t);
 var destroyIcon = (d) => d.icon ?? (/delete|remove|forever|bin|trash/i.test(d.label) ? "trash" : "archive");
 function FormActions({ main, onCancel, cancelLabel = "Cancel", destroy, extras }) {
-  return /* @__PURE__ */ jsxs8("div", { className: "ad-form-actions", children: [
-    isTools(extras) ? /* @__PURE__ */ jsx10("span", { className: "ad-form-actions__extras", children: extras.map((t) => /* @__PURE__ */ jsx10(IconButton, { label: t.label, onClick: t.onSelect, children: slotIcon(t.icon, { size: "md" }) }, t.label)) }) : extras != null && extras !== false && /* @__PURE__ */ jsx10("span", { className: "ad-form-actions__extras", children: extras }),
-    destroy && /* @__PURE__ */ jsx10("span", { className: "ad-form-actions__destroy", children: /* @__PURE__ */ jsx10(IconButton, { label: destroy.label, onClick: destroy.onSelect, children: slotIcon(destroyIcon(destroy), { size: "md" }) }) }),
-    onCancel && /* @__PURE__ */ jsx10(Button, { onClick: onCancel, children: cancelLabel }),
-    main && /* @__PURE__ */ jsx10(Button, { ...main.attrs, variant: "main", type: main.onSelect ? "button" : "submit", onClick: main.onSelect, unavailable: main.unavailable, children: String(main.label) })
+  return /* @__PURE__ */ jsxs15("div", { className: "ad-form-actions", children: [
+    isTools(extras) ? /* @__PURE__ */ jsx18("span", { className: "ad-form-actions__extras", children: extras.map((t) => /* @__PURE__ */ jsx18(IconButton, { label: t.label, onClick: t.onSelect, children: slotIcon(t.icon, { size: "md" }) }, t.label)) }) : extras != null && extras !== false && /* @__PURE__ */ jsx18("span", { className: "ad-form-actions__extras", children: extras }),
+    destroy && /* @__PURE__ */ jsx18("span", { className: "ad-form-actions__destroy", children: /* @__PURE__ */ jsx18(IconButton, { label: destroy.label, onClick: destroy.onSelect, children: slotIcon(destroyIcon(destroy), { size: "md" }) }) }),
+    onCancel && /* @__PURE__ */ jsx18(Button, { onClick: onCancel, children: cancelLabel }),
+    main && /* @__PURE__ */ jsx18(Button, { ...main.attrs, variant: "main", type: main.onSelect ? "button" : "submit", onClick: main.onSelect, unavailable: main.unavailable, children: String(main.label) })
   ] });
 }
 var OverlayTextArea = forwardRef2(function OverlayTextArea2({ value, onChange, mirror, placeholder, ...rest }, ref) {
-  return /* @__PURE__ */ jsxs8("span", { className: "ad-overlay-text", children: [
-    /* @__PURE__ */ jsxs8("span", { "aria-hidden": "true", className: "ad-overlay-text__mirror", "data-collision-ok": "", children: [
-      value ? mirror : /* @__PURE__ */ jsx10("span", { className: "ad-overlay-text__placeholder", children: placeholder }),
+  return /* @__PURE__ */ jsxs15("span", { className: "ad-overlay-text", children: [
+    /* @__PURE__ */ jsxs15("span", { "aria-hidden": "true", className: "ad-overlay-text__mirror", "data-collision-ok": "", children: [
+      value ? mirror : /* @__PURE__ */ jsx18("span", { className: "ad-overlay-text__placeholder", children: placeholder }),
       "\u200B"
     ] }),
-    /* @__PURE__ */ jsx10("textarea", { ref, rows: 1, ...rest, value, onChange: (e) => onChange(e.target.value, e), className: "ad-overlay-text__field" })
+    /* @__PURE__ */ jsx18("textarea", { ref, rows: 1, ...rest, value, onChange: (e) => onChange(e.target.value, e), className: "ad-overlay-text__field" })
   ] });
 });
 
 // src/components/Checkbox/Checkbox.tsx
-import { forwardRef as forwardRef3, useEffect as useEffect5, useImperativeHandle, useRef as useRef8 } from "react";
-import { jsx as jsx11, jsxs as jsxs9 } from "react/jsx-runtime";
+import { forwardRef as forwardRef3, useEffect as useEffect9, useImperativeHandle as useImperativeHandle2, useRef as useRef14 } from "react";
+import { jsx as jsx19, jsxs as jsxs16 } from "react/jsx-runtime";
 var Checkbox = forwardRef3(function Checkbox2({ checked, onChange, label, partly, className, style, disabled, ...rest }, ref) {
-  const box = useRef8(null);
-  useImperativeHandle(ref, () => box.current);
+  const box = useRef14(null);
+  useImperativeHandle2(ref, () => box.current);
   const mixed = !!partly && !checked;
-  useEffect5(() => {
+  useEffect9(() => {
     if (box.current) box.current.indeterminate = mixed;
   }, [mixed]);
   const state = checked ? "on" : mixed ? "mixed" : "off";
-  return /* @__PURE__ */ jsxs9("label", { className: cx("ad-checkbox", disabled && "ad-checkbox--disabled", className), style, children: [
-    /* @__PURE__ */ jsx11(
+  return /* @__PURE__ */ jsxs16("label", { className: cx("ad-checkbox", disabled && "ad-checkbox--disabled", className), style, children: [
+    /* @__PURE__ */ jsx19(
       "input",
       {
         ...rest,
@@ -2982,20 +4437,20 @@ var Checkbox = forwardRef3(function Checkbox2({ checked, onChange, label, partly
         className: "ad-checkbox__input"
       }
     ),
-    /* @__PURE__ */ jsxs9("span", { className: "ad-checkbox__box", "data-state": state, "aria-hidden": "true", children: [
-      state === "on" && /* @__PURE__ */ jsx11(Icon, { name: "check" }),
-      state === "mixed" && /* @__PURE__ */ jsx11(Icon, { name: "minus" })
+    /* @__PURE__ */ jsxs16("span", { className: "ad-checkbox__box", "data-state": state, "aria-hidden": "true", children: [
+      state === "on" && /* @__PURE__ */ jsx19(Icon, { name: "check" }),
+      state === "mixed" && /* @__PURE__ */ jsx19(Icon, { name: "minus" })
     ] }),
-    label != null && /* @__PURE__ */ jsx11("span", { className: "ad-checkbox__label", children: label })
+    label != null && /* @__PURE__ */ jsx19("span", { className: "ad-checkbox__label", children: label })
   ] });
 });
 
 // src/components/Switch/Switch.tsx
 import { forwardRef as forwardRef4 } from "react";
-import { jsx as jsx12, jsxs as jsxs10 } from "react/jsx-runtime";
+import { jsx as jsx20, jsxs as jsxs17 } from "react/jsx-runtime";
 var Switch = forwardRef4(function Switch2({ checked, onChange, label, className, disabled, onClick, ...rest }, ref) {
   const labelledBy = useRowLabel(rest, label != null);
-  const button = /* @__PURE__ */ jsx12(
+  const button = /* @__PURE__ */ jsx20(
     "button",
     {
       ref,
@@ -3013,64 +4468,20 @@ var Switch = forwardRef4(function Switch2({ checked, onChange, label, className,
     }
   );
   if (label == null) return button;
-  return /* @__PURE__ */ jsxs10("label", { className: cx("ad-switch-label", disabled && "ad-switch-label--disabled", className), children: [
+  return /* @__PURE__ */ jsxs17("label", { className: cx("ad-switch-label", disabled && "ad-switch-label--disabled", className), children: [
     button,
-    /* @__PURE__ */ jsx12("span", { children: label })
+    /* @__PURE__ */ jsx20("span", { children: label })
   ] });
 });
 
-// src/components/Segmented/Segmented.tsx
-import { useRef as useRef9 } from "react";
-import { jsx as jsx13 } from "react/jsx-runtime";
-function Segmented({ options, value, onChange, ariaLabel, disabled, icons, className }) {
-  const group = useRef9(null);
-  const live = options.filter((o) => !o.disabled);
-  const choose = (o) => {
-    onChange(o.value);
-    requestAnimationFrame(() => group.current?.querySelector(`[data-value="${CSS.escape(o.value)}"]`)?.focus());
-  };
-  const onKeyDown2 = (e) => {
-    if (disabled || !live.length) return;
-    const at = live.findIndex((o) => o.value === value);
-    const go = (i) => {
-      e.preventDefault();
-      choose(live[(i + live.length) % live.length]);
-    };
-    if (e.key === "ArrowRight" || e.key === "ArrowDown") go(at + 1);
-    else if (e.key === "ArrowLeft" || e.key === "ArrowUp") go(at - 1);
-    else if (e.key === "Home") go(0);
-    else if (e.key === "End") go(live.length - 1);
-  };
-  return /* @__PURE__ */ jsx13("div", { ref: group, role: "radiogroup", "aria-label": ariaLabel, "aria-disabled": disabled || void 0, onKeyDown: onKeyDown2, className: cx("ad-segmented", disabled && "ad-segmented--disabled", className), children: options.map((o) => {
-    const on = o.value === value;
-    return /* @__PURE__ */ jsx13(
-      "button",
-      {
-        type: "button",
-        role: "radio",
-        "aria-checked": on,
-        "aria-label": icons ? o.ariaLabel ?? (typeof o.label === "string" ? o.label : void 0) : o.ariaLabel,
-        title: typeof o.label === "string" ? o.label : void 0,
-        "data-value": o.value,
-        tabIndex: on ? 0 : -1,
-        disabled: disabled || o.disabled,
-        onClick: () => choose(o),
-        className: cx("ad-segmented__option", icons && "ad-segmented__option--icon"),
-        children: icons ? slotIcon(o.icon) : /* @__PURE__ */ jsx13("span", { className: "ad-clamp-line", children: o.label })
-      },
-      o.value
-    );
-  }) });
-}
-
 // src/components/Segmented/RadioList.tsx
-import { useId as useId5, useRef as useRef10, useState as useState8 } from "react";
-import { jsx as jsx14, jsxs as jsxs11 } from "react/jsx-runtime";
+import { useId as useId7, useRef as useRef15, useState as useState13 } from "react";
+import { jsx as jsx21, jsxs as jsxs18 } from "react/jsx-runtime";
 function RadioList({ options, value, onChange, ariaLabel, disabled, className }) {
-  const group = useRef10(null);
-  const id = useId5();
+  const group = useRef15(null);
+  const id = useId7();
   const live = options.filter((o) => !o.disabled);
-  const [cursor, setCursor] = useState8(null);
+  const [cursor, setCursor] = useState13(null);
   const stop = (cursor != null && live.some((o) => o.value === cursor) ? cursor : void 0) ?? (live.some((o) => o.value === value) ? value : live[0]?.value);
   const focus = (v) => group.current?.querySelector(`[data-value="${CSS.escape(v)}"]`)?.focus();
   const onKeyDown2 = (e) => {
@@ -3086,10 +4497,10 @@ function RadioList({ options, value, onChange, ariaLabel, disabled, className })
     setCursor(live[to].value);
     focus(live[to].value);
   };
-  return /* @__PURE__ */ jsx14("div", { ref: group, role: "radiogroup", "aria-label": ariaLabel, "aria-disabled": disabled || void 0, onKeyDown: onKeyDown2, className: cx("ad-radio-list", disabled && "ad-radio-list--disabled", className), children: options.map((o, n) => {
+  return /* @__PURE__ */ jsx21("div", { ref: group, role: "radiogroup", "aria-label": ariaLabel, "aria-disabled": disabled || void 0, onKeyDown: onKeyDown2, className: cx("ad-radio-list", disabled && "ad-radio-list--disabled", className), children: options.map((o, n) => {
     const on = o.value === value;
     const hintId = o.hint != null ? `${id}-${n}` : void 0;
-    return /* @__PURE__ */ jsxs11(
+    return /* @__PURE__ */ jsxs18(
       "button",
       {
         type: "button",
@@ -3106,10 +4517,10 @@ function RadioList({ options, value, onChange, ariaLabel, disabled, className })
         },
         className: cx("ad-radio-list__option", o.hint != null && "ad-radio-list__option--two"),
         children: [
-          /* @__PURE__ */ jsx14("span", { className: "ad-radio-list__mark", "data-state": on ? "on" : "off", "aria-hidden": "true" }),
-          /* @__PURE__ */ jsxs11("span", { className: "ad-menu__words", children: [
-            /* @__PURE__ */ jsx14("span", { className: "ad-radio-list__label", children: o.label }),
-            o.hint != null && /* @__PURE__ */ jsx14("span", { id: hintId, className: "ad-menu__sub", children: o.hint })
+          /* @__PURE__ */ jsx21("span", { className: "ad-radio-list__mark", "data-state": on ? "on" : "off", "aria-hidden": "true" }),
+          /* @__PURE__ */ jsxs18("span", { className: "ad-menu__words", children: [
+            /* @__PURE__ */ jsx21("span", { className: "ad-radio-list__label", children: o.label }),
+            o.hint != null && /* @__PURE__ */ jsx21("span", { id: hintId, className: "ad-menu__sub", children: o.hint })
           ] })
         ]
       },
@@ -3119,9 +4530,9 @@ function RadioList({ options, value, onChange, ariaLabel, disabled, className })
 }
 
 // src/components/TextScramble/TextScramble.tsx
-import { useCallback as useCallback2, useEffect as useEffect6, useLayoutEffect as useLayoutEffect4, useRef as useRef11, useState as useState9 } from "react";
-import { jsx as jsx15, jsxs as jsxs12 } from "react/jsx-runtime";
-var useIsoLayoutEffect2 = typeof window === "undefined" ? useEffect6 : useLayoutEffect4;
+import { useCallback as useCallback3, useEffect as useEffect10, useLayoutEffect as useLayoutEffect7, useRef as useRef16, useState as useState14 } from "react";
+import { jsx as jsx22, jsxs as jsxs19 } from "react/jsx-runtime";
+var useIsoLayoutEffect2 = typeof window === "undefined" ? useEffect10 : useLayoutEffect7;
 var scrambled = (text, chars) => text.split("").map((ch) => ch === " " ? " " : chars[Math.floor(Math.random() * chars.length)]).join("");
 function TextScramble({
   text,
@@ -3136,15 +4547,15 @@ function TextScramble({
   // token-guard: browser api (from the handoff)
   holdWidth = true
 }) {
-  const elRef = useRef11(null);
-  const innerRef = useRef11(null);
-  const frameRef = useRef11(void 0);
-  const timeoutRef = useRef11(void 0);
-  const startedRef = useRef11(false);
-  const [inView, setInView] = useState9(false);
-  const [display, setDisplay] = useState9(text);
-  const [minWidth, setMinWidth] = useState9();
-  const randomChar = useCallback2(() => chars[Math.floor(Math.random() * chars.length)], [chars]);
+  const elRef = useRef16(null);
+  const innerRef = useRef16(null);
+  const frameRef = useRef16(void 0);
+  const timeoutRef = useRef16(void 0);
+  const startedRef = useRef16(false);
+  const [inView, setInView] = useState14(false);
+  const [display, setDisplay] = useState14(text);
+  const [minWidth, setMinWidth] = useState14();
+  const randomChar = useCallback3(() => chars[Math.floor(Math.random() * chars.length)], [chars]);
   useIsoLayoutEffect2(() => {
     const still = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     if (!startedRef.current && !still) setDisplay(scrambled(text, chars));
@@ -3155,7 +4566,7 @@ function TextScramble({
     setMinWidth(el.getBoundingClientRect().width);
     el.textContent = shown;
   }, [text, holdWidth]);
-  useEffect6(() => {
+  useEffect10(() => {
     const el = elRef.current;
     if (!el) return;
     if (typeof IntersectionObserver === "undefined") {
@@ -3175,7 +4586,7 @@ function TextScramble({
     if (frameRef.current) cancelAnimationFrame(frameRef.current);
     if (timeoutRef.current) clearTimeout(timeoutRef.current);
   };
-  const run = useCallback2(() => {
+  const run = useCallback3(() => {
     const words2 = [];
     const wordAt = [];
     for (let i = 0; i < text.length; ) {
@@ -3215,12 +4626,12 @@ function TextScramble({
     };
     step();
   }, [text, speed, randomChar]);
-  useEffect6(() => {
+  useEffect10(() => {
     setDisplay((d) => startedRef.current ? scrambled(text, chars) : d);
     startedRef.current = false;
     return stop;
   }, [text]);
-  useEffect6(() => {
+  useEffect10(() => {
     if (!inView || startedRef.current) return;
     startedRef.current = true;
     const reduce = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
@@ -3237,7 +4648,7 @@ function TextScramble({
       setDisplay(text);
     };
   }, [inView, run, delay, text]);
-  useEffect6(() => {
+  useEffect10(() => {
     const t = setTimeout(() => {
       if (!startedRef.current) {
         setDisplay(text);
@@ -3246,9 +4657,9 @@ function TextScramble({
     }, delay + tokenMs("--tick-scramble", 30) * 40);
     return () => clearTimeout(t);
   }, [text, delay]);
-  return /* @__PURE__ */ jsxs12(Tag, { ref: elRef, className, style, children: [
-    /* @__PURE__ */ jsx15("span", { className: "ad-sr", children: text }),
-    /* @__PURE__ */ jsx15("span", { ref: innerRef, "aria-hidden": "true", style: minWidth != null ? { display: "inline-block", minWidth } : void 0, children: display })
+  return /* @__PURE__ */ jsxs19(Tag, { ref: elRef, className, style, children: [
+    /* @__PURE__ */ jsx22("span", { className: "ad-sr", children: text }),
+    /* @__PURE__ */ jsx22("span", { ref: innerRef, "aria-hidden": "true", style: minWidth != null ? { display: "inline-block", minWidth } : void 0, children: display })
   ] });
 }
 
@@ -3520,7 +4931,7 @@ var studioDepartments = [
 ];
 
 // src/components/Department/Department.tsx
-import { jsx as jsx16, jsxs as jsxs13 } from "react/jsx-runtime";
+import { jsx as jsx23, jsxs as jsxs20 } from "react/jsx-runtime";
 function departmentDefinition(name) {
   const key = (s) => s.toLowerCase().replace(/^dept-/, "").replace(/[\s/_-]+/g, "");
   const wanted = key(name);
@@ -3529,745 +4940,34 @@ function departmentDefinition(name) {
 function DeptGlyph({ hue }) {
   const colour = useHue(hue);
   if (!hue?.startsWith("dept-") || !colour) return null;
-  return /* @__PURE__ */ jsx16("span", { className: "ad-dept ad-dept--coloured", "aria-hidden": "true", style: { ["--ad-dept"]: colour }, children: /* @__PURE__ */ jsx16(Icon, { job: hue, size: "sm" }) });
+  return /* @__PURE__ */ jsx23("span", { className: "ad-dept ad-dept--coloured", "aria-hidden": "true", style: { ["--ad-dept"]: colour }, children: /* @__PURE__ */ jsx23(Icon, { job: hue, size: "sm" }) });
 }
 function Department({ dept: given, name, glyphOnly, onPress, pressLabel }) {
   const definition = departmentDefinition(given);
   const tint = useHue(definition?.colorToken);
   const Tag = onPress ? "button" : "span";
-  return /* @__PURE__ */ jsxs13(Tag, { type: onPress ? "button" : void 0, "aria-label": onPress ? pressLabel ?? String(name) : void 0, onClick: onPress ? (e) => {
+  return /* @__PURE__ */ jsxs20(Tag, { type: onPress ? "button" : void 0, "aria-label": onPress ? pressLabel ?? String(name) : void 0, onClick: onPress ? (e) => {
     e.stopPropagation();
     onPress();
   } : void 0, className: cx("ad-dept", tint && "ad-dept--coloured", onPress && "ad-dept--press"), style: tint ? { ["--ad-dept"]: tint } : void 0, children: [
-    /* @__PURE__ */ jsx16(Icon, { job: definition?.iconJob ?? "tag", size: "sm" }),
-    glyphOnly ? /* @__PURE__ */ jsx16("span", { className: "ad-sr", children: String(name) }) : /* @__PURE__ */ jsx16("span", { className: "ad-dept__name ad-clamp-line", children: String(name) })
-  ] });
-}
-
-// src/components/Tag/Tag.tsx
-import { Fragment as Fragment7, jsx as jsx17, jsxs as jsxs14 } from "react/jsx-runtime";
-function FilterTag({ axis, value, icon, face, onRemove, removeLabel = "Remove filter", size = "bar", className }) {
-  return /* @__PURE__ */ jsxs14("span", { className: cx("ad-filter-tag", size === "row" && "ad-filter-tag--row", className), children: [
-    (face || icon != null) && /* @__PURE__ */ jsx17("span", { className: "ad-filter-tag__icon", "aria-hidden": "true", children: face ? /* @__PURE__ */ jsx17(Avatar, { name: face.name, src: face.src, size: "sm", decorative: true }) : slotIcon(icon, { size: "sm" }) }),
-    axis != null && /* @__PURE__ */ jsx17("span", { className: "ad-filter-tag__axis", children: axis }),
-    /* @__PURE__ */ jsx17("span", { className: "ad-filter-tag__value ad-clamp-line", title: typeof value === "string" ? value : void 0, children: value }),
-    /* @__PURE__ */ jsx17(ButtonSizeScope, { size: "row", children: /* @__PURE__ */ jsx17(IconButton, { className: "ad-filter-tag__remove", label: removeLabel, onClick: onRemove, children: /* @__PURE__ */ jsx17(Icon, { job: "x" }) }) })
-  ] });
-}
-function ActiveFilters({ filters, onRemove, onClear, clearLabel = "Clear", label = "Active filters" }) {
-  if (!filters.length) return null;
-  return /* @__PURE__ */ jsxs14("div", { className: "ad-active-filters", role: "group", "aria-label": label, children: [
-    filters.map((f) => /* @__PURE__ */ jsx17(FilterTag, { icon: f.icon, axis: f.axis, value: f.value, onRemove: () => onRemove(f.id), removeLabel: `Remove filter ${f.axis}: ${f.value}` }, f.id)),
-    onClear && /* @__PURE__ */ jsx17(ButtonSizeScope, { size: "bar", children: /* @__PURE__ */ jsx17(Button, { onClick: onClear, children: clearLabel }) })
-  ] });
-}
-function TokenPill({ children }) {
-  return /* @__PURE__ */ jsx17("span", { className: "ad-token", children: String(children) });
-}
-function UnreadDot({ label = "unread", className }) {
-  return /* @__PURE__ */ jsx17("span", { role: "img", "aria-label": label, className: cx("ad-unread", className) });
-}
-function CommentPin({ count, label, mine, mineLabel = "waiting on you", className, type = "button", onPointerEnter, onPointerLeave, onFocus, onBlur, ...rest }) {
-  const { triggerProps: tip, node } = useTooltip(label, { describes: false });
-  return /* @__PURE__ */ jsxs14(Fragment7, { children: [
-    /* @__PURE__ */ jsx17(
-      "button",
-      {
-        type,
-        ...rest,
-        "aria-label": mine && count > 0 ? `${label}, ${mineLabel}` : label,
-        "data-open": count > 0 || void 0,
-        onPointerEnter: (e) => {
-          onPointerEnter?.(e);
-          tip.onPointerEnter(e);
-        },
-        onPointerLeave: (e) => {
-          onPointerLeave?.(e);
-          tip.onPointerLeave(e);
-        },
-        onFocus: (e) => {
-          onFocus?.(e);
-          tip.onFocus(e);
-        },
-        onBlur: (e) => {
-          onBlur?.(e);
-          tip.onBlur();
-        },
-        className: cx("ad-comment-pin", className),
-        children: /* @__PURE__ */ jsx17(Icon, { job: "comment", size: "sm", fill: count > 0 })
-      }
-    ),
-    node
+    /* @__PURE__ */ jsx23(Icon, { job: definition?.iconJob ?? "tag", size: "sm" }),
+    glyphOnly ? /* @__PURE__ */ jsx23("span", { className: "ad-sr", children: String(name) }) : /* @__PURE__ */ jsx23("span", { className: "ad-dept__name ad-clamp-line", children: String(name) })
   ] });
 }
 
 // src/components/List/List.tsx
-import React, { createContext as createContext9, useContext as useContext10, useEffect as useEffect10, useId as useId8, useRef as useRef17, useState as useState15 } from "react";
+import React, { createContext as createContext10, useContext as useContext12, useEffect as useEffect13, useId as useId9, useRef as useRef20, useState as useState18 } from "react";
 
 // src/components/Toolbar/Sort.tsx
-import { useRef as useRef14, useState as useState12 } from "react";
-
-// src/components/Menu/Menu.tsx
-import { createContext as createContext7, useContext as useContext7, useEffect as useEffect7, useId as useId6, useMemo as useMemo3, useRef as useRef13, useState as useState11 } from "react";
-
-// src/components/Navigation/Navigation.tsx
-import { useLayoutEffect as useLayoutEffect5, useMemo as useMemo2, useRef as useRef12, useState as useState10 } from "react";
-
-// src/components/dropLine.ts
-function dropLineProps(at, axis = "y") {
-  if (!at) return {};
-  return { "data-ad-drop": axis === "x" ? `${at}-x` : at };
-}
-
-// src/components/Navigation/MenuPieces.tsx
-import { createContext as createContext6, useContext as useContext6 } from "react";
-import { jsx as jsx18, jsxs as jsxs15 } from "react/jsx-runtime";
-var strip = (h) => {
-  if (!h) return {};
-  const { className: _c, style: _s, ...rest } = h;
-  return rest;
-};
-var Folded = createContext6(false);
-var InList = createContext6(false);
-function MenuFrame({ rail = false, ariaLabel, children, frameProps }) {
-  return /* @__PURE__ */ jsx18(Folded.Provider, { value: rail, children: /* @__PURE__ */ jsx18("nav", { ...strip(frameProps), "aria-label": ariaLabel, className: cx(rail ? "ad-rail" : "ad-side", "ad-menu-frame"), children }) });
-}
-function MenuList({ children, listProps, form }) {
-  const rail = useContext6(Folded);
-  const cls = rail ? cx(form === "nested" ? "ad-rail__pinned" : "ad-rail__group", form === "projects" && "ad-rail__group--projects") : cx("ad-side__list", form === "nested" && "ad-side__list--nested");
-  return /* @__PURE__ */ jsx18("ul", { ...strip(listProps), className: cx(cls, "ad-menu__list"), children: /* @__PURE__ */ jsx18(InList.Provider, { value: true, children }) });
-}
-function MenuItem({ icon, home, pill, label, current, onPress, trail, children, itemProps, ariaLabel, codeSlot, expanded }) {
-  const rail = useContext6(Folded);
-  const Row3 = useContext6(InList) ? "li" : "div";
-  const name = ariaLabel ?? (typeof label === "string" ? label : void 0);
-  const tip = useQuietTip(home || rail ? name : void 0, { folds: true });
-  return /* @__PURE__ */ jsxs15(Row3, { ...strip(itemProps), className: "ad-menu__row", children: [
-    /* @__PURE__ */ jsxs15("div", { className: "ad-menu__line", children: [
-      /* @__PURE__ */ jsxs15("button", { type: "button", className: cx(rail ? pill ? "ad-rail__project" : "ad-rail__item" : "ad-side__item", home && (rail ? "ad-rail__home" : "ad-side__home")), "aria-current": current ? "page" : void 0, "aria-expanded": expanded, "aria-label": rail || home ? name : void 0, ...home || rail ? tip.hover : {}, onClick: onPress, children: [
-        home ? rail ? /* @__PURE__ */ jsx18("span", { className: "ad-rail__x", "aria-hidden": "true" }) : /* @__PURE__ */ jsx18("span", { className: "ad-side__icon", "aria-hidden": "true", children: /* @__PURE__ */ jsx18("span", { className: "ad-rail__x" }) }) : pill ? !rail && codeSlot ? /* @__PURE__ */ jsx18("span", { className: "ad-side__icon ad-menu__code", "aria-hidden": "true", children: /* @__PURE__ */ jsx18(ProjectPill, { code: pill.code, current: pill.current, color: pill.color }) }) : /* @__PURE__ */ jsx18(ProjectPill, { code: pill.code, current: pill.current, color: pill.color }) : icon != null && /* @__PURE__ */ jsx18("span", { className: rail ? void 0 : cx("ad-side__icon", codeSlot && "ad-menu__code"), "aria-hidden": typeof label === "string" ? true : void 0, children: typeof icon === "string" ? slotIcon(icon, { size: "lg", weight: "light" }) : icon }),
-        !rail && !home && /* @__PURE__ */ jsx18("span", { className: cx("ad-menu__label", "ad-clamp-line", pill && "ad-menu__label--project"), children: label })
-      ] }),
-      (home || rail) && tip.node,
-      !rail && trail != null && /* @__PURE__ */ jsx18("span", { className: "ad-menu__trail", children: /* @__PURE__ */ jsx18(ButtonSizeScope, { size: "row", children: trail }) })
-    ] }),
-    children
-  ] });
-}
-function MenuFoot({ children }) {
-  const rail = useContext6(Folded);
-  return /* @__PURE__ */ jsx18("div", { className: cx(rail ? "ad-rail__foot" : "ad-side__foot", "ad-menu__foot"), children });
-}
-function MenuSeparator({ itemProps, onRemove, removeLabel = "Remove separator" }) {
-  if (useContext6(InList)) return /* @__PURE__ */ jsxs15("li", { ...strip(itemProps), className: cx("ad-menu__sep", onRemove && "ad-menu__sep--removable"), children: [
-    /* @__PURE__ */ jsx18("span", { role: "separator" }),
-    onRemove && /* @__PURE__ */ jsx18(ButtonSizeScope, { size: "row", children: /* @__PURE__ */ jsx18(IconButton, { className: "ad-menu__sep-remove", label: removeLabel, onClick: onRemove, children: /* @__PURE__ */ jsx18(Icon, { job: "x" }) }) })
-  ] });
-  const Row3 = "div";
-  return /* @__PURE__ */ jsx18(Row3, { ...strip(itemProps), role: "separator", className: "ad-menu__sep" });
-}
-
-// src/components/Navigation/Navigation.tsx
-import { jsx as jsx19, jsxs as jsxs16 } from "react/jsx-runtime";
-var dataOnly = (hooks) => hooks ? Object.fromEntries(Object.entries(hooks).filter(([k]) => k.startsWith("data-"))) : {};
-var isSep = (s) => s.kind === "separator";
-var landBeside = (ids, id, target) => {
-  const down = ids.indexOf(id) < ids.indexOf(target);
-  const n = ids.filter((x) => x !== id);
-  n.splice(n.indexOf(target) + (down ? 1 : 0), 0, id);
-  return n;
-};
-function useMenuDrag(onReorder) {
-  const [drag, setDrag] = useState10(null);
-  const [over, setOver] = useState10(null);
-  return (group, id, ids) => onReorder ? {
-    draggable: true,
-    ...dropLineProps(over === id && drag?.group === group && drag.id !== id ? ids.indexOf(drag.id) < ids.indexOf(id) ? "after" : "before" : null),
-    onDragStart: (e) => {
-      e.stopPropagation();
-      e.dataTransfer.effectAllowed = "move";
-      setDrag({ group, id });
-    },
-    onDragOver: (e) => {
-      if (drag?.group === group) {
-        e.preventDefault();
-        e.stopPropagation();
-        setOver(id);
-      }
-    },
-    onDragEnd: () => {
-      setDrag(null);
-      setOver(null);
-    },
-    onDrop: (e) => {
-      if (drag?.group !== group) return;
-      e.preventDefault();
-      e.stopPropagation();
-      if (drag.id !== id) onReorder(group, landBeside(ids, drag.id, id));
-      setDrag(null);
-      setOver(null);
-    },
-    onKeyDown: (e) => {
-      if (!e.altKey || e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
-      const row = e.target.closest('[draggable="true"], li');
-      if (row !== e.currentTarget) return;
-      e.preventDefault();
-      e.stopPropagation();
-      const at = ids.indexOf(id), to = at + (e.key === "ArrowUp" ? -1 : 1);
-      if (to < 0 || to >= ids.length) return;
-      const n = [...ids];
-      n.splice(at, 1);
-      n.splice(to, 0, id);
-      const held = e.target;
-      onReorder(group, n);
-      requestAnimationFrame(() => held.focus());
-    }
-  } : {};
-}
-var X = () => /* @__PURE__ */ jsx19("span", { className: "ad-rail__x", "aria-hidden": "true" });
-function ProjectPill({ code: code2, current, color, onPress, pressLabel, column }) {
-  const hue = projectPillHue(color);
-  const shown = hue && !current ? hue : void 0;
-  const style = { ["--ad-code-len"]: code2.length, ...shown ? { ["--ad-pill"]: shown } : {} };
-  if (onPress) return /* @__PURE__ */ jsx19("button", { type: "button", "aria-label": pressLabel ?? code2, onClick: (e) => {
-    e.stopPropagation();
-    onPress();
-  }, className: cx("ad-project-pill", "ad-project-pill--press", current && "ad-project-pill--current", column && "ad-project-pill--column"), style, "data-coloured": shown ? true : void 0, children: code2 });
-  return /* @__PURE__ */ jsx19("span", { className: cx("ad-project-pill", current && "ad-project-pill--current", column && "ad-project-pill--column"), style, "data-coloured": shown ? true : void 0, children: code2 });
-}
-function Rail({ foot = [], screens, projects, projectsScreen, current, onSelect, onHome, onSettings, onToggle, onReorder, labels: l = {} }) {
-  const L = { home: "Home", settings: "Settings", expand: "Open the menu", menu: "Main", ...l };
-  const movable = useMenuDrag(onReorder);
-  const projectIds = projects.map((x) => x.id);
-  const nested = !!projectsScreen && screens.some((x) => x.id === projectsScreen);
-  const pills = projects.map((p) => /* @__PURE__ */ jsx19(MenuItem, { pill: { code: p.code, current: current === p.id, color: p.color }, label: p.name, ariaLabel: `${p.code} ${p.name}`, current: current === p.id, onPress: () => onSelect(p.id), itemProps: { ...dataOnly(p.hooks), ...movable("projects", p.id, projectIds) } }, p.id));
-  return /* @__PURE__ */ jsxs16(MenuFrame, { rail: true, ariaLabel: L.menu, children: [
-    onToggle ? /* @__PURE__ */ jsx19(MenuItem, { home: true, label: L.expand, expanded: false, onPress: onToggle }) : /* @__PURE__ */ jsx19(MenuItem, { home: true, label: L.home, onPress: onHome ?? (() => {
-    }) }),
-    /* @__PURE__ */ jsx19(MenuList, { children: screens.map((s) => isSep(s) ? /* @__PURE__ */ jsx19(MenuSeparator, { itemProps: { ...dataOnly(s.hooks), ...movable("screens", s.id, screens.map((x) => x.id)) } }, s.id) : /* @__PURE__ */ jsx19(MenuItem, { icon: s.icon, label: s.label, current: current === s.id, onPress: () => onSelect(s.id), itemProps: { ...dataOnly(s.hooks), ...movable("screens", s.id, screens.map((x) => x.id)) }, children: nested && projectsScreen === s.id && projects.length > 0 && /* @__PURE__ */ jsx19(MenuList, { form: "nested", children: pills }) }, s.id)) }),
-    !nested && projects.length > 0 && /* @__PURE__ */ jsx19(MenuList, { form: "projects", children: pills }),
-    /* @__PURE__ */ jsxs16(MenuFoot, { children: [
-      foot.map((s) => /* @__PURE__ */ jsx19(MenuItem, { icon: s.icon, label: s.label, current: current === s.id, onPress: () => onSelect(s.id), itemProps: dataOnly(s.hooks) }, s.id)),
-      /* @__PURE__ */ jsx19(MenuItem, { icon: "gear", label: L.settings, current: current === "settings", onPress: onSettings })
-    ] })
-  ] });
-}
-function SideMenu({ foot = [], screens, projects, views = [], current, onSelect, onHome, onSettings, onToggle, onReorder, onAddSeparator, onRemoveSeparator, projectsScreen, labels: l = {} }) {
-  const L = { home: "Home", menu: "Main", settings: "Settings", fold: "Fold the menu", addSeparator: "Add a separator here", removeSeparator: "Remove separator", ...l };
-  const [gap, setGap] = useState10(null);
-  const findGap = (e) => {
-    const list = e.currentTarget, nav = list.closest(".ad-menu-frame");
-    if (!nav) return;
-    const nb = nav.getBoundingClientRect(), lb = list.getBoundingClientRect();
-    const items = Array.from(list.children).slice(1);
-    let best = null, dist = tokenPx("--space-2", 8) + 1;
-    for (let i = 0; i + 1 < items.length && i + 1 < screens.length; i++) {
-      if (isSep(screens[i]) || isSep(screens[i + 1])) continue;
-      const y = (items[i].getBoundingClientRect().bottom + items[i + 1].getBoundingClientRect().top) / 2;
-      const d = Math.abs(e.clientY - y);
-      if (d < dist) {
-        dist = d;
-        best = { after: screens[i].id, y: y - nb.top + nav.scrollTop, x: lb.left - nb.left, w: lb.width };
-      }
-    }
-    setGap((was) => was && best && was.after === best.after && was.y === best.y ? was : best);
-  };
-  const movable = useMenuDrag(onReorder);
-  const nested = !!projectsScreen && screens.some((x) => x.id === projectsScreen);
-  const projectIds = projects.map((x) => x.id);
-  const projectRows = projects.map((p) => /* @__PURE__ */ jsx19(MenuItem, { pill: { code: p.code, current: current === p.id, color: p.color }, label: p.name, current: current === p.id, onPress: () => onSelect(p.id), itemProps: { ...dataOnly(p.hooks), ...movable("projects", p.id, projectIds) } }, p.id));
-  return /* @__PURE__ */ jsxs16(MenuFrame, { ariaLabel: L.menu, children: [
-    /* @__PURE__ */ jsxs16(MenuList, { listProps: onAddSeparator ? { onPointerMove: findGap, onPointerLeave: (e) => {
-      if (!e.relatedTarget?.closest?.(".ad-insert")) setGap(null);
-    } } : void 0, children: [
-      onToggle ? /* @__PURE__ */ jsx19(MenuItem, { home: true, label: L.fold, expanded: true, onPress: onToggle }) : /* @__PURE__ */ jsx19(MenuItem, { home: true, label: L.home, onPress: onHome ?? (() => {
-      }) }),
-      screens.map((s) => isSep(s) ? /* @__PURE__ */ jsx19(MenuSeparator, { onRemove: onRemoveSeparator ? () => onRemoveSeparator(s.id) : void 0, removeLabel: L.removeSeparator, itemProps: { ...dataOnly(s.hooks), ...movable("screens", s.id, screens.map((x) => x.id)) } }, s.id) : /* @__PURE__ */ jsx19(MenuItem, { icon: s.icon, label: s.label, current: current === s.id, onPress: () => onSelect(s.id), itemProps: { ...dataOnly(s.hooks), ...movable("screens", s.id, screens.map((x) => x.id)) }, children: projectsScreen === s.id && projects.length > 0 && /* @__PURE__ */ jsx19(MenuList, { form: "nested", children: projectRows }) }, s.id))
-    ] }),
-    gap && onAddSeparator && /* @__PURE__ */ jsx19("div", { className: "ad-insert ad-insert--row ad-menu__insert", style: { left: gap.x, top: gap.y, width: gap.w }, onPointerLeave: () => setGap(null), children: /* @__PURE__ */ jsx19("button", { type: "button", className: "ad-insert__mark", "aria-label": L.addSeparator, title: L.addSeparator, onClick: () => {
-      const g = gap;
-      setGap(null);
-      onAddSeparator(g.after);
-    }, children: /* @__PURE__ */ jsx19(Icon, { name: "plus", size: "sm" }) }) }),
-    !nested && projects.length > 0 && /* @__PURE__ */ jsx19(MenuList, { children: projectRows }),
-    views.length > 0 && /* @__PURE__ */ jsx19(MenuList, { children: views.map((v) => /* @__PURE__ */ jsx19(MenuItem, { icon: "star", label: v.label, current: current === v.id, onPress: () => onSelect(v.id), itemProps: dataOnly(v.hooks) }, v.id)) }),
-    (foot.length > 0 || onSettings) && /* @__PURE__ */ jsxs16(MenuFoot, { children: [
-      foot.map((s) => /* @__PURE__ */ jsx19(MenuItem, { icon: s.icon, label: s.label, current: current === s.id, onPress: () => onSelect(s.id), itemProps: dataOnly(s.hooks) }, s.id)),
-      onSettings && /* @__PURE__ */ jsx19(MenuItem, { icon: "gear", label: L.settings, current: current === "settings", onPress: onSettings })
-    ] })
-  ] });
-}
-var TITLE_STEPS = 3;
-function useFitTitle(text) {
-  const ref = useRef12(null);
-  const [step, setStep] = useState10(0);
-  useLayoutEffect5(() => {
-    const el = ref.current;
-    if (!el) return void 0;
-    const fit = () => {
-      for (let i = 0; i < TITLE_STEPS; i += 1) {
-        el.dataset.fit = String(i);
-        const line = parseFloat(getComputedStyle(el).lineHeight) || 0;
-        const fits = el.scrollWidth <= el.clientWidth + 0.5 && (line === 0 || el.getBoundingClientRect().height <= line * 2 + 1);
-        if (fits || i === TITLE_STEPS - 1) {
-          setStep(i);
-          return;
-        }
-      }
-    };
-    fit();
-    if (typeof ResizeObserver === "undefined") return void 0;
-    let width = -1;
-    const ro = new ResizeObserver((entries) => {
-      const w = Math.round(entries[entries.length - 1]?.contentRect.width ?? -1);
-      if (w === width) return;
-      width = w;
-      fit();
-    });
-    ro.observe(el.parentElement ?? el);
-    return () => ro.disconnect();
-  }, [text]);
-  return { ref, step };
-}
-function PageList({ ariaLabel, head, search, groups: given, current, onPick, onReorder, order, inline, onToggle, lead, foot = [], onSettings, labels: l = {} }) {
-  const searching = !!search && search.value.trim() !== "" && search.results != null;
-  const top = !!onToggle || !!lead;
-  const L = { fold: "Fold the menu", settings: "Settings", ...l };
-  const groups = useMemo2(() => {
-    if (!order || order.length === 0) return given;
-    const rank = new Map(order.map((id, i) => [id, i]));
-    return given.map((g) => ({ ...g, pages: [...g.pages.filter((p) => rank.has(p.id)).sort((a, b) => rank.get(a.id) - rank.get(b.id)), ...g.pages.filter((p) => !rank.has(p.id))] }));
-  }, [given, order]);
-  const movable = useMenuDrag(onReorder ? (group, ids) => onReorder(groups.flatMap((g, i) => String(i) === group ? ids : g.pages.map((p) => p.id))) : void 0);
-  const foldTip = useQuietTip(L.fold, { folds: true }), gearTip = useQuietTip(L.settings);
-  const title = useFitTitle(head?.title);
-  return /* @__PURE__ */ jsxs16("nav", { className: cx("ad-side ad-page-list", inline && "ad-page-list--inline", top && "ad-page-list--menu"), "aria-label": ariaLabel, children: [
-    top && /* @__PURE__ */ jsxs16("div", { className: "ad-page-list__top", children: [
-      onToggle && /* @__PURE__ */ jsx19("button", { type: "button", className: "ad-rail__item ad-page-list__x", "aria-label": L.fold, ...foldTip.hover, "aria-expanded": true, onClick: onToggle, children: /* @__PURE__ */ jsx19(X, {}) }),
-      onToggle && foldTip.node,
-      lead && /* @__PURE__ */ jsx19("span", { className: "ad-page-list__lead", ...dataOnly(lead.hooks), children: /* @__PURE__ */ jsx19(IconButton, { label: lead.label, onClick: lead.onPress, children: slotIcon(lead.icon, { size: "lg", weight: "light" }) }) })
-    ] }),
-    head && /* @__PURE__ */ jsxs16("div", { className: "ad-page-list__head", children: [
-      head.eyebrow != null && /* @__PURE__ */ jsx19("span", { className: "ad-page-list__eyebrow ad-type-heading", children: head.eyebrow }),
-      /* @__PURE__ */ jsx19("span", { ref: title.ref, className: "ad-page-list__title", "data-fit": title.step, children: head.title }),
-      head.sub != null && /* @__PURE__ */ jsx19("span", { className: "ad-page-list__sub", children: head.sub }),
-      head.state != null && /* @__PURE__ */ jsx19("span", { className: "ad-page-list__state", children: head.state })
-    ] }),
-    search && /* @__PURE__ */ jsx19("div", { className: "ad-page-list__search", children: /* @__PURE__ */ jsx19(
-      TextField,
-      {
-        wide: true,
-        icon: "search",
-        "aria-label": search.label ?? search.placeholder ?? "Search",
-        placeholder: search.placeholder,
-        value: search.value,
-        end: search.value ? /* @__PURE__ */ jsx19(ButtonSizeScope, { size: "row", children: /* @__PURE__ */ jsx19(IconButton, { label: search.clearLabel ?? "Clear search", onClick: () => search.onChange(""), children: /* @__PURE__ */ jsx19(Icon, { job: "x" }) }) }) : void 0,
-        onChange: (e) => search.onChange(e.target.value),
-        onKeyDown: (e) => {
-          if (e.key === "Escape" && search.value) {
-            e.preventDefault();
-            e.stopPropagation();
-            search.onChange("");
-          }
-          if (e.key === "ArrowDown") {
-            const first = e.currentTarget.closest(".ad-page-list")?.querySelector(".ad-page-list__results button, .ad-page-list__results [tabindex], .ad-page-list__group button");
-            if (first) {
-              e.preventDefault();
-              first.focus();
-            }
-          }
-        }
-      }
-    ) }),
-    searching && /* @__PURE__ */ jsx19("div", { className: "ad-page-list__results", children: search.results }),
-    !searching && groups.map((g, gi) => /* @__PURE__ */ jsxs16("div", { className: "ad-page-list__group", children: [
-      g.label !== "" && /* @__PURE__ */ jsx19(GroupHeading, { rule: "none", children: g.label }),
-      /* @__PURE__ */ jsx19("ul", { className: "ad-side__list", children: g.pages.map((p) => /* @__PURE__ */ jsxs16("li", { ...dataOnly(p.hooks), ...movable(String(gi), p.id, g.pages.map((x) => x.id)), children: [
-        /* @__PURE__ */ jsxs16("button", { type: "button", className: "ad-side__item", "aria-current": p.id === current ? "page" : void 0, onClick: () => onPick(p.id), children: [
-          (p.face || p.icon) && /* @__PURE__ */ jsx19("span", { className: "ad-side__icon", "aria-hidden": "true", children: p.face ? /* @__PURE__ */ jsx19(Avatar, { name: p.face.name, src: p.face.src, decorative: true }) : slotIcon(p.icon) }),
-          /* @__PURE__ */ jsx19("span", { className: "ad-menu__label ad-clamp-line", children: p.label }),
-          p.count != null && /* @__PURE__ */ jsx19("span", { className: "ad-page-list__count", children: p.count })
-        ] }),
-        p.pages != null && p.pages.length > 0 && /* @__PURE__ */ jsx19("ul", { className: "ad-side__list ad-side__list--nested ad-page-list__inside", children: p.pages.map((s) => /* @__PURE__ */ jsx19("li", { ...dataOnly(s.hooks), children: /* @__PURE__ */ jsxs16("button", { type: "button", className: "ad-side__item", "aria-current": s.id === current ? "page" : void 0, onClick: () => onPick(s.id), children: [
-          s.icon && /* @__PURE__ */ jsx19("span", { className: "ad-side__icon", "aria-hidden": "true", children: slotIcon(s.icon) }),
-          /* @__PURE__ */ jsx19("span", { className: "ad-menu__label ad-clamp-line", children: s.label })
-        ] }) }, s.id)) })
-      ] }, p.id)) })
-    ] }, g.label || g.pages[0]?.id)),
-    (foot.length > 0 || onSettings) && /* @__PURE__ */ jsxs16(MenuFoot, { children: [
-      foot.map((s) => /* @__PURE__ */ jsx19(MenuItem, { icon: s.icon, label: s.label, current: current === s.id, onPress: () => onPick(s.id), itemProps: dataOnly(s.hooks) }, s.id)),
-      onSettings && /* @__PURE__ */ jsx19("button", { type: "button", className: "ad-rail__item ad-page-list__gear", "aria-label": L.settings, ...gearTip.hover, "aria-current": current === "settings" ? "page" : void 0, onClick: onSettings, children: slotIcon("gear", { size: "lg", weight: "light" }) }),
-      onSettings && gearTip.node
-    ] })
-  ] });
-}
-
-// src/components/Menu/Menu.tsx
-import { Fragment as Fragment8, jsx as jsx20, jsxs as jsxs17 } from "react/jsx-runtime";
-var SubLevel = createContext7(null);
-function closingAll(entries, closeAll) {
-  return entries.map((e) => {
-    if (!isItem(e)) return e;
-    if (e.children) return { ...e, children: closingAll(e.children, closeAll) };
-    if (e.files) return e;
-    const pick = e.onSelect;
-    return e.keepOpen ? e : { ...e, onSelect: () => {
-      closeAll();
-      pick();
-    } };
-  });
-}
-var TYPE_GAP = 700;
-var isItem = (i) => i.kind !== "separator" && i.kind !== "heading" && i.kind !== "title" && i.kind !== "choice";
-var isStop = (i) => isItem(i) || i.kind === "choice";
-var isChoice = (i) => i?.kind === "choice";
-var CHOICE_KEYS = /* @__PURE__ */ new Set(["ArrowLeft", "ArrowRight", "Home", "End", "Enter", " "]);
-function ordered(items) {
-  const danger = items.filter((i) => isItem(i) && i.danger);
-  const rest = items.filter((i) => !isItem(i) || !i.danger);
-  const all = danger.length ? [...rest, { kind: "separator", id: "__danger" }, ...danger] : rest;
-  return all.filter((i, n) => i.kind !== "separator" || n > 0 && n < all.length - 1 && all[n - 1].kind !== "separator" && all[n - 1].kind !== "heading" && all[n - 1].kind !== "title");
-}
-function MenuRow({ item, i, lit, keepCursor, focusable, checks, onEnter, onChoose, sub, onSubClose, closeAll }) {
-  const { triggerProps, node } = useTooltip(item.tip);
-  const row = useRef13(null);
-  const at = useRef13(null);
-  const parent = !!item.children && !keepCursor;
-  return /* @__PURE__ */ jsxs17(Fragment8, { children: [
-    /* @__PURE__ */ jsxs17(
-      "button",
-      {
-        ref: row,
-        ...Object.fromEntries(Object.entries(item.hooks ?? {}).filter(([k]) => k.startsWith("data-"))),
-        type: "button",
-        role: item.checked != null ? "menuitemcheckbox" : "menuitem",
-        "aria-checked": item.checked,
-        "aria-haspopup": parent ? "menu" : void 0,
-        "aria-expanded": parent ? !!sub : void 0,
-        "aria-description": item.sub,
-        "aria-disabled": item.disabled || void 0,
-        "aria-describedby": triggerProps["aria-describedby"],
-        tabIndex: !keepCursor && focusable ? 0 : -1,
-        "data-index": i,
-        "data-active": lit || void 0,
-        onPointerEnter: (e) => {
-          triggerProps.onPointerEnter(e);
-          onEnter();
-        },
-        onPointerLeave: triggerProps.onPointerLeave,
-        onFocus: triggerProps.onFocus,
-        onBlur: triggerProps.onBlur,
-        onMouseEnter: onEnter,
-        onClick: (e) => {
-          if (item.disabled && item.tip) triggerProps.onClick(e, true);
-          onChoose();
-        },
-        className: cx("ad-menu__item", item.danger && "ad-menu__item--danger", item.sub && "ad-menu__item--two", parent && "ad-menu__item--parent"),
-        children: [
-          parent && /* @__PURE__ */ jsx20("span", { ref: at, className: "ad-menu__sub-at", "aria-hidden": "true" }),
-          (item.icon || item.face || item.pill || item.dot) && /* @__PURE__ */ jsx20("span", { className: "ad-menu__icon", "aria-hidden": "true", children: item.face ? /* @__PURE__ */ jsx20(Avatar, { name: item.face.name, src: item.face.src, size: "sm", decorative: true }) : item.pill ? /* @__PURE__ */ jsx20(ProjectPill, { code: item.pill.code, color: item.pill.color }) : item.dot ? /* @__PURE__ */ jsx20(Dot, { tone: item.dot }) : slotIcon(item.icon) }),
-          item.sub ? /* @__PURE__ */ jsxs17("span", { className: "ad-menu__words", children: [
-            /* @__PURE__ */ jsx20("span", { className: "ad-menu__label ad-clamp-line", children: item.label }),
-            /* @__PURE__ */ jsx20("span", { className: "ad-menu__sub", children: item.sub })
-          ] }) : /* @__PURE__ */ jsx20("span", { className: "ad-menu__label ad-clamp-line", children: item.label }),
-          item.shortcut && /* @__PURE__ */ jsx20("kbd", { className: "ad-menu__shortcut", children: keyChord(item.shortcut) }),
-          (checks || item.checked) && /* @__PURE__ */ jsx20("span", { className: "ad-menu__check", "aria-hidden": "true", children: item.checked && /* @__PURE__ */ jsx20(Icon, { job: "check", size: "sm" }) }),
-          parent && /* @__PURE__ */ jsx20("span", { className: "ad-menu__more", "aria-hidden": "true", children: /* @__PURE__ */ jsx20(Icon, { name: "caret-right", size: "sm" }) })
-        ]
-      }
-    ),
-    node,
-    parent && /* @__PURE__ */ jsx20(SubLevel.Provider, { value: row, children: /* @__PURE__ */ jsx20(Menu, { open: !!sub, onClose: () => onSubClose?.(), anchor: at, placement: "side", ariaLabel: item.label, items: closingAll(item.children ?? [], () => closeAll?.()) }) })
-  ] });
-}
-function Menu({ open, onClose, anchor: given_anchor, at: point, items: given, ariaLabel, placement = "drop", keepCursor, active, onActiveChange, columns, className }) {
-  const items = ordered(given);
-  const box = useRef13(null);
-  const mark = useRef13(null);
-  const anchor = point ? mark : given_anchor;
-  const headId = useId6();
-  const style = usePlacement(open, anchor, box, placement);
-  const z = useLayer(open, onClose, [box, anchor]);
-  const live = items.filter((i) => isStop(i) && !(isItem(i) && i.disabled));
-  const [at, setAt] = useState11(0);
-  const [moved, setMoved] = useState11(false);
-  const typed = useRef13({ word: "", at: 0 });
-  const doc = useFloatingDocument() ?? document;
-  const [sub, setSub] = useState11(null);
-  const home = useContext7(SubLevel);
-  const chooser = useRef13(null);
-  const pending2 = useRef13(null);
-  const fileInput = !given.some((e) => isItem(e) && e.files) ? null : /* @__PURE__ */ jsx20(
-    "input",
-    {
-      ref: chooser,
-      type: "file",
-      hidden: true,
-      "aria-hidden": "true",
-      tabIndex: -1,
-      onChange: (e) => {
-        const files = [...e.target.files ?? []];
-        if (files.length) pending2.current?.onFiles(files);
-        e.target.value = "";
-      }
-    }
-  );
-  useEffect7(() => {
-    if (!open || keepCursor) return;
-    setAt(0);
-    setMoved(false);
-    setSub(null);
-    const before = doc.activeElement;
-    return () => {
-      const back = home?.current ?? before;
-      if (back && doc.contains(back)) back.focus({ preventScroll: true });
-    };
-  }, [open]);
-  useEffect7(() => {
-    if (!open || keepCursor) return;
-    const id = requestAnimationFrame(() => box.current?.querySelector(`[data-index="${at}"]`)?.focus({ preventScroll: true }));
-    return () => cancelAnimationFrame(id);
-  }, [open, at]);
-  if (!open) return fileInput;
-  const lit = keepCursor ? active ?? 0 : moved ? at : -1;
-  const choose = (i) => {
-    const item = live[i];
-    if (!item || isChoice(item)) return;
-    if (item.children) {
-      if (!keepCursor) {
-        setAt(i);
-        setMoved(true);
-        setSub(item.id);
-      }
-      return;
-    }
-    if (item.files && chooser.current) {
-      pending2.current = item.files;
-      chooser.current.accept = item.files.accept ?? "";
-      chooser.current.multiple = !!item.files.multiple;
-      chooser.current.click();
-      onClose();
-      return;
-    }
-    if (!item.keepOpen) onClose();
-    item.onSelect?.();
-  };
-  const onKeyDown2 = (e) => {
-    if (!box.current?.contains(e.target)) return;
-    if (e.target.closest?.(".ad-menu__choice") && CHOICE_KEYS.has(e.key)) return;
-    const now_at = live[at];
-    if (e.key === "ArrowRight" && !isChoice(now_at) && now_at?.children) {
-      e.preventDefault();
-      choose(at);
-      return;
-    }
-    if (e.key === "ArrowLeft" && home) {
-      e.preventDefault();
-      onClose();
-      return;
-    }
-    const n = nextIndex(e.key, at, live.length);
-    if (n != null) {
-      e.preventDefault();
-      setMoved(true);
-      if (moved || e.key !== "ArrowDown" && e.key !== "ArrowUp") setAt(n);
-      return;
-    }
-    if (e.key === "Enter" || e.key === " ") {
-      e.preventDefault();
-      choose(at);
-      return;
-    }
-    if (e.key === "Tab") {
-      onClose();
-      return;
-    }
-    if (e.key.length === 1 && /\S/.test(e.key)) {
-      const k = e.key.toLowerCase();
-      const now = Date.now();
-      const word = now - typed.current.at < TYPE_GAP ? typed.current.word + k : k;
-      typed.current = { word, at: now };
-      const same = [...word].every((c) => c === k);
-      const from = word.length > 1 && !same ? 0 : 1;
-      const seek = same ? k : word;
-      for (let s = from; s <= live.length; s++) {
-        const j = (at + s) % live.length;
-        if ((live[j].label ?? "").toLowerCase().startsWith(seek)) {
-          setAt(j);
-          setMoved(true);
-          break;
-        }
-      }
-    }
-  };
-  const checks = items.some((e) => isItem(e) && e.checked);
-  let index = -1;
-  const row = (item) => {
-    const i = item.disabled ? -1 : ++index;
-    return /* @__PURE__ */ jsx20(
-      MenuRow,
-      {
-        item,
-        i,
-        lit: i >= 0 && i === lit,
-        keepCursor,
-        focusable: i === at,
-        checks,
-        onEnter: () => {
-          if (i < 0) return;
-          if (keepCursor) onActiveChange?.(i);
-          else {
-            setAt(i);
-            setMoved(true);
-            setSub(item.children ? item.id : null);
-          }
-        },
-        onChoose: () => {
-          if (i >= 0) choose(i);
-        },
-        sub: sub === item.id,
-        onSubClose: () => setSub(null),
-        closeAll: onClose
-      },
-      item.id
-    );
-  };
-  const choice = (c) => {
-    const i = ++index;
-    const lid = `${headId}-${c.id}`;
-    return /* @__PURE__ */ jsxs17(
-      "div",
-      {
-        role: "group",
-        "aria-labelledby": c.label ? lid : void 0,
-        "aria-label": c.label ? void 0 : c.ariaLabel,
-        className: "ad-menu__choice",
-        "data-index": i,
-        tabIndex: -1,
-        onFocus: (e) => {
-          if (e.target === e.currentTarget) e.currentTarget.querySelector('[aria-checked="true"]')?.focus({ preventScroll: true });
-        },
-        onPointerEnter: () => {
-          if (keepCursor) onActiveChange?.(i);
-          else {
-            setAt(i);
-            setMoved(true);
-            setSub(null);
-          }
-        },
-        onKeyDownCapture: (e) => {
-          if (keepCursor || e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
-          onKeyDown2(e);
-          e.stopPropagation();
-        },
-        children: [
-          c.label && /* @__PURE__ */ jsx20("div", { id: lid, className: "ad-menu__choice-label", children: c.label }),
-          /* @__PURE__ */ jsx20(Segmented, { ariaLabel: c.label ?? c.ariaLabel ?? c.id, value: c.value, onChange: c.onChange, options: c.options, className: "ad-menu__segmented" })
-        ]
-      },
-      c.id
-    );
-  };
-  const closable = placement !== "side" && !keepCursor;
-  const body = [];
-  for (let n = 0; n < items.length; n++) {
-    const e = items[n];
-    if (e.kind === "separator") {
-      body.push(/* @__PURE__ */ jsx20("div", { role: "separator", className: "ad-menu__separator" }, e.id));
-      continue;
-    }
-    if (e.kind === "title") {
-      body.push(/* @__PURE__ */ jsx20("div", { className: "ad-menu__title ad-type-title", title: e.label, children: e.label }, e.id));
-      continue;
-    }
-    if (e.kind === "heading") {
-      const members = [];
-      while (n + 1 < items.length && isStop(items[n + 1])) members.push(items[++n]);
-      const hid = `${headId}-${e.id}`;
-      body.push(
-        /* @__PURE__ */ jsxs17("div", { role: "group", "aria-labelledby": hid, className: "ad-menu__group", children: [
-          /* @__PURE__ */ jsx20("div", { id: hid, className: "ad-group-heading ad-menu__heading", children: /* @__PURE__ */ jsx20("span", { className: "ad-group-heading__title", title: e.label, children: e.label }) }),
-          members.map((m) => isChoice(m) ? choice(m) : row(m))
-        ] }, e.id)
-      );
-      continue;
-    }
-    body.push(e.kind === "choice" ? choice(e) : row(e));
-  }
-  return /* @__PURE__ */ jsxs17(Fragment8, { children: [
-    fileInput,
-    /* @__PURE__ */ jsxs17(Portal, { children: [
-      point && /* @__PURE__ */ jsx20("span", { ref: mark, "aria-hidden": "true", className: "ad-menu__at", style: { left: point.x, top: point.y } }),
-      /* @__PURE__ */ jsxs17(
-        "div",
-        {
-          ref: box,
-          role: "menu",
-          "aria-label": ariaLabel,
-          style: { ...style, zIndex: z },
-          onKeyDown: keepCursor ? void 0 : onKeyDown2,
-          onMouseDown: keepCursor ? (e) => e.preventDefault() : void 0,
-          className: cx("ad-float", "ad-menu", closable && "ad-menu--closable", columns && "ad-menu--columns", className),
-          children: [
-            closable && /* @__PURE__ */ jsx20("button", { type: "button", tabIndex: -1, className: "ad-close", "aria-label": "Close", title: "Close", onClick: onClose }),
-            body
-          ]
-        }
-      )
-    ] })
-  ] });
-}
-function MenuButton({ face, items, label }) {
-  const [open, setOpen] = useState11(false);
-  const anchor = useRef13(null);
-  return /* @__PURE__ */ jsxs17(Fragment8, { children: [
-    face({ ref: anchor, onClick: () => setOpen((o) => !o), "aria-haspopup": "menu", "aria-expanded": open }),
-    /* @__PURE__ */ jsx20(Menu, { open, onClose: () => setOpen(false), anchor, ariaLabel: label, items })
-  ] });
-}
-var isMenuKey = (e) => e.key === "ContextMenu" || e.key === "F10" && !!e.shiftKey;
-var typingIn = (t) => !!t?.closest?.('input, textarea, select, [contenteditable="true"], [contenteditable=""]');
-var canPick = (items) => items.some(isItem);
-function useContextMenu(ariaLabel = "Actions") {
-  const [at, setAt] = useState11(null);
-  const [items, setItems] = useState11(null);
-  const handlers = useMemo3(() => {
-    const openAt = (point, list) => {
-      setItems(list ?? null);
-      setAt(point);
-    };
-    const open = (e, list) => {
-      if (typingIn(e.target)) return;
-      if (list && !canPick(list)) return;
-      e.preventDefault();
-      e.stopPropagation();
-      const keyed = isMenuKey(e) || !e.clientX && !e.clientY;
-      const r = e.currentTarget?.getBoundingClientRect?.();
-      const point = !keyed || !r ? { x: e.clientX ?? 0, y: e.clientY ?? 0 } : { x: Math.round(r.left + Math.min(tokenPx("--space-4", 16), r.width / 2)), y: Math.round(r.top + Math.min(r.height, tokenPx("--space-6", 24))) };
-      openAt(point, list);
-    };
-    const onKeyDown2 = (e, list) => {
-      if (isMenuKey(e)) open(e, list);
-    };
-    const close = () => {
-      setAt(null);
-      setItems(null);
-    };
-    const triggerProps = (list) => ({ onContextMenu: (e) => open(e, list), onKeyDown: (e) => onKeyDown2(e, list) });
-    return { open, onKeyDown: onKeyDown2, openAt, close, triggerProps };
-  }, []);
-  return { ...handlers, at, menu: at && items ? /* @__PURE__ */ jsx20(Menu, { open: true, at, items, ariaLabel, onClose: handlers.close }) : null };
-}
-
-// src/components/Toolbar/Sort.tsx
-import { jsx as jsx21, jsxs as jsxs18 } from "react/jsx-runtime";
+import { useRef as useRef17, useState as useState15 } from "react";
+import { jsx as jsx24, jsxs as jsxs21 } from "react/jsx-runtime";
 function SortGlyph({ direction = "ascending", size = "md" }) {
-  return /* @__PURE__ */ jsx21("span", { className: cx("ad-sort-glyph", direction === "descending" && "ad-sort-glyph--descending"), "aria-hidden": "true", children: /* @__PURE__ */ jsx21(Icon, { job: "sort", size }) });
+  return /* @__PURE__ */ jsx24("span", { className: cx("ad-sort-glyph", direction === "descending" && "ad-sort-glyph--descending"), "aria-hidden": "true", children: /* @__PURE__ */ jsx24(Icon, { job: "sort", size }) });
 }
 function SortButton({ keys, value, onKey, direction, onDirection, label = "Sort", labels }) {
   const L = { ascending: "Ascending", descending: "Descending", ...labels };
-  const [open, setOpen] = useState12(false);
-  const at = useRef14(null);
+  const [open, setOpen] = useState15(false);
+  const at = useRef17(null);
   const current = keys.find((k) => k.id === value);
   const items = [
     ...keys.map((k) => ({ id: `key:${k.id}`, label: k.label, checked: k.id === value, onSelect: () => onKey(k.id) })),
@@ -4278,22 +4978,22 @@ function SortButton({ keys, value, onKey, direction, onDirection, label = "Sort"
     ]
   ];
   const tip = current ? `${label}: ${current.label}${current.noDirection ? "" : `, ${direction === "ascending" ? L.ascending : L.descending}`}` : label;
-  return /* @__PURE__ */ jsxs18(ButtonSizeScope, { size: "row", children: [
-    /* @__PURE__ */ jsx21(IconButton, { ref: at, label: tip, active: open, "aria-haspopup": "menu", "aria-expanded": open, onClick: () => setOpen((o) => !o), children: /* @__PURE__ */ jsx21(SortGlyph, { direction: current?.noDirection ? "ascending" : direction }) }),
-    /* @__PURE__ */ jsx21(Menu, { open, onClose: () => setOpen(false), anchor: at, ariaLabel: label, items })
+  return /* @__PURE__ */ jsxs21(ButtonSizeScope, { size: "row", children: [
+    /* @__PURE__ */ jsx24(IconButton, { ref: at, label: tip, active: open, "aria-haspopup": "menu", "aria-expanded": open, onClick: () => setOpen((o) => !o), children: /* @__PURE__ */ jsx24(SortGlyph, { direction: current?.noDirection ? "ascending" : direction }) }),
+    /* @__PURE__ */ jsx24(Menu, { open, onClose: () => setOpen(false), anchor: at, ariaLabel: label, items })
   ] });
 }
 
 // src/components/Row/Row.tsx
-import { forwardRef as forwardRef6, useContext as useContext9, useEffect as useEffect9, useRef as useRef16, useState as useState14 } from "react";
+import { forwardRef as forwardRef6, useContext as useContext11, useEffect as useEffect12, useRef as useRef19, useState as useState17 } from "react";
 
 // src/components/Card/Card.tsx
-import { createContext as createContext8, forwardRef as forwardRef5, useContext as useContext8, useEffect as useEffect8, useId as useId7, useLayoutEffect as useLayoutEffect6, useRef as useRef15, useState as useState13 } from "react";
+import { createContext as createContext9, forwardRef as forwardRef5, useContext as useContext10, useEffect as useEffect11, useId as useId8, useLayoutEffect as useLayoutEffect8, useRef as useRef18, useState as useState16 } from "react";
 
 // src/components/Text/Eyebrow.tsx
-import { jsx as jsx22 } from "react/jsx-runtime";
+import { jsx as jsx25 } from "react/jsx-runtime";
 function Eyebrow({ children, id, className }) {
-  return /* @__PURE__ */ jsx22("span", { id, className: cx("ad-eyebrow", className), children });
+  return /* @__PURE__ */ jsx25("span", { id, className: cx("ad-eyebrow", className), children });
 }
 
 // src/components/Card/loopVideo.ts
@@ -4354,15 +5054,15 @@ function watchLoop(el, src) {
 }
 
 // src/components/Card/Card.tsx
-import { jsx as jsx23, jsxs as jsxs19 } from "react/jsx-runtime";
-var OpenCard = createContext8(void 0);
+import { jsx as jsx26, jsxs as jsxs22 } from "react/jsx-runtime";
+var OpenCard = createContext9(void 0);
 var Card = forwardRef5(function Card2({ title, headerLayout = "row", density, end, onMore, moreLabel = "More", children, onOpen, selected, dragging, picking, size = "tile", showIndex = true, stripe, lead, moreItems, look, stretch, minHeight, height, cover, stripeWidth, className, onClick, onContextMenu, onKeyDown: onKeyDown2, ...rest }, ref) {
   const { drawn: stripeColour, free: stripeFree } = useFreeColour(stripe);
-  const [moreOpen, setMoreOpen] = useState13(false);
-  const moreAnchor = useRef15(null);
+  const [moreOpen, setMoreOpen] = useState16(false);
+  const moreAnchor = useRef18(null);
   const hasMoreItems = Array.isArray(moreItems) && moreItems.length > 0;
   const ctx = useContextMenu(moreLabel);
-  return /* @__PURE__ */ jsxs19(
+  return /* @__PURE__ */ jsxs22(
     "div",
     {
       ref,
@@ -4384,21 +5084,21 @@ var Card = forwardRef5(function Card2({ title, headerLayout = "row", density, en
       },
       className: cx("ad-card", density === "compact" && "ad-card--compact", headerLayout === "inline" && "ad-card--inline-head", `ad-card--${size}`, size === "widget" && !showIndex && "ad-card--unindexed", onOpen && "ad-card--opens", stripe != null && "ad-card--striped", look && `ad-card--${look}`, look && stretch && "ad-card--stretch", look === "department" && height && `ad-card--fixed ad-card--min-${height}`, look === "department" && minHeight && `ad-card--min-${minHeight}`, stripeWidth === "bar" && "ad-card--stripe-bar", className),
       children: [
-        stripe != null && /* @__PURE__ */ jsx23("span", { "aria-hidden": "true", className: "ad-card__stripe", "data-coloured": stripeColour ? true : void 0, "data-free": stripeFree || void 0, style: stripeColour ? { ["--ad-stripe"]: stripeColour } : void 0 }),
-        look === "picture" && Array.isArray(cover) && cover.length > 0 && /* @__PURE__ */ jsx23("div", { className: "ad-card__cover", style: { ["--ad-cover-n"]: cover.length }, children: cover.map((c, i) => /* @__PURE__ */ jsx23("span", { className: "ad-card__cover-part", children: c }, i)) }),
-        (title != null || end != null || onMore != null || lead != null || hasMoreItems) && /* @__PURE__ */ jsxs19("div", { className: "ad-card__head", children: [
-          lead != null && /* @__PURE__ */ jsx23("span", { className: "ad-card__glyph", "aria-hidden": "true", children: slotIcon(lead, { size: "sm" }) }),
-          title != null && /* @__PURE__ */ jsx23("h3", { className: cx("ad-card__title", look === "department" ? "ad-type-name" : size === "widget" ? "ad-section-label" : "ad-type-heading", headerLayout === "inline" && "ad-sr"), children: onOpen ? /* @__PURE__ */ jsx23("button", { type: "button", className: "ad-card__title-open", onClick: (e) => {
+        stripe != null && /* @__PURE__ */ jsx26("span", { "aria-hidden": "true", className: "ad-card__stripe", "data-coloured": stripeColour ? true : void 0, "data-free": stripeFree || void 0, style: stripeColour ? { ["--ad-stripe"]: stripeColour } : void 0 }),
+        look === "picture" && Array.isArray(cover) && cover.length > 0 && /* @__PURE__ */ jsx26("div", { className: "ad-card__cover", style: { ["--ad-cover-n"]: cover.length }, children: cover.map((c, i) => /* @__PURE__ */ jsx26("span", { className: "ad-card__cover-part", children: c }, i)) }),
+        (title != null || end != null || onMore != null || lead != null || hasMoreItems) && /* @__PURE__ */ jsxs22("div", { className: "ad-card__head", children: [
+          lead != null && /* @__PURE__ */ jsx26("span", { className: "ad-card__glyph", "aria-hidden": "true", children: slotIcon(lead, { size: "sm" }) }),
+          title != null && /* @__PURE__ */ jsx26("h3", { className: cx("ad-card__title", look === "department" ? "ad-type-name" : size === "widget" ? "ad-section-label" : "ad-type-heading", headerLayout === "inline" && "ad-sr"), children: onOpen ? /* @__PURE__ */ jsx26("button", { type: "button", className: "ad-card__title-open", onClick: (e) => {
             e.stopPropagation();
             onOpen();
           }, children: title }) : title }),
-          end != null && /* @__PURE__ */ jsx23("span", { className: "ad-card__end", children: end }),
-          onMore != null && /* @__PURE__ */ jsx23("button", { type: "button", className: "ad-card__more ad-card__more--line", title: moreLabel, onClick: (e) => {
+          end != null && /* @__PURE__ */ jsx26("span", { className: "ad-card__end", children: end }),
+          onMore != null && /* @__PURE__ */ jsx26("button", { type: "button", className: "ad-card__more ad-card__more--line", title: moreLabel, onClick: (e) => {
             e.stopPropagation();
             onMore();
-          }, children: /* @__PURE__ */ jsx23("span", { className: "ad-sr", children: moreLabel }) }),
-          hasMoreItems && /* @__PURE__ */ jsxs19("span", { className: "ad-card__dots", onClick: (e) => e.stopPropagation(), children: [
-            /* @__PURE__ */ jsx23(ButtonSizeScope, { size: look === "department" ? "md" : "row", children: /* @__PURE__ */ jsx23(
+          }, children: /* @__PURE__ */ jsx26("span", { className: "ad-sr", children: moreLabel }) }),
+          hasMoreItems && /* @__PURE__ */ jsxs22("span", { className: "ad-card__dots", onClick: (e) => e.stopPropagation(), children: [
+            /* @__PURE__ */ jsx26(ButtonSizeScope, { size: look === "department" ? "md" : "row", children: /* @__PURE__ */ jsx26(
               IconButton,
               {
                 ref: moreAnchor,
@@ -4410,72 +5110,72 @@ var Card = forwardRef5(function Card2({ title, headerLayout = "row", density, en
                   e.stopPropagation();
                   setMoreOpen((o) => !o);
                 },
-                children: /* @__PURE__ */ jsx23(Icon, { job: "more" })
+                children: /* @__PURE__ */ jsx26(Icon, { job: "more" })
               }
             ) }),
-            /* @__PURE__ */ jsx23(Menu, { open: moreOpen, onClose: () => setMoreOpen(false), anchor: moreAnchor, ariaLabel: moreLabel, items: moreItems })
+            /* @__PURE__ */ jsx26(Menu, { open: moreOpen, onClose: () => setMoreOpen(false), anchor: moreAnchor, ariaLabel: moreLabel, items: moreItems })
           ] })
         ] }),
-        picking && /* @__PURE__ */ jsx23("span", { className: "ad-card__pick", children: /* @__PURE__ */ jsx23(Checkbox, { "aria-label": picking.label, checked: picking.picked, onChange: picking.onChange }) }),
+        picking && /* @__PURE__ */ jsx26("span", { className: "ad-card__pick", children: /* @__PURE__ */ jsx26(Checkbox, { "aria-label": picking.label, checked: picking.picked, onChange: picking.onChange }) }),
         ctx.menu,
-        look === "department" && height ? /* @__PURE__ */ jsx23("div", { className: "ad-card__body", children: /* @__PURE__ */ jsx23(OpenCard.Provider, { value: onOpen, children }) }) : /* @__PURE__ */ jsx23(OpenCard.Provider, { value: onOpen, children })
+        look === "department" && height ? /* @__PURE__ */ jsx26("div", { className: "ad-card__body", children: /* @__PURE__ */ jsx26(OpenCard.Provider, { value: onOpen, children }) }) : /* @__PURE__ */ jsx26(OpenCard.Provider, { value: onOpen, children })
       ]
     }
   );
 });
 function InternalBlock({ label = "Internal", children, pin, inline, lines = 1, narrow, className, ...rest }) {
-  const id = useId7();
+  const id = useId8();
   const tip = useQuietTip(inline && narrow ? label : void 0);
   if (inline) {
-    return /* @__PURE__ */ jsxs19("span", { role: "group", "aria-labelledby": id, ...rest, className: cx("ad-internal", "ad-internal--inline", narrow && "ad-internal--narrow", className), children: [
-      narrow ? /* @__PURE__ */ jsxs19("span", { className: "ad-internal__chip", ...tip.hover, children: [
-        /* @__PURE__ */ jsx23(Icon, { job: "lock", size: "sm" }),
-        /* @__PURE__ */ jsx23("span", { id, className: "ad-sr", children: label })
-      ] }) : /* @__PURE__ */ jsxs19("span", { className: "ad-internal__chip", children: [
-        /* @__PURE__ */ jsx23(Icon, { job: "lock", size: "sm" }),
-        /* @__PURE__ */ jsx23(Eyebrow, { id, className: "ad-internal__label", children: label })
+    return /* @__PURE__ */ jsxs22("span", { role: "group", "aria-labelledby": id, ...rest, className: cx("ad-internal", "ad-internal--inline", narrow && "ad-internal--narrow", className), children: [
+      narrow ? /* @__PURE__ */ jsxs22("span", { className: "ad-internal__chip", ...tip.hover, children: [
+        /* @__PURE__ */ jsx26(Icon, { job: "lock", size: "sm" }),
+        /* @__PURE__ */ jsx26("span", { id, className: "ad-sr", children: label })
+      ] }) : /* @__PURE__ */ jsxs22("span", { className: "ad-internal__chip", children: [
+        /* @__PURE__ */ jsx26(Icon, { job: "lock", size: "sm" }),
+        /* @__PURE__ */ jsx26(Eyebrow, { id, className: "ad-internal__label", children: label })
       ] }),
       tip.node,
-      /* @__PURE__ */ jsx23("span", { className: cx("ad-internal__body", lines === 2 ? "ad-internal__body--two" : "ad-clamp-line"), children })
+      /* @__PURE__ */ jsx26("span", { className: cx("ad-internal__body", lines === 2 ? "ad-internal__body--two" : "ad-clamp-line"), children })
     ] });
   }
-  return /* @__PURE__ */ jsxs19("div", { role: "group", "aria-labelledby": id, ...rest, className: cx("ad-internal", pin && "ad-internal--pin", className), children: [
-    /* @__PURE__ */ jsxs19("div", { className: "ad-internal__head", children: [
-      /* @__PURE__ */ jsx23(Icon, { job: "lock", size: "sm" }),
-      /* @__PURE__ */ jsx23(Eyebrow, { id, className: "ad-internal__label", children: label })
+  return /* @__PURE__ */ jsxs22("div", { role: "group", "aria-labelledby": id, ...rest, className: cx("ad-internal", pin && "ad-internal--pin", className), children: [
+    /* @__PURE__ */ jsxs22("div", { className: "ad-internal__head", children: [
+      /* @__PURE__ */ jsx26(Icon, { job: "lock", size: "sm" }),
+      /* @__PURE__ */ jsx26(Eyebrow, { id, className: "ad-internal__label", children: label })
     ] }),
-    /* @__PURE__ */ jsx23("div", { className: "ad-internal__body", children })
+    /* @__PURE__ */ jsx26("div", { className: "ad-internal__body", children })
   ] });
 }
 function CardName({ children, lead, leadAlign = "start", mark, onRename, renameLabel, weight }) {
-  const open = useContext8(OpenCard);
-  const name = onRename ? /* @__PURE__ */ jsx23(CardRename, { value: String(children), onRename, label: renameLabel ?? "Name" }) : open ? /* @__PURE__ */ jsx23("button", { type: "button", className: cx("ad-card__name ad-open", weight === "strong" && "ad-card__name--strong"), onClick: (e) => {
+  const open = useContext10(OpenCard);
+  const name = onRename ? /* @__PURE__ */ jsx26(CardRename, { value: String(children), onRename, label: renameLabel ?? "Name" }) : open ? /* @__PURE__ */ jsx26("button", { type: "button", className: cx("ad-card__name ad-open", weight === "strong" && "ad-card__name--strong"), onClick: (e) => {
     e.stopPropagation();
     open();
-  }, children }) : /* @__PURE__ */ jsx23("div", { className: cx("ad-card__name", weight === "strong" && "ad-card__name--strong"), children });
-  const marked = mark ? /* @__PURE__ */ jsxs19("span", { className: "ad-card__name-line", children: [
-    /* @__PURE__ */ jsx23(NameMark, { icon: mark.icon, label: mark.label }),
+  }, children }) : /* @__PURE__ */ jsx26("div", { className: cx("ad-card__name", weight === "strong" && "ad-card__name--strong"), children });
+  const marked = mark ? /* @__PURE__ */ jsxs22("span", { className: "ad-card__name-line", children: [
+    /* @__PURE__ */ jsx26(NameMark, { icon: mark.icon, label: mark.label }),
     name
   ] }) : name;
-  return lead != null ? /* @__PURE__ */ jsxs19("div", { className: "ad-card__name-row", children: [
-    /* @__PURE__ */ jsx23("span", { className: cx("ad-card__lead", leadAlign === "center" && "ad-card__lead--center"), children: lead }),
+  return lead != null ? /* @__PURE__ */ jsxs22("div", { className: "ad-card__name-row", children: [
+    /* @__PURE__ */ jsx26("span", { className: cx("ad-card__lead", leadAlign === "center" && "ad-card__lead--center"), children: lead }),
     marked
   ] }) : marked;
 }
 function CardRename({ value, onRename, label }) {
-  const [editing, setEditing] = useState13(false);
-  const box = useRef15(null);
-  const down = useRef15(null);
-  useLayoutEffect6(() => {
+  const [editing, setEditing] = useState16(false);
+  const box = useRef18(null);
+  const down = useRef18(null);
+  useLayoutEffect8(() => {
     const el = box.current;
     if (editing && el) {
       el.focus({ preventScroll: true });
       el.setSelectionRange(el.value.length, el.value.length);
     }
   }, [editing]);
-  if (editing) return /* @__PURE__ */ jsx23("span", { className: "ad-card__name-edit", onBlur: () => setEditing(false), children: /* @__PURE__ */ jsx23(InlineEdit, { ref: box, value, onCommit: onRename, ariaLabel: label, className: "ad-card__name" }) });
+  if (editing) return /* @__PURE__ */ jsx26("span", { className: "ad-card__name-edit", onBlur: () => setEditing(false), children: /* @__PURE__ */ jsx26(InlineEdit, { ref: box, value, onCommit: onRename, ariaLabel: label, className: "ad-card__name" }) });
   const still = (e) => !down.current || Math.hypot(e.clientX - down.current.x, e.clientY - down.current.y) < 4;
-  return /* @__PURE__ */ jsx23(
+  return /* @__PURE__ */ jsx26(
     "span",
     {
       role: "button",
@@ -4504,23 +5204,23 @@ function CardRename({ value, onRename, label }) {
   );
 }
 function CardGrid({ children, columns = 3, align, compact, rows, className, style, ...rest }) {
-  return /* @__PURE__ */ jsx23("div", { ...rest, style: { ...style, "--ad-cols": columns }, className: cx("ad-card-grid", align === "start" && "ad-card-grid--start", compact && "ad-card-grid--compact", rows === "equal" && "ad-card-grid--equal-rows", className), children });
+  return /* @__PURE__ */ jsx26("div", { ...rest, style: { ...style, "--ad-cols": columns }, className: cx("ad-card-grid", align === "start" && "ad-card-grid--start", compact && "ad-card-grid--compact", rows === "equal" && "ad-card-grid--equal-rows", className), children });
 }
 function PictureVideo({ video, poster, label, controls, draggable }) {
-  const ref = useRef15(null);
-  useEffect8(() => controls ? void 0 : watchLoop(ref.current, video), [video, controls]);
-  return controls ? /* @__PURE__ */ jsx23("video", { className: "ad-picture__img", src: video, poster: poster || void 0, "aria-label": label, controls: true, autoPlay: true, loop: true, playsInline: true, draggable: draggable ? false : void 0 }) : /* @__PURE__ */ jsx23("video", { ref, className: "ad-picture__img", poster: poster || void 0, "aria-label": label, muted: true, loop: true, playsInline: true, preload: "none", disablePictureInPicture: true, draggable: draggable ? false : void 0 });
+  const ref = useRef18(null);
+  useEffect11(() => controls ? void 0 : watchLoop(ref.current, video), [video, controls]);
+  return controls ? /* @__PURE__ */ jsx26("video", { className: "ad-picture__img", src: video, poster: poster || void 0, "aria-label": label, controls: true, autoPlay: true, loop: true, playsInline: true, draggable: draggable ? false : void 0 }) : /* @__PURE__ */ jsx26("video", { ref, className: "ad-picture__img", poster: poster || void 0, "aria-label": label, muted: true, loop: true, playsInline: true, preload: "none", disablePictureInPicture: true, draggable: draggable ? false : void 0 });
 }
 function Picture({ src, alt, fit, focus, ratio: given, width, onOpen, openRef, draggable, video, controls, loading = "lazy", ...rest }) {
   const ratio = given ?? (width === "hero" ? 16 / 9 : void 0);
-  const [failed, setFailed] = useState13(null);
+  const [failed, setFailed] = useState16(null);
   const said = typeof alt === "string" ? alt.trim() : "";
   const shown = !!said && (video ? true : !!src && failed !== src);
   const className = cx("ad-picture", fit === "contain" && "ad-picture--contain", focus && `ad-picture--${focus}`, ratio != null && ratio > 0 && "ad-picture--ratio", width === "hero" && "ad-picture--hero", onOpen && "ad-picture--opens");
   const style = ratio != null && ratio > 0 ? { aspectRatio: String(ratio) } : void 0;
-  const img = shown && video ? /* @__PURE__ */ jsx23(PictureVideo, { video, poster: src, label: said, controls, draggable }, video) : shown && /* @__PURE__ */ jsx23("img", { className: "ad-picture__img", src, alt: said, loading, decoding: "async", draggable: draggable ? false : void 0, onError: () => setFailed(src) });
+  const img = shown && video ? /* @__PURE__ */ jsx26(PictureVideo, { video, poster: src, label: said, controls, draggable }, video) : shown && /* @__PURE__ */ jsx26("img", { className: "ad-picture__img", src, alt: said, loading, decoding: "async", draggable: draggable ? false : void 0, onError: () => setFailed(src) });
   if (onOpen) {
-    return /* @__PURE__ */ jsx23(
+    return /* @__PURE__ */ jsx26(
       "button",
       {
         ...rest,
@@ -4538,31 +5238,31 @@ function Picture({ src, alt, fit, focus, ratio: given, width, onOpen, openRef, d
       }
     );
   }
-  return /* @__PURE__ */ jsx23("span", { ...rest, className, style, draggable: draggable || void 0, children: img });
+  return /* @__PURE__ */ jsx26("span", { ...rest, className, style, draggable: draggable || void 0, children: img });
 }
 
 // src/components/Row/Row.tsx
-import { Fragment as Fragment9, jsx as jsx24, jsxs as jsxs20 } from "react/jsx-runtime";
+import { Fragment as Fragment11, jsx as jsx27, jsxs as jsxs23 } from "react/jsx-runtime";
 function Grip() {
-  return /* @__PURE__ */ jsx24("span", { className: "ad-grip", "aria-hidden": "true", children: /* @__PURE__ */ jsx24(Icon, { job: "drag", size: "sm" }) });
+  return /* @__PURE__ */ jsx27("span", { className: "ad-grip", "aria-hidden": "true", children: /* @__PURE__ */ jsx27(Icon, { job: "drag", size: "sm" }) });
 }
 var Row = forwardRef6(function Row2({ name, meta, grip, lead, status, dates, tags, people, trail, selected, picked, dragging, flash, heading, onOpen, onRename, renameLabel, nameMark, cells, className, onClick, ...rest }, ref) {
-  const shown = useContext9(ListShown);
-  const [arrive, setArrive] = useState14(() => !!shown?.current);
-  useEffect9(() => {
+  const shown = useContext11(ListShown);
+  const [arrive, setArrive] = useState17(() => !!shown?.current);
+  useEffect12(() => {
     if (shown) shown.seen = true;
   }, [shown]);
-  const was = useRef16(dragging);
-  const [settling, setSettling] = useState14(false);
-  useEffect9(() => {
+  const was = useRef19(dragging);
+  const [settling, setSettling] = useState17(false);
+  useEffect12(() => {
     if (was.current && !dragging) setSettling(true);
     if (dragging) setSettling(false);
     was.current = dragging;
   }, [dragging]);
   const inList = useInList();
   const { compactRows } = useShow();
-  const columns = useContext9(ListColumns);
-  return /* @__PURE__ */ jsxs20(
+  const columns = useContext11(ListColumns);
+  return /* @__PURE__ */ jsxs23(
     "div",
     {
       ref,
@@ -4585,52 +5285,52 @@ var Row = forwardRef6(function Row2({ name, meta, grip, lead, status, dates, tag
       },
       className: cx("ad-row", meta != null && "ad-row--two", compactRows && "ad-row--compact", heading && "ad-row--heading", onOpen && "ad-row--opens", className),
       children: [
-        grip === "space" ? /* @__PURE__ */ jsx24("span", { className: "ad-grip ad-grip--space", "aria-hidden": "true" }) : grip && /* @__PURE__ */ jsx24(Grip, {}),
-        lead != null && /* @__PURE__ */ jsx24("span", { className: "ad-row__lead", children: /* @__PURE__ */ jsx24(ButtonSizeScope, { size: "row", children: lead }) }),
-        /* @__PURE__ */ jsxs20("span", { className: "ad-row__body", children: [
+        grip === "space" ? /* @__PURE__ */ jsx27("span", { className: "ad-grip ad-grip--space", "aria-hidden": "true" }) : grip && /* @__PURE__ */ jsx27(Grip, {}),
+        lead != null && /* @__PURE__ */ jsx27("span", { className: "ad-row__lead", children: /* @__PURE__ */ jsx27(ButtonSizeScope, { size: "row", children: lead }) }),
+        /* @__PURE__ */ jsxs23("span", { className: "ad-row__body", children: [
           (() => {
-            const named = onRename ? /* @__PURE__ */ jsx24(InlineEdit, { value: String(name), onCommit: onRename, ariaLabel: renameLabel ?? "Name", className: "ad-row__name" }) : onOpen ? /* @__PURE__ */ jsx24("button", { type: "button", className: "ad-row__name ad-open", "aria-current": selected || void 0, onClick: (e) => {
+            const named = onRename ? /* @__PURE__ */ jsx27(InlineEdit, { value: String(name), onCommit: onRename, ariaLabel: renameLabel ?? "Name", className: "ad-row__name" }) : onOpen ? /* @__PURE__ */ jsx27("button", { type: "button", className: "ad-row__name ad-open", "aria-current": selected || void 0, onClick: (e) => {
               e.stopPropagation();
               onOpen();
-            }, children: name }) : /* @__PURE__ */ jsx24("span", { className: "ad-row__name", children: name });
-            return nameMark ? /* @__PURE__ */ jsxs20("span", { className: "ad-row__name-line", children: [
-              nameMark === "internal" ? /* @__PURE__ */ jsx24(InternalBlock, { inline: true, children: null }) : /* @__PURE__ */ jsx24(NameMark, { icon: nameMark.icon, label: nameMark.label }),
+            }, children: name }) : /* @__PURE__ */ jsx27("span", { className: "ad-row__name", children: name });
+            return nameMark ? /* @__PURE__ */ jsxs23("span", { className: "ad-row__name-line", children: [
+              nameMark === "internal" ? /* @__PURE__ */ jsx27(InternalBlock, { inline: true, children: null }) : /* @__PURE__ */ jsx27(NameMark, { icon: nameMark.icon, label: nameMark.label }),
               named
             ] }) : named;
           })(),
-          meta != null && /* @__PURE__ */ jsx24("span", { className: "ad-row__meta", children: meta })
+          meta != null && /* @__PURE__ */ jsx27("span", { className: "ad-row__meta", children: meta })
         ] }),
-        status != null && typeof status === "object" && "label" in status && /* @__PURE__ */ jsx24("span", { className: "ad-row__status", children: /* @__PURE__ */ jsx24(Status, { tone: status.tone, label: String(status.label) }) }),
-        dates != null && /* @__PURE__ */ jsx24("span", { className: "ad-row__dates", children: dates }),
-        tags != null && /* @__PURE__ */ jsx24("span", { className: "ad-row__tags", children: tags }),
-        people != null && /* @__PURE__ */ jsx24("span", { className: "ad-row__people", children: people }),
-        trail != null && /* @__PURE__ */ jsx24("span", { className: "ad-row__trail", children: /* @__PURE__ */ jsx24(ButtonSizeScope, { size: "row", children: trail }) }),
-        columns && /* @__PURE__ */ jsx24("span", { className: "ad-row__cells", children: columns.map((c) => /* @__PURE__ */ jsx24("span", { className: "ad-row__cell", style: { ["--ad-col"]: `${c.width}px` }, children: cells?.[c.id] }, c.id)) })
+        status != null && typeof status === "object" && "label" in status && /* @__PURE__ */ jsx27("span", { className: "ad-row__status", children: /* @__PURE__ */ jsx27(Status, { tone: status.tone, label: String(status.label) }) }),
+        dates != null && /* @__PURE__ */ jsx27("span", { className: "ad-row__dates", children: dates }),
+        tags != null && /* @__PURE__ */ jsx27("span", { className: "ad-row__tags", children: tags }),
+        people != null && /* @__PURE__ */ jsx27("span", { className: "ad-row__people", children: people }),
+        trail != null && /* @__PURE__ */ jsx27("span", { className: "ad-row__trail", children: /* @__PURE__ */ jsx27(ButtonSizeScope, { size: "row", children: trail }) }),
+        columns && /* @__PURE__ */ jsx27("span", { className: "ad-row__cells", children: columns.map((c) => /* @__PURE__ */ jsx27("span", { className: "ad-row__cell", style: { ["--ad-col"]: `${c.width}px` }, children: cells?.[c.id] }, c.id)) })
       ]
     }
   );
 });
 function RowPress({ label, onPress, children }) {
-  return /* @__PURE__ */ jsx24("button", { type: "button", "aria-label": label, onClick: (e) => {
+  return /* @__PURE__ */ jsx27("button", { type: "button", "aria-label": label, onClick: (e) => {
     e.stopPropagation();
     onPress(e.currentTarget);
   }, className: "ad-row__press", children });
 }
 function ItemDates({ review, deadline, today, done, repeat, labels, layout = "inline" }) {
   if (!review && !deadline && layout !== "columns") return null;
-  const empty = /* @__PURE__ */ jsx24("span", { className: "ad-row-date", "aria-hidden": "true" });
-  return /* @__PURE__ */ jsxs20("span", { className: cx("ad-item-dates", layout === "columns" && "ad-item-dates--columns"), children: [
-    review ? /* @__PURE__ */ jsx24(RowDate, { due: review, today, done, icon: "review date", what: labels?.review ?? "Review date", repeat }) : layout === "columns" ? empty : null,
-    deadline ? /* @__PURE__ */ jsx24(RowDate, { due: deadline, today, done, icon: "deadline", what: labels?.deadline ?? "Deadline", repeat: review ? void 0 : repeat }) : layout === "columns" ? empty : null
+  const empty = /* @__PURE__ */ jsx27("span", { className: "ad-row-date", "aria-hidden": "true" });
+  return /* @__PURE__ */ jsxs23("span", { className: cx("ad-item-dates", layout === "columns" && "ad-item-dates--columns"), children: [
+    review ? /* @__PURE__ */ jsx27(RowDate, { due: review, today, done, icon: "review date", what: labels?.review ?? "Review date", repeat }) : layout === "columns" ? empty : null,
+    deadline ? /* @__PURE__ */ jsx27(RowDate, { due: deadline, today, done, icon: "deadline", what: labels?.deadline ?? "Deadline", repeat: review ? void 0 : repeat }) : layout === "columns" ? empty : null
   ] });
 }
 function RowDate({ due, today, until, done, milestone, what, icon, countdown: countdown2, repeat }) {
   if (countdown2) {
     const c = countdown(due, today, { done });
     if (!c.label) return null;
-    return /* @__PURE__ */ jsxs20("span", { className: cx("ad-row-date", "ad-row-date--countdown", `ad-row-date--countdown-${countdown2}`, c.late && !milestone && "ad-row-date--late"), title: c.title, children: [
-      icon && /* @__PURE__ */ jsx24("span", { "aria-hidden": "true", className: "ad-row-date__icon", children: slotIcon(icon, { size: "sm" }) }),
-      what && /* @__PURE__ */ jsxs20("span", { className: "ad-sr", children: [
+    return /* @__PURE__ */ jsxs23("span", { className: cx("ad-row-date", "ad-row-date--countdown", `ad-row-date--countdown-${countdown2}`, c.late && !milestone && "ad-row-date--late"), title: c.title, children: [
+      icon && /* @__PURE__ */ jsx27("span", { "aria-hidden": "true", className: "ad-row-date__icon", children: slotIcon(icon, { size: "sm" }) }),
+      what && /* @__PURE__ */ jsxs23("span", { className: "ad-sr", children: [
         what,
         ": "
       ] }),
@@ -4643,14 +5343,14 @@ function RowDate({ due, today, until, done, milestone, what, icon, countdown: co
   const when = milestone ? null : dateWhen(due, today, { until, done, repeats: !!repeat });
   const words2 = last ? `${first.label} \u2013 ${last.label}` : first.label;
   const title = last ? `${first.title} \u2013 ${last.title}` : first.title;
-  return /* @__PURE__ */ jsxs20("span", { className: cx("ad-row-date", when && `ad-row-date--${when}`), title: repeat ? `${title} \xB7 ${repeat}` : title, children: [
-    icon && /* @__PURE__ */ jsx24("span", { "aria-hidden": "true", className: "ad-row-date__icon", children: slotIcon(icon, { size: "sm" }) }),
-    what && /* @__PURE__ */ jsxs20("span", { className: "ad-sr", children: [
+  return /* @__PURE__ */ jsxs23("span", { className: cx("ad-row-date", when && `ad-row-date--${when}`), title: repeat ? `${title} \xB7 ${repeat}` : title, children: [
+    icon && /* @__PURE__ */ jsx27("span", { "aria-hidden": "true", className: "ad-row-date__icon", children: slotIcon(icon, { size: "sm" }) }),
+    what && /* @__PURE__ */ jsxs23("span", { className: "ad-sr", children: [
       what,
       ": "
     ] }),
     words2,
-    repeat && /* @__PURE__ */ jsx24("span", { className: "ad-row-date__icon ad-row-date__repeat", role: "img", "aria-label": repeat, children: slotIcon("repeat", { size: "sm" }) })
+    repeat && /* @__PURE__ */ jsx27("span", { className: "ad-row-date__icon ad-row-date__repeat", role: "img", "aria-label": repeat, children: slotIcon("repeat", { size: "sm" }) })
   ] });
 }
 var bareNumber = (text) => {
@@ -4659,23 +5359,23 @@ var bareNumber = (text) => {
 };
 function RowFigure({ children, icon, estimate }) {
   const text = String(children);
-  return /* @__PURE__ */ jsxs20("span", { className: cx("ad-row-date", bareNumber(text) && "ad-row-figure--number", estimate && "ad-figure-estimate"), children: [
-    icon && /* @__PURE__ */ jsx24("span", { "aria-hidden": "true", className: "ad-row-date__icon", children: slotIcon(icon, { size: "sm" }) }),
+  return /* @__PURE__ */ jsxs23("span", { className: cx("ad-row-date", bareNumber(text) && "ad-row-figure--number", estimate && "ad-figure-estimate"), children: [
+    icon && /* @__PURE__ */ jsx27("span", { "aria-hidden": "true", className: "ad-row-date__icon", children: slotIcon(icon, { size: "sm" }) }),
     text
   ] });
 }
 function TodoCheck({ hooks, checked, onChange, priority = 4, ariaLabel, disabled, unacknowledged, onAcknowledge, acknowledgeLabel, tip }) {
   const data = hooks ? Object.fromEntries(Object.entries(hooks).filter(([n]) => n.startsWith("data-"))) : {};
-  const [pop, setPop] = useState14(false);
+  const [pop, setPop] = useState17(false);
   const quiet = useQuietTip(tip);
   if (unacknowledged && !checked) {
-    return /* @__PURE__ */ jsxs20(Fragment9, { children: [
-      /* @__PURE__ */ jsx24("button", { type: "button", ...data, ...quiet.hover, "aria-label": acknowledgeLabel ?? ariaLabel, disabled, onClick: () => onAcknowledge?.(), className: cx("ad-todo-check", `ad-todo-check--p${priority}`, "ad-todo-check--asked") }),
+    return /* @__PURE__ */ jsxs23(Fragment11, { children: [
+      /* @__PURE__ */ jsx27("button", { type: "button", ...data, ...quiet.hover, "aria-label": acknowledgeLabel ?? ariaLabel, disabled, onClick: () => onAcknowledge?.(), className: cx("ad-todo-check", `ad-todo-check--p${priority}`, "ad-todo-check--asked") }),
       quiet.node
     ] });
   }
-  return /* @__PURE__ */ jsxs20(Fragment9, { children: [
-    /* @__PURE__ */ jsx24(
+  return /* @__PURE__ */ jsxs23(Fragment11, { children: [
+    /* @__PURE__ */ jsx27(
       "button",
       {
         type: "button",
@@ -4692,51 +5392,51 @@ function TodoCheck({ hooks, checked, onChange, priority = 4, ariaLabel, disabled
         onAnimationEnd: () => setPop(false),
         "data-pop": pop && checked || void 0,
         className: cx("ad-todo-check", `ad-todo-check--p${priority}`),
-        children: /* @__PURE__ */ jsx24(Icon, { name: "check" })
+        children: /* @__PURE__ */ jsx27(Icon, { name: "check" })
       }
     ),
     quiet.node
   ] });
 }
 function UnseenDeliverable({ onAcknowledge, acknowledgeLabel }) {
-  return /* @__PURE__ */ jsx24(ButtonSizeScope, { size: "row", children: /* @__PURE__ */ jsx24(IconButton, { label: acknowledgeLabel, onClick: onAcknowledge, className: "ad-unseen-mark", children: /* @__PURE__ */ jsx24(Icon, { job: "kind-deliverable", size: "sm", fill: true }) }) });
+  return /* @__PURE__ */ jsx27(ButtonSizeScope, { size: "row", children: /* @__PURE__ */ jsx27(IconButton, { label: acknowledgeLabel, onClick: onAcknowledge, className: "ad-unseen-mark", children: /* @__PURE__ */ jsx27(Icon, { job: "kind-deliverable", size: "sm", fill: true }) }) });
 }
 function TodoRow({ mark, ringProps, factProps, dragging, flash, name, priority, done, onTick, due, review, deadline, dateLayout = "inline", today, dept, who, selected, onOpen, completeLabel = "Complete", unacknowledged, onAcknowledge, acknowledgeLabel = "Acknowledge", repeat, pastDeadline, pastDeadlineLabel = "Deadline passed", dateLabels, role, deliverable, project, picking, onPressDate, onPressWho, onPressDeliverable, pressLabels, onRename, onPressProject, onPressDept, rowProps, cells, ring = true, whoMax, rowRef, more, moreLabel = "More", facts }) {
   const d = (k) => factProps?.[k] ? Object.fromEntries(Object.entries(factProps[k]).filter(([n]) => n.startsWith("data-"))) : {};
   const roleWords = Array.isArray(role) ? role.join(" \xB7 ") : role;
   const dated = !!(review || deadline);
-  const plain = dated || dateLayout === "columns" ? /* @__PURE__ */ jsx24("span", { ...d("date"), className: "ad-row__fact-hook", children: /* @__PURE__ */ jsx24(ItemDates, { review: dateLayout === "columns" ? review ?? due : review, deadline, today, done, repeat, layout: dateLayout, labels: dateLabels }) }) : due ? /* @__PURE__ */ jsx24("span", { ...d("date"), className: "ad-row__fact-hook", children: /* @__PURE__ */ jsx24(RowDate, { due, today, done, icon: "calendar", repeat }) }) : null;
-  const date = plain && onPressDate ? /* @__PURE__ */ jsx24(RowPress, { label: pressLabels?.date ?? "Change the date", onPress: onPressDate, children: plain }) : plain;
-  const loneRepeat = repeat && !due && !dated ? /* @__PURE__ */ jsx24("span", { ...d("repeat"), className: "ad-row__fact", role: "img", "aria-label": String(repeat), title: String(repeat), children: /* @__PURE__ */ jsx24(Icon, { job: "repeat", size: "sm" }) }) : null;
+  const plain = dated || dateLayout === "columns" ? /* @__PURE__ */ jsx27("span", { ...d("date"), className: "ad-row__fact-hook", children: /* @__PURE__ */ jsx27(ItemDates, { review: dateLayout === "columns" ? review ?? due : review, deadline, today, done, repeat, layout: dateLayout, labels: dateLabels }) }) : due ? /* @__PURE__ */ jsx27("span", { ...d("date"), className: "ad-row__fact-hook", children: /* @__PURE__ */ jsx27(RowDate, { due, today, done, icon: "calendar", repeat }) }) : null;
+  const date = plain && onPressDate ? /* @__PURE__ */ jsx27(RowPress, { label: pressLabels?.date ?? "Change the date", onPress: onPressDate, children: plain }) : plain;
+  const loneRepeat = repeat && !due && !dated ? /* @__PURE__ */ jsx27("span", { ...d("repeat"), className: "ad-row__fact", role: "img", "aria-label": String(repeat), title: String(repeat), children: /* @__PURE__ */ jsx27(Icon, { job: "repeat", size: "sm" }) }) : null;
   const extras = loneRepeat || pastDeadline || roleWords || deliverable || facts && facts.length > 0;
   const hasMore = Array.isArray(more) && more.length > 0;
   const ctx = useContextMenu(moreLabel);
-  const [moreOpen, setMoreOpen] = useState14(false);
-  const moreAnchor = useRef16(null);
+  const [moreOpen, setMoreOpen] = useState17(false);
+  const moreAnchor = useRef19(null);
   const hooks = (() => {
     const { className: _c, style: _s, ...h } = rowProps ?? {};
     return h;
   })();
   const inlineDate = dateLayout === "columns" ? null : date;
-  const meta = inlineDate || dept || extras ? /* @__PURE__ */ jsxs20(Fragment9, { children: [
+  const meta = inlineDate || dept || extras ? /* @__PURE__ */ jsxs23(Fragment11, { children: [
     inlineDate,
-    dept && /* @__PURE__ */ jsx24(Department, { dept: dept.dept, name: dept.name, onPress: onPressDept, pressLabel: pressLabels?.dept }),
+    dept && /* @__PURE__ */ jsx27(Department, { dept: dept.dept, name: dept.name, onPress: onPressDept, pressLabel: pressLabels?.dept }),
     loneRepeat,
-    pastDeadline && /* @__PURE__ */ jsx24("span", { ...d("pastDeadline"), className: "ad-row__fact ad-row__fact--late", role: "img", "aria-label": pastDeadlineLabel, children: /* @__PURE__ */ jsx24(Icon, { job: "flag", size: "sm" }) }),
-    roleWords && /* @__PURE__ */ jsx24("span", { className: "ad-row__fact ad-row__fact--cut", title: roleWords, children: /* @__PURE__ */ jsx24("span", { className: "ad-row__fact-word", children: roleWords }) }),
-    deliverable && (onPressDeliverable ? /* @__PURE__ */ jsx24(RowPress, { label: pressLabels?.deliverable ?? `Open ${deliverable}`, onPress: onPressDeliverable, children: /* @__PURE__ */ jsxs20("span", { className: "ad-row__fact ad-row__fact--cut", title: String(deliverable), children: [
-      /* @__PURE__ */ jsx24(Icon, { job: "kind-deliverable", size: "sm" }),
-      /* @__PURE__ */ jsx24("span", { className: "ad-row__fact-word", children: String(deliverable) })
-    ] }) }) : /* @__PURE__ */ jsxs20("span", { ...d("deliverable"), className: "ad-row__fact ad-row__fact--cut", title: String(deliverable), children: [
-      /* @__PURE__ */ jsx24(Icon, { job: "kind-deliverable", size: "sm" }),
-      /* @__PURE__ */ jsx24("span", { className: "ad-row__fact-word", children: String(deliverable) })
+    pastDeadline && /* @__PURE__ */ jsx27("span", { ...d("pastDeadline"), className: "ad-row__fact ad-row__fact--late", role: "img", "aria-label": pastDeadlineLabel, children: /* @__PURE__ */ jsx27(Icon, { job: "flag", size: "sm" }) }),
+    roleWords && /* @__PURE__ */ jsx27("span", { className: "ad-row__fact ad-row__fact--cut", title: roleWords, children: /* @__PURE__ */ jsx27("span", { className: "ad-row__fact-word", children: roleWords }) }),
+    deliverable && (onPressDeliverable ? /* @__PURE__ */ jsx27(RowPress, { label: pressLabels?.deliverable ?? `Open ${deliverable}`, onPress: onPressDeliverable, children: /* @__PURE__ */ jsxs23("span", { className: "ad-row__fact ad-row__fact--cut", title: String(deliverable), children: [
+      /* @__PURE__ */ jsx27(Icon, { job: "kind-deliverable", size: "sm" }),
+      /* @__PURE__ */ jsx27("span", { className: "ad-row__fact-word", children: String(deliverable) })
+    ] }) }) : /* @__PURE__ */ jsxs23("span", { ...d("deliverable"), className: "ad-row__fact ad-row__fact--cut", title: String(deliverable), children: [
+      /* @__PURE__ */ jsx27(Icon, { job: "kind-deliverable", size: "sm" }),
+      /* @__PURE__ */ jsx27("span", { className: "ad-row__fact-word", children: String(deliverable) })
     ] })),
-    facts?.map((f) => /* @__PURE__ */ jsxs20("span", { className: "ad-row__fact ad-row__fact--cut", title: f.tip ?? f.words, children: [
-      f.face && /* @__PURE__ */ jsx24(Avatar, { name: f.face.name, src: f.face.src, size: "sm" }),
-      /* @__PURE__ */ jsx24("span", { className: "ad-row__fact-word", children: f.words })
+    facts?.map((f) => /* @__PURE__ */ jsxs23("span", { className: "ad-row__fact ad-row__fact--cut", title: f.tip ?? f.words, children: [
+      f.face && /* @__PURE__ */ jsx27(Avatar, { name: f.face.name, src: f.face.src, size: "sm" }),
+      /* @__PURE__ */ jsx27("span", { className: "ad-row__fact-word", children: f.words })
     ] }, f.id))
   ] }) : void 0;
-  return /* @__PURE__ */ jsx24(
+  return /* @__PURE__ */ jsx27(
     Row,
     {
       ref: rowRef,
@@ -4755,17 +5455,17 @@ function TodoRow({ mark, ringProps, factProps, dragging, flash, name, priority, 
       renameLabel: onRename ? String(name) : void 0,
       dragging,
       flash,
-      lead: /* @__PURE__ */ jsxs20(Fragment9, { children: [
-        picking && /* @__PURE__ */ jsx24(Checkbox, { "aria-label": picking.label ?? `Pick: ${name}`, checked: picking.picked, onChange: picking.onChange }),
-        ring && /* @__PURE__ */ jsx24(TodoCheck, { hooks: ringProps, checked: done, onChange: onTick, priority, ariaLabel: `${completeLabel}: ${name}`, unacknowledged, onAcknowledge, acknowledgeLabel: `${acknowledgeLabel}: ${name}` })
+      lead: /* @__PURE__ */ jsxs23(Fragment11, { children: [
+        picking && /* @__PURE__ */ jsx27(Checkbox, { "aria-label": picking.label ?? `Pick: ${name}`, checked: picking.picked, onChange: picking.onChange }),
+        ring && /* @__PURE__ */ jsx27(TodoCheck, { hooks: ringProps, checked: done, onChange: onTick, priority, ariaLabel: `${completeLabel}: ${name}`, unacknowledged, onAcknowledge, acknowledgeLabel: `${acknowledgeLabel}: ${name}` })
       ] }),
       name: String(name),
       nameMark: mark,
       meta,
-      trail: dateLayout === "columns" || hasMore ? /* @__PURE__ */ jsxs20(Fragment9, { children: [
+      trail: dateLayout === "columns" || hasMore ? /* @__PURE__ */ jsxs23(Fragment11, { children: [
         dateLayout === "columns" ? date : null,
-        hasMore && /* @__PURE__ */ jsxs20(Fragment9, { children: [
-          /* @__PURE__ */ jsx24(
+        hasMore && /* @__PURE__ */ jsxs23(Fragment11, { children: [
+          /* @__PURE__ */ jsx27(
             IconButton,
             {
               ref: moreAnchor,
@@ -4777,21 +5477,21 @@ function TodoRow({ mark, ringProps, factProps, dragging, flash, name, priority, 
                 e.stopPropagation();
                 setMoreOpen((o) => !o);
               },
-              children: /* @__PURE__ */ jsx24(Icon, { job: "more" })
+              children: /* @__PURE__ */ jsx27(Icon, { job: "more" })
             }
           ),
-          /* @__PURE__ */ jsx24(Menu, { open: moreOpen, onClose: () => setMoreOpen(false), anchor: moreAnchor, ariaLabel: moreLabel, items: more }),
+          /* @__PURE__ */ jsx27(Menu, { open: moreOpen, onClose: () => setMoreOpen(false), anchor: moreAnchor, ariaLabel: moreLabel, items: more }),
           ctx.menu
         ] })
       ] }) : void 0,
-      people: who || project ? /* @__PURE__ */ jsxs20("span", { className: "ad-row__who", children: [
+      people: who || project ? /* @__PURE__ */ jsxs23("span", { className: "ad-row__who", children: [
         who && (() => {
           const list = Array.isArray(who) ? who : [who];
-          const faces = list.length > 1 ? /* @__PURE__ */ jsx24(AvatarStack, { people: list, max: whoMax }) : list[0] ? /* @__PURE__ */ jsx24(Avatar, { name: list[0].name, src: list[0].src }) : null;
-          const hooked = /* @__PURE__ */ jsx24("span", { ...d("who"), className: "ad-row__fact-hook", children: faces });
-          return onPressWho && faces ? /* @__PURE__ */ jsx24(RowPress, { label: pressLabels?.who ?? "Change who", onPress: onPressWho, children: hooked }) : hooked;
+          const faces = list.length > 1 ? /* @__PURE__ */ jsx27(AvatarStack, { people: list, max: whoMax }) : list[0] ? /* @__PURE__ */ jsx27(Avatar, { name: list[0].name, src: list[0].src }) : null;
+          const hooked = /* @__PURE__ */ jsx27("span", { ...d("who"), className: "ad-row__fact-hook", children: faces });
+          return onPressWho && faces ? /* @__PURE__ */ jsx27(RowPress, { label: pressLabels?.who ?? "Change who", onPress: onPressWho, children: hooked }) : hooked;
         })(),
-        project && /* @__PURE__ */ jsx24("span", { ...d("project"), className: "ad-row__fact-hook", children: /* @__PURE__ */ jsx24(ProjectPill, { code: project.code, color: project.color, onPress: onPressProject, pressLabel: pressLabels?.project }) })
+        project && /* @__PURE__ */ jsx27("span", { ...d("project"), className: "ad-row__fact-hook", children: /* @__PURE__ */ jsx27(ProjectPill, { code: project.code, color: project.color, onPress: onPressProject, pressLabel: pressLabels?.project }) })
       ] }) : void 0,
       selected,
       onOpen
@@ -4800,12 +5500,12 @@ function TodoRow({ mark, ringProps, factProps, dragging, flash, name, priority, 
 }
 
 // src/components/List/List.tsx
-import { Fragment as Fragment10, jsx as jsx25, jsxs as jsxs21 } from "react/jsx-runtime";
-var InList2 = createContext9(false);
-var ListShown = createContext9(null);
+import { Fragment as Fragment12, jsx as jsx28, jsxs as jsxs24 } from "react/jsx-runtime";
+var InList2 = createContext10(false);
+var ListShown = createContext10(null);
 function useShownMark() {
-  const shown = useRef17({ current: false, seen: false }).current;
-  useEffect10(() => {
+  const shown = useRef20({ current: false, seen: false }).current;
+  useEffect13(() => {
     if (shown.seen) shown.current = true;
   });
   return shown;
@@ -4818,11 +5518,11 @@ function leaveMs() {
 }
 function useLeaving(children) {
   const now = React.Children.toArray(children);
-  const prev = useRef17(now);
-  const [gone, setGone] = useState15([]);
-  const timers = useRef17([]);
-  useEffect10(() => () => timers.current.forEach(clearTimeout), []);
-  useEffect10(() => {
+  const prev = useRef20(now);
+  const [gone, setGone] = useState18([]);
+  const timers = useRef20([]);
+  useEffect13(() => () => timers.current.forEach(clearTimeout), []);
+  useEffect13(() => {
     const keys = new Set(now.map((c) => React.isValidElement(c) ? String(c.key) : ""));
     const ms = leaveMs();
     const out = ms ? prev.current.flatMap((c, at) => React.isValidElement(c) && String(c.key).includes("$") && !keys.has(String(c.key)) ? [{ key: String(c.key), at, el: c }] : []) : [];
@@ -4835,19 +5535,19 @@ function useLeaving(children) {
   const merged = [...now];
   for (const g of [...gone].sort((a, b) => a.at - b.at)) {
     if (merged.some((c) => React.isValidElement(c) && String(c.key) === g.key)) continue;
-    merged.splice(Math.min(g.at, merged.length), 0, /* @__PURE__ */ jsx25("div", { className: "ad-row-leaving", "aria-hidden": "true", ref: (el) => el?.setAttribute("inert", ""), children: g.el }, `leaving-${g.key}`));
+    merged.splice(Math.min(g.at, merged.length), 0, /* @__PURE__ */ jsx28("div", { className: "ad-row-leaving", "aria-hidden": "true", ref: (el) => el?.setAttribute("inert", ""), children: g.el }, `leaving-${g.key}`));
   }
   return merged;
 }
-var ListColumns = createContext9(null);
+var ListColumns = createContext10(null);
 function List({ children, ariaLabel, columns, density, className }) {
   const shown = useShownMark();
   const items = useLeaving(children);
-  const body = /* @__PURE__ */ jsx25("div", { className: cx("ad-list", density === "compact" && "ad-list--compact", className), role: "list", "aria-label": ariaLabel, children: /* @__PURE__ */ jsx25(ListShown.Provider, { value: shown, children: /* @__PURE__ */ jsx25(InList2.Provider, { value: true, children: items }) }) });
+  const body = /* @__PURE__ */ jsx28("div", { className: cx("ad-list", density === "compact" && "ad-list--compact", className), role: "list", "aria-label": ariaLabel, children: /* @__PURE__ */ jsx28(ListShown.Provider, { value: shown, children: /* @__PURE__ */ jsx28(InList2.Provider, { value: true, children: items }) }) });
   if (!columns || columns.columns.length === 0) return body;
-  return /* @__PURE__ */ jsxs21("div", { className: "ad-list-columns", children: [
-    /* @__PURE__ */ jsx25(ColumnHeadings, { ...columns }),
-    /* @__PURE__ */ jsx25(ListColumns.Provider, { value: columns.columns, children: body })
+  return /* @__PURE__ */ jsxs24("div", { className: "ad-list-columns", children: [
+    /* @__PURE__ */ jsx28(ColumnHeadings, { ...columns }),
+    /* @__PURE__ */ jsx28(ListColumns.Provider, { value: columns.columns, children: body })
   ] });
 }
 function ColumnHeadings({ columns, sort, onSort, onResize }) {
@@ -4862,16 +5562,16 @@ function ColumnHeadings({ columns, sort, onSort, onResize }) {
     el.addEventListener("pointermove", move);
     el.addEventListener("pointerup", up);
   };
-  return /* @__PURE__ */ jsxs21("div", { className: "ad-list-columns__head", role: "presentation", children: [
-    /* @__PURE__ */ jsx25("span", { className: "ad-list-columns__spacer" }),
+  return /* @__PURE__ */ jsxs24("div", { className: "ad-list-columns__head", role: "presentation", children: [
+    /* @__PURE__ */ jsx28("span", { className: "ad-list-columns__spacer" }),
     columns.map((c) => {
       const sorted = sort?.id === c.id ? sort.direction : void 0;
-      return /* @__PURE__ */ jsxs21("span", { className: "ad-list-columns__heading", style: { ["--ad-col"]: `${c.width}px` }, "aria-sort": sorted, children: [
-        c.sortable && onSort ? /* @__PURE__ */ jsxs21("button", { type: "button", className: "ad-list-columns__sort ad-sort-button", onClick: () => onSort(c.id), children: [
+      return /* @__PURE__ */ jsxs24("span", { className: "ad-list-columns__heading", style: { ["--ad-col"]: `${c.width}px` }, "aria-sort": sorted, children: [
+        c.sortable && onSort ? /* @__PURE__ */ jsxs24("button", { type: "button", className: "ad-list-columns__sort ad-sort-button", onClick: () => onSort(c.id), children: [
           c.label,
-          sorted && /* @__PURE__ */ jsx25(SortGlyph, { direction: sorted, size: "sm" })
-        ] }) : /* @__PURE__ */ jsx25("span", { children: c.label }),
-        onResize && /* @__PURE__ */ jsx25("span", { role: "separator", "aria-orientation": "vertical", "aria-label": `Resize ${c.label}`, className: "ad-list-columns__edge", onPointerDown: (e) => drag(c.id, c.width, e.clientX)(e) })
+          sorted && /* @__PURE__ */ jsx28(SortGlyph, { direction: sorted, size: "sm" })
+        ] }) : /* @__PURE__ */ jsx28("span", { children: c.label }),
+        onResize && /* @__PURE__ */ jsx28("span", { role: "separator", "aria-orientation": "vertical", "aria-label": `Resize ${c.label}`, className: "ad-list-columns__edge", onPointerDown: (e) => drag(c.id, c.width, e.clientX)(e) })
       ] }, c.id);
     })
   ] });
@@ -4882,23 +5582,23 @@ var tokenPxList = (name, fallback) => {
   return Number.isFinite(v) ? v : fallback;
 };
 function useInList() {
-  return useContext10(InList2);
+  return useContext12(InList2);
 }
 function ListBranches({ className, children, ...rest }) {
-  return /* @__PURE__ */ jsx25("div", { role: "list", ...rest, className: cx("ad-list-branches", className), children: /* @__PURE__ */ jsx25(InList2.Provider, { value: true, children }) });
+  return /* @__PURE__ */ jsx28("div", { role: "list", ...rest, className: cx("ad-list-branches", className), children: /* @__PURE__ */ jsx28(InList2.Provider, { value: true, children }) });
 }
 function ListBranch({ className, children, ...rest }) {
   const inList = useInList();
-  return /* @__PURE__ */ jsx25("div", { role: inList ? "listitem" : void 0, ...rest, className: cx("ad-list-branch", className), children: /* @__PURE__ */ jsx25(InList2.Provider, { value: false, children }) });
+  return /* @__PURE__ */ jsx28("div", { role: inList ? "listitem" : void 0, ...rest, className: cx("ad-list-branch", className), children: /* @__PURE__ */ jsx28(InList2.Provider, { value: false, children }) });
 }
 function ListSection({ title, children, collapsible, collapsed, onCollapsedChange, day, bar, dropTarget, emptySentence, tree, className, ...heading }) {
   const none = React.Children.count(children) === 0;
-  const [own, setOwn] = useState15(!!collapsible && !heading.needsYou);
-  useEffect10(() => {
+  const [own, setOwn] = useState18(!!collapsible && !heading.needsYou);
+  useEffect13(() => {
     if (heading.needsYou) setOwn(false);
   }, [heading.needsYou]);
   const shut = collapsed ?? own;
-  const bodyId = useId8();
+  const bodyId = useId9();
   const toggle = () => {
     const next = !shut;
     setOwn(next);
@@ -4908,41 +5608,41 @@ function ListSection({ title, children, collapsible, collapsed, onCollapsedChang
   const bare = !day && !bar && (title == null || title === "");
   const shown = useShownMark();
   const kept = useLeaving(children);
-  const rows = bar && !tree ? React.Children.map(kept, (c) => React.isValidElement(c) && c.type === ListBranch ? c : c == null || c === false ? c : /* @__PURE__ */ jsx25(ListBranch, { children: c })) : kept;
-  return /* @__PURE__ */ jsxs21("section", { role: inList ? "listitem" : void 0, className: cx("ad-section ad-list-section", bar && !shut && !none && "ad-list-section--tree", dropTarget?.over && "ad-list-section--over", className), children: [
-    day ? /* @__PURE__ */ jsx25(DayHeading, { day: day.day, today: day.today }) : bar ? /* @__PURE__ */ jsxs21("div", { className: "ad-list-section__bar", children: [
-      collapsible && /* @__PURE__ */ jsx25(ButtonSizeScope, { size: "row", children: /* @__PURE__ */ jsx25(IconButton, { className: "ad-list-section__fold", "aria-expanded": !shut, "aria-controls": bodyId, label: bar.foldLabel ?? String(title), onClick: toggle, children: /* @__PURE__ */ jsx25(Icon, { job: shut ? "chevron-right" : "chevron-down", size: "sm" }) }) }),
-      /* @__PURE__ */ jsx25(InList2.Provider, { value: false, children: /* @__PURE__ */ jsx25(Row, { heading: true, name: title, lead: bar.lead, meta: bar.meta, status: bar.status, dates: bar.dates, onOpen: bar.onOpen, trail: bar.end }) })
-    ] }) : !bare && /* @__PURE__ */ jsx25(GroupHeading, { ...heading, collapsible, collapsed: shut, onToggle: toggle, controls: bodyId, children: title }),
-    /* @__PURE__ */ jsxs21("div", { id: bodyId, role: none ? void 0 : "list", hidden: collapsible && !bare ? shut : void 0, className: cx("ad-list-section__body", bar && "ad-list-branches", (dropTarget?.empty || none) && "ad-list-section__body--empty"), children: [
-      /* @__PURE__ */ jsx25(ListShown.Provider, { value: shown, children: /* @__PURE__ */ jsx25(InList2.Provider, { value: true, children: rows }) }),
-      none && emptySentence && /* @__PURE__ */ jsx25("p", { className: "ad-empty__sentence ad-list-section__empty", children: emptySentence })
+  const rows = bar && !tree ? React.Children.map(kept, (c) => React.isValidElement(c) && c.type === ListBranch ? c : c == null || c === false ? c : /* @__PURE__ */ jsx28(ListBranch, { children: c })) : kept;
+  return /* @__PURE__ */ jsxs24("section", { role: inList ? "listitem" : void 0, className: cx("ad-section ad-list-section", bar && !shut && !none && "ad-list-section--tree", dropTarget?.over && "ad-list-section--over", className), children: [
+    day ? /* @__PURE__ */ jsx28(DayHeading, { day: day.day, today: day.today }) : bar ? /* @__PURE__ */ jsxs24("div", { className: "ad-list-section__bar", children: [
+      collapsible && /* @__PURE__ */ jsx28(ButtonSizeScope, { size: "row", children: /* @__PURE__ */ jsx28(IconButton, { className: "ad-list-section__fold", "aria-expanded": !shut, "aria-controls": bodyId, label: bar.foldLabel ?? String(title), onClick: toggle, children: /* @__PURE__ */ jsx28(Icon, { job: shut ? "chevron-right" : "chevron-down", size: "sm" }) }) }),
+      /* @__PURE__ */ jsx28(InList2.Provider, { value: false, children: /* @__PURE__ */ jsx28(Row, { heading: true, name: title, lead: bar.lead, meta: bar.meta, status: bar.status, dates: bar.dates, onOpen: bar.onOpen, trail: bar.end }) })
+    ] }) : !bare && /* @__PURE__ */ jsx28(GroupHeading, { ...heading, collapsible, collapsed: shut, onToggle: toggle, controls: bodyId, children: title }),
+    /* @__PURE__ */ jsxs24("div", { id: bodyId, role: none ? void 0 : "list", hidden: collapsible && !bare ? shut : void 0, className: cx("ad-list-section__body", bar && "ad-list-branches", (dropTarget?.empty || none) && "ad-list-section__body--empty"), children: [
+      /* @__PURE__ */ jsx28(ListShown.Provider, { value: shown, children: /* @__PURE__ */ jsx28(InList2.Provider, { value: true, children: rows }) }),
+      none && emptySentence && /* @__PURE__ */ jsx28("p", { className: "ad-empty__sentence ad-list-section__empty", children: emptySentence })
     ] })
   ] });
 }
 function DayHeading({ level = 3, caption, ...given }) {
   const H = `h${level}`;
   const { name, date } = given.words ?? dayHeading(given.day, given.today);
-  return /* @__PURE__ */ jsxs21(Fragment10, { children: [
-    /* @__PURE__ */ jsxs21(H, { className: "ad-day-heading", children: [
-      /* @__PURE__ */ jsx25("span", { className: "ad-day-heading__name ad-type-heading", children: name }),
-      date != null && date !== "" && /* @__PURE__ */ jsx25("span", { className: "ad-day-heading__date", children: date })
+  return /* @__PURE__ */ jsxs24(Fragment12, { children: [
+    /* @__PURE__ */ jsxs24(H, { className: "ad-day-heading", children: [
+      /* @__PURE__ */ jsx28("span", { className: "ad-day-heading__name ad-type-heading", children: name }),
+      date != null && date !== "" && /* @__PURE__ */ jsx28("span", { className: "ad-day-heading__date", children: date })
     ] }),
-    caption != null && /* @__PURE__ */ jsx25("p", { className: "ad-day-heading__caption", children: caption })
+    caption != null && /* @__PURE__ */ jsx28("p", { className: "ad-day-heading__caption", children: caption })
   ] });
 }
 function AddRow({ label, onAdd, icon, files }) {
   const inList = useInList();
-  const chooser = useRef17(null);
-  const button = /* @__PURE__ */ jsxs21(Fragment10, { children: [
-    /* @__PURE__ */ jsxs21("button", { type: "button", className: "ad-add-row", onClick: (e) => {
+  const chooser = useRef20(null);
+  const button = /* @__PURE__ */ jsxs24(Fragment12, { children: [
+    /* @__PURE__ */ jsxs24("button", { type: "button", className: "ad-add-row", onClick: (e) => {
       onAdd?.(e);
       if (files) chooser.current?.click();
     }, children: [
-      /* @__PURE__ */ jsx25("span", { "aria-hidden": "true", className: "ad-add-row__icon", children: slotIcon(icon ?? "plus") }),
+      /* @__PURE__ */ jsx28("span", { "aria-hidden": "true", className: "ad-add-row__icon", children: slotIcon(icon ?? "plus") }),
       label
     ] }),
-    files && /* @__PURE__ */ jsx25(
+    files && /* @__PURE__ */ jsx28(
       "input",
       {
         ref: chooser,
@@ -4960,7 +5660,7 @@ function AddRow({ label, onAdd, icon, files }) {
       }
     )
   ] });
-  return inList ? /* @__PURE__ */ jsx25("div", { role: "listitem", children: button }) : button;
+  return inList ? /* @__PURE__ */ jsx28("div", { role: "listitem", children: button }) : button;
 }
 var NAME_NOISE = [22, 17, 26];
 var META_NOISE = [14, 10, 12];
@@ -4970,38 +5670,38 @@ var noise = (n, row, tick) => Array.from({ length: n }, (_, i) => {
   return h >>> 13 & 1 ? "1" : "0";
 }).join("");
 function LoadingRows({ label, rows = 3, oneLine, delay }) {
-  const [shown, setShown] = useState15(delay === 0);
-  const [tick, setTick] = useState15(0);
-  useEffect10(() => {
+  const [shown, setShown] = useState18(delay === 0);
+  const [tick, setTick] = useState18(0);
+  useEffect13(() => {
     if (shown) return;
     const t = setTimeout(() => setShown(true), delay ?? tokenMs("--delay-loading", 1e3));
     return () => clearTimeout(t);
   }, [shown, delay]);
-  useEffect10(() => {
+  useEffect13(() => {
     if (!shown || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
     const t = setInterval(() => setTick((n) => n + 1), tokenMs("--tick-scramble", 30) * 3);
     return () => clearInterval(t);
   }, [shown]);
   const inList = useInList();
-  const box = /* @__PURE__ */ jsxs21("div", { className: "ad-loading", role: "status", "aria-busy": "true", "aria-label": label, children: [
-    shown && /* @__PURE__ */ jsx25("span", { className: "ad-sr", children: label }),
-    /* @__PURE__ */ jsx25(InList2.Provider, { value: false, children: shown && Array.from({ length: rows }, (_, i) => /* @__PURE__ */ jsx25(Row, { "aria-hidden": "true", className: "ad-loading-row", name: noise(NAME_NOISE[i % 3], i, tick), meta: oneLine ? void 0 : noise(META_NOISE[i % 3], i + rows, tick) }, i)) })
+  const box = /* @__PURE__ */ jsxs24("div", { className: "ad-loading", role: "status", "aria-busy": "true", "aria-label": label, children: [
+    shown && /* @__PURE__ */ jsx28("span", { className: "ad-sr", children: label }),
+    /* @__PURE__ */ jsx28(InList2.Provider, { value: false, children: shown && Array.from({ length: rows }, (_, i) => /* @__PURE__ */ jsx28(Row, { "aria-hidden": "true", className: "ad-loading-row", name: noise(NAME_NOISE[i % 3], i, tick), meta: oneLine ? void 0 : noise(META_NOISE[i % 3], i + rows, tick) }, i)) })
   ] });
-  return inList ? /* @__PURE__ */ jsx25("div", { role: "listitem", children: box }) : box;
+  return inList ? /* @__PURE__ */ jsx28("div", { role: "listitem", children: box }) : box;
 }
 function LoadError({ sentence, onRetry, retryLabel = "Try again" }) {
   const inList = useInList();
-  const box = /* @__PURE__ */ jsxs21("div", { className: "ad-empty ad-load-error", role: "alert", children: [
-    /* @__PURE__ */ jsx25("p", { className: "ad-empty__sentence", children: sentence }),
-    /* @__PURE__ */ jsx25(Button, { onClick: onRetry, children: retryLabel })
+  const box = /* @__PURE__ */ jsxs24("div", { className: "ad-empty ad-load-error", role: "alert", children: [
+    /* @__PURE__ */ jsx28("p", { className: "ad-empty__sentence", children: sentence }),
+    /* @__PURE__ */ jsx28(Button, { onClick: onRetry, children: retryLabel })
   ] });
-  return inList ? /* @__PURE__ */ jsx25("div", { role: "listitem", children: box }) : box;
+  return inList ? /* @__PURE__ */ jsx28("div", { role: "listitem", children: box }) : box;
 }
 function FileDrop({ onDrop, disabled, children }) {
-  const [over, setOver] = useState15(false);
-  const depth = useRef17(0);
+  const [over, setOver] = useState18(false);
+  const depth = useRef20(0);
   const hasFile = (e) => !disabled && Array.from(e.dataTransfer?.types ?? []).includes("Files");
-  return /* @__PURE__ */ jsx25(
+  return /* @__PURE__ */ jsx28(
     "div",
     {
       className: cx("ad-file-drop", over && "ad-file-drop--over"),
@@ -5037,55 +5737,55 @@ function FileDrop({ onDrop, disabled, children }) {
 }
 
 // src/components/EmptyState/EmptyState.tsx
-import { Fragment as Fragment11, jsx as jsx26, jsxs as jsxs22 } from "react/jsx-runtime";
+import { Fragment as Fragment13, jsx as jsx29, jsxs as jsxs25 } from "react/jsx-runtime";
 function EmptyState({ sentence, add, clear, also, className }) {
-  const children = /* @__PURE__ */ jsxs22(Fragment11, { children: [
-    add && /* @__PURE__ */ jsx26(AddRow, { label: add.label, onAdd: add.onAdd, files: add.files }),
-    (clear || also) && /* @__PURE__ */ jsxs22("div", { className: "ad-empty__actions", children: [
-      clear && /* @__PURE__ */ jsx26(Button, { onClick: clear.onClear, children: clear.label ?? "Clear" }),
-      also && /* @__PURE__ */ jsx26(Button, { onClick: also.onPress, children: also.label })
+  const children = /* @__PURE__ */ jsxs25(Fragment13, { children: [
+    add && /* @__PURE__ */ jsx29(AddRow, { label: add.label, onAdd: add.onAdd, files: add.files }),
+    (clear || also) && /* @__PURE__ */ jsxs25("div", { className: "ad-empty__actions", children: [
+      clear && /* @__PURE__ */ jsx29(Button, { onClick: clear.onClear, children: clear.label ?? "Clear" }),
+      also && /* @__PURE__ */ jsx29(Button, { onClick: also.onPress, children: also.label })
     ] })
   ] });
   const inList = useInList();
-  const box = /* @__PURE__ */ jsxs22("div", { className: cx("ad-empty", className), role: "status", children: [
-    /* @__PURE__ */ jsx26("p", { className: "ad-empty__sentence", children: String(sentence) }),
-    /* @__PURE__ */ jsx26(InList2.Provider, { value: false, children })
+  const box = /* @__PURE__ */ jsxs25("div", { className: cx("ad-empty", className), role: "status", children: [
+    /* @__PURE__ */ jsx29("p", { className: "ad-empty__sentence", children: String(sentence) }),
+    /* @__PURE__ */ jsx29(InList2.Provider, { value: false, children })
   ] });
-  return inList ? /* @__PURE__ */ jsx26("div", { role: "listitem", children: box }) : box;
+  return inList ? /* @__PURE__ */ jsx29("div", { role: "listitem", children: box }) : box;
 }
 
 // src/components/Section/Section.tsx
-import { createContext as createContext10, forwardRef as forwardRef7, useContext as useContext11, useId as useId9, useLayoutEffect as useLayoutEffect7, useRef as useRef18, useState as useState16 } from "react";
-import { Fragment as Fragment12, jsx as jsx27, jsxs as jsxs23 } from "react/jsx-runtime";
-var Ctx = createContext10(null);
+import { createContext as createContext11, forwardRef as forwardRef7, useContext as useContext13, useId as useId10, useLayoutEffect as useLayoutEffect9, useRef as useRef21, useState as useState19 } from "react";
+import { Fragment as Fragment14, jsx as jsx30, jsxs as jsxs26 } from "react/jsx-runtime";
+var Ctx = createContext11(null);
 function useSectionFrame() {
-  const f = useContext11(Ctx);
+  const f = useContext13(Ctx);
   return f ? { level: f.level, numbering: f.numbering } : null;
 }
 function SectionFrame({ children, level, numbering, className, ...rest }) {
-  const parent = useContext11(Ctx);
-  const frameId = useId9();
+  const parent = useContext13(Ctx);
+  const frameId = useId10();
   const value = {
     level: level ?? (parent ? Math.min(6, parent.level + 1) : 3),
     numbering: numbering ?? (parent ? "letters" : "numbers"),
     frameId
   };
-  return /* @__PURE__ */ jsx27(Ctx.Provider, { value, children: /* @__PURE__ */ jsx27("div", { ...rest, "data-section-frame": frameId, className: cx("ad-section-frame", className), children }) });
+  return /* @__PURE__ */ jsx30(Ctx.Provider, { value, children: /* @__PURE__ */ jsx30("div", { ...rest, "data-section-frame": frameId, className: cx("ad-section-frame", className), children }) });
 }
 var Section = forwardRef7(function Section2({ title, day, beside, children, className, bodyId, rule, needsYou, lead, end, help, collapsible, collapsed, onToggle, onMore, moreLabel = "More", fill, density: ownDensity, ...rest }, ref) {
-  const frame = useContext11(Ctx);
+  const frame = useContext13(Ctx);
   if (!frame) throw new Error("Section: a section sits inside a SectionFrame; a heading on its own is a GroupHeading used as a label.");
-  const own = useRef18(null);
-  const [index, setIndex] = useState16(0);
-  const madeId = useId9();
+  const own = useRef21(null);
+  const [index, setIndex] = useState19(0);
+  const madeId = useId10();
   const body = bodyId ?? madeId;
-  const [shutOwn, setShutOwn] = useState16(!!collapsible && !needsYou);
+  const [shutOwn, setShutOwn] = useState19(!!collapsible && !needsYou);
   const shut = collapsed ?? shutOwn;
   const toggle = () => {
     setShutOwn(!shut);
     onToggle?.();
   };
-  useLayoutEffect7(() => {
+  useLayoutEffect9(() => {
     const el = own.current;
     if (!el) return;
     const wrap = el.closest("[data-section-frame]");
@@ -5096,7 +5796,7 @@ var Section = forwardRef7(function Section2({ title, day, beside, children, clas
   });
   const bare = !day && title == null && lead == null && end == null && !onMore && !collapsible;
   const number = day ? void 0 : frame.numbering === "numbers" ? index + 1 : frame.numbering === "letters" ? String.fromCharCode(65 + index) : void 0;
-  return /* @__PURE__ */ jsxs23(
+  return /* @__PURE__ */ jsxs26(
     "section",
     {
       ...rest,
@@ -5109,452 +5809,38 @@ var Section = forwardRef7(function Section2({ title, day, beside, children, clas
       "data-collapsed": collapsible ? String(shut) : void 0,
       className: cx("ad-section", ownDensity === "compact" && "ad-section--compact", fill && "ad-section--fill", fill === "column" && "ad-section--fill-column", className),
       children: [
-        day ? /* @__PURE__ */ jsxs23("div", { className: "ad-section__day", children: [
-          /* @__PURE__ */ jsx27(DayHeading, { day: day.day, today: day.today, level: frame.level === 2 ? 2 : frame.level === 3 ? 3 : 4 }),
+        day ? /* @__PURE__ */ jsxs26("div", { className: "ad-section__day", children: [
+          /* @__PURE__ */ jsx30(DayHeading, { day: day.day, today: day.today, level: frame.level === 2 ? 2 : frame.level === 3 ? 3 : 4 }),
           beside,
-          end != null && /* @__PURE__ */ jsx27("span", { className: "ad-section__day-end", children: end })
-        ] }) : bare ? null : /* @__PURE__ */ jsx27(GroupHeading, { number, level: frame.level, controls: collapsible ? body : void 0, rule, needsYou, lead, end: onMore ? /* @__PURE__ */ jsxs23(Fragment12, { children: [
+          end != null && /* @__PURE__ */ jsx30("span", { className: "ad-section__day-end", children: end })
+        ] }) : bare ? null : /* @__PURE__ */ jsx30(GroupHeading, { number, level: frame.level, controls: collapsible ? body : void 0, rule, needsYou, lead, end: onMore ? /* @__PURE__ */ jsxs26(Fragment14, { children: [
           end,
-          /* @__PURE__ */ jsx27("button", { type: "button", className: "ad-card__more", onClick: onMore, children: moreLabel })
+          /* @__PURE__ */ jsx30("button", { type: "button", className: "ad-card__more", onClick: onMore, children: moreLabel })
         ] }) : end, help, collapsible, collapsed: shut, onToggle: toggle, children: title }),
-        /* @__PURE__ */ jsx27("div", { id: body, className: "ad-section__body", hidden: collapsible ? shut : void 0, children })
+        /* @__PURE__ */ jsx30("div", { id: body, className: "ad-section__body", hidden: collapsible ? shut : void 0, children })
       ]
     }
   );
 });
 
-// src/components/Popover/Popover.tsx
-import { createContext as createContext11, useCallback as useCallback3, useContext as useContext12, useEffect as useEffect12, useId as useId10, useRef as useRef20, useState as useState18 } from "react";
-
-// src/components/Writing/TokenInput.tsx
-import { useEffect as useEffect11, useLayoutEffect as useLayoutEffect8, useRef as useRef19, useState as useState17 } from "react";
-import { jsx as jsx28, jsxs as jsxs24 } from "react/jsx-runtime";
-var CHIP = { project: "project", track: "kind-track", from: "from", date: "calendar", deadline: "calendar", priority: "flag", person: "user", recurrence: "repeat", reminder: "bell" };
-var DEPTS = /* @__PURE__ */ new Set(["lighting", "video", "eng", "sfx", "content", "scenic", "direction", "admin", "pm", "lasers"]);
-function readTokens(value, read2) {
-  if (read2.kind === "query") return queryTokens(value, read2.vocabulary);
-  const { projects, sections } = read2.vocabulary;
-  return parseTask(value, { today: read2.today, vocabulary: read2.vocabulary, projectId: read2.projectId, fromSign: read2.fromSign }).tokens.map((t) => {
-    let icon;
-    let resolved = t.meaning;
-    if (t.kind === "project") resolved = projects.find((p) => p.id === t.id)?.name ?? t.meaning;
-    if (t.kind === "section") {
-      const name = sections.find((x) => x.id === t.id)?.name ?? t.meaning;
-      resolved = name.charAt(0).toUpperCase() + name.slice(1);
-      const dept = name.toLowerCase();
-      if (DEPTS.has(dept)) icon = `dept-${dept}`;
-    } else if (CHIP[t.kind]) icon = CHIP[t.kind];
-    return { start: t.start, end: t.end, label: t.label, resolved, icon };
-  });
-}
-var useIso = typeof window === "undefined" ? useEffect11 : useLayoutEffect8;
-function readRaw(root) {
-  let s = "";
-  root.childNodes.forEach((n) => {
-    if (n.nodeType === Node.TEXT_NODE) s += n.textContent ?? "";
-    else if (n instanceof HTMLElement) s += n.dataset.raw ?? n.textContent ?? "";
-  });
-  return s.replace(/\u00a0/g, " ");
-}
-function caretOffset(root) {
-  const sel = window.getSelection();
-  if (!sel || !sel.rangeCount || !root.contains(sel.anchorNode)) return null;
-  let off = 0;
-  for (const n of Array.from(root.childNodes)) {
-    if (n === sel.anchorNode || n.contains(sel.anchorNode)) {
-      if (n.nodeType === Node.TEXT_NODE) return off + sel.anchorOffset;
-      return off + (n.dataset.raw ?? "").length;
-    }
-    off += n.nodeType === Node.TEXT_NODE ? (n.textContent ?? "").length : (n.dataset.raw ?? n.textContent ?? "").length;
-  }
-  if (sel.anchorNode === root) {
-    let o = 0;
-    Array.from(root.childNodes).slice(0, sel.anchorOffset).forEach((n) => {
-      o += n.nodeType === Node.TEXT_NODE ? (n.textContent ?? "").length : (n.dataset.raw ?? "").length;
-    });
-    return o;
-  }
-  return off;
-}
-function placeCaret(root, at) {
-  const sel = window.getSelection();
-  if (!sel) return;
-  const range = document.createRange();
-  let off = 0;
-  for (const n of Array.from(root.childNodes)) {
-    const len = n.nodeType === Node.TEXT_NODE ? (n.textContent ?? "").length : (n.dataset.raw ?? "").length;
-    if (at <= off + len) {
-      if (n.nodeType === Node.TEXT_NODE) range.setStart(n, at - off);
-      else range.setStartAfter(n);
-      range.collapse(true);
-      sel.removeAllRanges();
-      sel.addRange(range);
-      return;
-    }
-    off += len;
-  }
-  range.selectNodeContents(root);
-  range.collapse(false);
-  sel.removeAllRanges();
-  sel.addRange(range);
-}
-function TokenInput({ value, onChange, read: read2, onSubmit, label, placeholder, suggestions, lead, showResolved = true, onRemoveToken, removeLabel = "Remove", resolvedLabel = "Understood", onKeyDown: onKeys, size, className }) {
-  const kind = read2.kind;
-  const box = useRef19(null);
-  const caret = useRef19(null);
-  const blurred = useRef19(false);
-  const composing = useRef19(false);
-  const justComposed = useRef19(false);
-  const [moved, setMoved] = useState17(0);
-  const tokens = readTokens(value, read2);
-  const refresh = (leaving = false) => {
-    const el = box.current;
-    if (!el) return;
-    blurred.current = leaving;
-    caret.current = leaving ? null : caretOffset(el);
-    setMoved((n) => n + 1);
-  };
-  useIso(() => {
-    const el = box.current;
-    if (!el || composing.current) return;
-    const at = blurred.current || document.activeElement !== el ? null : caret.current ?? caretOffset(el);
-    const frag = document.createDocumentFragment();
-    let i = 0;
-    for (const t of tokens) {
-      const live = at != null && at > t.start && at < t.end;
-      if (live) continue;
-      if (t.start > i) frag.append(document.createTextNode(value.slice(i, t.start)));
-      const pill = document.createElement("span");
-      pill.className = "ad-token";
-      pill.contentEditable = "false";
-      pill.dataset.raw = value.slice(t.start, t.end);
-      pill.textContent = t.label;
-      frag.append(pill);
-      i = t.end;
-    }
-    if (i < value.length) frag.append(document.createTextNode(value.slice(i)));
-    el.replaceChildren(frag);
-    if (at != null) placeCaret(el, at);
-    caret.current = null;
-  }, [value, moved]);
-  const onInput = () => {
-    const el = box.current;
-    if (!el || composing.current) return;
-    caret.current = caretOffset(el);
-    onChange(readRaw(el));
-  };
-  const onKeyDown2 = (e) => {
-    if (e.nativeEvent.isComposing || composing.current || e.keyCode === 229 || justComposed.current) return;
-    onKeys?.(e);
-    if (e.defaultPrevented) return;
-    if (e.key === "Enter") {
-      e.preventDefault();
-      onSubmit?.(value);
-    }
-  };
-  return /* @__PURE__ */ jsxs24("div", { className: cx("ad-token-input", `ad-token-input--${kind}`, size === "roomy" && "ad-token-input--roomy", className), children: [
-    /* @__PURE__ */ jsxs24("div", { className: "ad-token-input__field", onClick: (e) => {
-      if (e.target === e.currentTarget) box.current?.focus();
-    }, children: [
-      lead && /* @__PURE__ */ jsx28("span", { className: "ad-token-input__lead", children: lead }),
-      /* @__PURE__ */ jsx28(
-        "div",
-        {
-          ref: box,
-          role: "textbox",
-          "aria-label": label,
-          "aria-multiline": "false",
-          contentEditable: true,
-          suppressContentEditableWarning: true,
-          "data-empty": value ? void 0 : "",
-          "data-placeholder": placeholder ?? label,
-          spellCheck: kind === "todo",
-          className: "ad-token-input__box",
-          onInput,
-          onCompositionStart: () => {
-            composing.current = true;
-          },
-          onCompositionEnd: () => {
-            composing.current = false;
-            justComposed.current = true;
-            setTimeout(() => {
-              justComposed.current = false;
-            }, 0);
-            onInput();
-          },
-          onKeyDown: onKeyDown2,
-          onKeyUp: (e) => {
-            if (e.key.startsWith("Arrow") || e.key === "Home" || e.key === "End") refresh();
-          },
-          onMouseUp: () => refresh(),
-          onFocus: () => {
-            blurred.current = false;
-          },
-          onBlur: () => refresh(true),
-          onPaste: (e) => {
-            e.preventDefault();
-            document.execCommand("insertText", false, e.clipboardData.getData("text/plain").replace(/\n/g, " "));
-          }
-        }
-      )
-    ] }),
-    suggestions,
-    showResolved && tokens.length > 0 && /* @__PURE__ */ jsx28("div", { className: "ad-token-input__resolved", role: "group", "aria-label": resolvedLabel, children: tokens.map((t, i) => /* @__PURE__ */ jsx28(
-      FilterTag,
-      {
-        size: "row",
-        icon: t.icon,
-        value: t.resolved ?? t.label,
-        removeLabel: `${removeLabel} ${t.resolved ?? t.label}`,
-        onRemove: () => {
-          if (onRemoveToken) return onRemoveToken(t, i);
-          const before = value.slice(0, t.start).replace(/\s+$/, "");
-          const after = value.slice(t.end).replace(/^\s+/, "");
-          onChange(before && after ? `${before} ${after}` : before + after);
-        }
-      },
-      i
-    )) })
-  ] });
-}
-
-// src/components/keyScroll.ts
-import { useLayoutEffect as useLayoutEffect9 } from "react";
-var REACHABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"]), [contenteditable="true"]';
-function useKeyScroll(ref) {
-  useLayoutEffect9(() => {
-    const el = ref.current;
-    if (!el) return;
-    const update = () => {
-      const over = el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1;
-      if (over && !el.querySelector(REACHABLE)) el.tabIndex = 0;
-      else el.removeAttribute("tabindex");
-    };
-    update();
-    const ro = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(update);
-    ro?.observe(el);
-    for (const c of Array.from(el.children)) ro?.observe(c);
-    const mo = typeof MutationObserver === "undefined" ? null : new MutationObserver(update);
-    mo?.observe(el, { childList: true, subtree: true });
-    return () => {
-      ro?.disconnect();
-      mo?.disconnect();
-    };
-  }, [ref]);
-}
-
-// src/components/Popover/Popover.tsx
-import { Fragment as Fragment13, jsx as jsx29, jsxs as jsxs25 } from "react/jsx-runtime";
-var TitleId = createContext11(void 0);
-function CloseButton({ onClose, label = "Close" }) {
-  return /* @__PURE__ */ jsx29("button", { type: "button", className: "ad-close", "aria-label": label, title: label, onClick: onClose });
-}
-function Popover({ open, onClose, anchor: given, at, within, placement = "drop", width = "card", ariaLabel, noClose, closeLabel, fromBar, keepFocus, id, children, foot, header, className }) {
-  const box = useRef20(null);
-  const mark = useRef20(null);
-  const anchor = at ? mark : given;
-  const coarse = useCoarsePointer();
-  const style = usePlacement(open, anchor, box, within && coarse ? "foot" : placement, within);
-  const z = useLayer(open, onClose, [box, anchor]);
-  useFocusReturn(open && !keepFocus, box, "box");
-  if (!open) return null;
-  return /* @__PURE__ */ jsxs25(Portal, { children: [
-    at && /* @__PURE__ */ jsx29("span", { ref: mark, "aria-hidden": "true", className: "ad-menu__at", style: { left: at.x, top: at.y } }),
-    /* @__PURE__ */ jsx29(PopoverCard, { cardRef: box, id, onClose, width, ariaLabel, noClose, closeLabel, foot, header, className: cx("ad-popover--placed", fromBar && "ad-popover--from-bar", className), style: { ...style, zIndex: z }, children })
-  ] });
-}
-function PopoverCard({ onClose, width = "card", ariaLabel, noClose, closeLabel, id, header, children, rail, foot, sheet, style, cardRef, cardProps, className }) {
-  const titleId = useId10();
-  const { className: _c, style: _s, ...hooks } = cardProps ?? {};
-  const framed = header != null || rail != null || foot != null;
-  const own = useRef20(null);
-  const setCard = useCallback3((el) => {
-    own.current = el;
-    if (typeof cardRef === "function") cardRef(el);
-    else if (cardRef) cardRef.current = el;
-  }, [cardRef]);
-  useStaysInWindow(own);
-  useScrollFade(own);
-  const pos = {};
-  if (style) {
-    for (const k of ["position", "top", "left", "right", "bottom", "inset", "maxHeight", "zIndex", "visibility", "--ad-trigger-w"]) if (style[k] !== void 0) pos[k] = style[k];
-  }
-  return /* @__PURE__ */ jsxs25(
-    "div",
-    {
-      ...hooks,
-      ref: setCard,
-      id,
-      role: "dialog",
-      "aria-label": ariaLabel,
-      "aria-labelledby": ariaLabel ? void 0 : titleId,
-      tabIndex: -1,
-      style: pos,
-      className: cx("ad-float", "ad-popover", `ad-popover--${width}`, framed && "ad-popover--framed", foot != null && "ad-popover--with-foot", rail != null && "ad-popover--rail", sheet && "ad-popover--sheet", className),
-      children: [
-        !noClose && /* @__PURE__ */ jsx29(CloseButton, { onClose, label: closeLabel }),
-        /* @__PURE__ */ jsx29(TitleId.Provider, { value: titleId, children: !framed ? children : /* @__PURE__ */ jsxs25(Fragment13, { children: [
-          header != null && /* @__PURE__ */ jsx29("div", { className: "ad-popover__head", children: header }),
-          rail != null ? /* @__PURE__ */ jsxs25("div", { className: "ad-popover__cols", children: [
-            /* @__PURE__ */ jsx29(Body, { children }),
-            /* @__PURE__ */ jsx29(Body, { rail: true, children: rail })
-          ] }) : /* @__PURE__ */ jsx29(Body, { children })
-        ] }) }),
-        foot != null && /* @__PURE__ */ jsx29("div", { className: "ad-popover__foot", children: /* @__PURE__ */ jsx29(ButtonSizeScope, { size: "row", children: foot }) })
-      ]
-    }
-  );
-}
-function Body({ rail, children }) {
-  const ref = useRef20(null);
-  useKeyScroll(ref);
-  useScrollFade(ref);
-  return /* @__PURE__ */ jsx29("div", { ref, className: cx("ad-popover__body", rail && "ad-popover__rail"), children });
-}
-function PopoverHeader({ eyebrow, title, chip, lead, description, onRename, renameLabel, action, read: read2, suggestions }) {
-  const own = useId10();
-  const [draft, setDraft] = useState18(null);
-  const abandoned = useRef20(false);
-  const id = useContext12(TitleId) ?? own;
-  return /* @__PURE__ */ jsxs25("header", { className: "ad-popover__header", children: [
-    eyebrow && /* @__PURE__ */ jsx29("div", { id: title == null ? id : void 0, className: "ad-popover__eyebrow ad-type-heading", children: eyebrow }),
-    chip != null && /* @__PURE__ */ jsx29("div", { className: "ad-popover__chip", children: chip }),
-    (title != null || lead != null || action != null) && /* @__PURE__ */ jsxs25("div", { className: "ad-popover__title-row", children: [
-      lead,
-      title != null && /* @__PURE__ */ jsx29("h2", { id, className: "ad-popover__title ad-type-title", children: onRename && read2 ? /* @__PURE__ */ jsx29(
-        "span",
-        {
-          className: "ad-popover__title-read",
-          onKeyDownCapture: (e) => {
-            if (e.key !== "Escape" || draft == null || draft === String(title)) return;
-            e.stopPropagation();
-            abandoned.current = true;
-            e.target.blur();
-          },
-          onBlur: () => {
-            if (!abandoned.current && draft != null && draft !== String(title)) onRename(draft);
-            abandoned.current = false;
-            setDraft(null);
-          },
-          children: /* @__PURE__ */ jsx29(TokenInput, { value: draft ?? String(title), onChange: setDraft, read: read2, onSubmit: (v) => {
-            if (v !== String(title)) onRename(v);
-            setDraft(null);
-          }, label: renameLabel ?? "Name", suggestions })
-        }
-      ) : onRename ? /* @__PURE__ */ jsx29(InlineEdit, { size: "title", value: String(title), onCommit: onRename, ariaLabel: renameLabel ?? "Name" }) : title }),
-      action && /* @__PURE__ */ jsx29("span", { className: "ad-popover__action", children: /* @__PURE__ */ jsx29(ButtonSizeScope, { size: "row", children: action }) })
-    ] }),
-    description && /* @__PURE__ */ jsx29("p", { className: "ad-popover__description", children: description })
-  ] });
-}
-function Facts({ children }) {
-  return /* @__PURE__ */ jsx29("div", { className: "ad-facts", role: "list", children });
-}
-function Fact({ icon, label, children, full }) {
-  return /* @__PURE__ */ jsxs25("div", { role: "listitem", className: cx("ad-facts__cell", full && "ad-facts__cell--full"), title: label, children: [
-    icon && /* @__PURE__ */ jsx29("span", { className: "ad-facts__icon", "aria-hidden": "true", children: slotIcon(icon, { size: "sm" }) }),
-    label && /* @__PURE__ */ jsxs25("span", { className: "ad-sr", children: [
-      label,
-      ": "
-    ] }),
-    /* @__PURE__ */ jsx29(ButtonSizeScope, { size: "row", children })
-  ] });
-}
-function PopoverSection({ label, children, end, collapsible, collapsed, onToggle, mark, help }) {
-  const [own, setOwn] = useState18(false);
-  const shut = collapsed ?? own;
-  const bodyId = useId10();
-  const toggle = () => {
-    const next = !shut;
-    setOwn(next);
-    onToggle?.(next);
-  };
-  const headed = label != null || end != null || collapsible || !!help;
-  return /* @__PURE__ */ jsxs25("section", { className: "ad-popover__section", children: [
-    headed && /* @__PURE__ */ jsxs25("div", { className: "ad-popover__section-head", children: [
-      collapsible && /* @__PURE__ */ jsx29(ButtonSizeScope, { size: "row", children: /* @__PURE__ */ jsx29(IconButton, { className: cx("ad-popover__section-fold", mark === "add" && "ad-popover__section-fold--add"), "aria-expanded": !shut, "aria-controls": bodyId, label: label != null ? String(label) : "Section", onClick: toggle, children: /* @__PURE__ */ jsx29(Icon, { job: shut ? mark === "add" ? "plus" : "chevron-right" : "chevron-down", size: "sm" }) }) }),
-      label != null && /* @__PURE__ */ jsx29("h3", { className: cx("ad-popover__section-label ad-type-heading", collapsible && "ad-popover__section-label--fold"), onClick: collapsible ? toggle : void 0, children: label }),
-      help && /* @__PURE__ */ jsx29(Help, { text: help }),
-      end != null && /* @__PURE__ */ jsx29("div", { className: "ad-popover__section-end", children: end })
-    ] }),
-    /* @__PURE__ */ jsx29("div", { id: bodyId, className: "ad-popover__section-body", hidden: collapsible ? shut : void 0, children })
-  ] });
-}
-function EditorCard({ open, onClose, anchor: given, at, kind, title, lead, chip, sub, action, onRename, renameLabel, read: read2, suggestions, head, rail, foot, noClose, closeLabel, cardProps, flushRef, children }) {
-  const box = useRef20(null);
-  const mark = useRef20(null);
-  const anchor = at ? mark : given;
-  const phone = useIsPhone();
-  const style = usePlacement(open && !phone, anchor, box, "side");
-  const flush = () => {
-    const on = box.current?.ownerDocument.activeElement;
-    if (on && box.current?.contains(on)) on.blur();
-  };
-  const close = () => {
-    flush();
-    onClose();
-  };
-  const z = useLayer(open, close, [box, anchor]);
-  useFocusReturn(open, box, "box");
-  useEffect12(() => {
-    if (!open) return;
-    if (flushRef) flushRef.current = flush;
-    const win = box.current?.ownerDocument.defaultView ?? window;
-    win.addEventListener("pagehide", flush);
-    win.addEventListener("beforeunload", flush);
-    return () => {
-      if (flushRef) flushRef.current = null;
-      win.removeEventListener("pagehide", flush);
-      win.removeEventListener("beforeunload", flush);
-    };
-  }, [open]);
-  if (!open) return null;
-  const words2 = onRename && typeof title === "string" ? { title, onRename, renameLabel, read: read2, suggestions } : { title };
-  return /* @__PURE__ */ jsxs25(Portal, { children: [
-    at && /* @__PURE__ */ jsx29("span", { ref: mark, "aria-hidden": "true", className: "ad-menu__at", style: { left: at.x, top: at.y } }),
-    /* @__PURE__ */ jsxs25(
-      PopoverCard,
-      {
-        cardRef: box,
-        onClose: close,
-        noClose,
-        closeLabel,
-        ariaLabel: title == null ? kind : void 0,
-        width: rail != null ? "wide" : "card",
-        sheet: phone,
-        style: phone ? { position: "fixed", inset: 0, zIndex: z } : { ...style, zIndex: z },
-        cardProps,
-        foot,
-        rail: phone ? void 0 : rail,
-        header: /* @__PURE__ */ jsx29(PopoverHeader, { eyebrow: kind, chip, lead, description: sub, action, ...words2 }),
-        children: [
-          head,
-          phone && rail,
-          children
-        ]
-      }
-    )
-  ] });
-}
-
 // src/components/Dialog/Dialog.tsx
-import { useId as useId11, useRef as useRef21 } from "react";
-import { Fragment as Fragment14, jsx as jsx30, jsxs as jsxs26 } from "react/jsx-runtime";
+import { useId as useId11, useRef as useRef22 } from "react";
+import { Fragment as Fragment15, jsx as jsx31, jsxs as jsxs27 } from "react/jsx-runtime";
 var hooksOf2 = (a) => Object.fromEntries(Object.entries(a).filter(([k]) => k.startsWith("data-")));
 function Dialog({ open, onClose, title, children, body, actions, role = "dialog", width = "dialog", closeLabel, blur, modal = true, className }) {
-  const rich = useRef21(null);
+  const rich = useRef22(null);
   useScrollFade(rich);
   useKeyScroll(rich);
-  const box = useRef21(null);
+  const box = useRef22(null);
   const titleId = useId11();
   const bodyId = useId11();
   const z = useLayer(open, onClose, [box], "dialog", !modal);
   usePageInert(open && modal, [box]);
   useFocusReturn(open, box, "box");
   if (!open) return null;
-  return /* @__PURE__ */ jsxs26(Portal, { children: [
-    modal && /* @__PURE__ */ jsx30("div", { className: cx("ad-scrim", blur && "ad-scrim--blur"), "aria-hidden": "true", style: { zIndex: z - 1 } }),
-    /* @__PURE__ */ jsxs26(
+  return /* @__PURE__ */ jsxs27(Portal, { children: [
+    modal && /* @__PURE__ */ jsx31("div", { className: cx("ad-scrim", blur && "ad-scrim--blur"), "aria-hidden": "true", style: { zIndex: z - 1 } }),
+    /* @__PURE__ */ jsxs27(
       "div",
       {
         ref: box,
@@ -5567,19 +5853,19 @@ function Dialog({ open, onClose, title, children, body, actions, role = "dialog"
         onKeyDown: modal ? (e) => trapTab(e, box.current) : void 0,
         className: cx("ad-float", "ad-dialog", `ad-dialog--${width}`, body != null && "ad-dialog--rich", className),
         children: [
-          /* @__PURE__ */ jsx30(CloseButton, { onClose, label: closeLabel }),
-          /* @__PURE__ */ jsx30("h2", { id: titleId, className: "ad-dialog__title", children: String(title) }),
-          children && /* @__PURE__ */ jsx30("div", { id: bodyId, className: "ad-dialog__body", children: String(children) }),
-          body != null && /* @__PURE__ */ jsx30("div", { ref: rich, className: "ad-dialog__rich", children: body }),
+          /* @__PURE__ */ jsx31(CloseButton, { onClose, label: closeLabel }),
+          /* @__PURE__ */ jsx31("h2", { id: titleId, className: "ad-dialog__title", children: String(title) }),
+          children && /* @__PURE__ */ jsx31("div", { id: bodyId, className: "ad-dialog__body", children: String(children) }),
+          body != null && /* @__PURE__ */ jsx31("div", { ref: rich, className: "ad-dialog__rich", children: body }),
           Array.isArray(actions) && actions.length > 0 && (() => {
             const shown = [...actions.filter((a) => !a.main), ...actions.filter((a) => a.main).slice(0, 1)];
             const reasons = shown.filter((a) => a.disabled && a.disabledReason).map((a) => a.disabledReason);
-            return /* @__PURE__ */ jsxs26(Fragment14, { children: [
-              /* @__PURE__ */ jsx30("div", { className: "ad-dialog__actions", children: shown.map((a) => {
-                const b = /* @__PURE__ */ jsx30(Button, { ...hooksOf2(a), block: body == null, variant: a.main ? "main" : "quiet", danger: a.tone === "danger", disabled: a.disabled, onClick: a.onSelect, children: a.label }, a.label);
-                return a.tip ? /* @__PURE__ */ jsx30(Tooltip, { text: a.tip, children: b }, a.label) : b;
+            return /* @__PURE__ */ jsxs27(Fragment15, { children: [
+              /* @__PURE__ */ jsx31("div", { className: "ad-dialog__actions", children: shown.map((a) => {
+                const b = /* @__PURE__ */ jsx31(Button, { ...hooksOf2(a), block: body == null, variant: a.main ? "main" : "quiet", danger: a.tone === "danger", disabled: a.disabled, onClick: a.onSelect, children: a.label }, a.label);
+                return a.tip ? /* @__PURE__ */ jsx31(Tooltip, { text: a.tip, children: b }, a.label) : b;
               }) }),
-              reasons.length > 0 && /* @__PURE__ */ jsx30("p", { className: "ad-dialog__reason", children: reasons.join(" ") })
+              reasons.length > 0 && /* @__PURE__ */ jsx31("p", { className: "ad-dialog__reason", children: reasons.join(" ") })
             ] });
           })()
         ]
@@ -5588,7 +5874,7 @@ function Dialog({ open, onClose, title, children, body, actions, role = "dialog"
   ] });
 }
 function ConfirmDialog({ open, act, thing, detail, onConfirm, onKeep, labels: l = {}, confirmDisabled, disabledReason, confirmHooks, keepHooks }) {
-  return /* @__PURE__ */ jsx30(
+  return /* @__PURE__ */ jsx31(
     Dialog,
     {
       open,
@@ -5602,10 +5888,10 @@ function ConfirmDialog({ open, act, thing, detail, onConfirm, onKeep, labels: l 
 }
 
 // src/components/Dialog/Lightbox.tsx
-import { useEffect as useEffect13, useId as useId12, useRef as useRef22, useState as useState19 } from "react";
-import { Fragment as Fragment15, jsx as jsx31, jsxs as jsxs27 } from "react/jsx-runtime";
+import { useEffect as useEffect14, useId as useId12, useRef as useRef23, useState as useState20 } from "react";
+import { Fragment as Fragment16, jsx as jsx32, jsxs as jsxs28 } from "react/jsx-runtime";
 function Lightbox({ open, items, index, onIndex, onClose, actions, caption, side, sideLabel, label = "Pictures", closeLabel = "Close", previousLabel = "Previous picture", nextLabel = "Next picture" }) {
-  const box = useRef22(null);
+  const box = useRef23(null);
   const placeId = useId12();
   const z = useLayer(open, onClose, [box], "dialog");
   usePageInert(open, [box]);
@@ -5613,7 +5899,7 @@ function Lightbox({ open, items, index, onIndex, onClose, actions, caption, side
   const count = items.length;
   const at = count ? Math.min(Math.max(0, index), count - 1) : 0;
   const item = count ? items[at] : void 0;
-  useEffect13(() => {
+  useEffect14(() => {
     if (open && box.current && !box.current.contains(document.activeElement)) box.current.focus({ preventScroll: true });
   }, [open, at]);
   if (!open) return null;
@@ -5630,9 +5916,9 @@ function Lightbox({ open, items, index, onIndex, onClose, actions, caption, side
   };
   const two = (n) => String(n).padStart(2, "0");
   const line = caption ?? item?.caption;
-  return /* @__PURE__ */ jsxs27(Portal, { children: [
-    /* @__PURE__ */ jsx31("div", { className: "ad-scrim ad-lightbox__scrim", "aria-hidden": "true", style: { zIndex: z - 1 } }),
-    /* @__PURE__ */ jsxs27(
+  return /* @__PURE__ */ jsxs28(Portal, { children: [
+    /* @__PURE__ */ jsx32("div", { className: "ad-scrim ad-lightbox__scrim", "aria-hidden": "true", style: { zIndex: z - 1 } }),
+    /* @__PURE__ */ jsxs28(
       "div",
       {
         ref: box,
@@ -5645,54 +5931,54 @@ function Lightbox({ open, items, index, onIndex, onClose, actions, caption, side
         onKeyDown: keys,
         className: cx("ad-float", "ad-lightbox", side != null && "ad-lightbox--side"),
         children: [
-          /* @__PURE__ */ jsxs27("div", { className: "ad-lightbox__head", children: [
-            /* @__PURE__ */ jsxs27("span", { id: placeId, className: "ad-lightbox__place", "aria-live": "polite", children: [
-              /* @__PURE__ */ jsxs27("span", { "aria-hidden": "true", children: [
+          /* @__PURE__ */ jsxs28("div", { className: "ad-lightbox__head", children: [
+            /* @__PURE__ */ jsxs28("span", { id: placeId, className: "ad-lightbox__place", "aria-live": "polite", children: [
+              /* @__PURE__ */ jsxs28("span", { "aria-hidden": "true", children: [
                 two(at + 1),
                 " / ",
                 two(count)
               ] }),
-              /* @__PURE__ */ jsx31("span", { className: "ad-sr", children: item ? `${item.alt}, ${at + 1} of ${count}` : "" })
+              /* @__PURE__ */ jsx32("span", { className: "ad-sr", children: item ? `${item.alt}, ${at + 1} of ${count}` : "" })
             ] }),
-            actions && actions.length > 0 && /* @__PURE__ */ jsx31("span", { className: "ad-lightbox__actions", children: actions.map((a) => /* @__PURE__ */ jsx31(IconButton, { label: a.label, active: a.active, "aria-pressed": a.active == null ? void 0 : a.active, danger: a.danger, onClick: a.onSelect, children: slotIcon(a.icon, { fill: !!a.active }) }, a.id)) })
+            actions && actions.length > 0 && /* @__PURE__ */ jsx32("span", { className: "ad-lightbox__actions", children: actions.map((a) => /* @__PURE__ */ jsx32(IconButton, { label: a.label, active: a.active, "aria-pressed": a.active == null ? void 0 : a.active, danger: a.danger, onClick: a.onSelect, children: slotIcon(a.icon, { fill: !!a.active }) }, a.id)) })
           ] }),
-          /* @__PURE__ */ jsxs27("div", { className: "ad-lightbox__stage", children: [
-            item && (item.previewSrc && !item.video && item.previewSrc !== item.src ? /* @__PURE__ */ jsx31(PreviewPicture, { src: item.src, previewSrc: item.previewSrc, alt: item.alt }, item.id) : /* @__PURE__ */ jsx31(Picture, { src: item.src, video: item.video, controls: !!item.video, alt: item.alt, fit: "contain", focus: "centre", loading: "eager" }, item.id)),
-            count > 1 && /* @__PURE__ */ jsxs27(Fragment15, { children: [
-              /* @__PURE__ */ jsx31("span", { className: "ad-lightbox__arrow ad-lightbox__arrow--previous", children: /* @__PURE__ */ jsx31(IconButton, { label: previousLabel, "aria-disabled": at === 0 || void 0, className: cx(at === 0 && "ad-lightbox__off"), onClick: () => go(at - 1), children: /* @__PURE__ */ jsx31(Icon, { job: "chevron-left" }) }) }),
-              /* @__PURE__ */ jsx31("span", { className: "ad-lightbox__arrow ad-lightbox__arrow--next", children: /* @__PURE__ */ jsx31(IconButton, { label: nextLabel, "aria-disabled": at === count - 1 || void 0, className: cx(at === count - 1 && "ad-lightbox__off"), onClick: () => go(at + 1), children: /* @__PURE__ */ jsx31(Icon, { job: "chevron-right" }) }) })
+          /* @__PURE__ */ jsxs28("div", { className: "ad-lightbox__stage", children: [
+            item && (item.previewSrc && !item.video && item.previewSrc !== item.src ? /* @__PURE__ */ jsx32(PreviewPicture, { src: item.src, previewSrc: item.previewSrc, alt: item.alt }, item.id) : /* @__PURE__ */ jsx32(Picture, { src: item.src, video: item.video, controls: !!item.video, alt: item.alt, fit: "contain", focus: "centre", loading: "eager" }, item.id)),
+            count > 1 && /* @__PURE__ */ jsxs28(Fragment16, { children: [
+              /* @__PURE__ */ jsx32("span", { className: "ad-lightbox__arrow ad-lightbox__arrow--previous", children: /* @__PURE__ */ jsx32(IconButton, { label: previousLabel, "aria-disabled": at === 0 || void 0, className: cx(at === 0 && "ad-lightbox__off"), onClick: () => go(at - 1), children: /* @__PURE__ */ jsx32(Icon, { job: "chevron-left" }) }) }),
+              /* @__PURE__ */ jsx32("span", { className: "ad-lightbox__arrow ad-lightbox__arrow--next", children: /* @__PURE__ */ jsx32(IconButton, { label: nextLabel, "aria-disabled": at === count - 1 || void 0, className: cx(at === count - 1 && "ad-lightbox__off"), onClick: () => go(at + 1), children: /* @__PURE__ */ jsx32(Icon, { job: "chevron-right" }) }) })
             ] })
           ] }),
-          line != null && /* @__PURE__ */ jsx31("div", { className: "ad-lightbox__caption", children: line }),
-          side != null && /* @__PURE__ */ jsx31("aside", { className: "ad-lightbox__side", "aria-label": sideLabel, children: side }),
-          /* @__PURE__ */ jsx31(CloseButton, { onClose, label: closeLabel })
+          line != null && /* @__PURE__ */ jsx32("div", { className: "ad-lightbox__caption", children: line }),
+          side != null && /* @__PURE__ */ jsx32("aside", { className: "ad-lightbox__side", "aria-label": sideLabel, children: side }),
+          /* @__PURE__ */ jsx32(CloseButton, { onClose, label: closeLabel })
         ]
       }
     )
   ] });
 }
 function PreviewPicture({ src, previewSrc, alt }) {
-  const full = useRef22(null);
-  const [loaded2, setLoaded] = useState19(false);
-  useEffect13(() => {
+  const full = useRef23(null);
+  const [loaded2, setLoaded] = useState20(false);
+  useEffect14(() => {
     if (full.current?.complete && full.current.naturalWidth > 0) setLoaded(true);
   }, []);
-  return /* @__PURE__ */ jsxs27("span", { className: "ad-picture ad-picture--contain ad-picture--centre ad-lightbox__preview", "data-loaded": loaded2 || void 0, children: [
-    /* @__PURE__ */ jsx31("img", { className: "ad-picture__img ad-lightbox__small", src: previewSrc, alt: "", "aria-hidden": "true" }),
-    /* @__PURE__ */ jsx31("img", { ref: full, className: "ad-picture__img ad-lightbox__full", src, alt: alt.trim(), onLoad: () => setLoaded(true) })
+  return /* @__PURE__ */ jsxs28("span", { className: "ad-picture ad-picture--contain ad-picture--centre ad-lightbox__preview", "data-loaded": loaded2 || void 0, children: [
+    /* @__PURE__ */ jsx32("img", { className: "ad-picture__img ad-lightbox__small", src: previewSrc, alt: "", "aria-hidden": "true" }),
+    /* @__PURE__ */ jsx32("img", { ref: full, className: "ad-picture__img ad-lightbox__full", src, alt: alt.trim(), onLoad: () => setLoaded(true) })
   ] });
 }
 
 // src/components/Tooltip/HoverCard.tsx
-import { cloneElement as cloneElement2, isValidElement as isValidElement3, useEffect as useEffect14, useId as useId13, useRef as useRef23, useState as useState20 } from "react";
-import { Fragment as Fragment16, jsx as jsx32, jsxs as jsxs28 } from "react/jsx-runtime";
+import { cloneElement as cloneElement3, isValidElement as isValidElement4, useEffect as useEffect15, useId as useId13, useRef as useRef24, useState as useState21 } from "react";
+import { Fragment as Fragment17, jsx as jsx33, jsxs as jsxs29 } from "react/jsx-runtime";
 function HoverCard({ content, children, className }) {
   const doc = useFloatingDocument();
   const id = useId13();
-  const [open, setOpen] = useState20(false);
-  const anchor = useRef23(null);
-  const box = useRef23(null);
-  const timer = useRef23(void 0);
+  const [open, setOpen] = useState21(false);
+  const anchor = useRef24(null);
+  const box = useRef24(null);
+  const timer = useRef24(void 0);
   const style = usePlacement(open, anchor, box, "drop");
   const hide = () => {
     clearTimeout(timer.current);
@@ -5705,7 +5991,7 @@ function HoverCard({ content, children, className }) {
     if (now) setOpen(true);
     else timer.current = setTimeout(() => setOpen(true), tokenMs("--delay-tip", 500));
   };
-  useEffect14(() => {
+  useEffect15(() => {
     if (!open) return;
     const d = doc ?? document;
     const win = d.defaultView ?? window;
@@ -5728,15 +6014,15 @@ function HoverCard({ content, children, className }) {
       win.removeEventListener("scroll", hide, true);
     };
   }, [open]);
-  useEffect14(() => () => clearTimeout(timer.current), []);
-  if (!isValidElement3(children)) return children;
+  useEffect15(() => () => clearTimeout(timer.current), []);
+  if (!isValidElement4(children)) return children;
   const own = children.props;
   const call = (name, e) => {
     const f = own[name];
     if (typeof f === "function") f(e);
   };
-  return /* @__PURE__ */ jsxs28(Fragment16, { children: [
-    cloneElement2(children, {
+  return /* @__PURE__ */ jsxs29(Fragment17, { children: [
+    cloneElement3(children, {
       "aria-describedby": [own["aria-describedby"], open ? id : void 0].filter(Boolean).join(" ") || void 0,
       onPointerEnter: (e) => {
         call("onPointerEnter", e);
@@ -5755,18 +6041,18 @@ function HoverCard({ content, children, className }) {
         hide();
       }
     }),
-    open && /* @__PURE__ */ jsx32(Portal, { children: /* @__PURE__ */ jsx32("div", { ref: box, id, role: "tooltip", className: cx("ad-float", "ad-hover-card", className), style, children: content }) })
+    open && /* @__PURE__ */ jsx33(Portal, { children: /* @__PURE__ */ jsx33("div", { ref: box, id, role: "tooltip", className: cx("ad-float", "ad-hover-card", className), style, children: content }) })
   ] });
 }
 
 // src/components/Pickers/ColourPicker.tsx
-import { useEffect as useEffect15, useId as useId14, useRef as useRef25, useState as useState21 } from "react";
+import { useEffect as useEffect16, useId as useId14, useRef as useRef26, useState as useState22 } from "react";
 
 // src/components/Slider/Slider.tsx
-import { useRef as useRef24 } from "react";
-import { jsx as jsx33, jsxs as jsxs29 } from "react/jsx-runtime";
+import { useRef as useRef25 } from "react";
+import { jsx as jsx34, jsxs as jsxs30 } from "react/jsx-runtime";
 function Slider({ value, onChange, min = 0, max = 100, step = 1, ariaLabel, display, disabled, figure = "end", className }) {
-  const track = useRef24(null);
+  const track = useRef25(null);
   const range = Array.isArray(value);
   const vals = range ? [...value] : [value];
   const span = Math.max(1e-9, max - min);
@@ -5812,12 +6098,12 @@ function Slider({ value, onChange, min = 0, max = 100, step = 1, ariaLabel, disp
   const words2 = (v) => display ? display(v) : String(v);
   const lo = range ? at(vals[0]) : 0;
   const hi = at(range ? vals[1] : vals[0]);
-  const shown = figure === "none" ? null : /* @__PURE__ */ jsx33("span", { className: "ad-slider__value", "aria-hidden": "true", children: range ? `${words2(vals[0])} \u2013 ${words2(vals[1])}` : words2(vals[0]) });
-  return /* @__PURE__ */ jsxs29("div", { className: cx("ad-slider", disabled && "ad-slider--disabled", figure === "start" && "ad-slider--figure-start", className), children: [
+  const shown = figure === "none" ? null : /* @__PURE__ */ jsx34("span", { className: "ad-slider__value", "aria-hidden": "true", children: range ? `${words2(vals[0])} \u2013 ${words2(vals[1])}` : words2(vals[0]) });
+  return /* @__PURE__ */ jsxs30("div", { className: cx("ad-slider", disabled && "ad-slider--disabled", figure === "start" && "ad-slider--figure-start", className), children: [
     figure === "start" && shown,
-    /* @__PURE__ */ jsxs29("div", { ref: track, className: "ad-slider__track", onPointerDown: press, children: [
-      /* @__PURE__ */ jsx33("span", { className: "ad-slider__set", style: { left: `${lo}%`, width: `${hi - lo}%` } }),
-      vals.map((v, i) => /* @__PURE__ */ jsx33(
+    /* @__PURE__ */ jsxs30("div", { ref: track, className: "ad-slider__track", onPointerDown: press, children: [
+      /* @__PURE__ */ jsx34("span", { className: "ad-slider__set", style: { left: `${lo}%`, width: `${hi - lo}%` } }),
+      vals.map((v, i) => /* @__PURE__ */ jsx34(
         "span",
         {
           role: "slider",
@@ -5840,7 +6126,7 @@ function Slider({ value, onChange, min = 0, max = 100, step = 1, ariaLabel, disp
 }
 
 // src/components/Pickers/ColourPicker.tsx
-import { jsx as jsx34, jsxs as jsxs30 } from "react/jsx-runtime";
+import { jsx as jsx35, jsxs as jsxs31 } from "react/jsx-runtime";
 var HEX = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i;
 function readHex(words2) {
   const m = HEX.exec(words2.trim());
@@ -5880,13 +6166,13 @@ function pickHex(name, el) {
 function ColourPicker({ value, onChange, label, colours = pickColours, noFree, defaultOpen, labels: l = {} }) {
   const L = { more: "More colours", free: "Free colour", hue: "Hue", lightness: "Lightness", hex: "Hex", badHex: "Type a colour as # and six hex digits, like #3A7BD5.", ...l };
   const free = value != null && value.startsWith("#") ? readHex(value) : null;
-  const [open, setOpen] = useState21(!!defaultOpen && !noFree);
-  const [hsl, setHsl] = useState21(() => free ? hexToHsl(free) : SEED);
-  const [draft, setDraft] = useState21(free ?? "");
-  const [bad, setBad] = useState21(false);
-  const root = useRef25(null);
+  const [open, setOpen] = useState22(!!defaultOpen && !noFree);
+  const [hsl, setHsl] = useState22(() => free ? hexToHsl(free) : SEED);
+  const [draft, setDraft] = useState22(free ?? "");
+  const [bad, setBad] = useState22(false);
+  const root = useRef26(null);
   const panelId = useId14();
-  useEffect15(() => {
+  useEffect16(() => {
     if (!free) return;
     const [h2, s2, li2] = hexToHsl(free);
     setHsl((cur) => hslToHex(...cur) === free ? cur : [h2, s2, li2]);
@@ -5942,11 +6228,11 @@ function ColourPicker({ value, onChange, label, colours = pickColours, noFree, d
   const [h, s, li] = hsl;
   const hueTrack = `linear-gradient(to right, ${[0, 60, 120, 180, 240, 300, 360].map((d) => `hsl(${d} ${s}% ${li}%)`).join(", ")})`;
   const lightTrack = `linear-gradient(to right, hsl(${h} ${s}% 0%), hsl(${h} ${s}% 50%), hsl(${h} ${s}% 100%))`;
-  return /* @__PURE__ */ jsxs30("div", { ref: root, className: "ad-colour-picker", children: [
-    /* @__PURE__ */ jsxs30("div", { className: "ad-colour-picker__row", children: [
-      /* @__PURE__ */ jsx34("div", { role: "radiogroup", "aria-label": label, className: "ad-colour-picker__swatches", children: swatches.map((sw, i) => {
+  return /* @__PURE__ */ jsxs31("div", { ref: root, className: "ad-colour-picker", children: [
+    /* @__PURE__ */ jsxs31("div", { className: "ad-colour-picker__row", children: [
+      /* @__PURE__ */ jsx35("div", { role: "radiogroup", "aria-label": label, className: "ad-colour-picker__swatches", children: swatches.map((sw, i) => {
         const on = i === checked;
-        return /* @__PURE__ */ jsx34(
+        return /* @__PURE__ */ jsx35(
           "button",
           {
             type: "button",
@@ -5958,20 +6244,20 @@ function ColourPicker({ value, onChange, label, colours = pickColours, noFree, d
             className: "ad-colour-picker__swatch",
             onClick: () => onChange(sw.id),
             onKeyDown: onKey(i),
-            children: sw.id.startsWith("#") ? /* @__PURE__ */ jsx34("span", { "aria-hidden": "true", "data-coloured": true, className: "ad-dot ad-dot--swatch", style: { ["--ad-dot"]: sw.id } }) : /* @__PURE__ */ jsx34(Dot, { colour: sw.id, swatch: true })
+            children: sw.id.startsWith("#") ? /* @__PURE__ */ jsx35("span", { "aria-hidden": "true", "data-coloured": true, className: "ad-dot ad-dot--swatch", style: { ["--ad-dot"]: sw.id } }) : /* @__PURE__ */ jsx35(Dot, { colour: sw.id, swatch: true })
           },
           sw.id
         );
       }) }),
-      !noFree && /* @__PURE__ */ jsx34(ButtonSizeScope, { size: "row", children: /* @__PURE__ */ jsx34(IconButton, { label: L.more, "aria-expanded": open, "aria-controls": open ? panelId : void 0, active: open, onClick: toggle, children: /* @__PURE__ */ jsx34(Icon, { job: "plus" }) }) })
+      !noFree && /* @__PURE__ */ jsx35(ButtonSizeScope, { size: "row", children: /* @__PURE__ */ jsx35(IconButton, { label: L.more, "aria-expanded": open, "aria-controls": open ? panelId : void 0, active: open, onClick: toggle, children: /* @__PURE__ */ jsx35(Icon, { job: "plus" }) }) })
     ] }),
-    open && !noFree && /* @__PURE__ */ jsxs30("div", { id: panelId, role: "group", "aria-label": L.free, className: "ad-colour-picker__free", children: [
-      /* @__PURE__ */ jsx34("span", { className: "ad-colour-picker__name", "aria-hidden": "true", children: L.hue }),
-      /* @__PURE__ */ jsx34("span", { className: "ad-colour-picker__track", style: { ["--ad-colour-track"]: hueTrack }, children: /* @__PURE__ */ jsx34(Slider, { ariaLabel: L.hue, value: h, min: 0, max: 359, onChange: (v) => slide([v, s, li]), display: (v) => `${v}\xB0` }) }),
-      /* @__PURE__ */ jsx34("span", { className: "ad-colour-picker__name", "aria-hidden": "true", children: L.lightness }),
-      /* @__PURE__ */ jsx34("span", { className: "ad-colour-picker__track", style: { ["--ad-colour-track"]: lightTrack }, children: /* @__PURE__ */ jsx34(Slider, { ariaLabel: L.lightness, value: li, min: 0, max: 100, onChange: (v) => slide([h, s, v]), display: (v) => `${v}%` }) }),
-      /* @__PURE__ */ jsx34("span", { className: "ad-colour-picker__name", "aria-hidden": "true", children: L.hex }),
-      /* @__PURE__ */ jsx34(
+    open && !noFree && /* @__PURE__ */ jsxs31("div", { id: panelId, role: "group", "aria-label": L.free, className: "ad-colour-picker__free", children: [
+      /* @__PURE__ */ jsx35("span", { className: "ad-colour-picker__name", "aria-hidden": "true", children: L.hue }),
+      /* @__PURE__ */ jsx35("span", { className: "ad-colour-picker__track", style: { ["--ad-colour-track"]: hueTrack }, children: /* @__PURE__ */ jsx35(Slider, { ariaLabel: L.hue, value: h, min: 0, max: 359, onChange: (v) => slide([v, s, li]), display: (v) => `${v}\xB0` }) }),
+      /* @__PURE__ */ jsx35("span", { className: "ad-colour-picker__name", "aria-hidden": "true", children: L.lightness }),
+      /* @__PURE__ */ jsx35("span", { className: "ad-colour-picker__track", style: { ["--ad-colour-track"]: lightTrack }, children: /* @__PURE__ */ jsx35(Slider, { ariaLabel: L.lightness, value: li, min: 0, max: 100, onChange: (v) => slide([h, s, v]), display: (v) => `${v}%` }) }),
+      /* @__PURE__ */ jsx35("span", { className: "ad-colour-picker__name", "aria-hidden": "true", children: L.hex }),
+      /* @__PURE__ */ jsx35(
         TextField,
         {
           mono: true,
@@ -5995,262 +6281,6 @@ function ColourPicker({ value, onChange, label, colours = pickColours, noFree, d
           onBlur: commit
         }
       )
-    ] })
-  ] });
-}
-
-// src/components/Pickers/Pickers.tsx
-import { cloneElement as cloneElement3, isValidElement as isValidElement4, useContext as useContext13, useEffect as useEffect16, useRef as useRef26, useState as useState22 } from "react";
-import { Fragment as Fragment17, jsx as jsx35, jsxs as jsxs31 } from "react/jsx-runtime";
-var CLEAR_ROW = "__ad-clear";
-function PersonPicker({ people, none, open, anchor, onClose, header, ...rest }) {
-  const list = /* @__PURE__ */ jsx35(PickList, { ...rest, options: [...none ? [{ id: none.id, label: none.label, lead: /* @__PURE__ */ jsx35(Icon, { job: "user", size: "sm" }) }] : [], ...people.map((p) => ({ id: p.id, label: p.name, keywords: p.email, hint: p.hint, lead: /* @__PURE__ */ jsx35(Avatar, { name: p.name, initials: p.initials, src: p.src }) }))] });
-  if (!anchor) return list;
-  return /* @__PURE__ */ jsxs31(Popover, { open: open ?? true, onClose: onClose ?? (() => {
-  }), anchor, placement: "drop", noClose: true, ariaLabel: rest.searchLabel, children: [
-    header && /* @__PURE__ */ jsx35(PopoverHeader, { title: header.title, description: header.description }),
-    list
-  ] });
-}
-function ProjectPicker({ projects, ...rest }) {
-  return /* @__PURE__ */ jsx35(PickList, { ...rest, options: projects.map((p) => ({ id: p.id, label: p.name, keywords: p.code, lead: /* @__PURE__ */ jsx35(ProjectPill, { code: p.code }) })) });
-}
-function StatusPicker({ statuses, noSearch = true, open, anchor, onClose, header: _h, ...rest }) {
-  if (anchor) return /* @__PURE__ */ jsx35(Menu, { open: open ?? true, onClose: onClose ?? (() => {
-  }), anchor, ariaLabel: rest.searchLabel, items: statuses.map((s) => ({ id: s.id, label: s.label, dot: s.tone ?? "neutral", checked: s.id === rest.value, onSelect: () => rest.onPick(s.id) })) });
-  return /* @__PURE__ */ jsx35(PickList, { ...rest, noSearch, options: statuses.map((s) => ({ id: s.id, label: s.label, lead: /* @__PURE__ */ jsx35(Dot, { tone: s.tone }), hint: s.hint })) });
-}
-function PickField({ options: given, value, onPick: pickGiven, label, header, icon, disabled, className, trigger, marks, footer, typed, onTyped, compact, small, fill, onAdd, addLabel, onClear, clearLabel, sign, readOnly, fallback, hideLead }) {
-  const clearing = !!onClear && !Array.isArray(value);
-  const options = clearing ? [{ id: CLEAR_ROW, label: clearLabel ?? `No ${label.toLowerCase()}` }, ...given] : given;
-  const listValue = clearing && value == null ? CLEAR_ROW : value;
-  const onPick = (id) => id === CLEAR_ROW ? onClear?.() : pickGiven(id);
-  const named = useContext13(RowLabel) != null;
-  const emptyWords = named || compact ? "" : label;
-  const [open, setOpen] = useState22(false);
-  const [draft, setDraft] = useState22(null);
-  const [editing, setEditing] = useState22(false);
-  const settle = useRef26(false);
-  const holding = useRef26(false);
-  const pressed = useRef26(false);
-  const quiet = !!(compact && typed && !editing);
-  const anchor = useRef26(null);
-  const box = useRef26(null);
-  const style = usePlacement(open, anchor, box, "drop");
-  const opener = () => (anchor.current?.matches("button, [tabindex]") ? anchor.current : anchor.current?.querySelector("button, [tabindex], input")) ?? null;
-  const close = () => {
-    setOpen(false);
-    opener()?.focus({ preventScroll: true });
-  };
-  const z = useLayer(open, close, [box, anchor]);
-  useEffect16(() => {
-    if (!open || typed) return;
-    const id = requestAnimationFrame(() => box.current?.querySelector("[data-autofocus]")?.focus({ preventScroll: true }));
-    return () => cancelAnimationFrame(id);
-  }, [open, typed]);
-  const many = Array.isArray(value);
-  const picked = given.filter((o) => many ? value.includes(o.id) : o.id === value);
-  const face = picked.length === 1 ? picked[0] : null;
-  const cap2 = marks === true ? 3 : typeof marks === "number" && marks > 0 ? Math.floor(marks) : 0;
-  const asMarks = cap2 > 0 && picked.length > 1;
-  const words2 = picked.map((o) => o.label).join(", ");
-  const foot = typeof footer === "function" ? footer(close) : footer;
-  const list = open && /* @__PURE__ */ jsx35(Portal, { children: /* @__PURE__ */ jsxs31("div", { ref: box, style: { ...style, zIndex: z }, className: "ad-float ad-pick-field__list", children: [
-    header && /* @__PURE__ */ jsx35("div", { className: "ad-pick-field__head", children: /* @__PURE__ */ jsx35(PopoverHeader, { title: header.title, description: header.description }) }),
-    /* @__PURE__ */ jsx35(
-      PickList,
-      {
-        options,
-        value: listValue,
-        searchLabel: label,
-        footer: foot,
-        onAdd: onAdd && ((words3) => {
-          onAdd(words3);
-          if (!many) close();
-        }),
-        addLabel,
-        onPick: (id) => {
-          onPick(id);
-          if (!many) close();
-        }
-      }
-    )
-  ] }) });
-  const leave = (refocus) => {
-    setDraft(null);
-    setOpen(false);
-    setEditing(false);
-    holding.current = false;
-    if (refocus) {
-      settle.current = true;
-      requestAnimationFrame(() => anchor.current?.focus({ preventScroll: true }));
-    }
-  };
-  if (typed && !quiet) {
-    const words22 = draft ?? words2;
-    const narrowed = draft ? searchOptions(options, draft) : options;
-    return /* @__PURE__ */ jsxs31(Fragment17, { children: [
-      /* @__PURE__ */ jsxs31("span", { ref: anchor, className: cx("ad-field", "ad-pick-field", "ad-pick-field--typed", compact && "ad-pick-field--compact", small && "ad-pick-field--small", fill && "ad-field--fill", disabled && "ad-field--disabled", className), children: [
-        icon && /* @__PURE__ */ jsx35(Icon, { job: icon, size: "md", className: "ad-pick-field__icon" }),
-        /* @__PURE__ */ jsx35(
-          "input",
-          {
-            className: cx("ad-field__input", !words22 && !(fallback ?? emptyWords) && "ad-pick-field__input--empty"),
-            role: "combobox",
-            "aria-label": label,
-            "aria-haspopup": "listbox",
-            "aria-expanded": open,
-            disabled,
-            placeholder: fallback ?? emptyWords,
-            value: words22,
-            autoFocus: compact,
-            onFocus: compact ? (e) => e.currentTarget.select() : void 0,
-            onBlur: compact ? (e) => {
-              if (!holding.current && !box.current?.contains(e.relatedTarget)) leave(false);
-            } : void 0,
-            onChange: (e) => {
-              setDraft(e.target.value);
-              setOpen(true);
-            },
-            onClick: () => setOpen(true),
-            onKeyDown: (e) => {
-              if (e.key === "Enter" && draft?.trim()) {
-                e.preventDefault();
-                onTyped?.(draft.trim());
-                if (compact) leave(true);
-                else {
-                  setDraft(null);
-                  setOpen(false);
-                }
-              }
-              if (e.key === "Escape" && compact) {
-                e.preventDefault();
-                leave(true);
-              }
-              if (e.key === "ArrowDown") {
-                e.preventDefault();
-                setOpen(true);
-                requestAnimationFrame(() => box.current?.querySelector('[role="listbox"]')?.focus());
-              }
-            }
-          }
-        ),
-        /* @__PURE__ */ jsx35(Icon, { name: "caret-down", size: "sm", className: "ad-pick-field__caret ad-glyph-quiet" }),
-        /* @__PURE__ */ jsx35(Icon, { job: "plus", size: "sm", className: "ad-field__add" })
-      ] }),
-      open && narrowed.length > 0 && /* @__PURE__ */ jsx35(Portal, { children: /* @__PURE__ */ jsx35("div", { ref: box, style: { ...style, zIndex: z }, className: "ad-float ad-pick-field__list", onPointerDownCapture: () => {
-        holding.current = true;
-      }, children: /* @__PURE__ */ jsx35(PickList, { options: narrowed, value: listValue, searchLabel: label, noSearch: true, footer: foot, onPick: (id) => {
-        onPick(id);
-        if (compact) leave(true);
-        else {
-          setDraft(null);
-          close();
-        }
-      } }) }) })
-    ] });
-  }
-  if (trigger && isValidElement4(trigger)) {
-    const own = trigger;
-    return /* @__PURE__ */ jsxs31(Fragment17, { children: [
-      /* @__PURE__ */ jsx35(
-        "span",
-        {
-          ref: anchor,
-          className: "ad-pick-field__trigger",
-          onClickCapture: (e) => {
-            if (!disabled && e.target.closest?.(".ad-row__press")) setOpen((o) => !o);
-          },
-          onClick: (e) => {
-            if (!disabled && !e.defaultPrevented) setOpen((o) => !o);
-          },
-          children: cloneElement3(own, { "aria-haspopup": "listbox", "aria-expanded": open, ...own.type === Button || own.type === IconButton ? { active: open } : {} })
-        }
-      ),
-      list
-    ] });
-  }
-  return /* @__PURE__ */ jsxs31(Fragment17, { children: [
-    /* @__PURE__ */ jsxs31(
-      "button",
-      {
-        ref: anchor,
-        type: "button",
-        "aria-label": label,
-        "aria-haspopup": readOnly ? void 0 : "listbox",
-        "aria-expanded": readOnly ? void 0 : open,
-        "aria-disabled": readOnly || void 0,
-        disabled,
-        onClick: readOnly ? void 0 : quiet ? () => {
-          setEditing(true);
-          setOpen(true);
-        } : () => setOpen((o) => !o),
-        onPointerDown: quiet ? () => {
-          pressed.current = true;
-        } : void 0,
-        onFocus: quiet ? () => {
-          if (settle.current) {
-            settle.current = false;
-            return;
-          }
-          setEditing(true);
-          if (pressed.current) {
-            pressed.current = false;
-            setOpen(true);
-          }
-        } : void 0,
-        className: cx("ad-field", "ad-pick-field", compact && "ad-pick-field--compact", small && "ad-pick-field--small", fill && "ad-field--fill", disabled && "ad-field--disabled", readOnly && "ad-pick-field--read", className),
-        title: compact && words2 ? words2 : void 0,
-        children: [
-          icon && /* @__PURE__ */ jsx35(Icon, { job: icon, size: "md", className: "ad-pick-field__icon" }),
-          sign && /* @__PURE__ */ jsx35("span", { className: cx("ad-fact-sign", `ad-fact-sign--${sign}`, sign === "person" && picked.length > 0 && "ad-fact-sign--held"), "aria-hidden": "true", children: sign === "project" ? "#" : "+" }),
-          face?.lead != null && !hideLead && /* @__PURE__ */ jsx35("span", { className: "ad-pick-field__lead", "aria-hidden": "true", children: face.lead }),
-          compact && picked.length > 0 && (asMarks || picked.every((o) => o.lead != null)) ? picked.length > 1 ? /* @__PURE__ */ jsxs31("span", { className: "ad-pick-field__marks", "aria-hidden": "true", children: [
-            picked.slice(0, cap2 || 3).map((o) => /* @__PURE__ */ jsx35("span", { className: "ad-pick-field__mark", children: o.lead ?? /* @__PURE__ */ jsx35(Dot, {}) }, o.id)),
-            picked.length > (cap2 || 3) && /* @__PURE__ */ jsx35("span", { className: "ad-pick-field__more", children: "\u2026" })
-          ] }) : null : asMarks ? /* @__PURE__ */ jsx35("span", { className: "ad-pick-field__words ad-clamp-line", title: words2, children: /* @__PURE__ */ jsxs31("span", { className: "ad-pick-field__marks", "aria-hidden": "true", children: [
-            picked.slice(0, cap2).map((o) => /* @__PURE__ */ jsx35("span", { className: "ad-pick-field__mark", children: o.lead ?? /* @__PURE__ */ jsx35(Dot, {}) }, o.id)),
-            picked.length > cap2 && /* @__PURE__ */ jsx35("span", { className: "ad-pick-field__more", children: "\u2026" })
-          ] }) }) : /* @__PURE__ */ jsx35("span", { className: cx("ad-pick-field__words", "ad-clamp-line", picked.length === 0 && (fallback ? "ad-pick-field__words--fallback" : "ad-pick-field__words--empty")), children: picked.length ? words2 : fallback ?? emptyWords }),
-          /* @__PURE__ */ jsx35(Icon, { name: "caret-down", size: "sm", className: "ad-pick-field__caret ad-glyph-quiet" }),
-          !readOnly && /* @__PURE__ */ jsx35(Icon, { job: "plus", size: "sm", className: "ad-field__add" })
-        ]
-      }
-    ),
-    list
-  ] });
-}
-function FieldPopover({ label, words: words2, placeholder, icon, title, children, width = "card", disabled, fill, compact, className }) {
-  const [open, setOpen] = useState22(false);
-  const anchor = useRef26(null);
-  const close = () => {
-    setOpen(false);
-    anchor.current?.focus({ preventScroll: true });
-  };
-  const empty = words2 == null || words2 === "" || words2 === false;
-  return /* @__PURE__ */ jsxs31(Fragment17, { children: [
-    /* @__PURE__ */ jsxs31(
-      "button",
-      {
-        ref: anchor,
-        type: "button",
-        "aria-label": label,
-        "aria-haspopup": "dialog",
-        "aria-expanded": open,
-        disabled,
-        onClick: () => setOpen((o) => !o),
-        className: cx("ad-field", "ad-pick-field", "ad-field-popover", compact && "ad-pick-field--compact", fill && "ad-field--fill", disabled && "ad-field--disabled", className),
-        children: [
-          icon && /* @__PURE__ */ jsx35(Icon, { job: icon, size: "md", className: "ad-pick-field__icon" }),
-          /* @__PURE__ */ jsx35("span", { className: cx("ad-pick-field__words", "ad-clamp-line", empty && "ad-pick-field__words--empty"), children: empty ? placeholder ?? label : words2 }),
-          /* @__PURE__ */ jsx35(Icon, { name: "caret-down", size: "sm", className: "ad-pick-field__caret ad-glyph-quiet" }),
-          /* @__PURE__ */ jsx35(Icon, { job: "plus", size: "sm", className: "ad-field__add" })
-        ]
-      }
-    ),
-    /* @__PURE__ */ jsxs31(Popover, { open, onClose: close, anchor, placement: "drop", width, noClose: true, ariaLabel: title == null ? label : void 0, children: [
-      title != null && /* @__PURE__ */ jsx35(PopoverHeader, { title }),
-      typeof children === "function" ? children(close) : children
     ] })
   ] });
 }
@@ -6816,7 +6846,7 @@ import { useEffect as useEffect22, useId as useId19, useLayoutEffect as useLayou
 import { useRef as useRef31, useState as useState26 } from "react";
 
 // src/components/Settings/Settings.tsx
-import { Children, forwardRef as forwardRef9, isValidElement as isValidElement5, useState as useState25 } from "react";
+import { Children as Children2, forwardRef as forwardRef9, isValidElement as isValidElement5, useState as useState25 } from "react";
 import { jsx as jsx42, jsxs as jsxs38 } from "react/jsx-runtime";
 function SettingsLayout({ nav, title, children, className }) {
   return /* @__PURE__ */ jsxs38("div", { className: cx("ad-settings", className), children: [
@@ -6836,7 +6866,7 @@ function SettingsNav({ children, ariaLabel }) {
       run = [];
     }
   };
-  Children.forEach(children, (c) => {
+  Children2.forEach(children, (c) => {
     if (isValidElement5(c) && c.type === SettingsNavItem) run.push(c);
     else if (c != null && c !== false) {
       flush();
@@ -6867,7 +6897,7 @@ function AccessRow({ face, name, className, ...rest }) {
 var SettingsList = forwardRef9(function SettingsList2({ title, help, end, ariaLabel, children, empty, adds, addsRef, collapsed, onToggle, className, ...rest }, ref) {
   const [shutOwn, setShutOwn] = useState25(false);
   const shut = collapsed ?? shutOwn;
-  const rows = Children.toArray(children).length > 0;
+  const rows = Children2.toArray(children).length > 0;
   const name = ariaLabel ?? (typeof title === "string" ? title : "List");
   return /* @__PURE__ */ jsx42(
     Section,
@@ -6926,7 +6956,7 @@ function ShowOptionsGear({ value, onChange, options = [...showOrder], labels: l 
 }
 
 // src/components/Toolbar/Toolbar.tsx
-import { Children as Children2, createContext as createContext12, forwardRef as forwardRef11, useCallback as useCallback6, useContext as useContext15, useEffect as useEffect21, useId as useId18, useLayoutEffect as useLayoutEffect11, useMemo as useMemo5, useRef as useRef34, useState as useState29 } from "react";
+import { Children as Children3, createContext as createContext12, forwardRef as forwardRef11, useCallback as useCallback6, useContext as useContext15, useEffect as useEffect21, useId as useId18, useLayoutEffect as useLayoutEffect11, useMemo as useMemo5, useRef as useRef34, useState as useState29 } from "react";
 
 // src/components/Writing/Writing.tsx
 import { Fragment as Fragment21, forwardRef as forwardRef10, useCallback as useCallback5, useId as useId17, useRef as useRef32, useState as useState27 } from "react";
@@ -7097,14 +7127,14 @@ function RuleBuilder({ match, onMatch, rules, onChange, fields, operators, rende
   return /* @__PURE__ */ jsxs40("div", { className: "ad-rules", children: [
     /* @__PURE__ */ jsxs40("div", { className: "ad-rules__match", children: [
       L.match,
-      /* @__PURE__ */ jsx44(Select, { "aria-label": L.match, value: match, onChange: (e) => onMatch(e.target.value), options: [{ value: "all", label: L.matchAll }, { value: "any", label: L.matchAny }] }),
+      /* @__PURE__ */ jsx44(PickField, { label: L.match, value: match, onPick: (id) => onMatch(id), options: [{ id: "all", label: L.matchAll }, { id: "any", label: L.matchAny }] }),
       L.ofTheseRules,
       matchEnd != null && /* @__PURE__ */ jsx44("span", { className: "ad-rules__match-end", children: /* @__PURE__ */ jsx44(ButtonSizeScope, { size: "row", children: matchEnd }) })
     ] }),
     note != null && /* @__PURE__ */ jsx44("p", { className: "ad-rules__note", children: note }),
     rules.map((r) => /* @__PURE__ */ jsxs40("div", { className: "ad-rules__row", children: [
-      /* @__PURE__ */ jsx44(Select, { "aria-label": L.field, value: r.field, onChange: (e) => set(r.id, { field: e.target.value }), options: fields }),
-      /* @__PURE__ */ jsx44(Select, { "aria-label": L.operator, value: r.operator, onChange: (e) => set(r.id, { operator: e.target.value }), options: operators(r.field) }),
+      /* @__PURE__ */ jsx44(PickField, { label: L.field, value: r.field, onPick: (id) => set(r.id, { field: id }), options: asPicks(fields) }),
+      /* @__PURE__ */ jsx44(PickField, { label: L.operator, value: r.operator, onPick: (id) => set(r.id, { operator: id }), options: asPicks(operators(r.field)) }),
       /* @__PURE__ */ jsx44("span", { className: "ad-rules__value", children: renderValue(r, (value) => set(r.id, { value })) }),
       /* @__PURE__ */ jsx44(ButtonSizeScope, { size: "row", children: /* @__PURE__ */ jsx44(IconButton, { label: L.removeRule, className: "ad-rules__remove", onClick: () => onChange(rules.filter((x) => x.id !== r.id)), children: /* @__PURE__ */ jsx44(Icon, { job: "x" }) }) })
     ] }, r.id)),
@@ -7119,7 +7149,7 @@ function RuleGroups({ groups, onChange, join, onJoin, newGroup, addRowEnd, field
   const set = (id, patch) => onChange(groups.map((g) => g.id === id ? { ...g, ...patch } : g));
   return /* @__PURE__ */ jsxs40("div", { className: "ad-rule-groups", children: [
     groups.map((g, i) => /* @__PURE__ */ jsxs40(Fragment21, { children: [
-      i > 0 && /* @__PURE__ */ jsx44("div", { className: "ad-rule-groups__join", children: /* @__PURE__ */ jsx44(Select, { "aria-label": L.join, value: join, onChange: (e) => onJoin(e.target.value), options: [{ value: "and", label: L.and }, { value: "or", label: L.or }] }) }),
+      i > 0 && /* @__PURE__ */ jsx44("div", { className: "ad-rule-groups__join", children: /* @__PURE__ */ jsx44(PickField, { label: L.join, value: join, onPick: (id) => onJoin(id), options: [{ id: "and", label: L.and }, { id: "or", label: L.or }] }) }),
       /* @__PURE__ */ jsx44("div", { className: "ad-rule-groups__group", role: "group", "aria-label": `${L.group} ${i + 1}`, children: /* @__PURE__ */ jsx44(
         RuleBuilder,
         {
@@ -7291,7 +7321,7 @@ function ToolbarTray({ children, ariaLabel, floating, size, pickerMenu, connecti
       ] }) })
     ] });
   }
-  return /* @__PURE__ */ jsx46("div", { className: cx("ad-toolbar__end", "ad-toolbar__end--alone", className), role: "group", "aria-label": ariaLabel, children: /* @__PURE__ */ jsx46(ButtonSizeScope, { size: "bar", children: Children2.toArray(children).map((tool, i) => /* @__PURE__ */ jsx46("span", { className: "ad-toolbar__group", children: tool }, i)) }) });
+  return /* @__PURE__ */ jsx46("div", { className: cx("ad-toolbar__end", "ad-toolbar__end--alone", className), role: "group", "aria-label": ariaLabel, children: /* @__PURE__ */ jsx46(ButtonSizeScope, { size: "bar", children: Children3.toArray(children).map((tool, i) => /* @__PURE__ */ jsx46("span", { className: "ad-toolbar__group", children: tool }, i)) }) });
 }
 function FloatingTray({ at, ariaLabel, className, children }) {
   const box = useRef34(null);
@@ -7474,7 +7504,7 @@ function ViewPopover({ open, onClose, anchor, builtInViews = [], savedViews, cur
         setNaming(false);
       }
     } }),
-    saveScopes && /* @__PURE__ */ jsx46(Select, { "aria-label": L.view, value: scope, onChange: (e) => setScope(e.target.value), options: saveScopes }),
+    saveScopes && /* @__PURE__ */ jsx46(PickField, { label: L.view, value: scope ?? null, onPick: (id) => setScope(id), options: asPicks(saveScopes) }),
     /* @__PURE__ */ jsx46(Button, { onClick: () => setNaming(false), children: L.cancel }),
     /* @__PURE__ */ jsx46(Button, { variant: "main", disabled: !name.trim(), onClick: finishSave, children: L.save })
   ] }) : void 0;
@@ -7529,9 +7559,9 @@ function ViewPopover({ open, onClose, anchor, builtInViews = [], savedViews, cur
       rules && /* @__PURE__ */ jsx46(RuleBuilder, { ...rules })
     ] }),
     (groupBy || sortBy) && /* @__PURE__ */ jsxs42("div", { className: "ad-view-halves", children: [
-      groupBy && /* @__PURE__ */ jsx46(PopoverSection, { label: L.groupBy, children: /* @__PURE__ */ jsx46(Select, { "aria-label": L.groupBy, value: groupBy.value, onChange: (e) => groupBy.onChange(e.target.value), options: groupBy.options }) }),
+      groupBy && /* @__PURE__ */ jsx46(PopoverSection, { label: L.groupBy, children: /* @__PURE__ */ jsx46(PickField, { label: L.groupBy, value: groupBy.value, onPick: (id) => groupBy.onChange(id), options: asPicks(groupBy.options) }) }),
       sortBy && /* @__PURE__ */ jsx46(PopoverSection, { label: L.sortBy, children: /* @__PURE__ */ jsxs42("div", { className: "ad-view-sort", children: [
-        /* @__PURE__ */ jsx46(Select, { "aria-label": L.sortBy, value: sortBy.value, onChange: (e) => sortBy.onChange(e.target.value), options: sortBy.options }),
+        /* @__PURE__ */ jsx46(PickField, { label: L.sortBy, value: sortBy.value, onPick: (id) => sortBy.onChange(id), options: asPicks(sortBy.options) }),
         sortBy.direction && /* @__PURE__ */ jsx46(ButtonSizeScope, { size: "row", children: /* @__PURE__ */ jsx46(
           IconButton,
           {
@@ -7543,7 +7573,7 @@ function ViewPopover({ open, onClose, anchor, builtInViews = [], savedViews, cur
         ) })
       ] }) })
     ] }),
-    show && show.length > 0 && /* @__PURE__ */ jsx46(PopoverSection, { label: L.show, children: show.map((s) => s.kind === "order" ? /* @__PURE__ */ jsx46(OrderList, { label: s.label, items: s.items, onReorder: s.onReorder }, s.id) : s.kind === "columns" ? /* @__PURE__ */ jsx46(ColumnSwitches, { setting: s, labels: { search: l.searchColumns ?? "Search columns", none: l.noColumn ?? "No column by that name" } }, s.id) : s.kind === "switch" ? /* @__PURE__ */ jsx46(ShowSwitch, { setting: s }, s.id) : /* @__PURE__ */ jsx46(FieldRow, { label: s.label, controlWidth: "fill", className: "ad-view-choice", children: /* @__PURE__ */ jsx46(Select, { "aria-label": s.label, value: s.value, onChange: (e) => s.onChange(e.target.value), options: s.options }) }, s.id)) })
+    show && show.length > 0 && /* @__PURE__ */ jsx46(PopoverSection, { label: L.show, children: show.map((s) => s.kind === "order" ? /* @__PURE__ */ jsx46(OrderList, { label: s.label, items: s.items, onReorder: s.onReorder }, s.id) : s.kind === "columns" ? /* @__PURE__ */ jsx46(ColumnSwitches, { setting: s, labels: { search: l.searchColumns ?? "Search columns", none: l.noColumn ?? "No column by that name" } }, s.id) : s.kind === "switch" ? /* @__PURE__ */ jsx46(ShowSwitch, { setting: s }, s.id) : /* @__PURE__ */ jsx46(FieldRow, { label: s.label, controlWidth: "fill", className: "ad-view-choice", children: /* @__PURE__ */ jsx46(PickField, { label: s.label, value: s.value, onPick: (id) => s.onChange(id), options: asPicks(s.options) }) }, s.id)) })
   ] });
 }
 function useOrderDrag(ids, onReorder) {

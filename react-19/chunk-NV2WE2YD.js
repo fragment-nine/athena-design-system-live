@@ -266,6 +266,43 @@ function zoneAbbr(zone, at = /* @__PURE__ */ new Date()) {
   return new Intl.DateTimeFormat("en-US", { timeZoneName: "short", timeZone: zone }).formatToParts(at).find((p) => p.type === "timeZoneName")?.value ?? "";
 }
 
+// src/language/clock.ts
+function clockTime(at, zone) {
+  return new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", ...zone ? { timeZone: zone } : {} }).format(at);
+}
+function clockHM(h, m = 0) {
+  return `${(h + 11) % 12 + 1}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
+}
+function clockCompact(text) {
+  return text.replace(/\s*([AP])M$/i, (_m, c) => `${c.toLowerCase()}m`);
+}
+function minToClock(min) {
+  const h = Math.floor(min / 60);
+  const m = Math.round(min % 60);
+  return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+}
+function hoursToClock(hours) {
+  return minToClock(Math.round(hours * 60));
+}
+function zonedWeekdayHour(at, zone) {
+  const parts = new Intl.DateTimeFormat("en-US", { timeZone: zone, weekday: "short", hour: "numeric", hour12: false }).formatToParts(at);
+  const wd = parts.find((p) => p.type === "weekday")?.value ?? "";
+  let hour = parseInt(parts.find((p) => p.type === "hour")?.value ?? "NaN", 10);
+  if (!Number.isFinite(hour)) return null;
+  if (hour === 24) hour = 0;
+  const dow = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(wd);
+  return dow < 0 ? null : { dow, hour };
+}
+function zoneHint(zone, at = /* @__PURE__ */ new Date(), abbr) {
+  if (!isValidZone(zone)) return "";
+  const a = abbr || zoneAbbr(zone, at);
+  const t = clockTime(at, zone);
+  return a ? `${t} \xB7 ${a}` : t;
+}
+function roundQuarter(hours) {
+  return Math.round(hours * 4) / 4;
+}
+
 // src/language/numbers.ts
 function stripZeros(s) {
   return s.replace(/\.0+$/, "").replace(/(\.\d*?)0+$/, "$1");
@@ -515,43 +552,6 @@ function countdown(due, today, opts = {}) {
   const title = exactDate(due, w);
   const label = n === 0 ? w.today.toLowerCase() : n > 0 ? `in ${n}d` : `${-n}d ago`;
   return { label, title, late: isLate(due, today, { done: opts.done }) };
-}
-
-// src/language/clock.ts
-function clockTime(at, zone) {
-  return new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", ...zone ? { timeZone: zone } : {} }).format(at);
-}
-function clockHM(h, m = 0) {
-  return `${(h + 11) % 12 + 1}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
-}
-function clockCompact(text) {
-  return text.replace(/\s*([AP])M$/i, (_m, c) => `${c.toLowerCase()}m`);
-}
-function minToClock(min) {
-  const h = Math.floor(min / 60);
-  const m = Math.round(min % 60);
-  return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
-}
-function hoursToClock(hours) {
-  return minToClock(Math.round(hours * 60));
-}
-function zonedWeekdayHour(at, zone) {
-  const parts = new Intl.DateTimeFormat("en-US", { timeZone: zone, weekday: "short", hour: "numeric", hour12: false }).formatToParts(at);
-  const wd = parts.find((p) => p.type === "weekday")?.value ?? "";
-  let hour = parseInt(parts.find((p) => p.type === "hour")?.value ?? "NaN", 10);
-  if (!Number.isFinite(hour)) return null;
-  if (hour === 24) hour = 0;
-  const dow = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(wd);
-  return dow < 0 ? null : { dow, hour };
-}
-function zoneHint(zone, at = /* @__PURE__ */ new Date(), abbr) {
-  if (!isValidZone(zone)) return "";
-  const a = abbr || zoneAbbr(zone, at);
-  const t = clockTime(at, zone);
-  return a ? `${t} \xB7 ${a}` : t;
-}
-function roundQuarter(hours) {
-  return Math.round(hours * 4) / 4;
 }
 
 // src/language/priority.ts
@@ -1868,6 +1868,14 @@ export {
   watchForNewDay,
   isValidZone,
   zoneAbbr,
+  clockTime,
+  clockHM,
+  clockCompact,
+  minToClock,
+  hoursToClock,
+  zonedWeekdayHour,
+  zoneHint,
+  roundQuarter,
   compactNum,
   preciseNum,
   fmtHours,
@@ -1899,14 +1907,6 @@ export {
   timeAgo,
   AGO,
   countdown,
-  clockTime,
-  clockHM,
-  clockCompact,
-  minToClock,
-  hoursToClock,
-  zonedWeekdayHour,
-  zoneHint,
-  roundQuarter,
   PRIORITY_LEVELS,
   priorityLabel,
   priorityFromLabel,
@@ -1951,4 +1951,4 @@ export {
   parseDurationHours,
   formatDurationHours
 };
-//# sourceMappingURL=chunk-26YFIWPQ.js.map
+//# sourceMappingURL=chunk-NV2WE2YD.js.map
