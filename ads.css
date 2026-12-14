@@ -4739,6 +4739,20 @@ button.ad-notification:focus-visible { outline: none; }
 .ad-alert[data-narrow] > :is(.ad-alert__go, .ad-alert__grip:empty) { display: none; }
 .ad-alert[data-narrow] > .ad-alert__actions:empty { display: none; }
 
+/* src/components/WhatsNew/WhatsNew.css */
+/* What's new (moved from Tempo's shellFrame.css, 2026-12-13): one change a line, a faint rule between lines, the face at the right. */
+.ad-change-list { list-style: none; margin: 0; padding: 0; }
+.ad-change-list__line { display: grid; grid-template-columns: max-content minmax(0, 1fr) auto; align-items: start; gap: var(--space-3); padding-block: var(--space-2); border-bottom: var(--border-w) solid var(--border); }
+.ad-change-list__line:last-child { border-bottom: 0; }
+.ad-change-list__text { min-width: 0; overflow-wrap: anywhere; }
+.ad-change-list__area { color: var(--text-muted); }
+/* The tag's column: as wide as the widest word (an unseen one under the tag), so every sentence starts down one line. */
+.ad-change-list__kind { display: grid; }
+.ad-change-list__kind > * { grid-area: 1 / 1; justify-self: start; }
+.ad-change-list__kind > [aria-hidden] { visibility: hidden; }
+/* Update available: Reload on its own line under the list's faint rule. */
+.ad-update-notice__reload { display: flex; margin-top: var(--space-3); padding-top: var(--space-3); border-top: var(--border-w) solid var(--border); }
+
 /* src/components/Writing/Writing.css */
 /* TokenInput, NoteBox, ActivityThread, RuleBuilder, RuleValue */
 .ad-token-input { display: flex; flex-direction: column; gap: var(--space-2); }
