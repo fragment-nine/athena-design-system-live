@@ -5966,7 +5966,7 @@ function ConfirmDialog({ open, act, thing, detail, onConfirm, onKeep, labels: l 
 // src/components/Dialog/Lightbox.tsx
 import { useEffect as useEffect14, useId as useId12, useRef as useRef23, useState as useState20 } from "react";
 import { Fragment as Fragment16, jsx as jsx33, jsxs as jsxs29 } from "react/jsx-runtime";
-function Lightbox({ open, items, index, onIndex, onClose, actions, caption, side, sideLabel, label = "Pictures", closeLabel = "Close", previousLabel = "Previous picture", nextLabel = "Next picture" }) {
+function Lightbox({ open, items, index, onIndex, onClose, actions, caption, side, sideLabel, strip: strip4 = true, stripLabel = "All pictures", label = "Pictures", closeLabel = "Close", previousLabel = "Previous picture", nextLabel = "Next picture" }) {
   const box = useRef23(null);
   const placeId = useId12();
   const z = useLayer(open, onClose, [box], "dialog");
@@ -5977,6 +5977,10 @@ function Lightbox({ open, items, index, onIndex, onClose, actions, caption, side
   const item = count ? items[at] : void 0;
   useEffect14(() => {
     if (open && box.current && !box.current.contains(document.activeElement)) box.current.focus({ preventScroll: true });
+  }, [open, at]);
+  const film = useRef23(null);
+  useEffect14(() => {
+    if (open) film.current?.querySelector("[data-current]")?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
   }, [open, at]);
   if (!open) return null;
   const go = (n) => {
@@ -5992,6 +5996,7 @@ function Lightbox({ open, items, index, onIndex, onClose, actions, caption, side
   };
   const two = (n) => String(n).padStart(2, "0");
   const line = caption ?? item?.caption;
+  const showStrip = strip4 && count > 1;
   return /* @__PURE__ */ jsxs29(Portal, { children: [
     /* @__PURE__ */ jsx33("div", { className: "ad-scrim ad-lightbox__scrim", "aria-hidden": "true", style: { zIndex: z - 1 } }),
     /* @__PURE__ */ jsxs29(
@@ -6005,7 +6010,7 @@ function Lightbox({ open, items, index, onIndex, onClose, actions, caption, side
         tabIndex: -1,
         style: { zIndex: z },
         onKeyDown: keys,
-        className: cx("ad-float", "ad-lightbox", side != null && "ad-lightbox--side"),
+        className: cx("ad-float", "ad-lightbox", side != null && "ad-lightbox--side", showStrip && "ad-lightbox--strip"),
         children: [
           /* @__PURE__ */ jsxs29("div", { className: "ad-lightbox__head", children: [
             /* @__PURE__ */ jsxs29("span", { id: placeId, className: "ad-lightbox__place", "aria-live": "polite", children: [
@@ -6026,6 +6031,7 @@ function Lightbox({ open, items, index, onIndex, onClose, actions, caption, side
             ] })
           ] }),
           line != null && /* @__PURE__ */ jsx33("div", { className: "ad-lightbox__caption", children: line }),
+          showStrip && /* @__PURE__ */ jsx33("div", { ref: film, role: "group", "aria-label": stripLabel, className: "ad-lightbox__strip", children: items.map((it, i) => /* @__PURE__ */ jsx33("span", { className: "ad-lightbox__frame", "data-current": i === at || void 0, children: /* @__PURE__ */ jsx33(PictureTile, { src: it.previewSrc ?? it.src, alt: it.alt, selected: i === at, "aria-current": i === at || void 0, onOpen: () => go(i) }) }, it.id)) }),
           side != null && /* @__PURE__ */ jsx33("aside", { className: "ad-lightbox__side", "aria-label": sideLabel, children: side }),
           /* @__PURE__ */ jsx33(CloseButton, { onClose, label: closeLabel })
         ]
@@ -7250,7 +7256,7 @@ var hooksOnly = (h) => {
   return rest;
 };
 function ToolbarTray({ children, ariaLabel, floating, size, pickerMenu, connection, connectionLabels, groupProps, className }) {
-  if (floating) return /* @__PURE__ */ jsx45(FloatingTray, { at: floating, ariaLabel, className, children });
+  if (floating) return /* @__PURE__ */ jsx45(FloatingTray, { at: floating, small: size === "small", ariaLabel, className, children });
   if (size === "header") {
     return /* @__PURE__ */ jsxs41(Fragment22, { children: [
       connection && /* @__PURE__ */ jsx45(ConnectionMark, { state: connection, labels: connectionLabels }),
@@ -7260,9 +7266,9 @@ function ToolbarTray({ children, ariaLabel, floating, size, pickerMenu, connecti
       ] }) })
     ] });
   }
-  return /* @__PURE__ */ jsx45("div", { className: cx("ad-toolbar__end", "ad-toolbar__end--alone", className), role: "group", "aria-label": ariaLabel, children: /* @__PURE__ */ jsx45(ButtonSizeScope, { size: "bar", children: Children2.toArray(children).map((tool, i) => /* @__PURE__ */ jsx45("span", { className: "ad-toolbar__group", children: tool }, i)) }) });
+  return /* @__PURE__ */ jsx45("div", { className: cx("ad-toolbar__end", "ad-toolbar__end--alone", size === "small" && "ad-toolbar__end--small", className), role: "group", "aria-label": ariaLabel, children: /* @__PURE__ */ jsx45(ButtonSizeScope, { size: size === "small" ? "row" : "bar", children: Children2.toArray(children).map((tool, i) => /* @__PURE__ */ jsx45("span", { className: "ad-toolbar__group", children: tool }, i)) }) });
 }
-function FloatingTray({ at, ariaLabel, className, children }) {
+function FloatingTray({ at, small, ariaLabel, className, children }) {
   const box = useRef34(null);
   const buttons = () => Array.from(box.current?.querySelectorAll("button:not(:disabled)") ?? []);
   useLayoutEffect11(() => {
@@ -7291,12 +7297,12 @@ function FloatingTray({ at, ariaLabel, className, children }) {
     "div",
     {
       ref: box,
-      className: cx("ad-float", "ad-tool-tray", `ad-tool-tray--${at}`, className),
+      className: cx("ad-float", "ad-tool-tray", `ad-tool-tray--${at}`, small && "ad-tool-tray--small", className),
       role: "toolbar",
       "aria-label": ariaLabel,
       "aria-orientation": vertical ? "vertical" : "horizontal",
       onKeyDown: onKeyDown2,
-      children: /* @__PURE__ */ jsx45(ButtonSizeScope, { size: "md", children })
+      children: /* @__PURE__ */ jsx45(ButtonSizeScope, { size: small ? "row" : "md", children })
     }
   );
 }
