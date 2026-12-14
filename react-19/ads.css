@@ -1702,6 +1702,9 @@ button.ad-picture:focus-visible { outline: none; }
 .ad-heatmap__cell { width: var(--space-3); height: var(--space-3); border-radius: var(--radius-mark); }
 
 .ad-dotmatrix { display: inline-grid; gap: var(--space-1); vertical-align: middle; }
+/* In one colour (a dot per thing: a board's Done, Open and Late) the matrix is a block, never wider than its box: a single row ends where
+   the box does. */
+.ad-dotmatrix--one { display: grid; justify-content: start; max-width: 100%; overflow: hidden; }
 .ad-dotmatrix__dot { width: var(--dot-size); height: var(--dot-size); border-radius: var(--radius-round); }
 
 .ad-tracker { display: flex; gap: var(--space-hair); height: var(--space-6); }
@@ -2778,8 +2781,7 @@ button:hover > .ad-project-pill:not(.ad-project-pill--current) { color: var(--te
 .ad-page-header__step-words { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .ad-page-header__step--menu svg { flex: none; width: var(--icon-sm); height: var(--icon-sm); }
 .ad-page-header__step--open { color: var(--text-primary); }
-/* HeaderActions: Athena's raised box round the header's icon buttons, kept as it was. */
-.ad-header-actions { display: inline-flex; flex: none; align-items: center; box-sizing: border-box; gap: var(--space-2); height: var(--h-btn-bar); padding: 0 var(--pad-header-actions); border-radius: var(--radius-page); background: var(--bg-surface); }
+/* The header's tray (ToolbarTray size="header", root .ad-header-actions) draws in Toolbar.css; here only where it sits in the row. */
 .ad-page-header__row > .ad-header-actions { margin-left: auto; }
 /* The connection mark, just before the box: a bar-tall slot, the cloud in the primary ink while offline, in amber when saving was refused. */
 .ad-connection { display: inline-flex; flex: none; align-items: center; justify-content: center; width: var(--h-btn-bar); height: var(--h-btn-bar); border-radius: var(--radius-control); color: var(--text-primary); cursor: default; }
@@ -2829,8 +2831,6 @@ button:hover > .ad-project-pill:not(.ad-project-pill--current) { color: var(--te
 .ad-page-header__menu { position: relative; display: inline-flex; }
 .ad-page-header__mark { position: absolute; top: var(--space-1); right: var(--space-1); width: var(--space-2); height: var(--space-2); border-radius: var(--radius-round); background: var(--text-primary); pointer-events: none; }
 
-/* The header's icon buttons (show options, search, pop out, help) in the primary ink at rest, as the toolbar's and the rail's. */
-.ad-header-actions .ad-icon-button { color: var(--text-primary); }
 /* The screen's picker and its menu, one control first in the box: its words and a caret, drawn as the box's icon buttons are. */
 .ad-page-header__pick { display: inline-flex; align-items: center; gap: var(--space-1); max-width: 100%; height: var(--h-btn-bar); margin: 0; padding: 0 var(--space-2); border: 0; border-radius: var(--radius-control); background: transparent; font: var(--type-name); white-space: nowrap; color: var(--text-primary); cursor: pointer; }
 .ad-page-header__pick:hover { color: var(--text-primary); background: var(--tint-hover); }
@@ -3704,9 +3704,6 @@ button.ad-row__name:focus-visible { outline: none; }
 .ad-side-stripe--right::after { top: 0; bottom: 0; right: 0; width: var(--ad-stripe-w); border-radius: 0 var(--radius-page) var(--radius-page) 0; }
 .ad-side-stripe--top::after { left: 0; right: 0; top: 0; height: var(--ad-stripe-w); border-radius: var(--radius-page) var(--radius-page) 0 0; }
 .ad-side-stripe--bottom::after { left: 0; right: 0; bottom: 0; height: var(--ad-stripe-w); border-radius: 0 0 var(--radius-page) var(--radius-page); }
-/* Dots: a dot per thing in rows of ten, one gap apart, never wider than its box. */
-.ad-dots { --ad-dots-per-row: 10; display: grid; grid-template-columns: repeat(var(--ad-dots-per-row), var(--dot-size)); gap: var(--space-1); justify-content: start; max-width: 100%; overflow: hidden; }
-.ad-dots--hold { --ad-dots-rows: 2; grid-template-rows: repeat(var(--ad-dots-rows), var(--dot-size)); }
 /* LabelBlock: the one small label, filled, never outlined (Jeremy, 2026-12-10). No colour: the plain grey label (bg-hover, the muted ink). A colour: a block
    that carries its own name, the ink measured from the fill (on-accent, or on-dark-fill on a dark one). */
 .ad-label-block { --ad-label-fill: var(--bg-hover); display: inline-block; max-width: 100%; vertical-align: middle; box-sizing: border-box; min-width: 0; height: var(--h-btn-row); padding: 0 var(--space-2); border-radius: var(--radius-control); background: var(--ad-label-fill); font: var(--type-detail); line-height: var(--h-btn-row); color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -4534,6 +4531,11 @@ button.ad-milestone:focus-visible { outline: none; }
 .ad-toolbar__group .ad-button:hover { background: var(--tint-hover); color: var(--text-primary); }
 .ad-toolbar__group .ad-button:hover .ad-icon { color: var(--accent); }
 .ad-toolbar__group .ad-button.ad-button--active, .ad-toolbar__group .ad-button[aria-expanded="true"] { background: var(--bg-raised); color: var(--text-primary); }
+/* The tray at the header's size (size="header"): the raised box at the right of the page header's title row, h-btn-bar tall on bg-surface at
+   radius-page, its icon buttons toolbar size, space-2 apart with no hairline between, inset pad-header-actions; the icons in the primary ink
+   at rest, as the toolbar's and the rail's. One tray with the bar above (Jeremy, 2026-12-13: "8. A tray of tools: A, One tray"). */
+.ad-header-actions { display: inline-flex; flex: none; align-items: center; box-sizing: border-box; gap: var(--space-2); height: var(--h-btn-bar); padding: 0 var(--pad-header-actions); border-radius: var(--radius-page); background: var(--bg-surface); }
+.ad-header-actions .ad-icon-button { color: var(--text-primary); }
 /* The View button reads as one of the bar's tools: regular weight, its words in the primary ink and its icon coral under the cursor; on bg-raised and text-primary only while its pop-over is open. */
 .ad-button--view { background: transparent; border: 0; color: var(--text-muted); }
 .ad-button--view:hover { background: var(--tint-hover); color: var(--text-primary); }
