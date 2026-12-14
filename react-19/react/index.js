@@ -2386,7 +2386,7 @@ function HelpMark({ text }) {
 var Help = HelpMark;
 
 // src/components/Field/Field.tsx
-import { forwardRef as forwardRef2, isValidElement as isValidElement2, useEffect as useEffect4, useId as useId4, useRef as useRef7, useState as useState7 } from "react";
+import { createContext as createContext5, forwardRef as forwardRef2, isValidElement as isValidElement2, useContext as useContext5, useEffect as useEffect4, useId as useId4, useRef as useRef7, useState as useState7 } from "react";
 
 // src/components/GroupHeading/GroupHeading.tsx
 import { useId as useId2 } from "react";
@@ -2881,7 +2881,16 @@ function PriorityPicker({ value, onChange, label = "Priority", words: words2 = [
     }
   );
 }
+var InLine = createContext5(false);
+function FieldLine({ children }) {
+  return /* @__PURE__ */ jsx10("div", { className: "ad-field-line", children: /* @__PURE__ */ jsx10(InLine.Provider, { value: true, children }) });
+}
 function FieldRow({ label, children, help, hint, beside, nameFits, controlWidth, look, wrap, stack, inset, height, htmlFor, className }) {
+  const inLine = useContext5(InLine);
+  if (inLine) {
+    look = "eyebrow";
+    stack = true;
+  }
   const labelId = useId4();
   const hintId = useId4();
   const box = useRef7(null);
@@ -3597,13 +3606,13 @@ function CommentPin({ count, label, mine, mineLabel = "waiting on you", classNam
 }
 
 // src/components/List/List.tsx
-import React, { createContext as createContext8, useContext as useContext9, useEffect as useEffect10, useId as useId8, useRef as useRef17, useState as useState15 } from "react";
+import React, { createContext as createContext9, useContext as useContext10, useEffect as useEffect10, useId as useId8, useRef as useRef17, useState as useState15 } from "react";
 
 // src/components/Toolbar/Sort.tsx
 import { useRef as useRef14, useState as useState12 } from "react";
 
 // src/components/Menu/Menu.tsx
-import { createContext as createContext6, useContext as useContext6, useEffect as useEffect7, useId as useId6, useMemo as useMemo3, useRef as useRef13, useState as useState11 } from "react";
+import { createContext as createContext7, useContext as useContext7, useEffect as useEffect7, useId as useId6, useMemo as useMemo3, useRef as useRef13, useState as useState11 } from "react";
 
 // src/components/Navigation/Navigation.tsx
 import { useLayoutEffect as useLayoutEffect5, useMemo as useMemo2, useRef as useRef12, useState as useState10 } from "react";
@@ -3615,26 +3624,26 @@ function dropLineProps(at, axis = "y") {
 }
 
 // src/components/Navigation/MenuPieces.tsx
-import { createContext as createContext5, useContext as useContext5 } from "react";
+import { createContext as createContext6, useContext as useContext6 } from "react";
 import { jsx as jsx18, jsxs as jsxs15 } from "react/jsx-runtime";
 var strip = (h) => {
   if (!h) return {};
   const { className: _c, style: _s, ...rest } = h;
   return rest;
 };
-var Folded = createContext5(false);
-var InList = createContext5(false);
+var Folded = createContext6(false);
+var InList = createContext6(false);
 function MenuFrame({ rail = false, ariaLabel, children, frameProps }) {
   return /* @__PURE__ */ jsx18(Folded.Provider, { value: rail, children: /* @__PURE__ */ jsx18("nav", { ...strip(frameProps), "aria-label": ariaLabel, className: cx(rail ? "ad-rail" : "ad-side", "ad-menu-frame"), children }) });
 }
 function MenuList({ children, listProps, form }) {
-  const rail = useContext5(Folded);
+  const rail = useContext6(Folded);
   const cls = rail ? cx(form === "nested" ? "ad-rail__pinned" : "ad-rail__group", form === "projects" && "ad-rail__group--projects") : cx("ad-side__list", form === "nested" && "ad-side__list--nested");
   return /* @__PURE__ */ jsx18("ul", { ...strip(listProps), className: cx(cls, "ad-menu__list"), children: /* @__PURE__ */ jsx18(InList.Provider, { value: true, children }) });
 }
 function MenuItem({ icon, home, pill, label, current, onPress, trail, children, itemProps, ariaLabel, codeSlot, expanded }) {
-  const rail = useContext5(Folded);
-  const Row3 = useContext5(InList) ? "li" : "div";
+  const rail = useContext6(Folded);
+  const Row3 = useContext6(InList) ? "li" : "div";
   const name = ariaLabel ?? (typeof label === "string" ? label : void 0);
   const tip = useQuietTip(home || rail ? name : void 0, { folds: true });
   return /* @__PURE__ */ jsxs15(Row3, { ...strip(itemProps), className: "ad-menu__row", children: [
@@ -3650,11 +3659,11 @@ function MenuItem({ icon, home, pill, label, current, onPress, trail, children, 
   ] });
 }
 function MenuFoot({ children }) {
-  const rail = useContext5(Folded);
+  const rail = useContext6(Folded);
   return /* @__PURE__ */ jsx18("div", { className: cx(rail ? "ad-rail__foot" : "ad-side__foot", "ad-menu__foot"), children });
 }
 function MenuSeparator({ itemProps, onRemove, removeLabel = "Remove separator" }) {
-  if (useContext5(InList)) return /* @__PURE__ */ jsxs15("li", { ...strip(itemProps), className: cx("ad-menu__sep", onRemove && "ad-menu__sep--removable"), children: [
+  if (useContext6(InList)) return /* @__PURE__ */ jsxs15("li", { ...strip(itemProps), className: cx("ad-menu__sep", onRemove && "ad-menu__sep--removable"), children: [
     /* @__PURE__ */ jsx18("span", { role: "separator" }),
     onRemove && /* @__PURE__ */ jsx18(ButtonSizeScope, { size: "row", children: /* @__PURE__ */ jsx18(IconButton, { className: "ad-menu__sep-remove", label: removeLabel, onClick: onRemove, children: /* @__PURE__ */ jsx18(Icon, { job: "x" }) }) })
   ] });
@@ -3899,7 +3908,7 @@ function PageList({ ariaLabel, head, search, groups: given, current, onPick, onR
 
 // src/components/Menu/Menu.tsx
 import { Fragment as Fragment8, jsx as jsx20, jsxs as jsxs17 } from "react/jsx-runtime";
-var SubLevel = createContext6(null);
+var SubLevel = createContext7(null);
 function closingAll(entries, closeAll) {
   return entries.map((e) => {
     if (!isItem(e)) return e;
@@ -3989,7 +3998,7 @@ function Menu({ open, onClose, anchor: given_anchor, at: point, items: given, ar
   const typed = useRef13({ word: "", at: 0 });
   const doc = useFloatingDocument() ?? document;
   const [sub, setSub] = useState11(null);
-  const home = useContext6(SubLevel);
+  const home = useContext7(SubLevel);
   const chooser = useRef13(null);
   const pending2 = useRef13(null);
   const fileInput = !given.some((e) => isItem(e) && e.files) ? null : /* @__PURE__ */ jsx20(
@@ -4280,10 +4289,10 @@ function SortButton({ keys, value, onKey, direction, onDirection, label = "Sort"
 }
 
 // src/components/Row/Row.tsx
-import { forwardRef as forwardRef6, useContext as useContext8, useEffect as useEffect9, useRef as useRef16, useState as useState14 } from "react";
+import { forwardRef as forwardRef6, useContext as useContext9, useEffect as useEffect9, useRef as useRef16, useState as useState14 } from "react";
 
 // src/components/Card/Card.tsx
-import { createContext as createContext7, forwardRef as forwardRef5, useContext as useContext7, useEffect as useEffect8, useId as useId7, useLayoutEffect as useLayoutEffect6, useRef as useRef15, useState as useState13 } from "react";
+import { createContext as createContext8, forwardRef as forwardRef5, useContext as useContext8, useEffect as useEffect8, useId as useId7, useLayoutEffect as useLayoutEffect6, useRef as useRef15, useState as useState13 } from "react";
 
 // src/components/Text/Eyebrow.tsx
 import { jsx as jsx22 } from "react/jsx-runtime";
@@ -4350,7 +4359,7 @@ function watchLoop(el, src) {
 
 // src/components/Card/Card.tsx
 import { jsx as jsx23, jsxs as jsxs19 } from "react/jsx-runtime";
-var OpenCard = createContext7(void 0);
+var OpenCard = createContext8(void 0);
 var Card = forwardRef5(function Card2({ title, headerLayout = "row", density, end, onMore, moreLabel = "More", children, onOpen, selected, dragging, picking, size = "tile", showIndex = true, stripe, lead, moreItems, look, stretch, minHeight, height, cover, stripeWidth, className, onClick, onContextMenu, onKeyDown: onKeyDown2, ...rest }, ref) {
   const { drawn: stripeColour, free: stripeFree } = useFreeColour(stripe);
   const [moreOpen, setMoreOpen] = useState13(false);
@@ -4443,7 +4452,7 @@ function InternalBlock({ label = "Internal", children, pin, inline, lines = 1, n
   ] });
 }
 function CardName({ children, lead, leadAlign = "start", mark, onRename, renameLabel, weight }) {
-  const open = useContext7(OpenCard);
+  const open = useContext8(OpenCard);
   const name = onRename ? /* @__PURE__ */ jsx23(CardRename, { value: String(children), onRename, label: renameLabel ?? "Name" }) : open ? /* @__PURE__ */ jsx23("button", { type: "button", className: cx("ad-card__name ad-open", weight === "strong" && "ad-card__name--strong"), onClick: (e) => {
     e.stopPropagation();
     open();
@@ -4542,7 +4551,7 @@ function Grip() {
   return /* @__PURE__ */ jsx24("span", { className: "ad-grip", "aria-hidden": "true", children: /* @__PURE__ */ jsx24(Icon, { job: "drag", size: "sm" }) });
 }
 var Row = forwardRef6(function Row2({ name, meta, grip, lead, status, dates, tags, people, trail, selected, picked, dragging, flash, heading, onOpen, onRename, renameLabel, nameMark, cells, className, onClick, ...rest }, ref) {
-  const shown = useContext8(ListShown);
+  const shown = useContext9(ListShown);
   const [arrive, setArrive] = useState14(() => !!shown?.current);
   useEffect9(() => {
     if (shown) shown.seen = true;
@@ -4556,7 +4565,7 @@ var Row = forwardRef6(function Row2({ name, meta, grip, lead, status, dates, tag
   }, [dragging]);
   const inList = useInList();
   const { compactRows } = useShow();
-  const columns = useContext8(ListColumns);
+  const columns = useContext9(ListColumns);
   return /* @__PURE__ */ jsxs20(
     "div",
     {
@@ -4796,8 +4805,8 @@ function TodoRow({ mark, ringProps, factProps, dragging, flash, name, priority, 
 
 // src/components/List/List.tsx
 import { Fragment as Fragment10, jsx as jsx25, jsxs as jsxs21 } from "react/jsx-runtime";
-var InList2 = createContext8(false);
-var ListShown = createContext8(null);
+var InList2 = createContext9(false);
+var ListShown = createContext9(null);
 function useShownMark() {
   const shown = useRef17({ current: false, seen: false }).current;
   useEffect10(() => {
@@ -4834,7 +4843,7 @@ function useLeaving(children) {
   }
   return merged;
 }
-var ListColumns = createContext8(null);
+var ListColumns = createContext9(null);
 function List({ children, ariaLabel, columns, density, className }) {
   const shown = useShownMark();
   const items = useLeaving(children);
@@ -4877,7 +4886,7 @@ var tokenPxList = (name, fallback) => {
   return Number.isFinite(v) ? v : fallback;
 };
 function useInList() {
-  return useContext9(InList2);
+  return useContext10(InList2);
 }
 function ListBranches({ className, children, ...rest }) {
   return /* @__PURE__ */ jsx25("div", { role: "list", ...rest, className: cx("ad-list-branches", className), children: /* @__PURE__ */ jsx25(InList2.Provider, { value: true, children }) });
@@ -5050,15 +5059,15 @@ function EmptyState({ sentence, add, clear, also, className }) {
 }
 
 // src/components/Section/Section.tsx
-import { createContext as createContext9, forwardRef as forwardRef7, useContext as useContext10, useId as useId9, useLayoutEffect as useLayoutEffect7, useRef as useRef18, useState as useState16 } from "react";
+import { createContext as createContext10, forwardRef as forwardRef7, useContext as useContext11, useId as useId9, useLayoutEffect as useLayoutEffect7, useRef as useRef18, useState as useState16 } from "react";
 import { Fragment as Fragment12, jsx as jsx27, jsxs as jsxs23 } from "react/jsx-runtime";
-var Ctx = createContext9(null);
+var Ctx = createContext10(null);
 function useSectionFrame() {
-  const f = useContext10(Ctx);
+  const f = useContext11(Ctx);
   return f ? { level: f.level, numbering: f.numbering } : null;
 }
 function SectionFrame({ children, level, numbering, className, ...rest }) {
-  const parent = useContext10(Ctx);
+  const parent = useContext11(Ctx);
   const frameId = useId9();
   const value = {
     level: level ?? (parent ? Math.min(6, parent.level + 1) : 3),
@@ -5068,7 +5077,7 @@ function SectionFrame({ children, level, numbering, className, ...rest }) {
   return /* @__PURE__ */ jsx27(Ctx.Provider, { value, children: /* @__PURE__ */ jsx27("div", { ...rest, "data-section-frame": frameId, className: cx("ad-section-frame", className), children }) });
 }
 var Section = forwardRef7(function Section2({ title, day, beside, children, className, bodyId, rule, needsYou, lead, end, help, collapsible, collapsed, onToggle, onMore, moreLabel = "More", fill, density: ownDensity, ...rest }, ref) {
-  const frame = useContext10(Ctx);
+  const frame = useContext11(Ctx);
   if (!frame) throw new Error("Section: a section sits inside a SectionFrame; a heading on its own is a GroupHeading used as a label.");
   const own = useRef18(null);
   const [index, setIndex] = useState16(0);
@@ -5119,7 +5128,7 @@ var Section = forwardRef7(function Section2({ title, day, beside, children, clas
 });
 
 // src/components/Popover/Popover.tsx
-import { createContext as createContext10, useCallback as useCallback3, useContext as useContext11, useEffect as useEffect12, useId as useId10, useRef as useRef20, useState as useState18 } from "react";
+import { createContext as createContext11, useCallback as useCallback3, useContext as useContext12, useEffect as useEffect12, useId as useId10, useRef as useRef20, useState as useState18 } from "react";
 
 // src/components/Writing/TokenInput.tsx
 import { useEffect as useEffect11, useLayoutEffect as useLayoutEffect8, useRef as useRef19, useState as useState17 } from "react";
@@ -5340,7 +5349,7 @@ function useKeyScroll(ref) {
 
 // src/components/Popover/Popover.tsx
 import { Fragment as Fragment13, jsx as jsx29, jsxs as jsxs25 } from "react/jsx-runtime";
-var TitleId = createContext10(void 0);
+var TitleId = createContext11(void 0);
 function CloseButton({ onClose, label = "Close" }) {
   return /* @__PURE__ */ jsx29("button", { type: "button", className: "ad-close", "aria-label": label, title: label, onClick: onClose });
 }
@@ -5410,7 +5419,7 @@ function PopoverHeader({ eyebrow, title, chip, lead, description, onRename, rena
   const own = useId10();
   const [draft, setDraft] = useState18(null);
   const abandoned = useRef20(false);
-  const id = useContext11(TitleId) ?? own;
+  const id = useContext12(TitleId) ?? own;
   return /* @__PURE__ */ jsxs25("header", { className: "ad-popover__header", children: [
     eyebrow && /* @__PURE__ */ jsx29("div", { id: title == null ? id : void 0, className: "ad-popover__eyebrow ad-type-heading", children: eyebrow }),
     chip != null && /* @__PURE__ */ jsx29("div", { className: "ad-popover__chip", children: chip }),
@@ -5995,7 +6004,7 @@ function ColourPicker({ value, onChange, label, colours = pickColours, noFree, d
 }
 
 // src/components/Pickers/Pickers.tsx
-import { cloneElement as cloneElement3, isValidElement as isValidElement4, useContext as useContext12, useEffect as useEffect16, useRef as useRef26, useState as useState22 } from "react";
+import { cloneElement as cloneElement3, isValidElement as isValidElement4, useContext as useContext13, useEffect as useEffect16, useRef as useRef26, useState as useState22 } from "react";
 import { Fragment as Fragment17, jsx as jsx35, jsxs as jsxs31 } from "react/jsx-runtime";
 var CLEAR_ROW = "__ad-clear";
 function PersonPicker({ people, none, open, anchor, onClose, header, ...rest }) {
@@ -6020,7 +6029,7 @@ function PickField({ options: given, value, onPick: pickGiven, label, header, ic
   const options = clearing ? [{ id: CLEAR_ROW, label: clearLabel ?? `No ${label.toLowerCase()}` }, ...given] : given;
   const listValue = clearing && value == null ? CLEAR_ROW : value;
   const onPick = (id) => id === CLEAR_ROW ? onClear?.() : pickGiven(id);
-  const named = useContext12(RowLabel) != null;
+  const named = useContext13(RowLabel) != null;
   const emptyWords = named || compact ? "" : label;
   const [open, setOpen] = useState22(false);
   const [draft, setDraft] = useState22(null);
@@ -6251,7 +6260,7 @@ function FieldPopover({ label, words: words2, placeholder, icon, title, children
 }
 
 // src/components/Pickers/DatePicker.tsx
-import { useContext as useContext13, useEffect as useEffect17, useId as useId15, useMemo as useMemo4, useRef as useRef27, useState as useState23 } from "react";
+import { useContext as useContext14, useEffect as useEffect17, useId as useId15, useMemo as useMemo4, useRef as useRef27, useState as useState23 } from "react";
 import { Fragment as Fragment18, jsx as jsx36, jsxs as jsxs32 } from "react/jsx-runtime";
 var EN = { today: "Today", tomorrow: "Tomorrow", nextWeek: "Next week", inTwoWeeks: "In two weeks", previousMonth: "Previous month", nextMonth: "Next month", previousYear: "Previous year", nextYear: "Next year", noDate: "No date", repeat: "Repeat" };
 function DroppedDatePicker({ open, anchor, onClose, repeatEditor, backLabel, ...picker }) {
@@ -6413,7 +6422,7 @@ function DateField({ onParsed, label, error, text: given, onText, format, icon, 
     if (given === void 0) setOwn(value ? fmt(value) : "");
   }, [value?.getTime()]);
   const result = text && (!value || text !== fmt(value)) ? read2(text) : null;
-  const named = useContext13(RowLabel) != null;
+  const named = useContext14(RowLabel) != null;
   const when = due && value && text === fmt(value) ? dateWhen(value, picker.today, { done, repeats: !!picker.repeat?.on }) : null;
   const signed = !icon && !compact;
   return /* @__PURE__ */ jsxs32(
@@ -7144,7 +7153,7 @@ function useAppearance({ storageKey } = {}) {
 }
 
 // src/components/Toolbar/Toolbar.tsx
-import { Children as Children2, createContext as createContext11, forwardRef as forwardRef11, useCallback as useCallback7, useContext as useContext14, useEffect as useEffect22, useId as useId19, useLayoutEffect as useLayoutEffect12, useMemo as useMemo5, useRef as useRef34, useState as useState30 } from "react";
+import { Children as Children2, createContext as createContext12, forwardRef as forwardRef11, useCallback as useCallback7, useContext as useContext15, useEffect as useEffect22, useId as useId19, useLayoutEffect as useLayoutEffect12, useMemo as useMemo5, useRef as useRef34, useState as useState30 } from "react";
 
 // src/components/Writing/Writing.tsx
 import { Fragment as Fragment23, forwardRef as forwardRef10, useCallback as useCallback6, useId as useId18, useRef as useRef33, useState as useState29 } from "react";
@@ -7381,9 +7390,9 @@ function Toolbar({ children, end, pick, overflow = "wrap", moreLabel = "More too
     endGroup
   ] }) });
 }
-var FoldContext = createContext11(null);
+var FoldContext = createContext12(null);
 function ToolbarItem({ children, priority = 0, entries }) {
-  const fold = useContext14(FoldContext);
+  const fold = useContext15(FoldContext);
   const id = useId19();
   const put = fold?.put;
   useLayoutEffect12(() => {
@@ -10952,7 +10961,7 @@ function stepSwarm(s, probe, dt, t, { field = CUBE_FIELD } = {}) {
 var LOUDBOX_X = "data:image/png;base64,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";
 
 // src/components/Furniture/Furniture.tsx
-import { createContext as createContext12, useContext as useContext15, useEffect as useEffect29, useId as useId22, useLayoutEffect as useLayoutEffect19, useMemo as useMemo7, useRef as useRef47, useState as useState39 } from "react";
+import { createContext as createContext13, useContext as useContext16, useEffect as useEffect29, useId as useId22, useLayoutEffect as useLayoutEffect19, useMemo as useMemo7, useRef as useRef47, useState as useState39 } from "react";
 import { createPortal as createPortal2 } from "react-dom";
 import { Fragment as Fragment33, jsx as jsx65, jsxs as jsxs58 } from "react/jsx-runtime";
 function useUndoTime(undo, held) {
@@ -10984,7 +10993,7 @@ function useFooterMessage(message) {
 var REPEAT_SAID = { off: "Loop is off", all: "Looping the whole list", one: "Looping this song" };
 var REPEAT_NEXT = { off: "all", all: "one", one: "off" };
 var REPEAT_PRESS = { off: "off", all: "the whole list", one: "this song" };
-var FooterPlayerSlots = createContext12(null);
+var FooterPlayerSlots = createContext13(null);
 function FooterTransport({
   title,
   loading,
@@ -11006,7 +11015,7 @@ function FooterTransport({
   volume,
   extra
 }) {
-  const slots = useContext15(FooterPlayerSlots);
+  const slots = useContext16(FooterPlayerSlots);
   const [volOpen, setVolOpen] = useState39(false);
   const volAnchor = useRef47(null);
   const volId = useId22();
@@ -11551,7 +11560,7 @@ function draw(THREE, el, pal, quiet, still) {
 }
 
 // src/runtime/AdsProvider.tsx
-import { useContext as useContext16, useEffect as useEffect31, useMemo as useMemo8 } from "react";
+import { useContext as useContext17, useEffect as useEffect31, useMemo as useMemo8 } from "react";
 import { jsx as jsx67 } from "react/jsx-runtime";
 var MODE = typeof process !== "undefined" && process.env && process.env.NODE_ENV || "development";
 var pending = [];
@@ -11595,7 +11604,7 @@ function AdsProvider({ strict = false, show, children }) {
       document.removeEventListener("focusin", look, true);
     };
   }, [on]);
-  const outer = useContext16(HueSwitches);
+  const outer = useContext17(HueSwitches);
   const o = { ...SHOW_DEFAULTS, ...show ?? {} };
   const project = o.projectColours === true;
   const item = o.itemColours === true;
@@ -11606,7 +11615,7 @@ function AdsProvider({ strict = false, show, children }) {
   return /* @__PURE__ */ jsx67(HueSwitches.Provider, { value, children: /* @__PURE__ */ jsx67(Show.Provider, { value: options, children }) });
 }
 function AdsScope({ project, children }) {
-  const outer = useContext16(HueSwitches);
+  const outer = useContext17(HueSwitches);
   const value = useMemo8(() => ({ ...outer, inProject: true }), [outer]);
   return /* @__PURE__ */ jsx67(HueSwitches.Provider, { value, children: /* @__PURE__ */ jsx67("div", { "data-ads-project": project, style: { display: "contents" }, children }) });
 }
@@ -11717,6 +11726,7 @@ export {
   Eyebrow,
   Fact,
   Facts,
+  FieldLine,
   FieldPopover,
   FieldRow,
   Figures,

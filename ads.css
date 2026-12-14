@@ -2046,6 +2046,10 @@ button.ad-picture:focus-visible { outline: none; }
 :is(.ad-field-row--fill, .ad-popover--framed .ad-field-row--beside:not(.ad-setting)).ad-field-row--hinted > .ad-field-row__control > :not(.ad-switch, .ad-button, .ad-icon-button, .ad-segmented, .ad-priority-pick, .ad-field-row__hint) { justify-self: stretch; }
 .ad-field-row__hint { grid-row: 2; grid-column: 1 / -1; min-width: 0; }
 
+/* FieldLine: several fields on one line, each its words above its value, 24 between them; a second line only when the card is too narrow. */
+.ad-field-line { display: flex; flex-wrap: wrap; align-items: flex-start; column-gap: var(--space-6); row-gap: var(--space-2); }
+.ad-field-line > .ad-field-row { flex: 0 1 auto; min-width: 0; }
+
 /* src/components/Furniture/Furniture.css */
 /* Footer, Contents, Caption, DualUnit, Ground, Frame */
 .ad-footer { box-sizing: border-box; display: grid; grid-template-columns: max-content minmax(0, 1fr) minmax(0, 2fr) max-content; height: var(--h-footer); border-top: var(--border-w) solid var(--border); background: var(--bg-side); font: var(--type-heading); text-transform: uppercase; letter-spacing: var(--track-caps); color: var(--text-secondary); white-space: nowrap; }
@@ -2276,6 +2280,10 @@ button.ad-contents__button:focus-visible { outline: none; }
   :not(:hover, :focus-within) > .ad-group-heading > .ad-group-heading__end .ad-icon-button[aria-haspopup="menu"]:not([aria-expanded="true"]) { opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .ad-group-heading__chevron { transition: none; } }
+/* Inside a department's card a section's heading reads as a header over the eyebrow fields under it: the Name rung (the body face at 14) at 600, text-primary,
+   as written (no caps, no tracking), one step under the card's own name. */
+.ad-card--department .ad-group-heading { color: var(--text-primary); }
+.ad-card--department :is(.ad-group-heading__title, .ad-group-heading__button) { font: var(--type-name); font-weight: 600; text-transform: none; letter-spacing: normal; }
 
 /* src/components/Guidance/Guidance.css */
 /* TourStep and PixxBrief */
