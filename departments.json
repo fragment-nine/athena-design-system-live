@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "version": "0.19.1",
-  "sourceHash": "3238e712c9be4ab1103bbeed32429635da57d61f6ea9f8557dc865303a964458",
+  "sourceHash": "06d0e00db32c20a24d3c7946824eedbcac3b10ed65e58b118ed434525939e7f5",
   "departments": [
     {
       "id": "lighting",
@@ -18,10 +18,7 @@
       "name": "Video",
       "iconJob": "dept-video",
       "aliases": [
-        "VX",
-        "Notch",
-        "IMAG",
-        "Notch/IMAG"
+        "VX"
       ],
       "colorToken": "dept-video",
       "glyph": "video-camera"
@@ -38,10 +35,10 @@
     },
     {
       "id": "sfx",
-      "name": "Special FX",
+      "name": "SFX",
       "iconJob": "dept-sfx",
       "aliases": [
-        "SFX",
+        "Special FX",
         "Pyro"
       ],
       "colorToken": "dept-sfx",
@@ -68,8 +65,8 @@
       "name": "Direction",
       "iconJob": "dept-direction",
       "aliases": [
-        "Direction",
-        "Show direction"
+        "Show direction",
+        "Moment"
       ],
       "colorToken": "dept-direction",
       "glyph": "megaphone"
@@ -140,14 +137,6 @@
       "glyph": "chain-hoist"
     },
     {
-      "id": "moment",
-      "name": "Moment",
-      "iconJob": "dept-moment",
-      "aliases": [],
-      "colorToken": "dept-moment",
-      "glyph": "shooting-star"
-    },
-    {
       "id": "camera",
       "name": "Cameras",
       "iconJob": "dept-camera",
@@ -157,7 +146,21 @@
         "Camera(s)"
       ],
       "colorToken": "dept-camera",
+      "parent": "video",
       "glyph": "film-reel"
+    },
+    {
+      "id": "notch",
+      "name": "Notch/IMAG",
+      "aliases": [
+        "Notch",
+        "IMAG",
+        "notch_imag"
+      ],
+      "parent": "video",
+      "iconJob": "dept-video",
+      "colorToken": "dept-video",
+      "glyph": "video-camera"
     },
     {
       "id": "props",
@@ -167,6 +170,7 @@
         "Prop"
       ],
       "colorToken": "dept-props",
+      "parent": "scenic",
       "glyph": "armchair"
     }
   ],
@@ -228,10 +232,10 @@
     {
       "department": "sfx",
       "roles": [
-        "Special FX Designer",
-        "Associate Special FX Designer",
-        "Special FX Programmer",
-        "Special FX Operator"
+        "SFX Designer",
+        "Associate SFX Designer",
+        "SFX Programmer",
+        "SFX Operator"
       ]
     },
     {
@@ -295,7 +299,6 @@
     "dept-costume": "#d995b9",
     "dept-audio": "#8bbd70",
     "dept-automation": "#b0bbc9",
-    "dept-moment": "#ded3a3",
     "dept-camera": "#3cc8e6",
     "dept-props": "#a8d43a",
     "text-muted": "#cecece",
@@ -325,7 +328,6 @@
       "dept-costume": "#c2538e",
       "dept-audio": "#57873e",
       "dept-automation": "#677c97",
-      "dept-moment": "#8b7a32",
       "dept-camera": "#0b7f9e",
       "dept-props": "#5b7d08",
       "text-muted": "#585860",

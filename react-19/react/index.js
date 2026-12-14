@@ -3263,10 +3263,7 @@ var departmentDefinitions = [
     "name": "Video",
     "iconJob": "dept-video",
     "aliases": [
-      "VX",
-      "Notch",
-      "IMAG",
-      "Notch/IMAG"
+      "VX"
     ],
     "colorToken": "dept-video"
   },
@@ -3281,10 +3278,10 @@ var departmentDefinitions = [
   },
   {
     "id": "sfx",
-    "name": "Special FX",
+    "name": "SFX",
     "iconJob": "dept-sfx",
     "aliases": [
-      "SFX",
+      "Special FX",
       "Pyro"
     ],
     "colorToken": "dept-sfx"
@@ -3308,8 +3305,8 @@ var departmentDefinitions = [
     "name": "Direction",
     "iconJob": "dept-direction",
     "aliases": [
-      "Direction",
-      "Show direction"
+      "Show direction",
+      "Moment"
     ],
     "colorToken": "dept-direction"
   },
@@ -3372,13 +3369,6 @@ var departmentDefinitions = [
     "colorToken": "dept-automation"
   },
   {
-    "id": "moment",
-    "name": "Moment",
-    "iconJob": "dept-moment",
-    "aliases": [],
-    "colorToken": "dept-moment"
-  },
-  {
     "id": "camera",
     "name": "Cameras",
     "iconJob": "dept-camera",
@@ -3387,7 +3377,20 @@ var departmentDefinitions = [
       "Cams",
       "Camera(s)"
     ],
-    "colorToken": "dept-camera"
+    "colorToken": "dept-camera",
+    "parent": "video"
+  },
+  {
+    "id": "notch",
+    "name": "Notch/IMAG",
+    "aliases": [
+      "Notch",
+      "IMAG",
+      "notch_imag"
+    ],
+    "parent": "video",
+    "iconJob": "dept-video",
+    "colorToken": "dept-video"
   },
   {
     "id": "props",
@@ -3396,7 +3399,8 @@ var departmentDefinitions = [
     "aliases": [
       "Prop"
     ],
-    "colorToken": "dept-props"
+    "colorToken": "dept-props",
+    "parent": "scenic"
   }
 ];
 var studioDepartments = [
@@ -3457,10 +3461,10 @@ var studioDepartments = [
   {
     "department": "sfx",
     "roles": [
-      "Special FX Designer",
-      "Associate Special FX Designer",
-      "Special FX Programmer",
-      "Special FX Operator"
+      "SFX Designer",
+      "Associate SFX Designer",
+      "SFX Programmer",
+      "SFX Operator"
     ]
   },
   {
