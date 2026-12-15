@@ -3475,6 +3475,8 @@ button.ad-row__name:focus-visible { outline: none; }
 
 /* A fact's hook wrapper: no look of its own. */
 .ad-row__fact-hook { display: contents; }
+/* A word before the face ("from"): the word and the face sit on one line, the word in the date line's ink and size. */
+.ad-row__fact-hook.ad-row__who-lead { display: inline-flex; align-items: center; gap: var(--space-1); font: var(--type-detail); color: var(--text-muted); }
 
 /* A mark before the name (NameMark, a todo from Show notes): a small gap, then the name; the second line starts under the name's words. */
 .ad-row__name-line { display: flex; align-items: center; gap: var(--space-1); min-width: 0; }

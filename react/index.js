@@ -5550,7 +5550,7 @@ function TodoCheck({ hooks, checked, onChange, priority = 4, ariaLabel, disabled
 function UnseenDeliverable({ onAcknowledge, acknowledgeLabel }) {
   return /* @__PURE__ */ jsx29(ButtonSizeScope, { size: "row", children: /* @__PURE__ */ jsx29(IconButton, { label: acknowledgeLabel, onClick: onAcknowledge, className: "ad-unseen-mark", children: /* @__PURE__ */ jsx29(Icon, { job: "kind-deliverable", size: "sm", fill: true }) }) });
 }
-function TodoRow({ mark, ringProps, factProps, dragging, flash, name, priority, done, onTick, due, review, deadline, dateLayout = "inline", today, dept, who, selected, onOpen, completeLabel = "Complete", unacknowledged, onAcknowledge, acknowledgeLabel = "Acknowledge", repeat, pastDeadline, pastDeadlineLabel = "Deadline passed", dateLabels, role, deliverable, project, picking, onPressDate, onPressWho, onPressDeliverable, pressLabels, onRename, onPressProject, onPressDept, rowProps, cells, ring = true, whoMax, rowRef, more, moreLabel = "More", facts }) {
+function TodoRow({ mark, ringProps, factProps, dragging, flash, name, priority, done, onTick, due, review, deadline, dateLayout = "inline", today, dept, who, whoLead, selected, onOpen, completeLabel = "Complete", unacknowledged, onAcknowledge, acknowledgeLabel = "Acknowledge", repeat, pastDeadline, pastDeadlineLabel = "Deadline passed", dateLabels, role, deliverable, project, picking, onPressDate, onPressWho, onPressDeliverable, pressLabels, onRename, onPressProject, onPressDept, rowProps, cells, ring = true, whoMax, rowRef, more, moreLabel = "More", facts }) {
   const d = (k) => factProps?.[k] ? Object.fromEntries(Object.entries(factProps[k]).filter(([n]) => n.startsWith("data-"))) : {};
   const roleWords = Array.isArray(role) ? role.join(" \xB7 ") : role;
   const dated = !!(review || deadline);
@@ -5637,7 +5637,10 @@ function TodoRow({ mark, ringProps, factProps, dragging, flash, name, priority, 
         who && (() => {
           const list = Array.isArray(who) ? who : [who];
           const faces = list.length > 1 ? /* @__PURE__ */ jsx29(AvatarStack, { people: list, max: whoMax }) : list[0] ? /* @__PURE__ */ jsx29(Avatar, { name: list[0].name, src: list[0].src }) : null;
-          const hooked = /* @__PURE__ */ jsx29("span", { ...d("who"), className: "ad-row__fact-hook", children: faces });
+          const hooked = /* @__PURE__ */ jsxs25("span", { ...d("who"), className: whoLead ? "ad-row__fact-hook ad-row__who-lead" : "ad-row__fact-hook", children: [
+            whoLead && faces && /* @__PURE__ */ jsx29("span", { className: "ad-row__fact", children: whoLead }),
+            faces
+          ] });
           return onPressWho && faces ? /* @__PURE__ */ jsx29(RowPress, { label: pressLabels?.who ?? "Change who", onPress: onPressWho, children: hooked }) : hooked;
         })(),
         project && /* @__PURE__ */ jsx29("span", { ...d("project"), className: "ad-row__fact-hook", children: /* @__PURE__ */ jsx29(ProjectPill, { code: project.code, color: project.color, onPress: onPressProject, pressLabel: pressLabels?.project }) })
