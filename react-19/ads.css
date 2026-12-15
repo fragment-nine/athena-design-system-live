@@ -94,20 +94,20 @@
   --phase-build: #59a6a3;
   --phase-rehearsal: #b474a5;
   --phase-show: #74afb4;
-  --dept-lighting: #e6c02a;
-  --dept-video: #9a74b4;
-  --dept-eng: #6f9fc4;
-  --dept-sfx: #b07a8c;
-  --dept-content: #f359be;
-  --dept-scenic: #b8873f;
-  --dept-direction: #a27eff;
-  --dept-admin: #5aa0a0;
+  --dept-lighting: #ffd400;
+  --dept-video: #9b59ff;
+  --dept-eng: #22d3ee;
+  --dept-sfx: #ff3b30;
+  --dept-content: #ff4fb8;
+  --dept-scenic: #a0622d;
+  --dept-direction: #3d7bff;
+  --dept-admin: #8b95a1;
   --dept-lasers: #74afb4;
   --dept-pm: #a34ca7;
-  --dept-choreo: #e69758;
-  --dept-costume: #d995b9;
-  --dept-audio: #8bbd70;
-  --dept-automation: #b0bbc9;
+  --dept-choreo: #ff8a00;
+  --dept-costume: #b5ef2a;
+  --dept-audio: #22c55e;
+  --dept-automation: #eceef1;
   --dept-moment: #ded3a3;
   --dept-camera: #3cc8e6;
   --dept-props: #a8d43a;
@@ -237,20 +237,20 @@
   --phase-build: #478582;
   --phase-rehearsal: #ab639a;
   --phase-show: #498388;
-  --dept-lighting: #947911;
-  --dept-video: #936aaf;
-  --dept-eng: #3f739b;
-  --dept-sfx: #a66a7e;
-  --dept-content: #e5119c;
-  --dept-scenic: #9d7336;
-  --dept-direction: #885aff;
-  --dept-admin: #498383;
+  --dept-lighting: #ffd400;
+  --dept-video: #9b59ff;
+  --dept-eng: #22d3ee;
+  --dept-sfx: #ff3b30;
+  --dept-content: #ff4fb8;
+  --dept-scenic: #a0622d;
+  --dept-direction: #3d7bff;
+  --dept-admin: #8b95a1;
   --dept-lasers: #498388;
   --dept-pm: #a34ca7;
-  --dept-choreo: #bc631c;
-  --dept-costume: #c2538e;
-  --dept-audio: #57873e;
-  --dept-automation: #677c97;
+  --dept-choreo: #ff8a00;
+  --dept-costume: #b5ef2a;
+  --dept-audio: #22c55e;
+  --dept-automation: #3f3f46;
   --dept-moment: #8b7a32;
   --dept-camera: #0b7f9e;
   --dept-props: #5b7d08;
@@ -656,6 +656,7 @@
   --tint-presence-wash: 18%;
   --tint-field-bar: 22%;
   --tint-cue-ground: var(--tint-over-max);
+  --tint-dept-wash: 14%;
   --tint-lane-wash: 8%;
   --tint-day-fill: 24%;
   --tint-todo-check: 10%;
@@ -3515,11 +3516,14 @@ button.ad-row__name:focus-visible { outline: none; }
    (the card's hairline between its sections is the card's). */
 .ad-section { display: flex; flex-direction: column; min-width: 0; box-sizing: border-box; position: relative; }
 :is(.ad-section-frame, .ad-frame__work) .ad-section:not(.ad-card .ad-section, .ad-section .ad-section) { --ad-under: var(--bg-float); --ad-inset: var(--bg-surface); padding: var(--ad-section-top) var(--space-4) var(--space-4); border-radius: var(--radius-page); background: var(--bg-surface); }
-/* 12 above a heading; a section with no heading (one table, one timeline, a whole screen's work) has 16 all round. */
-.ad-section { --ad-section-top: var(--space-3); }
+/* The heading's words sit as far from the top as from the side (Jeremy, 2026-12-15: "it feels lik its not equally spaced in the corner of
+   all cards. Its lower on the x and y. Move it up so x and y relative to corner fits"): the heading row is a button tall, its words a
+   caption tall, centred, so the top is the side's 16 less the half of the row the words leave empty. A section with no heading (one
+   table, one timeline, a whole screen's work) has 16 all round. */
+.ad-section { --ad-section-top: calc(var(--space-4) - (var(--h-btn) - var(--text-xs)) / 2); }
 .ad-section[data-section="bare"] { --ad-section-top: var(--space-4); }
-/* Section density="compact" (Jeremy, 2026-12-04, more on the page): 8 above a heading, 12 round the rest; 12 all round with no heading. */
-.ad-section.ad-section--compact { --ad-section-top: var(--space-2); }
+/* Section density="compact" (Jeremy, 2026-12-04, more on the page): 12 round, the heading's words 12 from the top as from the side; 12 all round with no heading. */
+.ad-section.ad-section--compact { --ad-section-top: calc(var(--space-3) - (var(--h-btn) - var(--text-xs)) / 2); }
 .ad-section.ad-section--compact[data-section="bare"] { --ad-section-top: var(--space-3); }
 :is(.ad-section-frame, .ad-frame__work) .ad-section.ad-section--compact:not(.ad-card .ad-section, .ad-section .ad-section) { padding: var(--ad-section-top) var(--space-3) var(--space-3); }
 :is(.ad-section-frame, .ad-frame__work) .ad-section .ad-card:not(.ad-card--widget) { background: var(--bg-raised); }
@@ -3544,9 +3548,10 @@ button.ad-row__name:focus-visible { outline: none; }
 /* Fill (Section fill): the body takes the room left under the heading, and what it holds stretches to it, so sections side by side end level. */
 .ad-section--fill > .ad-section__body { flex: 1 1 auto; }
 .ad-section--fill > .ad-section__body > * { flex: 1 1 auto; }
-/* Section fill="column": in a flex column its frame takes the room left and the section grows to the frame's foot. */
+/* Section fill="column": in a flex column its frame takes the room left, the section grows to the frame's foot, and its body takes the
+   room left under its heading and may be shorter than what it holds, so what scrolls inside it scrolls there, not the page. */
 .ad-section-frame:has(> .ad-section--fill-column) { flex: 1 1 auto; min-height: 0; }
-.ad-section.ad-section--fill-column { flex: 1 1 auto; min-height: 0; }
+.ad-section.ad-section--fill-column, .ad-section--fill-column > .ad-section__body { flex: 1 1 auto; min-height: 0; }
 
 /* src/components/Segmented/RadioList.css */
 /* RadioList: pick one of a few, each with its line. Rows on the menu's pitch: one line a button tall (h-btn), with its line the
@@ -4178,7 +4183,7 @@ button.ad-row__name:focus-visible { outline: none; }
 /* src/components/Timeline/Ruler.css */
 /* Ruler and ZoomCluster: a line-strong rule, months in white mono caps along the top, ticks from the rule (weeks taller than
  days), day numbers mono muted in the middle of their day, the ticks on the line where it starts. The zoom cluster sits in the chart's top-right corner. */
-.ad-ruler { --ad-day-w: 0px; --ad-hold-left: 0px; position: relative; height: var(--h-row); border-bottom: var(--border-w) solid var(--line-strong); font: var(--type-data); font-size: var(--text-xs); color: var(--text-secondary); }
+.ad-ruler { --ad-day-w: 0px; --ad-picked-reach: 0px; --ad-hold-left: 0px; position: relative; height: var(--h-row); border-bottom: var(--border-w) solid var(--line-strong); font: var(--type-data); font-size: var(--text-xs); color: var(--text-secondary); }
 /* Day spacing is geometry, never rounded to a different scale or dropped with the ruler's labels. */
 /* DayLines: a table's column line where each day starts, down the whole chart; geometry, never rounded or dropped with the ruler's labels. */
 .ad-day-lines { --ad-day-w: var(--space-6); position: absolute; top: 0; bottom: 0; left: 0; pointer-events: none; background-image: linear-gradient(to right, var(--border) var(--border-w), transparent var(--border-w)); background-size: var(--ad-day-w) 100%; background-repeat: repeat-x; }
@@ -4194,6 +4199,11 @@ button.ad-row__name:focus-visible { outline: none; }
    line at every zoom, as a table's column line runs up through its heading row. A tick only places its day's label. */
 .ad-ruler__ticks { position: absolute; inset: 0; background-image: linear-gradient(to right, var(--border) var(--border-w), transparent var(--border-w)); background-size: var(--ad-day-w) 100%; background-repeat: repeat-x; }
 .ad-ruler__tick { position: absolute; top: 0; bottom: 0; width: var(--border-w); }
+/* The picked day: the week of days' today look (DayCell: the raised ground, edged as a card is), the whole column from the ruler down
+   through the chart's rows, as tall as `--ad-picked-reach` says (the chart's height under the ruler; Jeremy, 2026-12-15: "Ring the whole
+   column" · "just ring the date and ay name"): the screen sets the reach (`pickedReach`) to one row for the Day name under the date. Its ground stops at the
+   ruler, so the name's bar is never covered. */
+.ad-ruler__picked { position: absolute; top: 45%; height: calc(55% + var(--ad-picked-reach)); width: var(--ad-day-w); box-sizing: border-box; border-radius: var(--radius-page); box-shadow: inset 0 0 0 var(--border-w) var(--border); background: linear-gradient(var(--bg-raised), var(--bg-raised)) top / 100% calc(100% - var(--ad-picked-reach)) no-repeat; pointer-events: none; z-index: 1; }
 .ad-ruler__day { position: absolute; bottom: var(--space-2); left: calc(var(--ad-day-w) / 2); transform: translateX(-50%); color: var(--text-secondary); white-space: nowrap; }
 /* The cluster: row-size icon buttons in a row on one ground, the today button a plain dot, always compact. It is the one period control on every screen. */
 .ad-zoom { font: var(--type-data); font-size: var(--text-xs); line-height: var(--lh-none); color: var(--text-muted); }
@@ -4229,6 +4239,10 @@ button.ad-row__name:focus-visible { outline: none; }
 
 /* The zoom with the exact dates it reads, always beside it (ZoomCluster range, a report): one row, the zoom first. */
 .ad-zoom-range { display: inline-flex; align-items: center; gap: var(--space-2); flex-wrap: nowrap; }
+
+.ad-ruler--pick { cursor: pointer; }
+/* The rows under the ruler share its days (pickedReach): the screen draws the line under them, so the ruler draws none (Jeremy, 2026-12-15: "put the day names row above the line"). */
+.ad-ruler--reach { border-bottom: 0; }
 
 /* src/components/Timeline/Timeline.css */
 /* Timeline marks, as the Bars and Page-Schedule cards draw them */
@@ -4424,7 +4438,7 @@ button.ad-milestone:focus-visible { outline: none; }
 .ad-lane--heading > .ad-lane__chart { min-height: var(--ad-lane-h); }
 .ad-lanes--lines > .ad-lane, .ad-lanes--lines > .ad-lane:nth-child(even) { --ad-lane-ground: var(--ad-under); background: none; border-bottom: var(--border-w) solid var(--border); }
 /* Lane wash: the lane's own colour across its chart at the lane wash's strength, under what the app draws in it. */
-.ad-lane--washed > .ad-lane__chart { background: color-mix(in srgb, var(--ad-wash) var(--tint-lane-wash), transparent); }
+.ad-lane--washed > .ad-lane__chart { background: color-mix(in srgb, var(--ad-wash) var(--tint-dept-wash), transparent); }
 /* Being dragged: the lane lifts as glass (same tokens as Row dragging). */
 .ad-lane[data-dragging] { background: var(--glass-bg); backdrop-filter: var(--blur-glass); -webkit-backdrop-filter: var(--blur-glass); box-shadow: var(--elev-float); border-radius: var(--radius-float); z-index: 1; }
 /* Dropped: sinks back from the lifted glass in dur, never snaps. */

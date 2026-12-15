@@ -6622,12 +6622,44 @@ function DroppedDatePicker({ open, anchor, onClose, repeatEditor, backLabel, ...
 function DatePicker(props) {
   return props.anchor ? /* @__PURE__ */ jsx38(DroppedDatePicker, { ...props }) : /* @__PURE__ */ jsx38(DatePickerBody, { ...props });
 }
-function DatePickerBody({ value, onChange, today: todayIn, weekStart = 1, locale = "en-US", labels: l, quickPicks, yearly, shadeWeekends = true, onClear, repeat, openOn, dayMarks, marksKey, className }) {
+function DatePickerBody({ value, onChange, today: todayIn, weekStart = 1, locale = "en-US", labels: l, quickPicks, yearly, shadeWeekends = true, onClear, repeat, openOn, dayMarks, marksKey, span, className }) {
   const labels = { ...EN, ...l };
   const today = dayOf(todayIn);
   const [focus, setFocus] = useState23(dayOf(value ?? openOn ?? today));
   const grid = useRef27(null);
   const moved = useRef27(false);
+  const [drag, setDrag] = useState23(null);
+  const lo = (x, y) => x <= y ? x : y;
+  const hi = (x, y) => x <= y ? y : x;
+  const shownSpan = drag ? { from: lo(drag.a, drag.b), to: hi(drag.a, drag.b) } : span?.from && span.to ? { from: dayOf(span.from), to: dayOf(span.to) } : null;
+  const inSpan = (d) => !!shownSpan && d >= shownSpan.from && d <= shownSpan.to;
+  const dragRef = useRef27(null);
+  const spanRef = useRef27(span);
+  spanRef.current = span;
+  const startDrag = (d) => {
+    dragRef.current = { a: d, b: d };
+    setDrag(dragRef.current);
+    const move = (e) => {
+      const k = document.elementFromPoint(e.clientX, e.clientY)?.closest(".ad-datepicker__day")?.dataset.key;
+      if (!k || !dragRef.current) return;
+      const [y, m, dd] = k.split("-").map(Number);
+      const at = new Date(y, m - 1, dd);
+      if (!sameDay(at, dragRef.current.b)) {
+        dragRef.current = { a: dragRef.current.a, b: at };
+        setDrag(dragRef.current);
+      }
+    };
+    const up = () => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      const g = dragRef.current;
+      dragRef.current = null;
+      setDrag(null);
+      if (g) spanRef.current?.onSpan(lo(g.a, g.b), hi(g.a, g.b));
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+  };
   const said = (words2, fallback) => readDate(words2, today, { weekStart })?.date ?? fallback;
   const nextWeekStart = said("next week", addDays(today, 7));
   const picks = yearly ? [] : quickPicks ?? [
@@ -6699,7 +6731,7 @@ function DatePickerBody({ value, onChange, today: todayIn, weekStart = 1, locale
       /* @__PURE__ */ jsx38("div", { role: "row", className: "ad-datepicker__week", children: weekdays.map((w, i) => /* @__PURE__ */ jsx38("span", { role: "columnheader", "aria-label": w.long, className: "ad-datepicker__dow", children: w.short }, i)) }),
       Array.from({ length: weeks }, (_, r) => r).map((r) => /* @__PURE__ */ jsx38("div", { role: "row", className: "ad-datepicker__week", children: days.slice(r * 7, r * 7 + 7).map((d) => {
         const wk = d.getDay() === 0 || d.getDay() === 6;
-        return /* @__PURE__ */ jsx38("span", { role: "gridcell", "aria-selected": sameDay(d, value), children: /* @__PURE__ */ jsxs34(
+        return /* @__PURE__ */ jsx38("span", { role: "gridcell", "aria-selected": span ? inSpan(d) : sameDay(d, value), children: /* @__PURE__ */ jsxs34(
           "button",
           {
             type: "button",
@@ -6709,8 +6741,13 @@ function DatePickerBody({ value, onChange, today: todayIn, weekStart = 1, locale
             "aria-current": sameDay(d, today) ? "date" : void 0,
             "data-outside": d.getMonth() !== focus.getMonth() || void 0,
             "data-weekend": shadeWeekends && wk || void 0,
-            "data-picked": sameDay(d, value) || void 0,
-            onClick: () => {
+            "data-picked": (span ? inSpan(d) : sameDay(d, value)) || void 0,
+            onPointerDown: span ? (e) => {
+              if (e.button !== 0) return;
+              e.preventDefault();
+              startDrag(d);
+            } : void 0,
+            onClick: span ? void 0 : () => {
               setFocus(d);
               onChange(d);
             },
@@ -7094,11 +7131,58 @@ function UpdateNotice({ version, lines = [], onReload, collapsed, onCollapse, ti
 }
 
 // src/components/PageHeader/PageHeader.tsx
-import { useEffect as useEffect22, useId as useId18, useLayoutEffect as useLayoutEffect13, useRef as useRef35, useState as useState29 } from "react";
+import { useEffect as useEffect22, useId as useId18, useLayoutEffect as useLayoutEffect13, useRef as useRef35, useState as useState30 } from "react";
+
+// src/components/ShowOptions/Appearance.tsx
+import { useCallback as useCallback5, useState as useState25 } from "react";
+import { jsx as jsx43 } from "react/jsx-runtime";
+function AppearanceRow({ value, onChange, labels: l = {} }) {
+  const name = l.appearance ?? "Appearance";
+  return /* @__PURE__ */ jsx43(FieldRow, { look: "setting", label: name, children: /* @__PURE__ */ jsx43(
+    Segmented,
+    {
+      ariaLabel: name,
+      value,
+      onChange,
+      options: [{ value: "light", label: l.light ?? "Light" }, { value: "dark", label: l.dark ?? "Dark" }, { value: "system", label: l.system ?? "System" }]
+    }
+  ) });
+}
+var systemTheme = () => typeof window !== "undefined" && window.matchMedia?.("(prefers-color-scheme: light)").matches ? "light" : "dark";
+function readAppearance(storageKey) {
+  if (typeof document === "undefined") return "dark";
+  const now = document.documentElement.dataset.theme === "light" ? "light" : "dark";
+  let said = null;
+  try {
+    said = storageKey ? localStorage.getItem(storageKey) : null;
+  } catch {
+  }
+  return said === "system" && now === systemTheme() ? "system" : now;
+}
+function applyAppearance(value, storageKey) {
+  const theme = value === "system" ? systemTheme() : value;
+  document.documentElement.dataset.theme = theme;
+  try {
+    window.basecamp?.setTheme?.(theme);
+  } catch {
+  }
+  try {
+    if (storageKey) localStorage.setItem(storageKey, value);
+  } catch {
+  }
+}
+function useAppearance({ storageKey } = {}) {
+  const [value, setValue] = useState25(() => readAppearance(storageKey));
+  const set = useCallback5((next) => {
+    setValue(next);
+    applyAppearance(next, storageKey);
+  }, [storageKey]);
+  return [value, set];
+}
 
 // src/components/ShowOptions/ShowOptions.tsx
-import { useRef as useRef31, useState as useState25 } from "react";
-import { Fragment as Fragment21, jsx as jsx43, jsxs as jsxs39 } from "react/jsx-runtime";
+import { useRef as useRef31, useState as useState26 } from "react";
+import { Fragment as Fragment21, jsx as jsx44, jsxs as jsxs39 } from "react/jsx-runtime";
 var showOrder = ["compactRows", "projectColours", "itemColours", "departmentColours", "lightMode", "weekendShading", "people", "archive"];
 var WORDS = {
   compactRows: "Compact rows",
@@ -7110,49 +7194,48 @@ var WORDS = {
   people: "People",
   archive: "Show archive"
 };
-function ShowOptionsGear({ value, onChange, options = [...showOrder], labels: l = {}, extra, sections = [], appearance, look }) {
-  const [open, setOpen] = useState25(false);
+function ShowOptionsGear({ value, onChange, options = [...showOrder], labels: l = {}, extra, sections = [], look }) {
+  const [open, setOpen] = useState26(false);
   const gear = useRef31(null);
   const now = { ...SHOW_DEFAULTS, ...value };
-  const shown = showOrder.filter((o) => options.includes(o) && !(appearance != null && o === "lightMode"));
+  const shown = showOrder.filter((o) => options.includes(o) && o !== "lightMode");
   const gearLabel = l.gear ?? "Show options";
   return /* @__PURE__ */ jsxs39(Fragment21, { children: [
-    /* @__PURE__ */ jsx43(IconButton, { ref: gear, label: gearLabel, active: open, "aria-expanded": open, "aria-haspopup": "dialog", onClick: () => setOpen(!open), children: /* @__PURE__ */ jsx43(Icon, { job: "view" }) }),
-    /* @__PURE__ */ jsxs39(Popover, { open, onClose: () => setOpen(false), anchor: gear, width: appearance != null ? "fit" : "menu", ariaLabel: gearLabel, noClose: look === "boards", fromBar: look === "boards", children: [
+    /* @__PURE__ */ jsx44(IconButton, { ref: gear, label: gearLabel, active: open, "aria-expanded": open, "aria-haspopup": "dialog", onClick: () => setOpen(!open), children: /* @__PURE__ */ jsx44(Icon, { job: "view" }) }),
+    /* @__PURE__ */ jsxs39(Popover, { open, onClose: () => setOpen(false), anchor: gear, width: "menu", ariaLabel: gearLabel, noClose: look === "boards", fromBar: look === "boards", children: [
       /* @__PURE__ */ jsxs39(PopoverSection, { label: gearLabel, children: [
-        appearance,
-        shown.map((o) => /* @__PURE__ */ jsx43(FieldRow, { look: "setting", label: l[o] ?? WORDS[o], children: /* @__PURE__ */ jsx43(Switch, { checked: now[o], "aria-label": l[o] ?? WORDS[o], onChange: (on) => onChange({ ...now, [o]: on }) }) }, o)),
+        shown.map((o) => /* @__PURE__ */ jsx44(FieldRow, { look: "setting", label: l[o] ?? WORDS[o], children: /* @__PURE__ */ jsx44(Switch, { checked: now[o], "aria-label": l[o] ?? WORDS[o], onChange: (on) => onChange({ ...now, [o]: on }) }) }, o)),
         extra
       ] }),
-      sections.map((g) => /* @__PURE__ */ jsx43(PopoverSection, { label: g.label, children: g.children }, g.label))
+      sections.map((g) => /* @__PURE__ */ jsx44(PopoverSection, { label: g.label, children: g.children }, g.label))
     ] })
   ] });
 }
 
 // src/components/Toolbar/Toolbar.tsx
-import { Children as Children2, createContext as createContext12, forwardRef as forwardRef10, useCallback as useCallback6, useContext as useContext15, useEffect as useEffect21, useId as useId17, useLayoutEffect as useLayoutEffect12, useMemo as useMemo5, useRef as useRef34, useState as useState28 } from "react";
+import { Children as Children2, createContext as createContext12, forwardRef as forwardRef10, useCallback as useCallback7, useContext as useContext15, useEffect as useEffect21, useId as useId17, useLayoutEffect as useLayoutEffect12, useMemo as useMemo5, useRef as useRef34, useState as useState29 } from "react";
 
 // src/components/Writing/Writing.tsx
-import { Fragment as Fragment22, forwardRef as forwardRef9, useCallback as useCallback5, useId as useId16, useRef as useRef32, useState as useState26 } from "react";
-import { jsx as jsx44, jsxs as jsxs40 } from "react/jsx-runtime";
+import { Fragment as Fragment22, forwardRef as forwardRef9, useCallback as useCallback6, useId as useId16, useRef as useRef32, useState as useState27 } from "react";
+import { jsx as jsx45, jsxs as jsxs40 } from "react/jsx-runtime";
 function NoteBox({ heading = "Notes", className, value, ...rest }) {
   const { ref } = useGrowingBox(value);
   return /* @__PURE__ */ jsxs40("div", { className: cx("ad-note", className), children: [
-    /* @__PURE__ */ jsx44("h3", { className: "ad-note-label", children: heading }),
-    /* @__PURE__ */ jsx44("textarea", { ref, rows: 2, ...rest, value, "aria-label": typeof heading === "string" ? heading : rest["aria-label"], className: "ad-note-box" })
+    /* @__PURE__ */ jsx45("h3", { className: "ad-note-label", children: heading }),
+    /* @__PURE__ */ jsx45("textarea", { ref, rows: 2, ...rest, value, "aria-label": typeof heading === "string" ? heading : rest["aria-label"], className: "ad-note-box" })
   ] });
 }
 function Composer({ label, placeholder, value, onChange, onSubmit, submitLabel, hint, main, people, onMention, assignee, onAssign, internal, onInternal, footer, labels: l = {}, inputRef }) {
   const L = { assignee: "Assignee", unassigned: "Unassigned", internal: "Internal", people: "People", noMatch: "No one by that name", ...l };
   const { ref } = useGrowingBox(value);
-  const boxRef = useCallback5((el) => {
+  const boxRef = useCallback6((el) => {
     ref.current = el;
     if (typeof inputRef === "function") inputRef(el);
     else if (inputRef) inputRef.current = el;
   }, [ref, inputRef]);
   const text = value.trim();
-  const [mention, setMention] = useState26(null);
-  const [at, setAt] = useState26(0);
+  const [mention, setMention] = useState27(null);
+  const [at, setAt] = useState27(0);
   const mentioned = useRef32(/* @__PURE__ */ new Map());
   const listId = useId16();
   const list = useRef32(null);
@@ -7206,7 +7289,7 @@ function Composer({ label, placeholder, value, onChange, onSubmit, submitLabel, 
   };
   const extras = onAssign != null || onInternal != null || footer != null;
   return /* @__PURE__ */ jsxs40("div", { className: "ad-composer", children: [
-    /* @__PURE__ */ jsx44(
+    /* @__PURE__ */ jsx45(
       "textarea",
       {
         ref: boxRef,
@@ -7245,7 +7328,7 @@ function Composer({ label, placeholder, value, onChange, onSubmit, submitLabel, 
         }
       }
     ),
-    open && /* @__PURE__ */ jsx44(Portal, { children: /* @__PURE__ */ jsx44("div", { ref: list, style: { ...style, zIndex: z }, className: "ad-float ad-pick-field__list ad-composer__people", children: /* @__PURE__ */ jsx44("div", { className: "ad-picklist", "data-keyed": true, children: /* @__PURE__ */ jsx44("div", { className: "ad-picklist__list", children: /* @__PURE__ */ jsx44("div", { id: listId, role: "listbox", "aria-label": L.people, className: "ad-picklist__box", children: found.map((o) => /* @__PURE__ */ jsxs40(
+    open && /* @__PURE__ */ jsx45(Portal, { children: /* @__PURE__ */ jsx45("div", { ref: list, style: { ...style, zIndex: z }, className: "ad-float ad-pick-field__list ad-composer__people", children: /* @__PURE__ */ jsx45("div", { className: "ad-picklist", "data-keyed": true, children: /* @__PURE__ */ jsx45("div", { className: "ad-picklist__list", children: /* @__PURE__ */ jsx45("div", { id: listId, role: "listbox", "aria-label": L.people, className: "ad-picklist__box", children: found.map((o) => /* @__PURE__ */ jsxs40(
       "div",
       {
         id: `${listId}-${o.id}`,
@@ -7257,16 +7340,16 @@ function Composer({ label, placeholder, value, onChange, onSubmit, submitLabel, 
         onPointerMove: () => setAt(found.indexOf(o)),
         onClick: () => pick(o.id),
         children: [
-          /* @__PURE__ */ jsx44("span", { className: "ad-picklist__lead", children: o.lead }),
-          /* @__PURE__ */ jsx44("span", { className: "ad-picklist__label ad-clamp-line", children: o.label }),
-          o.hint != null && /* @__PURE__ */ jsx44("span", { className: "ad-picklist__hint", children: o.hint })
+          /* @__PURE__ */ jsx45("span", { className: "ad-picklist__lead", children: o.lead }),
+          /* @__PURE__ */ jsx45("span", { className: "ad-picklist__label ad-clamp-line", children: o.label }),
+          o.hint != null && /* @__PURE__ */ jsx45("span", { className: "ad-picklist__hint", children: o.hint })
         ]
       },
       o.id
     )) }) }) }) }) }),
     /* @__PURE__ */ jsxs40("div", { className: "ad-composer__foot", children: [
       extras && /* @__PURE__ */ jsxs40("span", { className: "ad-composer__tools", children: [
-        onAssign != null && /* @__PURE__ */ jsx44(
+        onAssign != null && /* @__PURE__ */ jsx45(
           PickField,
           {
             label: L.assignee,
@@ -7277,22 +7360,22 @@ function Composer({ label, placeholder, value, onChange, onSubmit, submitLabel, 
             options: (people ?? []).map(personOption)
           }
         ),
-        onInternal != null && /* @__PURE__ */ jsx44(Switch, { checked: !!internal, onChange: onInternal, label: L.internal }),
+        onInternal != null && /* @__PURE__ */ jsx45(Switch, { checked: !!internal, onChange: onInternal, label: L.internal }),
         footer
       ] }),
-      hint != null && /* @__PURE__ */ jsx44("span", { className: "ad-composer__hint", children: hint }),
-      /* @__PURE__ */ jsx44(Button, { variant: main ? "main" : "quiet", disabled: !text, onClick: send, children: submitLabel })
+      hint != null && /* @__PURE__ */ jsx45("span", { className: "ad-composer__hint", children: hint }),
+      /* @__PURE__ */ jsx45(Button, { variant: main ? "main" : "quiet", disabled: !text, onClick: send, children: submitLabel })
     ] })
   ] });
 }
 function personOption(p) {
-  return { id: p.id, label: p.name, keywords: p.email, hint: p.hint, lead: /* @__PURE__ */ jsx44(Avatar, { name: p.name, initials: p.initials, src: p.src }) };
+  return { id: p.id, label: p.name, keywords: p.email, hint: p.hint, lead: /* @__PURE__ */ jsx45(Avatar, { name: p.name, initials: p.initials, src: p.src }) };
 }
 function ActivityThread({ events, ariaLabel = "Activity" }) {
-  return /* @__PURE__ */ jsx44("ol", { className: "ad-thread", "aria-label": ariaLabel, children: events.map((e) => /* @__PURE__ */ jsxs40("li", { className: "ad-thread__event", children: [
-    /* @__PURE__ */ jsx44("span", { className: "ad-thread__date", children: e.date }),
-    e.onOpen ? /* @__PURE__ */ jsx44("button", { type: "button", className: "ad-thread__sentence ad-thread__sentence--open", onClick: e.onOpen, children: e.sentence }) : /* @__PURE__ */ jsx44("span", { className: "ad-thread__sentence", children: e.sentence }),
-    /* @__PURE__ */ jsx44("span", { className: "ad-thread__time ad-note-data", children: e.time })
+  return /* @__PURE__ */ jsx45("ol", { className: "ad-thread", "aria-label": ariaLabel, children: events.map((e) => /* @__PURE__ */ jsxs40("li", { className: "ad-thread__event", children: [
+    /* @__PURE__ */ jsx45("span", { className: "ad-thread__date", children: e.date }),
+    e.onOpen ? /* @__PURE__ */ jsx45("button", { type: "button", className: "ad-thread__sentence ad-thread__sentence--open", onClick: e.onOpen, children: e.sentence }) : /* @__PURE__ */ jsx45("span", { className: "ad-thread__sentence", children: e.sentence }),
+    /* @__PURE__ */ jsx45("span", { className: "ad-thread__time ad-note-data", children: e.time })
   ] }, e.id)) });
 }
 function RuleBuilder({ match, onMatch, rules, onChange, fields, operators, renderValue, newRule, addRowEnd, note, matchEnd, labels: l = {} }) {
@@ -7301,20 +7384,20 @@ function RuleBuilder({ match, onMatch, rules, onChange, fields, operators, rende
   return /* @__PURE__ */ jsxs40("div", { className: "ad-rules", children: [
     /* @__PURE__ */ jsxs40("div", { className: "ad-rules__match", children: [
       L.match,
-      /* @__PURE__ */ jsx44(PickField, { label: L.match, value: match, onPick: (id) => onMatch(id), options: [{ id: "all", label: L.matchAll }, { id: "any", label: L.matchAny }] }),
+      /* @__PURE__ */ jsx45(PickField, { label: L.match, value: match, onPick: (id) => onMatch(id), options: [{ id: "all", label: L.matchAll }, { id: "any", label: L.matchAny }] }),
       L.ofTheseRules,
-      matchEnd != null && /* @__PURE__ */ jsx44("span", { className: "ad-rules__match-end", children: /* @__PURE__ */ jsx44(ButtonSizeScope, { size: "row", children: matchEnd }) })
+      matchEnd != null && /* @__PURE__ */ jsx45("span", { className: "ad-rules__match-end", children: /* @__PURE__ */ jsx45(ButtonSizeScope, { size: "row", children: matchEnd }) })
     ] }),
-    note != null && /* @__PURE__ */ jsx44("p", { className: "ad-rules__note", children: note }),
+    note != null && /* @__PURE__ */ jsx45("p", { className: "ad-rules__note", children: note }),
     rules.map((r) => /* @__PURE__ */ jsxs40("div", { className: "ad-rules__row", children: [
-      /* @__PURE__ */ jsx44(PickField, { label: L.field, value: r.field, onPick: (id) => set(r.id, { field: id }), options: asPicks(fields) }),
-      /* @__PURE__ */ jsx44(PickField, { label: L.operator, value: r.operator, onPick: (id) => set(r.id, { operator: id }), options: asPicks(operators(r.field)) }),
-      /* @__PURE__ */ jsx44("span", { className: "ad-rules__value", children: renderValue(r, (value) => set(r.id, { value })) }),
-      /* @__PURE__ */ jsx44(ButtonSizeScope, { size: "row", children: /* @__PURE__ */ jsx44(IconButton, { label: L.removeRule, className: "ad-rules__remove", onClick: () => onChange(rules.filter((x) => x.id !== r.id)), children: /* @__PURE__ */ jsx44(Icon, { job: "x" }) }) })
+      /* @__PURE__ */ jsx45(PickField, { label: L.field, value: r.field, onPick: (id) => set(r.id, { field: id }), options: asPicks(fields) }),
+      /* @__PURE__ */ jsx45(PickField, { label: L.operator, value: r.operator, onPick: (id) => set(r.id, { operator: id }), options: asPicks(operators(r.field)) }),
+      /* @__PURE__ */ jsx45("span", { className: "ad-rules__value", children: renderValue(r, (value) => set(r.id, { value })) }),
+      /* @__PURE__ */ jsx45(ButtonSizeScope, { size: "row", children: /* @__PURE__ */ jsx45(IconButton, { label: L.removeRule, className: "ad-rules__remove", onClick: () => onChange(rules.filter((x) => x.id !== r.id)), children: /* @__PURE__ */ jsx45(Icon, { job: "x" }) }) })
     ] }, r.id)),
-    /* @__PURE__ */ jsx44("div", { className: "ad-rules__add", children: /* @__PURE__ */ jsxs40(ButtonSizeScope, { size: "bar", children: [
-      /* @__PURE__ */ jsx44(Button, { icon: "plus", onClick: () => onChange([...rules, newRule()]), children: L.addRule }),
-      addRowEnd != null && /* @__PURE__ */ jsx44("span", { className: "ad-rules__add-end", children: addRowEnd })
+    /* @__PURE__ */ jsx45("div", { className: "ad-rules__add", children: /* @__PURE__ */ jsxs40(ButtonSizeScope, { size: "bar", children: [
+      /* @__PURE__ */ jsx45(Button, { icon: "plus", onClick: () => onChange([...rules, newRule()]), children: L.addRule }),
+      addRowEnd != null && /* @__PURE__ */ jsx45("span", { className: "ad-rules__add-end", children: addRowEnd })
     ] }) })
   ] });
 }
@@ -7323,8 +7406,8 @@ function RuleGroups({ groups, onChange, join, onJoin, newGroup, addRowEnd, field
   const set = (id, patch) => onChange(groups.map((g) => g.id === id ? { ...g, ...patch } : g));
   return /* @__PURE__ */ jsxs40("div", { className: "ad-rule-groups", children: [
     groups.map((g, i) => /* @__PURE__ */ jsxs40(Fragment22, { children: [
-      i > 0 && /* @__PURE__ */ jsx44("div", { className: "ad-rule-groups__join", children: /* @__PURE__ */ jsx44(PickField, { label: L.join, value: join, onPick: (id) => onJoin(id), options: [{ id: "and", label: L.and }, { id: "or", label: L.or }] }) }),
-      /* @__PURE__ */ jsx44("div", { className: "ad-rule-groups__group", role: "group", "aria-label": `${L.group} ${i + 1}`, children: /* @__PURE__ */ jsx44(
+      i > 0 && /* @__PURE__ */ jsx45("div", { className: "ad-rule-groups__join", children: /* @__PURE__ */ jsx45(PickField, { label: L.join, value: join, onPick: (id) => onJoin(id), options: [{ id: "and", label: L.and }, { id: "or", label: L.or }] }) }),
+      /* @__PURE__ */ jsx45("div", { className: "ad-rule-groups__group", role: "group", "aria-label": `${L.group} ${i + 1}`, children: /* @__PURE__ */ jsx45(
         RuleBuilder,
         {
           match: g.match,
@@ -7336,54 +7419,54 @@ function RuleGroups({ groups, onChange, join, onJoin, newGroup, addRowEnd, field
           renderValue,
           newRule,
           labels: l,
-          matchEnd: groups.length > 1 ? /* @__PURE__ */ jsx44(IconButton, { label: L.deleteGroup, onClick: () => onChange(groups.filter((x) => x.id !== g.id)), children: /* @__PURE__ */ jsx44(Icon, { job: "trash" }) }) : void 0
+          matchEnd: groups.length > 1 ? /* @__PURE__ */ jsx45(IconButton, { label: L.deleteGroup, onClick: () => onChange(groups.filter((x) => x.id !== g.id)), children: /* @__PURE__ */ jsx45(Icon, { job: "trash" }) }) : void 0
         }
       ) })
     ] }, g.id)),
-    /* @__PURE__ */ jsx44("div", { className: "ad-rules__add", children: /* @__PURE__ */ jsxs40(ButtonSizeScope, { size: "bar", children: [
-      /* @__PURE__ */ jsx44(Button, { icon: "plus", onClick: () => onChange([...groups, newGroup()]), children: L.addGroup }),
-      addRowEnd != null && /* @__PURE__ */ jsx44("span", { className: "ad-rules__add-end", children: addRowEnd })
+    /* @__PURE__ */ jsx45("div", { className: "ad-rules__add", children: /* @__PURE__ */ jsxs40(ButtonSizeScope, { size: "bar", children: [
+      /* @__PURE__ */ jsx45(Button, { icon: "plus", onClick: () => onChange([...groups, newGroup()]), children: L.addGroup }),
+      addRowEnd != null && /* @__PURE__ */ jsx45("span", { className: "ad-rules__add-end", children: addRowEnd })
     ] }) })
   ] });
 }
 var RuleValue = forwardRef9(function RuleValue2({ icon, end, mono, className, type = "button", children, ...rest }, ref) {
   return /* @__PURE__ */ jsxs40("button", { ref, type, ...rest, className: cx("ad-rule-value", mono && "ad-rule-value--mono", className), children: [
-    icon != null && /* @__PURE__ */ jsx44("span", { className: "ad-rule-value__icon", "aria-hidden": "true", children: slotIcon(icon, { size: "sm" }) }),
-    /* @__PURE__ */ jsx44("span", { className: "ad-rule-value__words", children }),
-    /* @__PURE__ */ jsx44("span", { className: "ad-rule-value__end", "aria-hidden": "true", children: end ?? /* @__PURE__ */ jsx44(Icon, { name: "caret-down", size: "sm" }) })
+    icon != null && /* @__PURE__ */ jsx45("span", { className: "ad-rule-value__icon", "aria-hidden": "true", children: slotIcon(icon, { size: "sm" }) }),
+    /* @__PURE__ */ jsx45("span", { className: "ad-rule-value__words", children }),
+    /* @__PURE__ */ jsx45("span", { className: "ad-rule-value__end", "aria-hidden": "true", children: end ?? /* @__PURE__ */ jsx45(Icon, { name: "caret-down", size: "sm" }) })
   ] });
 });
 
 // src/components/PageHeader/HeaderPick.tsx
-import { useRef as useRef33, useState as useState27 } from "react";
-import { jsx as jsx45, jsxs as jsxs41 } from "react/jsx-runtime";
+import { useRef as useRef33, useState as useState28 } from "react";
+import { jsx as jsx46, jsxs as jsxs41 } from "react/jsx-runtime";
 function HeaderPick({ label, items, marked, ariaLabel, columns }) {
-  const [open, setOpen] = useState27(false);
+  const [open, setOpen] = useState28(false);
   const at = useRef33(null);
   return /* @__PURE__ */ jsxs41("span", { className: "ad-page-header__menu", children: [
     /* @__PURE__ */ jsxs41("button", { ref: at, type: "button", className: cx("ad-page-header__pick", open && "ad-page-header__pick--open"), "aria-label": ariaLabel ? `${ariaLabel}: ${label}` : void 0, "aria-haspopup": "menu", "aria-expanded": open, onClick: () => setOpen((o) => !o), children: [
-      /* @__PURE__ */ jsx45("span", { className: "ad-page-header__pick-words", children: label }),
-      /* @__PURE__ */ jsx45(Icon, { name: "caret-down", size: "sm", className: "ad-glyph-quiet" })
+      /* @__PURE__ */ jsx46("span", { className: "ad-page-header__pick-words", children: label }),
+      /* @__PURE__ */ jsx46(Icon, { name: "caret-down", size: "sm", className: "ad-glyph-quiet" })
     ] }),
-    marked && /* @__PURE__ */ jsx45("span", { className: "ad-page-header__mark", "aria-hidden": "true" }),
-    /* @__PURE__ */ jsx45(Menu, { open, onClose: () => setOpen(false), anchor: at, ariaLabel: ariaLabel ?? label, items, columns })
+    marked && /* @__PURE__ */ jsx46("span", { className: "ad-page-header__mark", "aria-hidden": "true" }),
+    /* @__PURE__ */ jsx46(Menu, { open, onClose: () => setOpen(false), anchor: at, ariaLabel: ariaLabel ?? label, items, columns })
   ] });
 }
 var CONNECTION_WORDS = { offline: "Working offline. Your changes are kept here and sync when you are back online.", refused: "Some changes could not be saved. They need a look." };
 function ConnectionMark({ state, labels }) {
   const words2 = labels?.[state] ?? CONNECTION_WORDS[state];
-  return /* @__PURE__ */ jsx45(Tooltip, { text: words2, children: /* @__PURE__ */ jsx45("span", { className: cx("ad-connection", `ad-connection--${state}`), role: "img", "aria-label": words2, tabIndex: 0, children: /* @__PURE__ */ jsx45(Icon, { job: state === "offline" ? "offline" : "save-refused", size: "md" }) }) });
+  return /* @__PURE__ */ jsx46(Tooltip, { text: words2, children: /* @__PURE__ */ jsx46("span", { className: cx("ad-connection", `ad-connection--${state}`), role: "img", "aria-label": words2, tabIndex: 0, children: /* @__PURE__ */ jsx46(Icon, { job: state === "offline" ? "offline" : "save-refused", size: "md" }) }) });
 }
 
 // src/components/Toolbar/Toolbar.tsx
-import { Fragment as Fragment23, jsx as jsx46, jsxs as jsxs42 } from "react/jsx-runtime";
+import { Fragment as Fragment23, jsx as jsx47, jsxs as jsxs42 } from "react/jsx-runtime";
 function Toolbar({ children, end, pick, overflow = "wrap", moreLabel = "More tools", ariaLabel, className }) {
   const endGroup = (end || pick) && /* @__PURE__ */ jsxs42("div", { className: "ad-toolbar__end", children: [
     pick,
     end
   ] });
-  if (overflow === "menu") return /* @__PURE__ */ jsx46(FoldingToolbar, { end: endGroup, moreLabel, ariaLabel, className, children });
-  return /* @__PURE__ */ jsx46("div", { className: cx("ad-toolbar", className), role: "group", "aria-label": ariaLabel, children: /* @__PURE__ */ jsxs42(ButtonSizeScope, { size: "bar", children: [
+  if (overflow === "menu") return /* @__PURE__ */ jsx47(FoldingToolbar, { end: endGroup, moreLabel, ariaLabel, className, children });
+  return /* @__PURE__ */ jsx47("div", { className: cx("ad-toolbar", className), role: "group", "aria-label": ariaLabel, children: /* @__PURE__ */ jsxs42(ButtonSizeScope, { size: "bar", children: [
     children,
     endGroup
   ] }) });
@@ -7397,24 +7480,24 @@ function ToolbarItem({ children, priority = 0, entries }) {
     put?.(id, { priority, entries: entries ?? [] });
   }, [put, id, priority, entries]);
   useLayoutEffect12(() => () => put?.(id, null), [put, id]);
-  if (!fold) return /* @__PURE__ */ jsx46(Fragment23, { children });
-  return /* @__PURE__ */ jsx46("span", { className: cx("ad-toolbar__item", fold.folded.has(id) && "ad-toolbar__item--folded"), "data-fold-id": id, children });
+  if (!fold) return /* @__PURE__ */ jsx47(Fragment23, { children });
+  return /* @__PURE__ */ jsx47("span", { className: cx("ad-toolbar__item", fold.folded.has(id) && "ad-toolbar__item--folded"), "data-fold-id": id, children });
 }
 function FoldingToolbar({ children, end, moreLabel, ariaLabel, className }) {
   const start = useRef34(null);
   const more = useRef34(null);
   const items = useRef34(/* @__PURE__ */ new Map());
   const widths = useRef34(/* @__PURE__ */ new Map());
-  const [folded, setFolded] = useState28(() => /* @__PURE__ */ new Set());
-  const [open, setOpen] = useState28(false);
-  const [tick, setTick] = useState28(0);
-  const put = useCallback6((id, e) => {
+  const [folded, setFolded] = useState29(() => /* @__PURE__ */ new Set());
+  const [open, setOpen] = useState29(false);
+  const [tick, setTick] = useState29(0);
+  const put = useCallback7((id, e) => {
     const had = items.current.get(id);
     if (e) items.current.set(id, e);
     else items.current.delete(id);
     if (!had || !e || had.priority !== e.priority) setTick((n) => n + 1);
   }, []);
-  const measure = useCallback6(() => {
+  const measure = useCallback7(() => {
     const box = start.current;
     if (!box) return;
     const gap = parseFloat(getComputedStyle(box).columnGap) || 0;
@@ -7467,17 +7550,17 @@ function FoldingToolbar({ children, end, moreLabel, ariaLabel, className }) {
     menu.push(...e);
   });
   const fold = useMemo5(() => ({ folded, put }), [folded, put]);
-  return /* @__PURE__ */ jsx46("div", { className: cx("ad-toolbar", "ad-toolbar--fold", className), role: "group", "aria-label": ariaLabel, children: /* @__PURE__ */ jsxs42(ButtonSizeScope, { size: "bar", children: [
-    /* @__PURE__ */ jsx46(FoldContext.Provider, { value: fold, children: /* @__PURE__ */ jsxs42("div", { ref: start, className: "ad-toolbar__start", children: [
+  return /* @__PURE__ */ jsx47("div", { className: cx("ad-toolbar", "ad-toolbar--fold", className), role: "group", "aria-label": ariaLabel, children: /* @__PURE__ */ jsxs42(ButtonSizeScope, { size: "bar", children: [
+    /* @__PURE__ */ jsx47(FoldContext.Provider, { value: fold, children: /* @__PURE__ */ jsxs42("div", { ref: start, className: "ad-toolbar__start", children: [
       children,
-      /* @__PURE__ */ jsx46("span", { className: cx("ad-toolbar__more", menu.length === 0 && "ad-toolbar__more--none"), children: /* @__PURE__ */ jsx46(IconButton, { ref: more, label: moreLabel, "aria-haspopup": "menu", "aria-expanded": open, active: open, onClick: () => setOpen((o) => !o), children: /* @__PURE__ */ jsx46(Icon, { job: "more" }) }) })
+      /* @__PURE__ */ jsx47("span", { className: cx("ad-toolbar__more", menu.length === 0 && "ad-toolbar__more--none"), children: /* @__PURE__ */ jsx47(IconButton, { ref: more, label: moreLabel, "aria-haspopup": "menu", "aria-expanded": open, active: open, onClick: () => setOpen((o) => !o), children: /* @__PURE__ */ jsx47(Icon, { job: "more" }) }) })
     ] }) }),
     end,
-    /* @__PURE__ */ jsx46(Menu, { open: open && menu.length > 0, onClose: () => setOpen(false), anchor: more, ariaLabel: moreLabel, items: menu })
+    /* @__PURE__ */ jsx47(Menu, { open: open && menu.length > 0, onClose: () => setOpen(false), anchor: more, ariaLabel: moreLabel, items: menu })
   ] }) });
 }
 function ToolbarSlot({ children }) {
-  return /* @__PURE__ */ jsx46(ButtonSizeScope, { size: "bar", children });
+  return /* @__PURE__ */ jsx47(ButtonSizeScope, { size: "bar", children });
 }
 var hooksOnly = (h) => {
   if (!h) return {};
@@ -7485,17 +7568,17 @@ var hooksOnly = (h) => {
   return rest;
 };
 function ToolbarTray({ children, ariaLabel, floating, size, pickerMenu, connection, connectionLabels, groupProps, className }) {
-  if (floating) return /* @__PURE__ */ jsx46(FloatingTray, { at: floating, small: size === "small", ariaLabel, className, children });
+  if (floating) return /* @__PURE__ */ jsx47(FloatingTray, { at: floating, small: size === "small", ariaLabel, className, children });
   if (size === "header") {
     return /* @__PURE__ */ jsxs42(Fragment23, { children: [
-      connection && /* @__PURE__ */ jsx46(ConnectionMark, { state: connection, labels: connectionLabels }),
-      /* @__PURE__ */ jsx46("div", { role: "group", "aria-label": ariaLabel, ...hooksOnly(groupProps), className: "ad-header-actions", children: /* @__PURE__ */ jsxs42(ButtonSizeScope, { size: "bar", children: [
-        pickerMenu && /* @__PURE__ */ jsx46(HeaderPick, { ...pickerMenu }),
+      connection && /* @__PURE__ */ jsx47(ConnectionMark, { state: connection, labels: connectionLabels }),
+      /* @__PURE__ */ jsx47("div", { role: "group", "aria-label": ariaLabel, ...hooksOnly(groupProps), className: "ad-header-actions", children: /* @__PURE__ */ jsxs42(ButtonSizeScope, { size: "bar", children: [
+        pickerMenu && /* @__PURE__ */ jsx47(HeaderPick, { ...pickerMenu }),
         children
       ] }) })
     ] });
   }
-  return /* @__PURE__ */ jsx46("div", { className: cx("ad-toolbar__end", "ad-toolbar__end--alone", size === "small" && "ad-toolbar__end--small", className), role: "group", "aria-label": ariaLabel, children: /* @__PURE__ */ jsx46(ButtonSizeScope, { size: size === "small" ? "row" : "bar", children: Children2.toArray(children).map((tool, i) => /* @__PURE__ */ jsx46("span", { className: "ad-toolbar__group", children: tool }, i)) }) });
+  return /* @__PURE__ */ jsx47("div", { className: cx("ad-toolbar__end", "ad-toolbar__end--alone", size === "small" && "ad-toolbar__end--small", className), role: "group", "aria-label": ariaLabel, children: /* @__PURE__ */ jsx47(ButtonSizeScope, { size: size === "small" ? "row" : "bar", children: Children2.toArray(children).map((tool, i) => /* @__PURE__ */ jsx47("span", { className: "ad-toolbar__group", children: tool }, i)) }) });
 }
 function FloatingTray({ at, small, ariaLabel, className, children }) {
   const box = useRef34(null);
@@ -7522,7 +7605,7 @@ function FloatingTray({ at, small, ariaLabel, className, children }) {
     });
     all[to].focus();
   };
-  return /* @__PURE__ */ jsx46(
+  return /* @__PURE__ */ jsx47(
     "div",
     {
       ref: box,
@@ -7531,7 +7614,7 @@ function FloatingTray({ at, small, ariaLabel, className, children }) {
       "aria-label": ariaLabel,
       "aria-orientation": vertical ? "vertical" : "horizontal",
       onKeyDown: onKeyDown2,
-      children: /* @__PURE__ */ jsx46(ButtonSizeScope, { size: small ? "row" : "md", children })
+      children: /* @__PURE__ */ jsx47(ButtonSizeScope, { size: small ? "row" : "md", children })
     }
   );
 }
@@ -7539,7 +7622,7 @@ var ToolButton = forwardRef10(function ToolButton2({ label, icon, selected, kbd,
   const size = useButtonSize();
   const { triggerProps: tip, node } = useTooltip(kbd ? `${label} (${keyChord(kbd)})` : label, { describes: false });
   return /* @__PURE__ */ jsxs42(Fragment23, { children: [
-    /* @__PURE__ */ jsx46(
+    /* @__PURE__ */ jsx47(
       "button",
       {
         ref,
@@ -7585,24 +7668,24 @@ var ViewButton = forwardRef10(function ViewButton2({ label = "No view", open, op
       onClick,
       children: [
         label,
-        /* @__PURE__ */ jsx46(Icon, { name: "caret-down", size: "sm" })
+        /* @__PURE__ */ jsx47(Icon, { name: "caret-down", size: "sm" })
       ]
     }
   );
 });
 function ToolbarSeparator() {
-  return /* @__PURE__ */ jsx46("span", { className: "ad-toolbar__separator", role: "separator", "aria-orientation": "vertical" });
+  return /* @__PURE__ */ jsx47("span", { className: "ad-toolbar__separator", role: "separator", "aria-orientation": "vertical" });
 }
 function ViewPopover({ open, onClose, anchor, builtInViews = [], savedViews, currentView, onPickView, onStarView, viewActions, builtInViewActions, onSaveView, saveScopes, renaming, onRenameView, onCancelRename, onReorderViews, saveOff, query, rules, groupBy, sortBy, show, labels: l = {} }) {
   const L = { noSaved: "No saved views yet", noMatch: "No view by that name", or: "or", default: "Default", rename: "Rename", show: "Show", view: "View", builtInViews: "Views", savedViews: "Saved views", saveView: "Save this view\u2026", viewName: "View name", save: "Save", cancel: "Cancel", star: "Star", unstar: "Unstar", more: "More", filter: "Filter", groupBy: "Group by", sortBy: "Sort by", ascending: "Ascending", descending: "Descending", ...l };
   const SAVE = "__save";
-  const [naming, setNaming] = useState28(false);
-  const [name, setName] = useState28("");
-  const [scope, setScope] = useState28(saveScopes?.[0]?.value);
-  const [menuFor, setMenuFor] = useState28(null);
+  const [naming, setNaming] = useState29(false);
+  const [name, setName] = useState29("");
+  const [scope, setScope] = useState29(saveScopes?.[0]?.value);
+  const [menuFor, setMenuFor] = useState29(null);
   const menuAnchor = useRef34(null);
-  const [drag, setDrag] = useState28(null);
-  const [over, setOver] = useState28(null);
+  const [drag, setDrag] = useState29(null);
+  const [over, setOver] = useState29(null);
   const savedIds = (savedViews ?? []).map((v) => v.id);
   const movable = (id) => onReorderViews ? {
     draggable: true,
@@ -7632,7 +7715,7 @@ function ViewPopover({ open, onClose, anchor, builtInViews = [], savedViews, cur
       setOver(null);
     }
   } : {};
-  const [newName, setNewName] = useState28("");
+  const [newName, setNewName] = useState29("");
   const viewsShown = builtInViews.length > 0 || savedViews != null;
   const views = [
     ...(savedViews ?? []).map((v) => ({
@@ -7641,27 +7724,27 @@ function ViewPopover({ open, onClose, anchor, builtInViews = [], savedViews, cur
       group: builtInViews.length ? L.savedViews : void 0,
       hint: v.hint ?? (v.isDefault ? L.default : void 0),
       rowProps: movable(v.id),
-      ...onStarView ? { leadControl: /* @__PURE__ */ jsx46(IconButton, { label: v.starred === false ? L.star : L.unstar, "aria-pressed": v.starred !== false, onClick: (e) => {
+      ...onStarView ? { leadControl: /* @__PURE__ */ jsx47(IconButton, { label: v.starred === false ? L.star : L.unstar, "aria-pressed": v.starred !== false, onClick: (e) => {
         e.stopPropagation();
         onStarView(v.id, v.starred === false);
-      }, children: /* @__PURE__ */ jsx46(Icon, { job: "star", fill: v.starred !== false }) }) } : { lead: /* @__PURE__ */ jsx46("span", { className: "ad-view-lead", "aria-hidden": "true" }) },
-      hintControl: viewActions && !v.noMenu ? /* @__PURE__ */ jsx46(IconButton, { label: `${L.more}: ${v.label}`, onClick: (e) => {
+      }, children: /* @__PURE__ */ jsx47(Icon, { job: "star", fill: v.starred !== false }) }) } : { lead: /* @__PURE__ */ jsx47("span", { className: "ad-view-lead", "aria-hidden": "true" }) },
+      hintControl: viewActions && !v.noMenu ? /* @__PURE__ */ jsx47(IconButton, { label: `${L.more}: ${v.label}`, onClick: (e) => {
         e.stopPropagation();
         menuAnchor.current = e.currentTarget;
         setMenuFor(v);
-      }, children: /* @__PURE__ */ jsx46(Icon, { job: "more" }) }) : void 0
+      }, children: /* @__PURE__ */ jsx47(Icon, { job: "more" }) }) : void 0
     })),
     ...builtInViews.map((v) => ({
       id: v.id,
       label: String(v.label),
       group: savedViews ? L.builtInViews : void 0,
       hint: v.hint ?? (v.isDefault ? L.default : void 0),
-      lead: /* @__PURE__ */ jsx46(Icon, { job: "lock", size: "sm", className: "ad-view-lock" }),
-      hintControl: builtInViewActions && !v.noMenu ? /* @__PURE__ */ jsx46(IconButton, { label: `${L.more}: ${v.label}`, onClick: (e) => {
+      lead: /* @__PURE__ */ jsx47(Icon, { job: "lock", size: "sm", className: "ad-view-lock" }),
+      hintControl: builtInViewActions && !v.noMenu ? /* @__PURE__ */ jsx47(IconButton, { label: `${L.more}: ${v.label}`, onClick: (e) => {
         e.stopPropagation();
         menuAnchor.current = e.currentTarget;
         setMenuFor(v);
-      }, children: /* @__PURE__ */ jsx46(Icon, { job: "more" }) }) : void 0
+      }, children: /* @__PURE__ */ jsx47(Icon, { job: "more" }) }) : void 0
     }))
   ];
   const finishSave = () => {
@@ -7670,22 +7753,22 @@ function ViewPopover({ open, onClose, anchor, builtInViews = [], savedViews, cur
     setNaming(false);
     setName("");
   };
-  const saveFoot = savedViews && onSaveView ? !naming ? /* @__PURE__ */ jsx46(Button, { icon: "plus", unavailable: saveOff, onClick: () => setNaming(true), children: L.saveView }) : /* @__PURE__ */ jsxs42("div", { className: "ad-view-save", children: [
-    /* @__PURE__ */ jsx46(TextField, { autoFocus: true, "aria-label": L.viewName, placeholder: L.viewName, value: name, onChange: (e) => setName(e.target.value), onKeyDown: (e) => {
+  const saveFoot = savedViews && onSaveView ? !naming ? /* @__PURE__ */ jsx47(Button, { icon: "plus", unavailable: saveOff, onClick: () => setNaming(true), children: L.saveView }) : /* @__PURE__ */ jsxs42("div", { className: "ad-view-save", children: [
+    /* @__PURE__ */ jsx47(TextField, { autoFocus: true, "aria-label": L.viewName, placeholder: L.viewName, value: name, onChange: (e) => setName(e.target.value), onKeyDown: (e) => {
       if (e.key === "Enter") finishSave();
       if (e.key === "Escape") {
         e.stopPropagation();
         setNaming(false);
       }
     } }),
-    saveScopes && /* @__PURE__ */ jsx46(PickField, { label: L.view, value: scope ?? null, onPick: (id) => setScope(id), options: asPicks(saveScopes) }),
-    /* @__PURE__ */ jsx46(Button, { onClick: () => setNaming(false), children: L.cancel }),
-    /* @__PURE__ */ jsx46(Button, { variant: "main", disabled: !name.trim(), onClick: finishSave, children: L.save })
+    saveScopes && /* @__PURE__ */ jsx47(PickField, { label: L.view, value: scope ?? null, onPick: (id) => setScope(id), options: asPicks(saveScopes) }),
+    /* @__PURE__ */ jsx47(Button, { onClick: () => setNaming(false), children: L.cancel }),
+    /* @__PURE__ */ jsx47(Button, { variant: "main", disabled: !name.trim(), onClick: finishSave, children: L.save })
   ] }) : void 0;
   return /* @__PURE__ */ jsxs42(Popover, { open, onClose, anchor, ariaLabel: L.view, foot: saveFoot, children: [
     viewsShown && /* @__PURE__ */ jsxs42(PopoverSection, { label: savedViews ? L.savedViews : L.builtInViews, children: [
-      savedViews && savedViews.length === 0 && /* @__PURE__ */ jsx46("p", { className: "ad-view-none", children: L.noSaved }),
-      views.length > 0 && /* @__PURE__ */ jsx46(
+      savedViews && savedViews.length === 0 && /* @__PURE__ */ jsx47("p", { className: "ad-view-none", children: L.noSaved }),
+      views.length > 0 && /* @__PURE__ */ jsx47(
         PickList,
         {
           noSearch: true,
@@ -7705,7 +7788,7 @@ function ViewPopover({ open, onClose, anchor, builtInViews = [], savedViews, cur
           setNewName("");
         };
         return /* @__PURE__ */ jsxs42("div", { className: "ad-view-save", children: [
-          /* @__PURE__ */ jsx46(TextField, { autoFocus: true, "aria-label": L.rename, placeholder: String(v.label), value: newName, onChange: (e) => setNewName(e.target.value), onKeyDown: (e) => {
+          /* @__PURE__ */ jsx47(TextField, { autoFocus: true, "aria-label": L.rename, placeholder: String(v.label), value: newName, onChange: (e) => setNewName(e.target.value), onKeyDown: (e) => {
             if (e.key === "Enter") done();
             if (e.key === "Escape") {
               e.stopPropagation();
@@ -7714,45 +7797,45 @@ function ViewPopover({ open, onClose, anchor, builtInViews = [], savedViews, cur
             }
           } }),
           /* @__PURE__ */ jsxs42(ButtonSizeScope, { size: "row", children: [
-            /* @__PURE__ */ jsx46(Button, { onClick: () => {
+            /* @__PURE__ */ jsx47(Button, { onClick: () => {
               setNewName("");
               onCancelRename?.();
             }, children: L.cancel }),
-            /* @__PURE__ */ jsx46(Button, { variant: "main", disabled: !newName.trim(), onClick: done, children: L.rename })
+            /* @__PURE__ */ jsx47(Button, { variant: "main", disabled: !newName.trim(), onClick: done, children: L.rename })
           ] })
         ] });
       })(),
       menuFor && (() => {
         const fn = builtInViews.some((b) => b.id === menuFor.id) ? builtInViewActions : viewActions;
-        return fn ? /* @__PURE__ */ jsx46(Menu, { open: true, onClose: () => setMenuFor(null), anchor: menuAnchor, ariaLabel: String(menuFor.label), items: fn(menuFor) }) : null;
+        return fn ? /* @__PURE__ */ jsx47(Menu, { open: true, onClose: () => setMenuFor(null), anchor: menuAnchor, ariaLabel: String(menuFor.label), items: fn(menuFor) }) : null;
       })()
     ] }),
     query && /* @__PURE__ */ jsxs42(PopoverSection, { label: L.filter, children: [
-      query.vocabulary ? /* @__PURE__ */ jsx46(TokenInput, { read: { kind: "query", vocabulary: query.vocabulary }, label: L.filter, value: query.value, onChange: query.onChange, showResolved: false, suggestions: query.suggestions }) : /* @__PURE__ */ jsx46(TextField, { mono: true, "aria-label": L.filter, placeholder: L.filter, value: query.value, onChange: (e) => query.onChange(e.target.value) }),
-      rules && /* @__PURE__ */ jsx46("div", { className: "ad-view-or", "aria-hidden": "true", children: /* @__PURE__ */ jsx46("span", { children: L.or }) }),
-      rules && /* @__PURE__ */ jsx46(RuleBuilder, { ...rules })
+      query.vocabulary ? /* @__PURE__ */ jsx47(TokenInput, { read: { kind: "query", vocabulary: query.vocabulary }, label: L.filter, value: query.value, onChange: query.onChange, showResolved: false, suggestions: query.suggestions }) : /* @__PURE__ */ jsx47(TextField, { mono: true, "aria-label": L.filter, placeholder: L.filter, value: query.value, onChange: (e) => query.onChange(e.target.value) }),
+      rules && /* @__PURE__ */ jsx47("div", { className: "ad-view-or", "aria-hidden": "true", children: /* @__PURE__ */ jsx47("span", { children: L.or }) }),
+      rules && /* @__PURE__ */ jsx47(RuleBuilder, { ...rules })
     ] }),
     (groupBy || sortBy) && /* @__PURE__ */ jsxs42("div", { className: "ad-view-halves", children: [
-      groupBy && /* @__PURE__ */ jsx46(PopoverSection, { label: L.groupBy, children: /* @__PURE__ */ jsx46(PickField, { label: L.groupBy, value: groupBy.value, onPick: (id) => groupBy.onChange(id), options: asPicks(groupBy.options) }) }),
-      sortBy && /* @__PURE__ */ jsx46(PopoverSection, { label: L.sortBy, children: /* @__PURE__ */ jsxs42("div", { className: "ad-view-sort", children: [
-        /* @__PURE__ */ jsx46(PickField, { label: L.sortBy, value: sortBy.value, onPick: (id) => sortBy.onChange(id), options: asPicks(sortBy.options) }),
-        sortBy.direction && /* @__PURE__ */ jsx46(ButtonSizeScope, { size: "row", children: /* @__PURE__ */ jsx46(
+      groupBy && /* @__PURE__ */ jsx47(PopoverSection, { label: L.groupBy, children: /* @__PURE__ */ jsx47(PickField, { label: L.groupBy, value: groupBy.value, onPick: (id) => groupBy.onChange(id), options: asPicks(groupBy.options) }) }),
+      sortBy && /* @__PURE__ */ jsx47(PopoverSection, { label: L.sortBy, children: /* @__PURE__ */ jsxs42("div", { className: "ad-view-sort", children: [
+        /* @__PURE__ */ jsx47(PickField, { label: L.sortBy, value: sortBy.value, onPick: (id) => sortBy.onChange(id), options: asPicks(sortBy.options) }),
+        sortBy.direction && /* @__PURE__ */ jsx47(ButtonSizeScope, { size: "row", children: /* @__PURE__ */ jsx47(
           IconButton,
           {
             label: sortBy.direction.off ? `${sortBy.direction.value === "ascending" ? L.ascending : L.descending} \u2014 ${sortBy.direction.off}` : sortBy.direction.value === "ascending" ? L.ascending : L.descending,
             disabled: !!sortBy.direction.off,
             onClick: () => sortBy.direction.onChange(sortBy.direction.value === "ascending" ? "descending" : "ascending"),
-            children: /* @__PURE__ */ jsx46(SortGlyph, { direction: sortBy.direction.value })
+            children: /* @__PURE__ */ jsx47(SortGlyph, { direction: sortBy.direction.value })
           }
         ) })
       ] }) })
     ] }),
-    show && show.length > 0 && /* @__PURE__ */ jsx46(PopoverSection, { label: L.show, children: show.map((s) => s.kind === "order" ? /* @__PURE__ */ jsx46(OrderList, { label: s.label, items: s.items, onReorder: s.onReorder }, s.id) : s.kind === "columns" ? /* @__PURE__ */ jsx46(ColumnSwitches, { setting: s, labels: { search: l.searchColumns ?? "Search columns", none: l.noColumn ?? "No column by that name" } }, s.id) : s.kind === "switch" ? /* @__PURE__ */ jsx46(ShowSwitch, { setting: s }, s.id) : /* @__PURE__ */ jsx46(FieldRow, { label: s.label, controlWidth: "fill", className: "ad-view-choice", children: /* @__PURE__ */ jsx46(PickField, { label: s.label, value: s.value, onPick: (id) => s.onChange(id), options: asPicks(s.options) }) }, s.id)) })
+    show && show.length > 0 && /* @__PURE__ */ jsx47(PopoverSection, { label: L.show, children: show.map((s) => s.kind === "order" ? /* @__PURE__ */ jsx47(OrderList, { label: s.label, items: s.items, onReorder: s.onReorder }, s.id) : s.kind === "columns" ? /* @__PURE__ */ jsx47(ColumnSwitches, { setting: s, labels: { search: l.searchColumns ?? "Search columns", none: l.noColumn ?? "No column by that name" } }, s.id) : s.kind === "switch" ? /* @__PURE__ */ jsx47(ShowSwitch, { setting: s }, s.id) : /* @__PURE__ */ jsx47(FieldRow, { label: s.label, controlWidth: "fill", className: "ad-view-choice", children: /* @__PURE__ */ jsx47(PickField, { label: s.label, value: s.value, onPick: (id) => s.onChange(id), options: asPicks(s.options) }) }, s.id)) })
   ] });
 }
 function useOrderDrag(ids, onReorder) {
-  const [drag, setDrag] = useState28(null);
-  const [over, setOver] = useState28(null);
+  const [drag, setDrag] = useState29(null);
+  const [over, setOver] = useState29(null);
   const atOf = (e) => {
     const r = e.currentTarget.getBoundingClientRect();
     return e.clientY > r.top + r.height / 2 ? "after" : "before";
@@ -7793,54 +7876,54 @@ function useOrderDrag(ids, onReorder) {
 function OrderList({ label, items, onReorder }) {
   const movable = useOrderDrag(items.map((i) => i.id), onReorder);
   return /* @__PURE__ */ jsxs42("div", { className: "ad-view-order", role: "group", "aria-label": label, children: [
-    /* @__PURE__ */ jsx46("div", { className: "ad-view-order__label", children: label }),
-    /* @__PURE__ */ jsx46("ul", { className: "ad-view-order__list", children: items.map((it) => /* @__PURE__ */ jsxs42("li", { className: "ad-view-order__row", ...movable(it.id), children: [
-      /* @__PURE__ */ jsx46(Grip, {}),
-      /* @__PURE__ */ jsx46("span", { className: "ad-view-order__words", children: it.label })
+    /* @__PURE__ */ jsx47("div", { className: "ad-view-order__label", children: label }),
+    /* @__PURE__ */ jsx47("ul", { className: "ad-view-order__list", children: items.map((it) => /* @__PURE__ */ jsxs42("li", { className: "ad-view-order__row", ...movable(it.id), children: [
+      /* @__PURE__ */ jsx47(Grip, {}),
+      /* @__PURE__ */ jsx47("span", { className: "ad-view-order__words", children: it.label })
     ] }, it.id)) })
   ] });
 }
 function ColumnSwitches({ setting: s, labels }) {
-  const [q, setQ] = useState28("");
+  const [q, setQ] = useState29("");
   const want = q.trim().toLowerCase();
   const listed = want ? s.columns.filter((c) => c.label.toLowerCase().includes(want)) : s.columns;
   const ordering = !!s.onReorder && !want;
   const movable = useOrderDrag(s.columns.map((c) => c.id), ordering ? s.onReorder : void 0);
   const iconRoom = s.columns.some((c) => c.icon);
   return /* @__PURE__ */ jsxs42("div", { className: cx("ad-view-columns", ordering && "ad-view-columns--ordered", iconRoom && "ad-view-columns--icons"), role: "group", "aria-label": s.label, children: [
-    /* @__PURE__ */ jsx46("div", { className: "ad-view-order__label", children: s.label }),
-    /* @__PURE__ */ jsx46(TextField, { "aria-label": labels.search, placeholder: labels.search, value: q, onChange: (e) => setQ(e.target.value) }),
-    listed.length === 0 ? /* @__PURE__ */ jsx46("p", { className: "ad-view-none", children: labels.none }) : listed.map((c) => {
-      const sw = /* @__PURE__ */ jsx46(ShowSwitch, { grip: ordering, icon: c.icon, iconRoom, setting: { kind: "switch", id: c.id, label: c.label, on: c.on, reason: c.reason, onChange: (on) => s.onChange(c.id, on) } }, c.id);
-      return ordering ? /* @__PURE__ */ jsx46("div", { className: "ad-view-columns__row", ...movable(c.id), children: sw }, c.id) : sw;
+    /* @__PURE__ */ jsx47("div", { className: "ad-view-order__label", children: s.label }),
+    /* @__PURE__ */ jsx47(TextField, { "aria-label": labels.search, placeholder: labels.search, value: q, onChange: (e) => setQ(e.target.value) }),
+    listed.length === 0 ? /* @__PURE__ */ jsx47("p", { className: "ad-view-none", children: labels.none }) : listed.map((c) => {
+      const sw = /* @__PURE__ */ jsx47(ShowSwitch, { grip: ordering, icon: c.icon, iconRoom, setting: { kind: "switch", id: c.id, label: c.label, on: c.on, reason: c.reason, onChange: (on) => s.onChange(c.id, on) } }, c.id);
+      return ordering ? /* @__PURE__ */ jsx47("div", { className: "ad-view-columns__row", ...movable(c.id), children: sw }, c.id) : sw;
     }),
-    s.onAdd && s.addLabel && /* @__PURE__ */ jsx46(AddRow, { label: s.addLabel, onAdd: () => s.onAdd() })
+    s.onAdd && s.addLabel && /* @__PURE__ */ jsx47(AddRow, { label: s.addLabel, onAdd: () => s.onAdd() })
   ] });
 }
 function ShowSwitch({ setting: s, grip, icon, iconRoom }) {
-  const [said, setSaid] = useState28(false);
+  const [said, setSaid] = useState29(false);
   const locked = s.on && !!s.reason;
   useEffect21(() => {
     if (!locked) setSaid(false);
   }, [locked]);
   return /* @__PURE__ */ jsxs42(Fragment23, { children: [
-    /* @__PURE__ */ jsx46(FieldRow, { look: "setting", label: grip || icon || iconRoom ? /* @__PURE__ */ jsxs42("span", { className: "ad-view-columns__name", children: [
-      grip && /* @__PURE__ */ jsx46(Grip, {}),
-      icon ? /* @__PURE__ */ jsx46("span", { "aria-hidden": "true", className: "ad-view-columns__icon", children: slotIcon(icon, { size: "sm" }) }) : iconRoom && /* @__PURE__ */ jsx46("span", { "aria-hidden": "true", className: "ad-view-columns__icon ad-view-columns__icon--space" }),
+    /* @__PURE__ */ jsx47(FieldRow, { look: "setting", label: grip || icon || iconRoom ? /* @__PURE__ */ jsxs42("span", { className: "ad-view-columns__name", children: [
+      grip && /* @__PURE__ */ jsx47(Grip, {}),
+      icon ? /* @__PURE__ */ jsx47("span", { "aria-hidden": "true", className: "ad-view-columns__icon", children: slotIcon(icon, { size: "sm" }) }) : iconRoom && /* @__PURE__ */ jsx47("span", { "aria-hidden": "true", className: "ad-view-columns__icon ad-view-columns__icon--space" }),
       s.label
-    ] }) : s.label, children: /* @__PURE__ */ jsx46(Switch, { checked: s.on, "aria-label": s.label, onChange: (on) => {
+    ] }) : s.label, children: /* @__PURE__ */ jsx47(Switch, { checked: s.on, "aria-label": s.label, onChange: (on) => {
       if (locked && !on) {
         setSaid(true);
         return;
       }
       s.onChange(on);
     } }) }),
-    locked && said && /* @__PURE__ */ jsx46("p", { className: "ad-hint ad-view__reason", role: "status", children: s.reason })
+    locked && said && /* @__PURE__ */ jsx47("p", { className: "ad-hint ad-view__reason", role: "status", children: s.reason })
   ] });
 }
 
 // src/components/PageHeader/PageHeader.tsx
-import { Fragment as Fragment25, jsx as jsx47, jsxs as jsxs43 } from "react/jsx-runtime";
+import { Fragment as Fragment25, jsx as jsx48, jsxs as jsxs43 } from "react/jsx-runtime";
 var STATES = /* @__PURE__ */ new Set(["Deal", "Active", "Close out", "Cancelled", "Archived"]);
 function countdownWords(c) {
   const n = daysBetween(c.today, c.to);
@@ -7882,43 +7965,43 @@ function PageHeader({ title, star, icon, stamp, back, trail, description, countd
   const countdown2 = given && typeof given === "object" && given.to instanceof Date ? countdownWords(given) : null;
   const rowRef = useRef35(null);
   useNameWraps(rowRef);
-  return /* @__PURE__ */ jsx47("header", { className: cx("ad-page-header", className), children: /* @__PURE__ */ jsxs43("div", { ref: rowRef, className: "ad-page-header__row", children: [
+  return /* @__PURE__ */ jsx48("header", { className: cx("ad-page-header", className), children: /* @__PURE__ */ jsxs43("div", { ref: rowRef, className: "ad-page-header__row", children: [
     /* @__PURE__ */ jsxs43("div", { className: "ad-page-header__lead", children: [
       /* @__PURE__ */ jsxs43("div", { className: "ad-page-header__titled", children: [
-        back && /* @__PURE__ */ jsx47("button", { type: "button", className: "ad-page-header__back", "aria-label": back.label, title: back.label, onClick: back.onBack, children: /* @__PURE__ */ jsx47(Icon, { job: "chevron-left", size: "lg" }) }),
+        back && /* @__PURE__ */ jsx48("button", { type: "button", className: "ad-page-header__back", "aria-label": back.label, title: back.label, onClick: back.onBack, children: /* @__PURE__ */ jsx48(Icon, { job: "chevron-left", size: "lg" }) }),
         /* @__PURE__ */ jsxs43("h1", { className: cx("ad-page-header__title", !!trail?.length && "ad-page-header__title--trail"), children: [
           trail?.map((step, i) => /* @__PURE__ */ jsxs43("span", { className: "ad-page-header__crumb", style: { order: trail.length - i }, children: [
-            step.menu ? /* @__PURE__ */ jsx47(TrailMenu, { label: step.label, items: step.menu, ariaLabel: step.menuLabel }) : /* @__PURE__ */ jsx47("span", { role: "button", tabIndex: 0, className: "ad-page-header__step", title: step.label, onClick: step.onPress, onKeyDown: (e) => {
+            step.menu ? /* @__PURE__ */ jsx48(TrailMenu, { label: step.label, items: step.menu, ariaLabel: step.menuLabel }) : /* @__PURE__ */ jsx48("span", { role: "button", tabIndex: 0, className: "ad-page-header__step", title: step.label, onClick: step.onPress, onKeyDown: (e) => {
               if (e.key === "Enter" || e.key === " ") {
                 e.preventDefault();
                 step.onPress();
               }
             }, children: step.label }),
-            /* @__PURE__ */ jsx47("span", { className: "ad-page-header__slash", "aria-hidden": "true", children: "/" })
+            /* @__PURE__ */ jsx48("span", { className: "ad-page-header__slash", "aria-hidden": "true", children: "/" })
           ] }, i)),
-          /* @__PURE__ */ jsx47("span", { className: "ad-page-header__words", "aria-current": trail?.length ? "page" : void 0, children: scramble ? /* @__PURE__ */ jsx47(TextScramble, { text: title }) : title })
+          /* @__PURE__ */ jsx48("span", { className: "ad-page-header__words", "aria-current": trail?.length ? "page" : void 0, children: scramble ? /* @__PURE__ */ jsx48(TextScramble, { text: title }) : title })
         ] }),
-        star && /* @__PURE__ */ jsx47(ButtonSizeScope, { size: "row", children: /* @__PURE__ */ jsx47(IconButton, { className: "ad-page-header__star", label: star.label, "aria-pressed": star.on, onClick: star.onToggle, children: /* @__PURE__ */ jsx47(Icon, { job: "star", size: "md", fill: star.on }) }) })
+        star && /* @__PURE__ */ jsx48(ButtonSizeScope, { size: "row", children: /* @__PURE__ */ jsx48(IconButton, { className: "ad-page-header__star", label: star.label, "aria-pressed": star.on, onClick: star.onToggle, children: /* @__PURE__ */ jsx48(Icon, { job: "star", size: "md", fill: star.on }) }) })
       ] }),
       (description || countdown2) && /* @__PURE__ */ jsxs43("div", { className: "ad-page-header__aside", children: [
-        description && /* @__PURE__ */ jsx47("p", { className: "ad-page-header__description", children: String(description) }),
-        countdown2 && /* @__PURE__ */ jsx47("p", { className: "ad-page-header__countdown", children: countdown2 })
+        description && /* @__PURE__ */ jsx48("p", { className: "ad-page-header__description", children: String(description) }),
+        countdown2 && /* @__PURE__ */ jsx48("p", { className: "ad-page-header__countdown", children: countdown2 })
       ] })
     ] }),
-    alerts && /* @__PURE__ */ jsx47("div", { className: "ad-page-header__alerts", children: alerts }),
-    shownStamp && /* @__PURE__ */ jsx47("div", { className: "ad-page-header__stamp", children: stamp }),
+    alerts && /* @__PURE__ */ jsx48("div", { className: "ad-page-header__alerts", children: alerts }),
+    shownStamp && /* @__PURE__ */ jsx48("div", { className: "ad-page-header__stamp", children: stamp }),
     anyEnd && /* @__PURE__ */ jsxs43(ToolbarTray, { size: "header", ariaLabel: headerLabels?.group ?? "Screen actions", pickerMenu, connection, connectionLabels, children: [
-      gear && /* @__PURE__ */ jsx47(ShowOptionsGear, { ...gear }),
+      gear && /* @__PURE__ */ jsx48(ShowOptionsGear, { ...gear }),
       actions,
-      onSearch && /* @__PURE__ */ jsx47(IconButton, { label: headerLabels?.search ?? "Search", onClick: onSearch, children: /* @__PURE__ */ jsx47(Icon, { job: "search", size: "md" }) }),
-      onPopOut && /* @__PURE__ */ jsx47(IconButton, { label: headerLabels?.popOut ?? "Pop out", onClick: onPopOut, children: /* @__PURE__ */ jsx47(Icon, { job: "external", size: "md" }) }),
-      onHelp && /* @__PURE__ */ jsx47(IconButton, { label: headerLabels?.help ?? "Help", onClick: onHelp, children: /* @__PURE__ */ jsx47(Icon, { job: "help", size: "md" }) })
+      onSearch && /* @__PURE__ */ jsx48(IconButton, { label: headerLabels?.search ?? "Search", onClick: onSearch, children: /* @__PURE__ */ jsx48(Icon, { job: "search", size: "md" }) }),
+      onPopOut && /* @__PURE__ */ jsx48(IconButton, { label: headerLabels?.popOut ?? "Pop out", onClick: onPopOut, children: /* @__PURE__ */ jsx48(Icon, { job: "external", size: "md" }) }),
+      onHelp && /* @__PURE__ */ jsx48(IconButton, { label: headerLabels?.help ?? "Help", onClick: onHelp, children: /* @__PURE__ */ jsx48(Icon, { job: "help", size: "md" }) })
     ] }),
-    after != null && /* @__PURE__ */ jsx47("div", { className: "ad-page-header__after", children: after })
+    after != null && /* @__PURE__ */ jsx48("div", { className: "ad-page-header__after", children: after })
   ] }) });
 }
 function TrailMenu({ label, items, ariaLabel }) {
-  const [open, setOpen] = useState29(false);
+  const [open, setOpen] = useState30(false);
   const at = useRef35(null);
   const toggle = () => setOpen((o) => !o);
   return /* @__PURE__ */ jsxs43(Fragment25, { children: [
@@ -7941,28 +8024,47 @@ function TrailMenu({ label, items, ariaLabel }) {
           }
         },
         children: [
-          /* @__PURE__ */ jsx47("span", { className: "ad-page-header__step-words", children: label }),
-          /* @__PURE__ */ jsx47(Icon, { name: "caret-down", size: "sm" })
+          /* @__PURE__ */ jsx48("span", { className: "ad-page-header__step-words", children: label }),
+          /* @__PURE__ */ jsx48(Icon, { name: "caret-down", size: "sm" })
         ]
       }
     ),
-    /* @__PURE__ */ jsx47(Menu, { open, onClose: () => setOpen(false), anchor: at, ariaLabel: ariaLabel ?? label, items })
+    /* @__PURE__ */ jsx48(Menu, { open, onClose: () => setOpen(false), anchor: at, ariaLabel: ariaLabel ?? label, items })
   ] });
 }
 function HeaderActions({ groupProps, ...rest }) {
-  return /* @__PURE__ */ jsx47(ToolbarTray, { size: "header", ariaLabel: groupProps?.["aria-label"], groupProps, ...rest });
+  return /* @__PURE__ */ jsx48(ToolbarTray, { size: "header", ariaLabel: groupProps?.["aria-label"], groupProps, ...rest });
 }
 function HeaderHost({ ariaLabel, bug, apps, channel, me }) {
-  const [open, setOpen] = useState29(false);
+  const [open, setOpen] = useState30(false);
   const face = useRef35(null);
   const meLabel = me?.label ?? "Your account";
+  const [look, setLook] = useAppearance({ storageKey: me?.appearanceKey ?? "ads.appearance" });
+  const al = me?.appearanceLabels ?? {};
+  const own = (me?.items ?? []).filter((e) => e.id !== "appearance");
+  const heads = own.findIndex((e) => e.kind !== "heading" && e.kind !== "title");
+  const at = heads < 0 ? own.length : heads;
+  const rest = own.slice(at);
+  const meItems = [
+    ...own.slice(0, at),
+    {
+      kind: "choice",
+      id: "appearance",
+      ariaLabel: al.appearance ?? "Appearance",
+      value: look,
+      onChange: (v) => setLook(v),
+      options: [{ value: "light", label: al.light ?? "Light" }, { value: "dark", label: al.dark ?? "Dark" }, { value: "system", label: al.system ?? "System" }]
+    },
+    ...rest.length && rest[0].kind !== "separator" ? [{ kind: "separator", id: "__ads-appearance-sep" }] : [],
+    ...rest
+  ];
   return /* @__PURE__ */ jsxs43("div", { role: "group", "aria-label": ariaLabel, className: "ad-header-host", children: [
-    bug && /* @__PURE__ */ jsx47(ButtonSizeScope, { size: "bar", children: /* @__PURE__ */ jsx47(IconButton, { label: bug.label, onClick: bug.onPress, children: bug.icon == null ? /* @__PURE__ */ jsx47(Icon, { job: "bug", size: "md" }) : typeof bug.icon === "string" ? slotIcon(bug.icon, { size: "md" }) : bug.icon }) }),
-    apps && /* @__PURE__ */ jsx47("div", { className: "ad-header-actions", children: /* @__PURE__ */ jsx47(HeaderPick, { ...apps }) }),
-    channel && /* @__PURE__ */ jsx47("div", { className: "ad-header-actions", children: /* @__PURE__ */ jsx47(HeaderPick, { ...channel }) }),
+    bug && /* @__PURE__ */ jsx48(ButtonSizeScope, { size: "bar", children: /* @__PURE__ */ jsx48(IconButton, { label: bug.label, onClick: bug.onPress, children: bug.icon == null ? /* @__PURE__ */ jsx48(Icon, { job: "bug", size: "md" }) : typeof bug.icon === "string" ? slotIcon(bug.icon, { size: "md" }) : bug.icon }) }),
+    apps && /* @__PURE__ */ jsx48("div", { className: "ad-header-actions", children: /* @__PURE__ */ jsx48(HeaderPick, { ...apps }) }),
+    channel && /* @__PURE__ */ jsx48("div", { className: "ad-header-actions", children: /* @__PURE__ */ jsx48(HeaderPick, { ...channel }) }),
     me && /* @__PURE__ */ jsxs43(Fragment25, { children: [
-      /* @__PURE__ */ jsx47(Tooltip, { text: meLabel, children: /* @__PURE__ */ jsx47("button", { ref: face, type: "button", className: "ad-header-host__me", "aria-label": meLabel, "aria-haspopup": "menu", "aria-expanded": open, onClick: () => setOpen((o) => !o), children: /* @__PURE__ */ jsx47(Avatar, { name: me.name, src: me.src, size: "sm", decorative: true }) }) }),
-      /* @__PURE__ */ jsx47(Menu, { open, onClose: () => setOpen(false), anchor: face, ariaLabel: meLabel, items: me.items })
+      /* @__PURE__ */ jsx48(Tooltip, { text: meLabel, children: /* @__PURE__ */ jsx48("button", { ref: face, type: "button", className: "ad-header-host__me", "aria-label": meLabel, "aria-haspopup": "menu", "aria-expanded": open, onClick: () => setOpen((o) => !o), children: /* @__PURE__ */ jsx48(Avatar, { name: me.name, src: me.src, size: "sm", decorative: true }) }) }),
+      /* @__PURE__ */ jsx48(Menu, { open, onClose: () => setOpen(false), anchor: face, ariaLabel: meLabel, items: meItems })
     ] })
   ] });
 }
@@ -7981,57 +8083,10 @@ function Tabs({ tabs, value, onChange, ariaLabel, numbered = true, panelId, clas
     onChange(tabs[n].id);
     requestAnimationFrame(() => list.current?.querySelectorAll('[role="tab"]')[n]?.focus());
   };
-  return /* @__PURE__ */ jsx47("div", { ref: list, role: "tablist", "aria-label": ariaLabel, onKeyDown: onKeyDown2, className: cx("ad-tabs", className), children: tabs.map((t, i) => /* @__PURE__ */ jsxs43("button", { type: "button", role: "tab", id: `${base}-${t.id}`, "aria-selected": t.id === value, "aria-controls": panelId?.(t.id), tabIndex: t.id === value ? 0 : -1, onClick: () => onChange(t.id), className: "ad-tab", children: [
-    numbered && /* @__PURE__ */ jsx47("span", { className: "ad-tab__numeral", children: String(i + 1).padStart(2, "0") }),
+  return /* @__PURE__ */ jsx48("div", { ref: list, role: "tablist", "aria-label": ariaLabel, onKeyDown: onKeyDown2, className: cx("ad-tabs", className), children: tabs.map((t, i) => /* @__PURE__ */ jsxs43("button", { type: "button", role: "tab", id: `${base}-${t.id}`, "aria-selected": t.id === value, "aria-controls": panelId?.(t.id), tabIndex: t.id === value ? 0 : -1, onClick: () => onChange(t.id), className: "ad-tab", children: [
+    numbered && /* @__PURE__ */ jsx48("span", { className: "ad-tab__numeral", children: String(i + 1).padStart(2, "0") }),
     t.label
   ] }, t.id)) });
-}
-
-// src/components/ShowOptions/Appearance.tsx
-import { useCallback as useCallback7, useState as useState30 } from "react";
-import { jsx as jsx48 } from "react/jsx-runtime";
-function AppearanceRow({ value, onChange, labels: l = {} }) {
-  const name = l.appearance ?? "Appearance";
-  return /* @__PURE__ */ jsx48(FieldRow, { look: "setting", label: name, children: /* @__PURE__ */ jsx48(
-    Segmented,
-    {
-      ariaLabel: name,
-      value,
-      onChange,
-      options: [{ value: "light", label: l.light ?? "Light" }, { value: "dark", label: l.dark ?? "Dark" }, { value: "system", label: l.system ?? "System" }]
-    }
-  ) });
-}
-var systemTheme = () => typeof window !== "undefined" && window.matchMedia?.("(prefers-color-scheme: light)").matches ? "light" : "dark";
-function readAppearance(storageKey) {
-  if (typeof document === "undefined") return "dark";
-  const now = document.documentElement.dataset.theme === "light" ? "light" : "dark";
-  let said = null;
-  try {
-    said = storageKey ? localStorage.getItem(storageKey) : null;
-  } catch {
-  }
-  return said === "system" && now === systemTheme() ? "system" : now;
-}
-function applyAppearance(value, storageKey) {
-  const theme = value === "system" ? systemTheme() : value;
-  document.documentElement.dataset.theme = theme;
-  try {
-    window.basecamp?.setTheme?.(theme);
-  } catch {
-  }
-  try {
-    if (storageKey) localStorage.setItem(storageKey, value);
-  } catch {
-  }
-}
-function useAppearance({ storageKey } = {}) {
-  const [value, setValue] = useState30(() => readAppearance(storageKey));
-  const set = useCallback7((next) => {
-    setValue(next);
-    applyAppearance(next, storageKey);
-  }, [storageKey]);
-  return [value, set];
 }
 
 // src/components/Settings/Settings.tsx
@@ -9766,7 +9821,7 @@ function DayLines({ days, dayWidth }) {
   if (!Number.isFinite(days) || !Number.isFinite(dayWidth) || days <= 0 || dayWidth <= 0) return null;
   return /* @__PURE__ */ jsx59("div", { "aria-hidden": "true", className: "ad-day-lines", style: { width: days * dayWidth, ["--ad-day-w"]: `${dayWidth}px` } });
 }
-function Ruler({ start, days, dayWidth, locale = "en-US", pinned, holdLeft, end, marks, className }) {
+function Ruler({ start, days, dayWidth, locale = "en-US", pinned, holdLeft, end, marks, picked, onPickDay, pickedReach, className }) {
   const root = useRef43(null);
   const corner = useRef43(null);
   const [under, setUnder] = useState36(null);
@@ -9861,10 +9916,19 @@ function Ruler({ start, days, dayWidth, locale = "en-US", pinned, holdLeft, end,
   months.forEach((m, n) => {
     m.end = n + 1 < months.length ? months[n + 1].x : days * dayWidth;
   });
-  return /* @__PURE__ */ jsxs53("div", { ref: root, className: cx("ad-ruler", pinned && "ad-ruler--pinned", className), style: { width: days * dayWidth, ["--ad-day-w"]: `${dayWidth}px`, ...holdLeft ? { ["--ad-hold-left"]: `${holdLeft}px` } : {} }, children: [
+  return /* @__PURE__ */ jsxs53("div", { ref: root, className: cx("ad-ruler", pinned && "ad-ruler--pinned", onPickDay && "ad-ruler--pick", !!pickedReach && "ad-ruler--reach", className), onClick: onPickDay ? (e) => {
+    const r = root.current?.getBoundingClientRect();
+    if (!r) return;
+    const i = Math.floor((e.clientX - r.left) / dayWidth);
+    if (i >= 0 && i < days) onPickDay(dayKey(at(i)));
+  } : void 0, style: { width: days * dayWidth, ["--ad-day-w"]: `${dayWidth}px`, ...pickedReach ? { ["--ad-picked-reach"]: `${pickedReach}px` } : {}, ...holdLeft ? { ["--ad-hold-left"]: `${holdLeft}px` } : {} }, children: [
     weekendRuns.length > 0 && /* @__PURE__ */ jsx59("div", { className: "ad-ruler__weekends", "aria-hidden": "true", children: weekendRuns.map((r) => /* @__PURE__ */ jsx59("span", { className: "ad-ruler__weekend ad-weekend", style: { left: r.x, width: r.w } }, r.x)) }),
     /* @__PURE__ */ jsx59("div", { className: "ad-ruler__months", "aria-hidden": "true", children: months.map((m) => /* @__PURE__ */ jsx59("span", { className: "ad-ruler__span", style: { left: m.x, width: (m.end ?? m.x) - m.x }, children: /* @__PURE__ */ jsx59("span", { className: "ad-ruler__month", children: m.label }) }, m.x)) }),
     end != null && /* @__PURE__ */ jsx59("div", { ref: corner, className: "ad-ruler__end", children: end }),
+    picked && (() => {
+      const i = Array.from({ length: days }, (_, n) => n).find((n) => dayKey(at(n)) === picked);
+      return i == null ? null : /* @__PURE__ */ jsx59("span", { className: "ad-ruler__picked", "aria-hidden": "true", style: { left: i * dayWidth, width: dayWidth } });
+    })(),
     /* @__PURE__ */ jsx59("div", { className: "ad-ruler__ticks", "aria-hidden": "true", children: ticks.map((t) => /* @__PURE__ */ jsx59("span", { className: "ad-ruler__tick", style: { left: t.x }, children: t.label && /* @__PURE__ */ jsx59("span", { className: "ad-ruler__day", children: t.label }) }, t.x)) }),
     dots.length > 0 && /* @__PURE__ */ jsx59("div", { className: "ad-ruler__marks", children: dots.map((m) => /* @__PURE__ */ jsx59(Tooltip, { text: m.label, children: /* @__PURE__ */ jsx59("span", { className: "ad-ruler__mark", role: "img", "aria-label": m.words, style: { left: m.x } }) }, m.x)) })
   ] });
