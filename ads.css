@@ -2662,10 +2662,15 @@ button:hover > .ad-project-pill:not(.ad-project-pill--current) { color: var(--te
 .ad-side { display: flex; flex-direction: column; }
 .ad-side__foot { margin-top: auto; display: flex; flex-direction: column; align-items: stretch; gap: var(--space-1); }
 .ad-side__foot .ad-side__item { flex: none; }
-/* The menu never scrolls and its foot never gives way: if its runs need more room than the window has, the runs are cut at their
-   bottom, the foot whole under them. */
+/* The menu itself never scrolls and its foot never gives way: if its runs need more room than the window has, the runs are cut at their
+   bottom, the foot whole under them; only the starred Projects under Projects scroll (below). */
 .ad-menu-frame > .ad-menu__foot { flex: none; }
 .ad-menu-frame > .ad-menu__list { min-height: 0; overflow-x: visible; overflow-y: clip; overflow-clip-margin: var(--space-1); }
+/* The starred Projects under the Projects row scroll on their own, between Projects and the foot: with many stars the run no longer
+   goes under Archive and Settings, which stay put at the bottom (Jeremy, 2026-12-16, on the question page: "The star list scrolls on
+   its own"). A few stars: it looks the same. */
+.ad-side > .ad-menu__list > .ad-menu__row:has(> .ad-side__list--nested) { min-height: 0; }
+.ad-side .ad-menu__row > .ad-side__list--nested { min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
 .ad-side__list li[draggable] { cursor: grab; }
 /* A pressable pill (a row's, a board card's) keeps the pill's own type, the menu's size. */
 .ad-project-pill--press { margin: 0; border: 0; font: var(--type-data); font-size: var(--text-11); line-height: 1; cursor: pointer; }
@@ -2739,6 +2744,9 @@ button:hover > .ad-project-pill:not(.ad-project-pill--current) { color: var(--te
 .ad-page-list__count { flex: none; margin-left: auto; font: var(--type-data); font-size: var(--text-xs); color: var(--text-muted); }
 .ad-page-list__state { display: flex; align-items: center; min-height: var(--h-btn); }
 .ad-page-list__group > .ad-group-heading { padding-left: var(--ad-page-list-in); }
+/* A group's heading that does not fit goes onto a second line, as the page names below it do, never cut with "…" (Jeremy, 2026-12-16,
+   on the question page: "Headings wrap whole"); a little room under it. A short heading looks as it did: the heading row keeps its height. */
+.ad-page-list .ad-group-heading__name { overflow: visible; text-overflow: clip; white-space: normal; overflow-wrap: break-word; padding-block: var(--space-1); }
 /* The screens inside a page: the menu's nested rows under it, set in to its word; the one showing is lit as any row. */
 .ad-page-list__inside { margin-top: var(--space-1); }
 .ad-page-list__inside .ad-side__item { padding-left: calc(var(--ad-page-list-in) - var(--space-3) + var(--icon-sm) + var(--space-2)); }
