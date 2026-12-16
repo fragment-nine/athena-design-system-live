@@ -841,7 +841,7 @@
 
 /* Looks several pieces share, written once. */
 /* A diamond glyph the size of a small icon: a milestone on a timeline or in a month. */
-.ad-diamond { box-sizing: border-box; flex: none; width: calc(var(--icon-sm) * 0.6); height: calc(var(--icon-sm) * 0.6); margin: calc(var(--icon-sm) * 0.2); transform: rotate(45deg); background: var(--text-primary); }
+.ad-diamond { --ad-diamond: var(--text-primary); box-sizing: border-box; flex: none; width: calc(var(--icon-sm) * 0.6); height: calc(var(--icon-sm) * 0.6); margin: calc(var(--icon-sm) * 0.2); transform: rotate(45deg); background: var(--ad-diamond); }
 /* A bar's department stripe down its left edge (the host is positioned and sets --ad-stripe). */
 .ad-striped::before { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: var(--w-stripe); border-radius: var(--radius-page) 0 0 var(--radius-page); background: var(--ad-stripe); }
 /* A quiet small glyph beside words: the caret of a pick field, any glyph in a row's meta. */

@@ -169,8 +169,7 @@ function useHue(hue) {
 }
 function barColour(name, shown) {
   const stripe = !!shown && !!name && (name.startsWith("item-") || name.startsWith("phase-"));
-  const glyph = !!name && name.startsWith("dept-");
-  return { "--ad-bar": stripe || glyph ? void 0 : shown, "--ad-stripe": stripe ? shown : void 0 };
+  return { "--ad-bar": stripe ? void 0 : shown, "--ad-stripe": stripe ? shown : void 0 };
 }
 function useHueOf() {
   const on = useContext(HueSwitches);
@@ -7148,9 +7147,9 @@ function AppearanceRow({ value, onChange, labels: l = {} }) {
     }
   ) });
 }
-var systemTheme = () => typeof window !== "undefined" && window.matchMedia?.("(prefers-color-scheme: light)").matches ? "light" : "dark";
+var systemTheme = () => typeof window !== "undefined" && window.matchMedia?.("(prefers-color-scheme: light)")?.matches ? "light" : "dark";
 function readAppearance(storageKey) {
-  if (typeof document === "undefined") return "dark";
+  if (typeof document === "undefined" || !document.documentElement?.dataset) return "dark";
   const now = document.documentElement.dataset.theme === "light" ? "light" : "dark";
   let said = null;
   try {
@@ -7161,7 +7160,7 @@ function readAppearance(storageKey) {
 }
 function applyAppearance(value, storageKey) {
   const theme = value === "system" ? systemTheme() : value;
-  document.documentElement.dataset.theme = theme;
+  if (typeof document !== "undefined" && document.documentElement?.dataset) document.documentElement.dataset.theme = theme;
   try {
     window.basecamp?.setTheme?.(theme);
   } catch {
@@ -8975,10 +8974,11 @@ function Lane({ name, children, tall, wash, nameFill, dragging, heading, lanePro
     }
   );
 }
-function Milestone({ label, past, unconfirmed, opening, ariaLabel, onOpen }) {
+function Milestone({ label, past, unconfirmed, opening, ariaLabel, onOpen, color }) {
   const Tag = onOpen ? "button" : "span";
+  const hue = useHue(color);
   return /* @__PURE__ */ jsxs51(Tag, { type: onOpen ? "button" : void 0, onClick: onOpen, "aria-label": ariaLabel, className: cx("ad-milestone", past && "ad-milestone--past", unconfirmed && "ad-milestone--unconfirmed"), children: [
-    opening ? /* @__PURE__ */ jsx56("span", { className: "ad-milestone__burst", "aria-hidden": "true", children: "\u2733" }) : /* @__PURE__ */ jsx56("span", { className: "ad-milestone__diamond ad-diamond", "aria-hidden": "true" }),
+    opening ? /* @__PURE__ */ jsx56("span", { className: "ad-milestone__burst", "aria-hidden": "true", children: "\u2733" }) : /* @__PURE__ */ jsx56("span", { className: "ad-milestone__diamond ad-diamond", "aria-hidden": "true", style: hue ? { ["--ad-diamond"]: hue } : void 0 }),
     /* @__PURE__ */ jsx56("span", { className: "ad-milestone__label", children: label })
   ] });
 }
@@ -10036,7 +10036,7 @@ function MonthCalendar({ month, span = "month", items, today: todayIn, weekStart
           const cls = cx("ad-bar", "ad-striped", "ad-month__bar", !ms && !item.unconfirmed && !!style["--ad-bar"] && "ad-bar--hued", !ms && (item.unconfirmed ? "ad-bar--unconfirmed" : "ad-bar--confirmed"), ms && "ad-month__bar--milestone", ms && diff(item.end, today) < 0 && "ad-month__bar--past", item.unconfirmed && "ad-month__bar--unconfirmed", cutStart && "ad-month__bar--cut-start", cutEnd && "ad-month__bar--cut-end");
           const hooks = hooksOf3(itemProps?.(item));
           const inner = /* @__PURE__ */ jsxs54("span", { className: "ad-bar__label", children: [
-            ms && /* @__PURE__ */ jsx60("span", { className: "ad-month__diamond ad-diamond", "aria-hidden": "true" }),
+            ms && /* @__PURE__ */ jsx60("span", { className: "ad-month__diamond ad-diamond", "aria-hidden": "true", style: hueOf(item.color) ? { ["--ad-diamond"]: hueOf(item.color) } : void 0 }),
             code(item),
             /* @__PURE__ */ jsx60(DeptGlyph, { hue: item.color }),
             /* @__PURE__ */ jsx60("span", { className: "ad-bar__name", title: typeof item.label === "string" ? item.label : void 0, children: item.label })
