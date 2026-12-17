@@ -11306,6 +11306,7 @@ function FooterTransport({
   onPlay,
   onPrevious,
   onNext,
+  next = true,
   onSkip,
   skipSeconds = 10,
   skipOff,
@@ -11326,7 +11327,7 @@ function FooterTransport({
     /* @__PURE__ */ jsx67(IconButton, { label: `Back ${skipSeconds} seconds`, disabled: !onSkip, unavailable: onSkip ? void 0 : skipOff, onClick: onSkip ? () => onSkip(-skipSeconds) : void 0, "data-player": "back", children: /* @__PURE__ */ jsx67(Icon, { job: "skip-back-10", fill: true }) }),
     /* @__PURE__ */ jsx67(IconButton, { label: playing ? "Pause" : "Play", disabled: !onPlay, onClick: onPlay, "aria-pressed": playing, "data-player": "play", children: /* @__PURE__ */ jsx67(Icon, { job: playing ? "pause" : "play", fill: true }) }),
     /* @__PURE__ */ jsx67(IconButton, { label: `Forward ${skipSeconds} seconds`, disabled: !onSkip, unavailable: onSkip ? void 0 : skipOff, onClick: onSkip ? () => onSkip(skipSeconds) : void 0, "data-player": "forward", children: /* @__PURE__ */ jsx67(Icon, { job: "skip-forward-10", fill: true }) }),
-    /* @__PURE__ */ jsx67(IconButton, { label: "Next", disabled: !onNext, onClick: onNext, "data-player": "next", children: /* @__PURE__ */ jsx67(Icon, { job: "next-track", fill: true }) }),
+    next && /* @__PURE__ */ jsx67(IconButton, { label: "Next", disabled: !onNext, onClick: onNext, "data-player": "next", children: /* @__PURE__ */ jsx67(Icon, { job: "next-track", fill: true }) }),
     onRepeat && /* @__PURE__ */ jsxs60(
       IconButton,
       {
@@ -11622,6 +11623,9 @@ function FrameToolbar({ children }) {
 }
 function FrameDock({ children, look, strip: strip4, size }) {
   const row = size === "slim" ? /* @__PURE__ */ jsx67(ButtonSizeScope, { size: "row", children }) : children;
+  if (strip4 != null && children == null && look !== "panel") {
+    return /* @__PURE__ */ jsx67("div", { className: cx("ad-frame__dock", "ad-frame__dock--strip", size === "slim" && "ad-frame__dock--slim"), children: strip4 });
+  }
   if (look === "panel" || strip4 != null) {
     return /* @__PURE__ */ jsxs60("div", { className: cx("ad-frame__dock", look === "panel" && "ad-frame__dock--panel", look !== "panel" && "ad-frame__dock--stacked", size === "slim" && "ad-frame__dock--slim"), children: [
       strip4 != null && /* @__PURE__ */ jsx67("div", { className: "ad-frame__dock-strip", children: strip4 }),
