@@ -71,8 +71,8 @@ function useViewInAddress(defaults) {
     return () => window.removeEventListener("popstate", back);
   }, []);
   const set = useCallback((patch) => {
-    setState((now) => {
-      const next = { ...now, ...patch };
+    setState((now2) => {
+      const next = { ...now2, ...patch };
       const q = new URLSearchParams(window.location.search);
       for (const k of Object.keys(first.current)) {
         if (next[k] === first.current[k] || next[k] === "") q.delete(k);
@@ -274,11 +274,22 @@ function wholeHeight(f) {
   });
   return f.offsetHeight + past;
 }
+var PLACE_BURST = 3;
+var PLACE_FLIP_MS = 100;
+var now = () => typeof performance !== "undefined" ? performance.now() : Date.now();
 function usePlacement(open, anchor, floating, placement, within) {
   const [pos, setPos] = useState2(null);
   const doc = useFloatingDocument();
   const place = useRef2(() => {
   });
+  const guard = useRef2({ count: 0, halted: false, frame: 0, history: [] });
+  const placed = useRef2(null);
+  const unhalt = () => {
+    const g = guard.current;
+    g.count = 0;
+    g.halted = false;
+    g.history = [];
+  };
   place.current = () => {
     const f = floating.current;
     if (!f) return;
@@ -330,7 +341,44 @@ function usePlacement(open, anchor, floating, placement, within) {
     const placedTop = Math.round(Math.max(ceiling, top));
     const roof = placement === "drop" && a && !fromFoot && placedTop < a.top ? a.top - gap : floor - edge;
     const next = { top: placedTop, left: Math.round(Math.max(edge, left)), maxHeight: Math.max(0, Math.round(roof - placedTop)), trigger: placement === "drop" && a ? Math.round(a.width) : 0 };
+    const key = `${next.top},${next.left},${next.maxHeight},${next.trigger}`;
+    if (key === placed.current) return;
+    const g = guard.current;
+    if (g.halted) return;
+    const t = now();
+    g.history = g.history.filter((h) => t - h.at <= PLACE_FLIP_MS);
+    if (placed.current !== null && g.history.some((h) => h.key === key)) {
+      g.halted = true;
+      return;
+    }
+    if (++g.count > PLACE_BURST) {
+      g.halted = true;
+      return;
+    }
+    if (!g.frame && win.requestAnimationFrame) g.frame = win.requestAnimationFrame(() => {
+      g.frame = 0;
+      g.count = 0;
+    });
+    if (placed.current !== null) g.history = [...g.history, { key: placed.current, at: t }].slice(-2);
+    placed.current = key;
     setPos((p) => p && p.top === next.top && p.left === next.left && p.maxHeight === next.maxHeight && p.trigger === next.trigger ? p : next);
+  };
+  const observed = useRef2({ frame: 0, missed: false });
+  const onObserved = () => {
+    const o = observed.current;
+    if (o.frame) {
+      o.missed = true;
+      return;
+    }
+    const win = doc?.defaultView ?? window;
+    o.frame = win.requestAnimationFrame ? win.requestAnimationFrame(() => {
+      o.frame = 0;
+      if (o.missed) {
+        o.missed = false;
+        place.current();
+      }
+    }) : 0;
+    place.current();
   };
   const watched = useRef2(null);
   useIsoLayoutEffect(() => {
@@ -340,9 +388,9 @@ function usePlacement(open, anchor, floating, placement, within) {
     if (el && watched.current?.el !== el && typeof ResizeObserver !== "undefined") {
       watched.current?.ro.disconnect();
       watched.current?.mo?.disconnect();
-      const ro = new ResizeObserver(() => place.current());
+      const ro = new ResizeObserver(onObserved);
       ro.observe(el);
-      const mo = typeof MutationObserver !== "undefined" ? new MutationObserver(() => place.current()) : void 0;
+      const mo = typeof MutationObserver !== "undefined" ? new MutationObserver(onObserved) : void 0;
       mo?.observe(el, { childList: true, subtree: true, characterData: true });
       watched.current = { el, ro, mo };
     }
@@ -350,9 +398,16 @@ function usePlacement(open, anchor, floating, placement, within) {
   useIsoLayoutEffect(() => {
     if (!open) {
       setPos(null);
+      placed.current = null;
+      unhalt();
       return;
     }
-    const run = () => place.current();
+    unhalt();
+    const run = (e) => {
+      const t = e?.target;
+      if (!(e?.type === "scroll" && t instanceof Node && floating.current?.contains(t))) unhalt();
+      place.current();
+    };
     const win = doc?.defaultView ?? window;
     win.addEventListener("resize", run);
     win.addEventListener("scroll", run, true);
@@ -362,6 +417,17 @@ function usePlacement(open, anchor, floating, placement, within) {
       watched.current = null;
       win.removeEventListener("resize", run);
       win.removeEventListener("scroll", run, true);
+      const g = guard.current;
+      if (g.frame) {
+        win.cancelAnimationFrame?.(g.frame);
+        g.frame = 0;
+      }
+      const o = observed.current;
+      if (o.frame) {
+        win.cancelAnimationFrame?.(o.frame);
+        o.frame = 0;
+        o.missed = false;
+      }
     };
   }, [open]);
   return pos ? { position: "fixed", top: pos.top, left: pos.left, maxHeight: pos.maxHeight, ...pos.trigger ? { "--ad-trigger-w": `${pos.trigger}px` } : {} } : { position: "fixed", top: 0, left: 0, visibility: "hidden" };
@@ -444,8 +510,8 @@ function useFocusReturn(open, box, start = "first") {
     });
     return () => {
       cancelAnimationFrame(id);
-      const now = doc.activeElement;
-      const inside = !now || now === doc.body || !!box.current?.contains(now);
+      const now2 = doc.activeElement;
+      const inside = !now2 || now2 === doc.body || !!box.current?.contains(now2);
       if (inside && before && doc.contains(before)) before.focus({ preventScroll: true });
     };
   }, [open]);
@@ -565,7 +631,7 @@ function useTooltip(text, { describes = true, line = false, folds = false } = {}
   const disarm = useRef3(() => {
   });
   const pressed = useRef3(false);
-  const showFor = (el, now) => {
+  const showFor = (el, now2) => {
     if (!text || opened(el)) return;
     clearTimeout(timer.current);
     disarm.current();
@@ -595,7 +661,7 @@ function useTooltip(text, { describes = true, line = false, folds = false } = {}
       setPlaced(null);
       setAt({ top: r.bottom + gap, left: r.left + r.width / 2, above: r.top - gap });
     };
-    if (now) go();
+    if (now2) go();
     else timer.current = setTimeout(go, tokenMs("--delay-tip", 500));
   };
   function hide() {
@@ -3590,9 +3656,9 @@ function Menu({ open, onClose, anchor: given_anchor, at: point, items: given, ar
     }
     if (e.key.length === 1 && /\S/.test(e.key)) {
       const k = e.key.toLowerCase();
-      const now = Date.now();
-      const word = now - typed.current.at < TYPE_GAP ? typed.current.word + k : k;
-      typed.current = { word, at: now };
+      const now2 = Date.now();
+      const word = now2 - typed.current.at < TYPE_GAP ? typed.current.word + k : k;
+      typed.current = { word, at: now2 };
       const same = [...word].every((c) => c === k);
       const from = word.length > 1 && !same ? 0 : 1;
       const seek = same ? k : word;
@@ -4261,13 +4327,13 @@ var Select = forwardRef2(function Select2({ options: given, children, placeholde
   const [own, setOwn] = useState12(() => String(defaultValue ?? (placeholder != null ? "" : options.find((o) => !o.disabled)?.value ?? "")));
   const current = value != null ? String(value) : own;
   const shown = options.some((o) => o.value === current) ? current : placeholder != null ? null : options.find((o) => !o.disabled)?.value ?? null;
-  const now = useRef13(shown);
-  now.current = shown;
+  const now2 = useRef13(shown);
+  now2.current = shown;
   const made = useId6();
   const boxId = id ?? `ad-pick-${made}`;
   useImperativeHandle(ref, () => ({
     get value() {
-      return now.current ?? "";
+      return now2.current ?? "";
     },
     name: name ?? "",
     id: boxId,
@@ -4356,8 +4422,8 @@ function FieldRow({ label, children, help, hint, beside, nameFits, controlWidth,
     if (had?.split(" ").includes(hintId)) return;
     control.setAttribute("aria-describedby", [had, hintId].filter(Boolean).join(" "));
     return () => {
-      const now = control.getAttribute("aria-describedby")?.split(" ").filter((x) => x !== hintId).join(" ");
-      if (now) control.setAttribute("aria-describedby", now);
+      const now2 = control.getAttribute("aria-describedby")?.split(" ").filter((x) => x !== hintId).join(" ");
+      if (now2) control.setAttribute("aria-describedby", now2);
       else control.removeAttribute("aria-describedby");
     };
   }, [hint != null, hintId]);
@@ -5847,22 +5913,22 @@ function leaveMs() {
   return Number.isFinite(n) ? v.endsWith("ms") ? n : n * 1e3 : 0;
 }
 function useLeaving(children) {
-  const now = React.Children.toArray(children);
-  const prev = useRef21(now);
+  const now2 = React.Children.toArray(children);
+  const prev = useRef21(now2);
   const [gone, setGone] = useState19([]);
   const timers = useRef21([]);
   useEffect13(() => () => timers.current.forEach(clearTimeout), []);
   useEffect13(() => {
-    const keys = new Set(now.map((c) => React.isValidElement(c) ? String(c.key) : ""));
+    const keys = new Set(now2.map((c) => React.isValidElement(c) ? String(c.key) : ""));
     const ms = leaveMs();
     const out = ms ? prev.current.flatMap((c, at) => React.isValidElement(c) && String(c.key).includes("$") && !keys.has(String(c.key)) ? [{ key: String(c.key), at, el: c }] : []) : [];
-    prev.current = now;
+    prev.current = now2;
     if (out.length === 0) return;
     setGone((g) => [...g.filter((x) => !keys.has(x.key)), ...out]);
     timers.current.push(setTimeout(() => setGone((g) => g.filter((x) => !out.some((o) => o.key === x.key))), ms));
   });
   if (gone.length === 0) return children;
-  const merged = [...now];
+  const merged = [...now2];
   for (const g of [...gone].sort((a, b) => a.at - b.at)) {
     if (merged.some((c) => React.isValidElement(c) && String(c.key) === g.key)) continue;
     merged.splice(Math.min(g.at, merged.length), 0, /* @__PURE__ */ jsx31("div", { className: "ad-row-leaving", "aria-hidden": "true", ref: (el) => el?.setAttribute("inert", ""), children: g.el }, `leaving-${g.key}`));
@@ -6294,11 +6360,11 @@ function HoverCard({ content, children, className }) {
     clearTimeout(timer.current);
     setOpen(false);
   };
-  const show = (el, now) => {
+  const show = (el, now2) => {
     if (content == null || content === false || el.getAttribute("aria-expanded") === "true") return;
     anchor.current = el;
     clearTimeout(timer.current);
-    if (now) setOpen(true);
+    if (now2) setOpen(true);
     else timer.current = setTimeout(() => setOpen(true), tokenMs("--delay-tip", 500));
   };
   useEffect15(() => {
@@ -7150,13 +7216,13 @@ function AppearanceRow({ value, onChange, labels: l = {} }) {
 var systemTheme = () => typeof window !== "undefined" && window.matchMedia?.("(prefers-color-scheme: light)")?.matches ? "light" : "dark";
 function readAppearance(storageKey) {
   if (typeof document === "undefined" || !document.documentElement?.dataset) return "dark";
-  const now = document.documentElement.dataset.theme === "light" ? "light" : "dark";
+  const now2 = document.documentElement.dataset.theme === "light" ? "light" : "dark";
   let said = null;
   try {
     said = storageKey ? localStorage.getItem(storageKey) : null;
   } catch {
   }
-  return said === "system" && now === systemTheme() ? "system" : now;
+  return said === "system" && now2 === systemTheme() ? "system" : now2;
 }
 function applyAppearance(value, storageKey) {
   const theme = value === "system" ? systemTheme() : value;
@@ -7196,14 +7262,14 @@ var WORDS = {
 function ShowOptionsGear({ value, onChange, options = [...showOrder], labels: l = {}, extra, sections = [], look }) {
   const [open, setOpen] = useState26(false);
   const gear = useRef31(null);
-  const now = { ...SHOW_DEFAULTS, ...value };
+  const now2 = { ...SHOW_DEFAULTS, ...value };
   const shown = showOrder.filter((o) => options.includes(o) && o !== "lightMode");
   const gearLabel = l.gear ?? "Show options";
   return /* @__PURE__ */ jsxs39(Fragment21, { children: [
     /* @__PURE__ */ jsx44(IconButton, { ref: gear, label: gearLabel, active: open, "aria-expanded": open, "aria-haspopup": "dialog", onClick: () => setOpen(!open), children: /* @__PURE__ */ jsx44(Icon, { job: "view" }) }),
     /* @__PURE__ */ jsxs39(Popover, { open, onClose: () => setOpen(false), anchor: gear, width: "menu", ariaLabel: gearLabel, noClose: look === "boards", fromBar: look === "boards", children: [
       /* @__PURE__ */ jsxs39(PopoverSection, { label: gearLabel, children: [
-        shown.map((o) => /* @__PURE__ */ jsx44(FieldRow, { look: "setting", label: l[o] ?? WORDS[o], children: /* @__PURE__ */ jsx44(Switch, { checked: now[o], "aria-label": l[o] ?? WORDS[o], onChange: (on) => onChange({ ...now, [o]: on }) }) }, o)),
+        shown.map((o) => /* @__PURE__ */ jsx44(FieldRow, { look: "setting", label: l[o] ?? WORDS[o], children: /* @__PURE__ */ jsx44(Switch, { checked: now2[o], "aria-label": l[o] ?? WORDS[o], onChange: (on) => onChange({ ...now2, [o]: on }) }) }, o)),
         extra
       ] }),
       sections.map((g) => /* @__PURE__ */ jsx44(PopoverSection, { label: g.label, children: g.children }, g.label))
@@ -9114,8 +9180,8 @@ function PartStrip({ parts, duration, at, onSeek, ariaLabel, valueText, labelIns
   };
   const onKey = (e) => {
     if (!onSeek) return;
-    const now = at ?? 0;
-    const next = e.key === "ArrowLeft" ? now - 5 : e.key === "ArrowRight" ? now + 5 : e.key === "Home" ? 0 : e.key === "End" ? duration : null;
+    const now2 = at ?? 0;
+    const next = e.key === "ArrowLeft" ? now2 - 5 : e.key === "ArrowRight" ? now2 + 5 : e.key === "Home" ? 0 : e.key === "End" ? duration : null;
     if (next == null) return;
     e.preventDefault();
     onSeek(Math.min(Math.max(next, 0), duration));
@@ -9316,7 +9382,7 @@ function Table({ columns: named, rows: given, rowId, caption, sort, onSort, pick
   const rows = by && ownSort ? sortRows(given, sortBy(by), ownSort.direction, depth, group) : given;
   const sheetTable = useRef42(null);
   const { cellProps, handleAt } = useSheet(sheet, sheet ? rows.map(rowId) : [], sheet ? columns.filter((c) => c.id !== "open").map((c) => c.id) : [], sheetTable);
-  const now = appSorts ? sort : by && ownSort ? ownSort : void 0;
+  const now2 = appSorts ? sort : by && ownSort ? ownSort : void 0;
   const press = (id) => {
     if (appSorts) {
       onSort?.(id);
@@ -9572,7 +9638,7 @@ function Table({ columns: named, rows: given, rowId, caption, sort, onSort, pick
           bare ? /* @__PURE__ */ jsx58("colgroup", { children: columns.map((c) => /* @__PURE__ */ jsx58("col", { style: c.width ? { width: c.width } : void 0 }, c.id)) }) : /* @__PURE__ */ jsx58("thead", { children: /* @__PURE__ */ jsxs52("tr", { ref: headRow, children: [
             onPickedChange && /* @__PURE__ */ jsx58("th", { scope: "col", className: "ad-table__pick", children: /* @__PURE__ */ jsx58(Checkbox, { "aria-label": pickAllLabel, checked: all, onChange: (on) => onPickAllChange?.(on) }) }),
             columns.map((c) => {
-              const sorted = now?.id === c.id ? now.direction : void 0;
+              const sorted = now2?.id === c.id ? now2.direction : void 0;
               return /* @__PURE__ */ jsxs52("th", { scope: "col", ...moveProps(c), "data-col-at": onInsertColumn ? columns.indexOf(c) : void 0, "data-held": c.frozen === "start" ? c.id : void 0, "aria-sort": sorted ?? (sorts(c) ? "none" : void 0), className: cx(c.numeric && "ad-num", heldClass(c), moves(c) && "ad-table__head--moves"), style: { ...c.width ? { width: c.width } : {}, ...c.minWidth ? { minWidth: c.minWidth } : {}, ...at(c) }, children: [
                 c.minWidth && /* @__PURE__ */ jsx58("span", { className: "ad-table__floor", "aria-hidden": "true", style: { width: c.minWidth } }),
                 c.labelHidden ? /* @__PURE__ */ jsx58("span", { className: "ad-sr", children: c.label }) : sorts(c) && (!appSorts || onSort) ? /* @__PURE__ */ jsxs52("button", { type: "button", className: "ad-table__sort ad-sort-button", title: typeof c.label === "string" ? c.label : void 0, onClick: () => press(c.id), children: [
@@ -10171,7 +10237,7 @@ function scrollerAbove(el) {
   while (box && !/auto|scroll/.test(getComputedStyle(box).overflowY)) box = box.parentElement;
   return box ?? document.documentElement;
 }
-function TimeGrid({ headerEnd, startHour, endHour, bookings = [], columns, now, hourLabel = clockHour, onOpen, itemProps, columnProps, ariaLabel, bandHours, onPressAt, over, visibleHours, scrollTo, asideWidth = "narrow", hourHeight = "compact", bandHeading, allDayContent, todayLine, className }) {
+function TimeGrid({ headerEnd, startHour, endHour, bookings = [], columns, now: now2, hourLabel = clockHour, onOpen, itemProps, columnProps, ariaLabel, bandHours, onPressAt, over, visibleHours, scrollTo, asideWidth = "narrow", hourHeight = "compact", bandHeading, allDayContent, todayLine, className }) {
   const hours = Math.max(1, endHour - startHour);
   const frame = useRef44(null);
   const [barW, setBarW] = useState37(0);
@@ -10320,8 +10386,8 @@ function TimeGrid({ headerEnd, startHour, endHour, bookings = [], columns, now, 
       allDayContent != null && /* @__PURE__ */ jsx60("div", { className: "ad-time-grid__content-space" }),
       allDayRows > 0 && /* @__PURE__ */ jsx60("div", { className: "ad-time-grid__allday-space" }),
       /* @__PURE__ */ jsxs54("div", { className: "ad-time-grid__hours", children: [
-        Array.from({ length: hours }, (_, i) => now && Math.abs(startHour + i - now.at) < (hourHeight === "fill" ? 0.75 : 0.5) ? null : /* @__PURE__ */ jsx60("span", { className: cx("ad-time-grid__hour-label", i === 0 && "ad-time-grid__hour-label--first"), style: { top: at(startHour + i) }, children: hourLabel(startHour + i) }, i)),
-        now && /* @__PURE__ */ jsx60(NowMarker, { time: now.time, style: { position: "absolute", top: at(now.at), right: 0, transform: "translateY(-50%)" } })
+        Array.from({ length: hours }, (_, i) => now2 && Math.abs(startHour + i - now2.at) < (hourHeight === "fill" ? 0.75 : 0.5) ? null : /* @__PURE__ */ jsx60("span", { className: cx("ad-time-grid__hour-label", i === 0 && "ad-time-grid__hour-label--first"), style: { top: at(startHour + i) }, children: hourLabel(startHour + i) }, i)),
+        now2 && /* @__PURE__ */ jsx60(NowMarker, { time: now2.time, style: { position: "absolute", top: at(now2.at), right: 0, transform: "translateY(-50%)" } })
       ] })
     ] }),
     cols.map((c, colAt) => /* @__PURE__ */ jsxs54("div", { className: cx("ad-time-grid__column", over === c.id && "ad-time-grid__column--over"), role: "group", "aria-label": c.label || void 0, children: [
@@ -11317,7 +11383,7 @@ function FooterTransport({
       ] }) })
     ] })
   ] });
-  const now = /* @__PURE__ */ jsxs60(Fragment33, { children: [
+  const now2 = /* @__PURE__ */ jsxs60(Fragment33, { children: [
     /* @__PURE__ */ jsx67("span", { className: "ad-footer__sep", role: "separator", "aria-orientation": "vertical" }),
     /* @__PURE__ */ jsx67("span", { className: "ad-footer__now", "data-player": "name", children: on ? /* @__PURE__ */ jsxs60(Fragment33, { children: [
       loading ? /* @__PURE__ */ jsx67(TextScramble, { as: "span", text: title }, `loading:${title}`) : title,
@@ -11332,12 +11398,12 @@ function FooterTransport({
   if (slots) return /* @__PURE__ */ jsxs60(Fragment33, { children: [
     extra != null && slots.start && createPortal2(extra, slots.start),
     buttons,
-    slots.end && createPortal2(now, slots.end)
+    slots.end && createPortal2(now2, slots.end)
   ] });
   return /* @__PURE__ */ jsxs60(Fragment33, { children: [
     extra,
     buttons,
-    now
+    now2
   ] });
 }
 function Footer({ code: code2, number, venue, description, countdown: countdown2, page, undo, news, message: given, transport }) {
