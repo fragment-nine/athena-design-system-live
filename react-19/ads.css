@@ -1171,6 +1171,8 @@ button.ad-year__day:focus-visible { outline: none; }
 /* The day planner's asks: a block's second line; short and thin blocks; a dragged block lifts; a lit drop column; a capped height that scrolls. */
 .ad-booking__meta { display: block; font: var(--type-data); font-size: var(--text-xs); color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ad-booking--fit .ad-booking__name, .ad-booking--narrow .ad-booking__name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ad-booking--selected, .ad-booking--selected:hover { box-shadow: var(--ring-current); }
+.ad-month__bar--selected, .ad-month__bar--selected:hover { box-shadow: var(--ring-current); }
 .ad-booking--dragging { backdrop-filter: blur(var(--blur-glass)); box-shadow: var(--shadow-float); opacity: 0.92; }
 .ad-time-grid__column--over .ad-time-grid__body { background: var(--tint-selected); }
 .ad-time-grid { --ad-visible-hours: 10; }
@@ -4202,7 +4204,7 @@ button.ad-row__name:focus-visible { outline: none; }
 .ad-ruler__months { position: relative; height: var(--space-6); }
 /* A month's span runs from its first day to the next month's; its name is held at the visible left inside it while it is in view. */
 .ad-ruler__span { position: absolute; top: 0; bottom: 0; }
-.ad-ruler__month { position: sticky; left: var(--ad-hold-left); display: inline-block; padding-left: var(--space-1); color: var(--text-secondary); white-space: nowrap; }
+.ad-ruler__month { position: sticky; z-index: 2; left: var(--ad-hold-left); display: inline-block; padding-left: var(--space-1); color: var(--text-secondary); white-space: nowrap; }
 /* A weekend while Weekend shading is on: its solid ground from the rule up behind the day's label, under the months' names (Jeremy, 2026-12-02: "Don't do weekend shading as a hatch. Just do it as a solid darker bar build wide."). */
 .ad-ruler__weekends { position: absolute; left: 0; right: 0; top: var(--space-4); bottom: 0; }
 .ad-ruler__weekend { position: absolute; top: 0; bottom: 0; }
@@ -4215,7 +4217,8 @@ button.ad-row__name:focus-visible { outline: none; }
    through the chart's rows, as tall as `--ad-picked-reach` says (the chart's height under the ruler; Jeremy, 2026-12-15: "Ring the whole
    column" · "just ring the date and ay name"): the screen sets the reach (`pickedReach`) to one row for the Day name under the date. Its ground stops at the
    ruler, so the name's bar is never covered. */
-.ad-ruler__picked { position: absolute; top: 45%; height: calc(55% + var(--ad-picked-reach)); width: var(--ad-day-w); box-sizing: border-box; border-radius: var(--radius-page); box-shadow: inset 0 0 0 var(--border-w) var(--border); background: linear-gradient(var(--bg-raised), var(--bg-raised)) top / 100% calc(100% - var(--ad-picked-reach)) no-repeat; pointer-events: none; z-index: 1; }
+/* It starts at the top of the day's lines, where its column starts, and is edged in the accent, coral (Jeremy, 2026-12-17: "make the "curernty selected day" ring go to the top of the witness lines around the day, and lets make the ring corla"). A month's name stays over it. */
+.ad-ruler__picked { position: absolute; top: 0; height: calc(100% + var(--ad-picked-reach)); width: var(--ad-day-w); box-sizing: border-box; border-radius: var(--radius-page); box-shadow: inset 0 0 0 var(--border-w) var(--accent); background: linear-gradient(var(--bg-raised), var(--bg-raised)) top / 100% calc(100% - var(--ad-picked-reach)) no-repeat; pointer-events: none; z-index: 1; }
 .ad-ruler__day { position: absolute; bottom: var(--space-2); left: calc(var(--ad-day-w) / 2); transform: translateX(-50%); color: var(--text-secondary); white-space: nowrap; }
 /* The cluster: row-size icon buttons in a row on one ground, the today button a plain dot, always compact. It is the one period control on every screen. */
 .ad-zoom { font: var(--type-data); font-size: var(--text-xs); line-height: var(--lh-none); color: var(--text-muted); }
@@ -4294,7 +4297,8 @@ button.ad-bar { cursor: pointer; }
 .ad-bar--backup { background: transparent; outline: var(--border-w) dotted var(--ad-edge-ink); outline-offset: calc(var(--border-w) * -1); color: var(--text-secondary); }
 /* Under the pointer a bar's name takes the primary ink (words are never coral, 2026-12-06); nothing glows (2026-11-14, Jeremy: "Yes, all of them"). */
 .ad-bar:hover .ad-bar__name { color: var(--text-primary); }
-.ad-bar--selected { outline: none; box-shadow: var(--ring-select); }
+/* A picked bar wears the coral ring, the same coral as the picked day (Jeremy, 2026-12-17: his pick on the picture page, B, "coral ring"). The white ring stays the keyboard's. */
+.ad-bar--selected { outline: none; box-shadow: var(--ring-current); }
 /* Where it was, while a move is previewed: faint and out of reach; its new place is the same bar, ringed (selected). */
 .ad-bar--ghost { opacity: var(--opacity-faint); pointer-events: none; }
 .ad-bar:focus-visible { outline: none; }
@@ -4377,6 +4381,7 @@ button.ad-milestone:focus-visible { outline: none; }
 :where(:root:not([data-ad-pointer])) button.ad-milestone:focus-visible { box-shadow: var(--ring-select); border-radius: var(--radius-page); }
 /* One diamond size: the row glyph's. A 0.6 square
  turned 45° spans 0.85 of the icon box, as the milestone glyph does; the margin keeps the box icon-sm, so nothing beside it moves. */
+.ad-milestone--selected { box-shadow: var(--ring-current); border-radius: var(--radius-page); padding-left: var(--space-1); }
 .ad-milestone--past { color: var(--text-secondary); }
 .ad-milestone--past .ad-milestone__diamond { background: var(--text-muted); }
 /* Unconfirmed: white ink hatch inside a white hairline (the cards' recipe, so it reads hatched at this size, not hollow). */
@@ -4421,6 +4426,7 @@ button.ad-milestone:focus-visible { outline: none; }
 /* DragBand: the span a new item will cover while it is dragged out. */
 /* What is being made is coral: a box down the whole timeline, a bar inside one lane (2026-11-07). */
 .ad-drag-band { position: absolute; top: 0; bottom: 0; box-sizing: border-box; border-radius: var(--radius-mark); background: var(--accent); opacity: var(--opacity-dim); pointer-events: none; z-index: 1; }
+.ad-select-box { position: fixed; box-sizing: border-box; border: var(--border-w) solid var(--accent); border-radius: var(--radius-mark); background: var(--tint-selected); pointer-events: none; z-index: var(--z-float); }
 .ad-drag-band--lane { top: var(--space-1); bottom: var(--space-1); opacity: 1; }
 /* GroupBand: a group's heading row (a person, a project, a section) on the band plane (`bg-band`), a step above the rows and a
    step below a bar's ground, under a hairline, so where one group ends and the next starts reads at a glance and the band never
@@ -4548,7 +4554,7 @@ button.ad-milestone:focus-visible { outline: none; }
 .ad-cue-block::before { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: var(--w-stripe-bar); background: var(--ad-stripe); pointer-events: none; }
 .ad-cue-block[data-free]::before { box-shadow: inset 0 0 0 var(--border-w) color-mix(in srgb, var(--ad-stripe) var(--tint-free-edge), var(--text-primary)); }
 .ad-cue-block:hover { box-shadow: var(--shadow-bar), var(--glow-hover); }
-.ad-cue-block--selected, .ad-cue-block--selected:hover { box-shadow: var(--shadow-bar), var(--ring-select); }
+.ad-cue-block--selected, .ad-cue-block--selected:hover { box-shadow: var(--shadow-bar), var(--ring-current); }
 .ad-cue-block--dim { opacity: var(--opacity-dim); }
 .ad-cue-block--ghost { opacity: var(--opacity-faint); pointer-events: none; }
 :where(:root:not([data-ad-pointer])) .ad-cue-block:focus-visible { outline: none; box-shadow: var(--shadow-bar), var(--ring-select); }

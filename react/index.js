@@ -9040,10 +9040,10 @@ function Lane({ name, children, tall, wash, nameFill, dragging, heading, lanePro
     }
   );
 }
-function Milestone({ label, past, unconfirmed, opening, ariaLabel, onOpen, color }) {
+function Milestone({ label, past, unconfirmed, opening, ariaLabel, onOpen, selected, color }) {
   const Tag = onOpen ? "button" : "span";
   const hue = useHue(color);
-  return /* @__PURE__ */ jsxs51(Tag, { type: onOpen ? "button" : void 0, onClick: onOpen, "aria-label": ariaLabel, className: cx("ad-milestone", past && "ad-milestone--past", unconfirmed && "ad-milestone--unconfirmed"), children: [
+  return /* @__PURE__ */ jsxs51(Tag, { type: onOpen ? "button" : void 0, onClick: onOpen, "aria-label": ariaLabel, "aria-current": selected || void 0, className: cx("ad-milestone", past && "ad-milestone--past", unconfirmed && "ad-milestone--unconfirmed", selected && "ad-milestone--selected"), children: [
     opening ? /* @__PURE__ */ jsx56("span", { className: "ad-milestone__burst", "aria-hidden": "true", children: "\u2733" }) : /* @__PURE__ */ jsx56("span", { className: "ad-milestone__diamond ad-diamond", "aria-hidden": "true", style: hue ? { ["--ad-diamond"]: hue } : void 0 }),
     /* @__PURE__ */ jsx56("span", { className: "ad-milestone__label", children: label })
   ] });
@@ -9110,6 +9110,9 @@ function OverMark({ left, width, amount, label, "aria-label": ariaLabel, markPro
 var px = (n, min = 0) => `${Math.max(min, Number.isFinite(n) ? n : min)}px`;
 function DragBand({ left, width, inLane }) {
   return /* @__PURE__ */ jsx56("span", { "aria-hidden": "true", className: cx("ad-drag-band", inLane && "ad-drag-band--lane"), style: { left: px(left), width: px(width, 1) } });
+}
+function SelectBox({ left, top, width, height }) {
+  return /* @__PURE__ */ jsx56("span", { "aria-hidden": "true", className: "ad-select-box", style: { left: px(left), top: px(top), width: px(width), height: px(height) } });
 }
 function GroupBand({ children, bandProps }) {
   return /* @__PURE__ */ jsx56("div", { ...strip3(bandProps), className: "ad-group-band", children });
@@ -9903,9 +9906,12 @@ function Ruler({ start, days, dayWidth, locale = "en-US", pinned, holdLeft, end,
       const lo = Math.round(b.left - r.left), hi = Math.round(b.right - r.left);
       setUnder((was) => was && was[0] === lo && was[1] === hi ? was : [lo, hi]);
       for (const m of el.querySelectorAll(".ad-ruler__month")) {
-        m.removeAttribute("data-under");
         const mb = m.getBoundingClientRect();
-        if (mb.right > b.left && mb.left < b.right) m.setAttribute("data-under", "");
+        const covers = mb.right > b.left && mb.left < b.right;
+        if (covers !== m.hasAttribute("data-under")) {
+          if (covers) m.setAttribute("data-under", "");
+          else m.removeAttribute("data-under");
+        }
       }
     };
     let frame = 0;
@@ -9919,14 +9925,22 @@ function Ruler({ start, days, dayWidth, locale = "en-US", pinned, holdLeft, end,
       const o = getComputedStyle(p).overflowX;
       if (o === "auto" || o === "scroll") scrollers.push(p);
     }
-    for (const s of scrollers) s.addEventListener("scroll", soon, { passive: true });
+    const across = () => scrollers.reduce((sum, s) => sum + (s instanceof Window ? s.scrollX : s.scrollLeft), 0);
+    let seen2 = across();
+    const onScroll = () => {
+      const now2 = across();
+      if (now2 === seen2) return;
+      seen2 = now2;
+      soon();
+    };
+    for (const s of scrollers) s.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", soon);
     const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(soon) : null;
     ro?.observe(el);
     ro?.observe(c);
     return () => {
       cancelAnimationFrame(frame);
-      for (const s of scrollers) s.removeEventListener("scroll", soon);
+      for (const s of scrollers) s.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", soon);
       ro?.disconnect();
     };
@@ -10099,8 +10113,8 @@ function MonthCalendar({ month, span = "month", items, today: todayIn, weekStart
         placed.map(({ item, lane, from, to, cutStart, cutEnd }) => {
           const style = { gridColumn: `${from + 1} / ${to + 2}`, ["--ad-lane"]: lane, ...barColour(item.color, hueOf(item.color)) };
           const ms = !!item.milestone;
-          const cls = cx("ad-bar", "ad-striped", "ad-month__bar", !ms && !item.unconfirmed && !!style["--ad-bar"] && "ad-bar--hued", !ms && (item.unconfirmed ? "ad-bar--unconfirmed" : "ad-bar--confirmed"), ms && "ad-month__bar--milestone", ms && diff(item.end, today) < 0 && "ad-month__bar--past", item.unconfirmed && "ad-month__bar--unconfirmed", cutStart && "ad-month__bar--cut-start", cutEnd && "ad-month__bar--cut-end");
-          const hooks = hooksOf3(itemProps?.(item));
+          const cls = cx("ad-bar", "ad-striped", "ad-month__bar", !ms && !item.unconfirmed && !!style["--ad-bar"] && "ad-bar--hued", !ms && (item.unconfirmed ? "ad-bar--unconfirmed" : "ad-bar--confirmed"), ms && "ad-month__bar--milestone", ms && diff(item.end, today) < 0 && "ad-month__bar--past", item.unconfirmed && "ad-month__bar--unconfirmed", cutStart && "ad-month__bar--cut-start", cutEnd && "ad-month__bar--cut-end", item.selected && "ad-month__bar--selected");
+          const hooks = { ...hooksOf3(itemProps?.(item)), ...item.selected ? { "aria-current": true } : {} };
           const inner = /* @__PURE__ */ jsxs54("span", { className: "ad-bar__label", children: [
             ms && /* @__PURE__ */ jsx60("span", { className: "ad-month__diamond ad-diamond", "aria-hidden": "true", style: hueOf(item.color) ? { ["--ad-diamond"]: hueOf(item.color) } : void 0 }),
             code(item),
@@ -10141,7 +10155,7 @@ function YearCalendar({ year, today: todayIn, busy, onPressDay, weekStart = 1, l
     ] }, m);
   }) });
 }
-function Booking({ name, time, unconfirmed, color, stripe, style, onOpen, bookingProps, ends, actions, mark, labelOutside, meta, fit, narrow, dragging, creating }) {
+function Booking({ name, time, unconfirmed, color, stripe, style, onOpen, bookingProps, ends, actions, mark, labelOutside, meta, fit, narrow, dragging, selected, creating }) {
   const asButton = !!onOpen && !ends && actions == null;
   const Tag = asButton ? "button" : "div";
   const hue = useHue(color);
@@ -10195,8 +10209,9 @@ function Booking({ name, time, unconfirmed, color, stripe, style, onOpen, bookin
           onOpen();
         }
       },
-      className: cx("ad-booking", "ad-striped", !unconfirmed && !creating && !!barColour(color, hue)["--ad-bar"] && "ad-booking--hued", unconfirmed && !creating && "ad-booking--unconfirmed", creating && "ad-booking--creating", !asButton && onOpen && "ad-booking--press", labelOutside && "ad-booking--outside", fit && "ad-booking--fit", narrow && "ad-booking--narrow", dragging && "ad-booking--dragging"),
+      className: cx("ad-booking", "ad-striped", !unconfirmed && !creating && !!barColour(color, hue)["--ad-bar"] && "ad-booking--hued", unconfirmed && !creating && "ad-booking--unconfirmed", creating && "ad-booking--creating", !asButton && onOpen && "ad-booking--press", labelOutside && "ad-booking--outside", fit && "ad-booking--fit", narrow && "ad-booking--narrow", dragging && "ad-booking--dragging", selected && "ad-booking--selected"),
       "data-dragging": dragging || void 0,
+      "aria-current": selected || hooks["aria-current"],
       style: (() => {
         const c = { ...barColour(color, hue), ...kind ? { "--ad-stripe": kind } : {} };
         return beside ? c : { ...style, ...c };
@@ -12134,6 +12149,7 @@ export {
   SectionFrame,
   Segmented,
   Select,
+  SelectBox,
   SelectionBar,
   SelectionBarRoom,
   SettingParams,
