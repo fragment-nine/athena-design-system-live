@@ -860,6 +860,9 @@ var REGULAR = {
   "clipboard-text": [
     "M168,152a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,152Zm-8-40H96a8,8,0,0,0,0,16h64a8,8,0,0,0,0-16Zm56-64V216a16,16,0,0,1-16,16H56a16,16,0,0,1-16-16V48A16,16,0,0,1,56,32H92.26a47.92,47.92,0,0,1,71.48,0H200A16,16,0,0,1,216,48ZM96,64h64a32,32,0,0,0-64,0ZM200,48H173.25A47.93,47.93,0,0,1,176,64v8a8,8,0,0,1-8,8H88a8,8,0,0,1-8-8V64a47.93,47.93,0,0,1,2.75-16H56V216H200Z"
   ],
+  "clipboard": [
+    "M216,48V216a16,16,0,0,1-16,16H56a16,16,0,0,1-16-16V48A16,16,0,0,1,56,32H92.26a47.92,47.92,0,0,1,71.48,0H200A16,16,0,0,1,216,48ZM96,64h64a32,32,0,0,0-64,0ZM200,48H173.25A47.93,47.93,0,0,1,176,64v8a8,8,0,0,1-8,8H88a8,8,0,0,1-8-8V64a47.93,47.93,0,0,1,2.75-16H56V216H200Z"
+  ],
   "clock-afternoon": [
     "M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm64-88a8,8,0,0,1-8,8H147.31l26.35,26.34a8,8,0,0,1-11.32,11.32l-40-40A8,8,0,0,1,128,120h56A8,8,0,0,1,192,128Z"
   ],
@@ -1354,6 +1357,9 @@ var FILL = {
   "clipboard-text": [
     "M200,32H163.74a47.92,47.92,0,0,0-71.48,0H56A16,16,0,0,0,40,48V216a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V48A16,16,0,0,0,200,32Zm-72,0a32,32,0,0,1,32,32H96A32,32,0,0,1,128,32Zm32,128H96a8,8,0,0,1,0-16h64a8,8,0,0,1,0,16Zm0-32H96a8,8,0,0,1,0-16h64a8,8,0,0,1,0,16Z"
   ],
+  "clipboard": [
+    "M200,32H163.74a47.92,47.92,0,0,0-71.48,0H56A16,16,0,0,0,40,48V216a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V48A16,16,0,0,0,200,32Zm-72,0a32,32,0,0,1,32,32H96A32,32,0,0,1,128,32Z"
+  ],
   "clock-afternoon": [
     "M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm56,112H147.31l26.35,26.34a8,8,0,0,1-11.32,11.32l-40-40A8,8,0,0,1,128,120h56a8,8,0,0,1,0,16Z"
   ],
@@ -1755,6 +1761,9 @@ var LIGHT = {
   "clipboard-text": [
     "M166,152a6,6,0,0,1-6,6H96a6,6,0,0,1,0-12h64A6,6,0,0,1,166,152Zm-6-38H96a6,6,0,0,0,0,12h64a6,6,0,0,0,0-12Zm54-66V216a14,14,0,0,1-14,14H56a14,14,0,0,1-14-14V48A14,14,0,0,1,56,34H93.17a45.91,45.91,0,0,1,69.66,0H200A14,14,0,0,1,214,48ZM94,64v2h68V64a34,34,0,0,0-68,0ZM202,48a2,2,0,0,0-2-2H170.33A45.77,45.77,0,0,1,174,64v8a6,6,0,0,1-6,6H88a6,6,0,0,1-6-6V64a45.77,45.77,0,0,1,3.67-18H56a2,2,0,0,0-2,2V216a2,2,0,0,0,2,2H200a2,2,0,0,0,2-2Z"
   ],
+  "clipboard": [
+    "M214,48V216a14,14,0,0,1-14,14H56a14,14,0,0,1-14-14V48A14,14,0,0,1,56,34H93.17a45.91,45.91,0,0,1,69.66,0H200A14,14,0,0,1,214,48ZM94,64v2h68V64a34,34,0,0,0-68,0ZM202,48a2,2,0,0,0-2-2H170.33A45.77,45.77,0,0,1,174,64v8a6,6,0,0,1-6,6H88a6,6,0,0,1-6-6V64a45.77,45.77,0,0,1,3.67-18H56a2,2,0,0,0-2,2V216a2,2,0,0,0,2,2H200a2,2,0,0,0,2-2Z"
+  ],
   "clock-afternoon": [
     "M128,26A102,102,0,1,0,230,128,102.12,102.12,0,0,0,128,26Zm0,192a90,90,0,1,1,90-90A90.1,90.1,0,0,1,128,218Zm62-90a6,6,0,0,1-6,6H142.49l29.75,29.76a6,6,0,1,1-8.48,8.48l-40-40A6,6,0,0,1,128,122h56A6,6,0,0,1,190,128Z"
   ],
@@ -2103,6 +2112,7 @@ var JOBS = {
   "hide": "eye-slash",
   "upload": "upload",
   "download": "download",
+  "paste": "clipboard",
   "tool-select": "cursor",
   "tool-pan": "hand",
   "tool-text": "text-t",
@@ -6021,7 +6031,7 @@ function DayHeading({ level = 3, caption, ...given }) {
   const { name, date } = given.words ?? dayHeading(given.day, given.today);
   return /* @__PURE__ */ jsxs27(Fragment14, { children: [
     /* @__PURE__ */ jsxs27(H, { className: "ad-day-heading", children: [
-      /* @__PURE__ */ jsx31("span", { className: "ad-day-heading__name ad-type-heading", children: name }),
+      /* @__PURE__ */ jsx31("span", { className: "ad-day-heading__name ad-type-heading ad-clamp-line", children: name }),
       date != null && date !== "" && /* @__PURE__ */ jsx31("span", { className: "ad-day-heading__date", children: date })
     ] }),
     caption != null && /* @__PURE__ */ jsx31("p", { className: "ad-day-heading__caption", children: caption })
@@ -9890,7 +9900,7 @@ function DayLines({ days, dayWidth }) {
   if (!Number.isFinite(days) || !Number.isFinite(dayWidth) || days <= 0 || dayWidth <= 0) return null;
   return /* @__PURE__ */ jsx59("div", { "aria-hidden": "true", className: "ad-day-lines", style: { width: days * dayWidth, ["--ad-day-w"]: `${dayWidth}px` } });
 }
-function Ruler({ start, days, dayWidth, locale = "en-US", pinned, holdLeft, end, marks, picked, onPickDay, pickedReach, className }) {
+function Ruler({ start, days, dayWidth, locale = "en-US", pinned, holdLeft, end, marks, picked, onPickDay, pickedReach, pickedDays = 1, className }) {
   const root = useRef43(null);
   const corner = useRef43(null);
   const [under, setUnder] = useState36(null);
@@ -10007,7 +10017,7 @@ function Ruler({ start, days, dayWidth, locale = "en-US", pinned, holdLeft, end,
     end != null && /* @__PURE__ */ jsx59("div", { ref: corner, className: "ad-ruler__end", children: end }),
     picked && (() => {
       const i = Array.from({ length: days }, (_, n) => n).find((n) => dayKey(at(n)) === picked);
-      return i == null ? null : /* @__PURE__ */ jsx59("span", { className: "ad-ruler__picked", "aria-hidden": "true", style: { left: i * dayWidth, width: dayWidth } });
+      return i == null ? null : /* @__PURE__ */ jsx59("span", { className: "ad-ruler__picked", "aria-hidden": "true", style: { left: i * dayWidth, width: Math.max(1, Math.min(pickedDays, days - i)) * dayWidth } });
     })(),
     /* @__PURE__ */ jsx59("div", { className: "ad-ruler__ticks", "aria-hidden": "true", children: ticks.map((t) => /* @__PURE__ */ jsx59("span", { className: "ad-ruler__tick", style: { left: t.x }, children: t.label && /* @__PURE__ */ jsx59("span", { className: "ad-ruler__day", children: t.label }) }, t.x)) }),
     dots.length > 0 && /* @__PURE__ */ jsx59("div", { className: "ad-ruler__marks", children: dots.map((m) => /* @__PURE__ */ jsx59(Tooltip, { text: m.label, children: /* @__PURE__ */ jsx59("span", { className: "ad-ruler__mark", role: "img", "aria-label": m.words, style: { left: m.x } }) }, m.x)) })
