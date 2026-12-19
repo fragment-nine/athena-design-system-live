@@ -9204,20 +9204,28 @@ function PartStrip({ parts, duration, at, onSeek, ariaLabel, valueText, labelIns
     const el = strip4.current;
     if (!el) return;
     const ctx = measurer();
-    const check = () => el.querySelectorAll(".ad-part-strip__part").forEach((part) => {
-      const block = part.firstElementChild;
-      if (!block) return;
-      part.removeAttribute("data-cramped");
-      part.removeAttribute("data-bare");
-      if (block.scrollWidth > block.clientWidth) part.setAttribute("data-cramped", "");
-      const words2 = (block.querySelector(".ad-part-strip__name")?.textContent ?? "").trim();
-      if (!ctx || !words2 || block.scrollWidth <= block.clientWidth) return;
-      const cs = getComputedStyle(block);
-      ctx.font = cs.font;
-      const least = Math.min(ctx.measureText(words2).width, ctx.measureText(`${[...words2].slice(0, 2).join("").trimEnd()}\u2026`).width);
-      const room = block.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-      if (least > room + 0.5) part.setAttribute("data-bare", "");
-    });
+    const check = () => {
+      el.setAttribute("data-measuring", "");
+      el.querySelectorAll(".ad-part-strip__part").forEach((part) => {
+        const block = part.firstElementChild;
+        if (!block) return;
+        part.removeAttribute("data-cramped");
+        part.removeAttribute("data-bare");
+        const cs = getComputedStyle(block);
+        const pads = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
+        if (block.scrollWidth > block.clientWidth) part.setAttribute("data-cramped", "");
+        const shown = [...block.children].map((c) => c.getBoundingClientRect()).filter((r) => r.width > 0);
+        const span = shown.length ? Math.max(...shown.map((r) => r.right)) - Math.min(...shown.map((r) => r.left)) : 0;
+        part.style.setProperty("--ad-part-words", `${Math.ceil(Math.max(0, Math.min(span, block.clientWidth - pads)))}px`);
+        const words2 = (block.querySelector(".ad-part-strip__name")?.textContent ?? "").trim();
+        if (!ctx || !words2 || block.scrollWidth <= block.clientWidth) return;
+        ctx.font = cs.font;
+        const least = Math.min(ctx.measureText(words2).width, ctx.measureText(`${[...words2].slice(0, 2).join("").trimEnd()}\u2026`).width);
+        const room = block.clientWidth - pads;
+        if (least > room + 0.5) part.setAttribute("data-bare", "");
+      });
+      el.removeAttribute("data-measuring");
+    };
     check();
     if (typeof ResizeObserver === "undefined") return;
     const ro = new ResizeObserver(check);
@@ -9468,7 +9476,9 @@ function Table({ columns: named, rows: given, rowId, caption, sort, onSort, pick
     const box = sc ?? document.documentElement;
     const scroller = sc ?? window;
     let edgeOff = 0;
-    const measure = () => {
+    let endRoom = 0;
+    const holder = t.parentElement;
+    const measure = (probe = false) => {
       const cs = getComputedStyle(box);
       const edge = sc ? sc.getBoundingClientRect().left + sc.clientLeft + parseFloat(cs.paddingLeft || "0") : 0;
       const along = sc ? sc.scrollLeft : window.scrollX;
@@ -9495,15 +9505,34 @@ function Table({ columns: named, rows: given, rowId, caption, sort, onSort, pick
         t.style.setProperty("--ad-end-cut", `${cut}px`);
         t.setAttribute("data-ad-end-held", "");
       } else t.removeAttribute("data-ad-end-held");
+      if (!probe || !holder) return;
+      const from = sc.scrollLeft;
+      sc.scrollTo({ left: sc.scrollWidth, behavior: "instant" });
+      const end = sc.scrollLeft;
+      if (end !== from) sc.scrollTo({ left: from, behavior: "instant" });
+      const short = t.getBoundingClientRect().right - (end - from) - want;
+      const next = Math.max(0, Math.round(endRoom + short));
+      if (Math.abs(next - endRoom) < 1) return;
+      endRoom = next;
+      if (endRoom) {
+        holder.style.setProperty("--ad-end-room", `${endRoom}px`);
+        holder.setAttribute("data-ad-end-room", "");
+      } else {
+        holder.style.removeProperty("--ad-end-room");
+        holder.removeAttribute("data-ad-end-room");
+      }
     };
-    measure();
-    scroller.addEventListener("scroll", measure, { passive: true });
-    const ro = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
+    measure(true);
+    const onScroll = () => measure();
+    scroller.addEventListener("scroll", onScroll, { passive: true });
+    const ro = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => measure(true));
     ro?.observe(box);
     ro?.observe(t);
     return () => {
-      scroller.removeEventListener("scroll", measure);
+      scroller.removeEventListener("scroll", onScroll);
       ro?.disconnect();
+      holder?.style.removeProperty("--ad-end-room");
+      holder?.removeAttribute("data-ad-end-room");
     };
   }, [firstHeld, endHeld]);
   const wrap = useRef42(null);

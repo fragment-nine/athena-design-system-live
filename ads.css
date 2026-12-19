@@ -3932,6 +3932,8 @@ button.ad-row__name:focus-visible { outline: none; }
    passing under (Story's Table and Tracks "…" column). Table measures both. */
 .ad-table__frozen--end { right: var(--ad-held-end); }
 .ad-table[data-ad-end-held] { clip-path: inset(-100vmax var(--ad-end-cut) -100vmax -100vmax); }
+/* The room a held end column needs at the table's end, so scrolled all the way every column shows whole beside it (Table measures it). */
+.ad-table-wrap[data-ad-end-room] { --ad-end-room: 0px; padding-right: var(--ad-end-room); }
 .ad-table th[scope="col"].ad-table__frozen--start, .ad-table th[scope="col"].ad-table__frozen--end { z-index: 2; }
 /* A group heading row is the timeline's band (Grids, 2026-11-13): the band plane (bg-band) a row tall, its name GroupBandName
    (Title at text-base 14 in the primary ink), its rows' hairline under it. The fold is the name itself with a chevron before it. */
@@ -4541,8 +4543,12 @@ button.ad-milestone:focus-visible { outline: none; }
 .ad-part-strip__part > .ad-label-block { flex: 1 1 auto; padding: 0 var(--space-1); }
 /* A part that starts before the window (labelInset): its words start at the window's edge, the fill still the part's whole span. */
 .ad-part-strip--inset { --ad-strip-in: 0px; }
-.ad-part-strip--inset .ad-part-strip__part { --ad-part-at: 0; }
-.ad-part-strip--inset .ad-part-strip__part > .ad-label-block { padding-left: min(100%, max(var(--space-1), calc(var(--ad-strip-in) - var(--ad-part-at) * 100% + var(--space-1)))); }
+.ad-part-strip--inset .ad-part-strip__part { --ad-part-at: 0; --ad-part-words: 0px; }
+/* A part whose start is scrolled past the window's edge carries its words in from that edge (a sticky name), and stops where its words
+   reach its own end, so they leave with the block and never cross the hair into the next part (Jeremy, 19 Dec 2026, Story's Song
+   Timeline: section names stay visible when scrolling). Measured at rest (data-measuring) so the slide never cuts or hides a name. */
+.ad-part-strip--inset .ad-part-strip__part > .ad-label-block { padding-left: max(var(--space-1), min(calc(100% - var(--ad-part-words) - var(--space-1)), calc(var(--ad-strip-in) - var(--ad-part-at) * (100% + var(--space-hair)) + var(--space-1)))); }
+.ad-part-strip--inset[data-measuring] .ad-part-strip__part > .ad-label-block { padding-left: var(--space-1); }
 /* A part's meta (its length) after its name, a step apart, in the block's own words; gone while the block is too narrow for both. */
 .ad-part-strip__meta { margin-left: var(--space-2); font-variant-numeric: tabular-nums; }
 .ad-part-strip__part[data-cramped] .ad-part-strip__meta { display: none; }
