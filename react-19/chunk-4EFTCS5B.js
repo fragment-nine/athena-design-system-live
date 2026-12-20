@@ -505,7 +505,7 @@ function dayHeading(day, today, w = ENGLISH) {
   const d = daysBetween(today, day);
   const named = d === 0 ? w.today : d === 1 ? w.tomorrow : d === -1 ? w.yesterday : null;
   const date = named ? monoDate(day, w) : `${w.monthsShort[day.getMonth()]} ${day.getDate()}`.toLowerCase();
-  return { name: (named ?? w.weekdays[day.getDay()]).toUpperCase(), date };
+  return { name: (named ?? w.weekdays[day.getDay()]).toUpperCase(), date, ...named ? {} : { short: w.weekdaysShort[day.getDay()].toUpperCase() } };
 }
 function relative(d, today, w = ENGLISH) {
   if (!d) return { label: "", title: "", late: false };
@@ -1951,4 +1951,4 @@ export {
   parseDurationHours,
   formatDurationHours
 };
-//# sourceMappingURL=chunk-NV2WE2YD.js.map
+//# sourceMappingURL=chunk-4EFTCS5B.js.map

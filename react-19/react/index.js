@@ -19,7 +19,7 @@ import {
   sameDay,
   searchRank,
   weekStartOf
-} from "../chunk-NV2WE2YD.js";
+} from "../chunk-4EFTCS5B.js";
 import {
   describeViolations,
   scanIn
@@ -6028,10 +6028,13 @@ function ListSection({ title, children, collapsible, collapsed, onCollapsedChang
 }
 function DayHeading({ level = 3, caption, ...given }) {
   const H = `h${level}`;
-  const { name, date } = given.words ?? dayHeading(given.day, given.today);
+  const { name, short, date } = given.words ?? dayHeading(given.day, given.today);
   return /* @__PURE__ */ jsxs27(Fragment14, { children: [
     /* @__PURE__ */ jsxs27(H, { className: "ad-day-heading", children: [
-      /* @__PURE__ */ jsx31("span", { className: "ad-day-heading__name ad-type-heading ad-clamp-line", children: name }),
+      /* @__PURE__ */ jsx31("span", { className: "ad-day-heading__name ad-type-heading ad-clamp-line", children: short != null ? /* @__PURE__ */ jsxs27(Fragment14, { children: [
+        /* @__PURE__ */ jsx31("span", { className: "ad-day-heading__long", children: name }),
+        /* @__PURE__ */ jsx31("span", { className: "ad-day-heading__short", children: short })
+      ] }) : name }),
       date != null && date !== "" && /* @__PURE__ */ jsx31("span", { className: "ad-day-heading__date", children: date })
     ] }),
     caption != null && /* @__PURE__ */ jsx31("p", { className: "ad-day-heading__caption", children: caption })
@@ -10333,7 +10336,7 @@ function scrollerAbove(el) {
   while (box && !/auto|scroll/.test(getComputedStyle(box).overflowY)) box = box.parentElement;
   return box ?? document.documentElement;
 }
-function TimeGrid({ headerEnd, startHour, endHour, bookings = [], columns, now: now2, hourLabel = clockHour, onOpen, itemProps, columnProps, ariaLabel, bandHours, onPressAt, over, visibleHours, scrollTo, asideWidth = "narrow", hourHeight = "compact", bandHeading, allDayContent, todayLine, className }) {
+function TimeGrid({ headerEnd, startHour, endHour, bookings = [], columns, now: now2, hourLabel = clockHour, onOpen, itemProps, columnProps, ariaLabel, bandHours, onPressAt, over, visibleHours, scrollTo, asideWidth = "narrow", hourHeight = "compact", bandHeading, allDayContent, todayLine, columnsShown, pageStart, pageEnd, className }) {
   const hours = Math.max(1, endHour - startHour);
   const frame = useRef44(null);
   const [barW, setBarW] = useState37(0);
@@ -10353,6 +10356,18 @@ function TimeGrid({ headerEnd, startHour, endHour, bookings = [], columns, now: 
   const [headH, setHeadH] = useState37(0);
   const [asideCap, setAsideCap] = useState37(0);
   const [contentH, setContentH] = useState37(0);
+  const across = !!visibleHours && !!columnsShown && columnsShown > 0;
+  const [viewW, setViewW] = useState37(0);
+  useLayoutEffect18(() => {
+    const el = frame.current;
+    if (!el || !across) return void 0;
+    const read2 = () => setViewW((was) => was === el.clientWidth ? was : el.clientWidth);
+    read2();
+    if (typeof ResizeObserver === "undefined") return void 0;
+    const ro = new ResizeObserver(read2);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [across]);
   useLayoutEffect18(() => {
     const el = frame.current;
     if (!el) return;
@@ -10475,9 +10490,10 @@ function TimeGrid({ headerEnd, startHour, endHour, bookings = [], columns, now: 
   const last = cols[cols.length - 1];
   const lastHeaded = !!last && (last.head != null || headBand || !!last.label);
   const corner = headerEnd != null && !scrolls && lastHeaded ? /* @__PURE__ */ jsx60("span", { className: "ad-time-grid__corner", children: headerEnd }) : null;
-  const grid = /* @__PURE__ */ jsxs54("div", { ref: frame, className: cx("ad-time-grid", !!visibleHours && "ad-time-grid--scrolls", `ad-time-grid--aside-${asideWidth}`, hourHeight === "roomy" && "ad-time-grid--roomy", className), role: "group", "aria-label": ariaLabel, tabIndex: visibleHours ? 0 : void 0, style: { ["--ad-hours"]: hours, ["--ad-allday-rows"]: allDayRows, ["--ad-column-count"]: cols.length, ["--ad-allday-content-h"]: `${contentH}px`, ...visibleHours ? { ["--ad-visible-hours"]: visibleHours } : {}, ...headH ? { ["--ad-head-h"]: `${headH}px` } : {}, ...asideWidth === "wide" && asideCap ? { ["--ad-aside"]: `${asideCap}px` } : {} }, children: [
+  const grid = /* @__PURE__ */ jsxs54("div", { ref: frame, className: cx("ad-time-grid", !!visibleHours && "ad-time-grid--scrolls", `ad-time-grid--aside-${asideWidth}`, hourHeight === "roomy" && "ad-time-grid--roomy", across && "ad-time-grid--across", className), role: "group", "aria-label": ariaLabel, tabIndex: visibleHours ? 0 : void 0, style: { ["--ad-hours"]: hours, ["--ad-allday-rows"]: allDayRows, ["--ad-column-count"]: cols.length, ["--ad-allday-content-h"]: `${contentH}px`, ...visibleHours ? { ["--ad-visible-hours"]: visibleHours } : {}, ...headH ? { ["--ad-head-h"]: `${headH}px` } : {}, ...asideWidth === "wide" && asideCap ? { ["--ad-aside"]: `${asideCap}px` } : {}, ...across ? { ["--ad-across"]: columnsShown, ...viewW ? { ["--ad-view-w"]: `${viewW}px` } : {} } : {} }, children: [
     headerEnd != null && !scrolls && !lastHeaded && /* @__PURE__ */ jsx60("div", { className: "ad-time-grid__corner", children: headerEnd }),
-    /* @__PURE__ */ jsxs54("div", { className: "ad-time-grid__gutter", "aria-hidden": "true", children: [
+    /* @__PURE__ */ jsxs54("div", { className: "ad-time-grid__gutter", "aria-hidden": pageStart != null && across ? void 0 : true, children: [
+      across && pageStart != null && /* @__PURE__ */ jsx60("div", { className: "ad-time-grid__page ad-time-grid__page--start", children: pageStart }),
       anyBand && !headBand && /* @__PURE__ */ jsx60("div", { className: "ad-time-grid__band-space" }),
       allDayContent != null && /* @__PURE__ */ jsx60("div", { className: "ad-time-grid__content-space" }),
       allDayRows > 0 && /* @__PURE__ */ jsx60("div", { className: "ad-time-grid__allday-space" }),
@@ -10539,7 +10555,8 @@ function TimeGrid({ headerEnd, startHour, endHour, bookings = [], columns, now: 
         Array.from({ length: hours }, (_, i) => /* @__PURE__ */ jsx60("div", { className: cx("ad-time-grid__hour", bandHours && i % 2 === 1 && "ad-time-grid__hour--band"), "aria-hidden": "true", "data-collision-ok": "line" }, i)),
         c.bookings.map(({ id, start, end, ...b }) => /* @__PURE__ */ jsx60("div", { className: "ad-time-grid__slot", style: { top: at(start), height: `calc(${at(end)} - ${at(start)})` }, children: /* @__PURE__ */ jsx60(Booking, { ...b, style: { height: "100%" } }) }, id))
       ] })
-    ] }, c.id))
+    ] }, c.id)),
+    across && /* @__PURE__ */ jsx60("div", { className: "ad-time-grid__tail", children: pageEnd != null && /* @__PURE__ */ jsx60("div", { className: "ad-time-grid__page ad-time-grid__page--end", children: pageEnd }) })
   ] });
   if (headerEnd == null || !scrolls) return grid;
   return /* @__PURE__ */ jsxs54("div", { className: "ad-time-grid-frame", style: { ["--ad-bar-w"]: `${barW}px` }, children: [
@@ -11614,6 +11631,7 @@ function Footer({ code: code2, number, venue, description, countdown: countdown2
               /* @__PURE__ */ jsx67("span", { className: "ad-footer__undo-words", children: undo.message }),
               (undo.onUndo || undo.onDismiss) && /* @__PURE__ */ jsxs60(ButtonSizeScope, { size: "row", children: [
                 undo.onUndo && /* @__PURE__ */ jsx67(Button, { onClick: undo.onUndo, children: undo.label ?? "Undo" }),
+                undo.extra && /* @__PURE__ */ jsx67(Button, { onClick: undo.extra.onPress, children: undo.extra.label }),
                 undo.onDismiss && /* @__PURE__ */ jsx67(IconButton, { label: undo.dismissLabel ?? "Dismiss", onClick: undo.onDismiss, children: /* @__PURE__ */ jsx67(Icon, { job: "x" }) })
               ] })
             ] }),
@@ -11655,6 +11673,7 @@ function Footer({ code: code2, number, venue, description, countdown: countdown2
             /* @__PURE__ */ jsx67("span", { className: "ad-footer__undo-words", children: undo.message }),
             (undo.onUndo || undo.onDismiss) && /* @__PURE__ */ jsxs60(ButtonSizeScope, { size: "row", children: [
               undo.onUndo && /* @__PURE__ */ jsx67(Button, { onClick: undo.onUndo, children: undo.label ?? "Undo" }),
+              undo.extra && /* @__PURE__ */ jsx67(Button, { onClick: undo.extra.onPress, children: undo.extra.label }),
               undo.onDismiss && /* @__PURE__ */ jsx67(IconButton, { label: undo.dismissLabel ?? "Dismiss", onClick: undo.onDismiss, children: /* @__PURE__ */ jsx67(Icon, { job: "x" }) })
             ] })
           ] }),
