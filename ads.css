@@ -4580,7 +4580,10 @@ button.ad-milestone:focus-visible { outline: none; }
 /* The DS Picture component has its own border-radius; inherit the holder's small corner instead. */
 .ad-cue-block__picture > .ad-picture { border-radius: inherit; }
 .ad-cue-block__time { flex: none; line-height: var(--lh-none); white-space: nowrap; }
-.ad-cue-block__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: var(--type-name); font-weight: 600; color: var(--text-primary); }
+/* The name wraps at its words onto the lines CueBlock gives it (--ad-cue-name-lines, as many as the block holds, before the description
+   shows); one longer than that ends its last line in "…" (Jeremy, 2026-12-20: "Titles longer than cue cards should wrap, before we show
+   the description"). */
+.ad-cue-block__name { --ad-cue-name-lines: 1; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--ad-cue-name-lines); overflow: hidden; overflow-wrap: break-word; white-space: normal; font: var(--type-name); font-weight: 600; color: var(--text-primary); }
 /* A cut name always ends in "…", never a lone first letter (an empty lead, so the first letter can give way to the "…"); too narrow even
    for the "…", no name. */
 .ad-cue-block__name::before { content: ""; display: inline-block; width: 0; }
