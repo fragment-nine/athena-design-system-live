@@ -4579,15 +4579,33 @@ button.ad-milestone:focus-visible { outline: none; }
 .ad-cue-block__picture img { display: block; width: auto; height: auto; max-width: 100%; max-height: var(--ad-cue-pic-h); object-fit: contain; }
 /* The DS Picture component has its own border-radius; inherit the holder's small corner instead. */
 .ad-cue-block__picture > .ad-picture { border-radius: inherit; }
+/* Pictures by zoom (the app's `pictures`, the whole timeline alike): 'show' holds one fixed box at the top of every card, h-row tall at
+   16:9, the picture cropped to fill it and never scaled to the card (an empty box where a card has none; a narrow card clips it), so
+   every name starts at the same height under it; 'hide' puts the name at the top beside the length (Jeremy, 2026-12-20: "instead of
+   the title scaling to different heights, I want it to always be in the same place, regardless of the image size" · "maybe images only
+   appear once you're at a specific zoom size that makes sense, not scaling like they do"). */
+.ad-cue-block[data-pictures="show"] > .ad-cue-block__top { height: calc(var(--h-row) + var(--space-1) + var(--space-hair)); box-sizing: border-box; overflow: hidden; }
+.ad-cue-block[data-pictures="show"] .ad-cue-block__picture { flex: 0 1 auto; width: calc(var(--h-row) * 16 / 9); height: var(--h-row); }
+.ad-cue-block[data-pictures="show"] .ad-cue-block__picture[data-empty] { visibility: hidden; }
+.ad-cue-block[data-pictures="show"] .ad-cue-block__picture > * { width: calc(var(--h-row) * 16 / 9); max-width: none; height: var(--h-row); }
+.ad-cue-block[data-pictures="show"] .ad-cue-block__picture img { width: 100%; height: 100%; max-width: none; max-height: none; object-fit: cover; }
+.ad-cue-block[data-pictures="show"][data-band-off] > .ad-cue-block__top { height: auto; }
+.ad-cue-block[data-pictures="show"][data-band-off] .ad-cue-block__picture { display: none; }
+.ad-cue-block[data-pictures="hide"] > .ad-cue-block__top > .ad-cue-block__name { flex: 1 1 0; }
+.ad-cue-block[data-pictures="show"][data-pic-narrow] .ad-cue-block__picture { visibility: hidden; }
 .ad-cue-block__time { flex: none; line-height: var(--lh-none); white-space: nowrap; }
 /* The name wraps at its words onto the lines CueBlock gives it (--ad-cue-name-lines, as many as the block holds, before the description
    shows); one longer than that ends its last line in "…" (Jeremy, 2026-12-20: "Titles longer than cue cards should wrap, before we show
    the description"). */
-.ad-cue-block__name { --ad-cue-name-lines: 1; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--ad-cue-name-lines); overflow: hidden; overflow-wrap: break-word; white-space: normal; font: var(--type-name); font-weight: 600; color: var(--text-primary); }
+.ad-cue-block__name { --ad-cue-name-lines: 1; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--ad-cue-name-lines); overflow: hidden; overflow-wrap: normal; word-break: normal; white-space: normal; font: var(--type-name); font-weight: 600; color: var(--text-primary); }
 /* A cut name always ends in "…", never a lone first letter (an empty lead, so the first letter can give way to the "…"); too narrow even
    for the "…", no name. */
 .ad-cue-block__name::before { content: ""; display: inline-block; width: 0; }
 .ad-cue-block[data-name-gone] .ad-cue-block__name { visibility: hidden; }
+/* Wrapped only at spaces (Jeremy, 2026-12-20, "Sho / t 5" looked broken): a word wider than the line keeps the name on one line, cut
+   with "…", the number first. */
+.ad-cue-block[data-name-tight] .ad-cue-block__name { display: block; -webkit-line-clamp: none; white-space: nowrap; text-overflow: ellipsis; }
+.ad-cue-block[data-name-clip] .ad-cue-block__name { display: block; -webkit-line-clamp: none; white-space: nowrap; text-overflow: clip; }
 .ad-cue-block__meta { display: -webkit-box; -webkit-box-orient: vertical; --ad-cue-lines: 1; -webkit-line-clamp: var(--ad-cue-lines); max-height: calc(var(--ad-cue-lines) * 1lh); overflow: hidden; overflow-wrap: normal; word-break: normal; white-space: normal; font: var(--type-detail); color: var(--text-muted); }
 .ad-cue-block__meta[data-gone] { display: none; }
 /* Below the picture (the default): fills the free height under the name, never past its whole lines (the max-height above:
