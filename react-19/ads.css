@@ -3873,6 +3873,9 @@ button.ad-row__name:focus-visible { outline: none; }
 .ad-table-wrap { position: relative; overflow-x: auto; }
 /* As wide as its box or narrower: no sideways scroll, so its heading holds against the page's scroll. */
 .ad-table-wrap:not([data-wide]) { overflow-x: visible; }
+/* fill: the wrap is the one scroller for both directions; it fills its parent (the app gives it flex:1 and a
+   constrained height), and the sticky heading holds at the wrap's top while the table scrolls within it. */
+.ad-table-wrap--fill { height: 100%; overflow: auto; }
 /* Snug: a table too wide for its box draws its cells 4 a side, not 8, before it scrolls sideways. */
 .ad-table-wrap[data-snug] .ad-table :is(th[scope], td) { padding-left: var(--space-1); padding-right: var(--space-1); }
 /* Table density="compact" (Jeremy, 2026-12-04, more on the page): cells 4 a side, rows the Compact rows pitch, 4 shorter. */
