@@ -7900,7 +7900,7 @@ function ViewPopover({ open, onClose, anchor, builtInViews = [], savedViews, cur
     /* @__PURE__ */ jsx47(Button, { onClick: () => setNaming(false), children: L.cancel }),
     /* @__PURE__ */ jsx47(Button, { variant: "main", disabled: !name.trim(), onClick: finishSave, children: L.save })
   ] }) : void 0;
-  return /* @__PURE__ */ jsxs42(Popover, { open, onClose, anchor, ariaLabel: L.view, foot: saveFoot, children: [
+  return /* @__PURE__ */ jsxs42(Popover, { open, onClose, anchor, ariaLabel: L.view, foot: saveFoot, className: "ad-view-popover", children: [
     viewsShown && /* @__PURE__ */ jsxs42(PopoverSection, { label: savedViews ? L.savedViews : L.builtInViews, children: [
       savedViews && savedViews.length === 0 && /* @__PURE__ */ jsx47("p", { className: "ad-view-none", children: L.noSaved }),
       views.length > 0 && /* @__PURE__ */ jsx47(

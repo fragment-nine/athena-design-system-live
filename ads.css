@@ -4756,6 +4756,18 @@ button.ad-milestone:focus-visible { outline: none; }
 
 /* The View pop-over: the filter's two halves with "or" between; the sentence when there is no saved view yet. */
 .ad-view-or { display: flex; align-items: center; gap: var(--space-2); margin: var(--space-2) 0; font: var(--type-detail); color: var(--text-muted); }
+/* One rhythm down the View pop-over (Jeremy, 21 Dec 2026: "padding and spacing issues here"). Every section: 12 above its heading, 12 from
+   heading to content, 12 under the content, then the hairline. The framed card's row padding (12 above, 4 below) is for rows: on a
+   picker's own box it squashed the words, and the Group by / Sort by pair sat at different heights. */
+.ad-popover.ad-view-popover .ad-view-or { margin: var(--space-2) 0; padding-block: 0; }
+.ad-popover.ad-view-popover .ad-view-or + * { padding-top: var(--space-1); }
+.ad-popover.ad-view-popover .ad-view-halves { margin-top: 0; padding-top: 0; border-top: var(--border-w) solid var(--border); }
+.ad-popover.ad-view-popover .ad-popover__section-body > :last-child { padding-bottom: var(--space-3); }
+.ad-popover.ad-view-popover .ad-view-halves > .ad-popover__section > .ad-popover__section-body { padding: var(--space-3) 0; }
+/* The last part sits over the footer's own 12, so it keeps only the card's 4. */
+.ad-popover.ad-view-popover .ad-popover__body > :last-child .ad-popover__section-body > :last-child { padding-bottom: var(--space-1); }
+.ad-popover.ad-view-popover .ad-popover__body > .ad-view-halves:last-child > .ad-popover__section > .ad-popover__section-body { padding-bottom: var(--space-1); }
+.ad-popover.ad-view-popover .ad-view-halves .ad-popover__section-body > :is(*, :last-child) { padding-block: 0; }
 .ad-view-or::before, .ad-view-or::after { content: ''; flex: 1; height: var(--border-w); background: var(--border); }
 .ad-view-none { margin: 0 0 var(--space-2); font: var(--type-body); color: var(--text-muted); }
 
