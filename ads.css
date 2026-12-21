@@ -1862,6 +1862,9 @@ button.ad-picture:focus-visible { outline: none; }
    and its actions on one row along the top (the loudbox X in its corner), the picture whole in the stage, the arrows at the stage's
    sides on glass, the caption under it. */
 .ad-lightbox { position: fixed; inset: var(--space-8); display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: var(--space-3); padding: var(--space-3) var(--space-4) var(--space-4); }
+/* No glass blur on the lightbox's float (Story, 2026-12-20): its own scrim already darkens what is behind it, and a full-window
+   backdrop-filter over playing video made the picture strobe (worst in a Zoom screen share). Other floats keep their blur. */
+.ad-float.ad-lightbox { backdrop-filter: none; -webkit-backdrop-filter: none; }
 .ad-lightbox__head { display: flex; align-items: center; gap: var(--space-2); min-height: var(--h-btn); padding-right: calc(var(--h-close) + var(--space-2)); }
 .ad-lightbox__place { font: var(--type-data); font-size: var(--text-xs); color: var(--text-muted); }
 .ad-lightbox__actions { display: inline-flex; gap: var(--space-hair); margin-left: auto; }
