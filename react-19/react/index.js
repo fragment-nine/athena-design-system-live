@@ -12562,7 +12562,8 @@ function liveStore() {
 var Live = createContext14(null);
 function LiveCell({ rowKey, col, base, render, vocabulary, today }) {
   const store = useContext18(Live);
-  const words2 = useSyncExternalStore(store.subscribe, () => store.get(rowKey));
+  const read2 = () => store.get(rowKey);
+  const words2 = useSyncExternalStore(store.subscribe, read2, read2);
   if (words2 === null) return base ? /* @__PURE__ */ jsx72(Fragment35, { children: render(base) }) : null;
   const { patch } = readShowTodoLine(words2, vocabulary, today);
   const named = col === "track" ? "trackId" : col;
