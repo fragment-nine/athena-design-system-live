@@ -3722,6 +3722,15 @@ button.ad-row__name:focus-visible { outline: none; }
   background: var(--text-primary); pointer-events: none;
 }
 
+/* src/components/ShowTodos/ShowTodos.css */
+/* Show Todos (ShowTodos.tsx): the todo's tick and words on one line, the words wrapping in full; a typing line fills its cell. */
+.ad-show-todos__title { display: flex; align-items: flex-start; gap: var(--space-2); min-width: 0; }
+.ad-show-todos__words { flex: 1 1 auto; min-width: 0; }
+.ad-show-todos__line { flex: 1 1 auto; min-width: 0; }
+.ad-show-todos__prio { display: inline-flex; }
+.ad-show-todos__menu { display: flex; align-items: center; justify-content: flex-end; min-width: 0; text-overflow: clip; }
+.ad-show-todos__signs { display: flex; align-items: center; gap: var(--space-1); margin-top: var(--space-2); }
+
 /* src/components/Slider/Slider.css */
 /* Slider: the empty track, the grey part it sets, the switch's white knob, the figure at the right in mono. */
 .ad-slider { display: flex; align-items: center; gap: var(--space-3); min-height: var(--h-btn); }
@@ -3872,6 +3881,9 @@ button.ad-row__name:focus-visible { outline: none; }
 /* onMoveColumn: a heading that moves is grabbed; the one drop line (bw-select of drop-line) runs down the heading on the side the
    dragged column lands, inside it, as a table row's does. */
 .ad-table th[scope="col"].ad-table__head--moves { cursor: grab; }
+/* A heading's right edge sizes its column (`Table onResizeColumn`): a thin strip, the column line shown under the pointer or the keys. */
+.ad-table th[scope="col"] .ad-table__edge { position: absolute; top: 0; right: 0; bottom: 0; width: var(--space-2); cursor: col-resize; z-index: 1; outline: none; }
+.ad-table th[scope="col"] .ad-table__edge:is(:hover, :focus-visible, [data-dragging]) { box-shadow: inset calc(var(--border-w) * -1) 0 0 var(--accent); }
 .ad-table th[scope="col"].ad-table__head--moves:active { cursor: grabbing; }
 .ad-table th[scope="col"][data-ad-drop="before-x"] { box-shadow: inset var(--bw-select) 0 0 0 var(--drop-line), inset 0 calc(-1 * var(--border-w)) 0 0 var(--line-strong); }
 .ad-table th[scope="col"][data-ad-drop="after-x"] { box-shadow: inset calc(var(--bw-select) * -1) 0 0 0 var(--drop-line), inset 0 calc(-1 * var(--border-w)) 0 0 var(--line-strong); }

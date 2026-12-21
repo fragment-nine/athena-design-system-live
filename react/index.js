@@ -3098,7 +3098,7 @@ function placeCaret(root, at) {
   sel.removeAllRanges();
   sel.addRange(range);
 }
-function TokenInput({ value, onChange, read: read2, onSubmit, label, placeholder, suggestions, lead, showResolved = true, onRemoveToken, removeLabel = "Remove", resolvedLabel = "Understood", onKeyDown: onKeys, size, className }) {
+function TokenInput({ value, onChange, read: read2, onSubmit, label, placeholder, suggestions, lead, showResolved = true, onRemoveToken, removeLabel = "Remove", resolvedLabel = "Understood", onKeyDown: onKeys, size, caretTo, onCaret, autoFocus, onFocus, onBlur, className }) {
   const kind = read2.kind;
   const box = useRef8(null);
   const caret = useRef8(null);
@@ -3136,7 +3136,23 @@ function TokenInput({ value, onChange, read: read2, onSubmit, label, placeholder
     el.replaceChildren(frag);
     if (at != null) placeCaret(el, at);
     caret.current = null;
+    onCaret?.(at);
   }, [value, moved]);
+  const placed = useRef8(null);
+  useIso(() => {
+    if (!caretTo || placed.current === caretTo.key || !box.current) return;
+    placed.current = caretTo.key;
+    box.current.focus();
+    blurred.current = false;
+    caret.current = caretTo.at;
+    setMoved((n) => n + 1);
+  }, [caretTo?.key]);
+  useEffect4(() => {
+    if (!autoFocus || !box.current) return;
+    box.current.focus();
+    placeCaret(box.current, value.length);
+    onCaret?.(value.length);
+  }, []);
   const onInput = () => {
     const el = box.current;
     if (!el || composing.current) return;
@@ -3185,12 +3201,17 @@ function TokenInput({ value, onChange, read: read2, onSubmit, label, placeholder
           onKeyDown: onKeyDown2,
           onKeyUp: (e) => {
             if (e.key.startsWith("Arrow") || e.key === "Home" || e.key === "End") refresh();
+            else if (box.current) onCaret?.(caretOffset(box.current));
           },
           onMouseUp: () => refresh(),
           onFocus: () => {
             blurred.current = false;
+            onFocus?.();
           },
-          onBlur: () => refresh(true),
+          onBlur: () => {
+            refresh(true);
+            onBlur?.();
+          },
           onPaste: (e) => {
             e.preventDefault();
             document.execCommand("insertText", false, e.clipboardData.getData("text/plain").replace(/\n/g, " "));
@@ -7175,11 +7196,11 @@ function ShowStrip({ items, ariaLabel, onOpen, onMenu, className }) {
     if (!strip4 || !el || strip4.scrollWidth <= strip4.clientWidth) return;
     const s = strip4.getBoundingClientRect(), c = el.getBoundingClientRect();
     const centred = strip4.scrollLeft + (c.left + c.width / 2) - (s.left + s.width / 2);
-    const pad = parseFloat(getComputedStyle(strip4).paddingLeft) || 0;
+    const pad2 = parseFloat(getComputedStyle(strip4).paddingLeft) || 0;
     const lefts = [...strip4.querySelectorAll(".ad-show-strip__item")].map((i) => i.getBoundingClientRect().left - s.left + strip4.scrollLeft);
     const max = strip4.scrollWidth - strip4.clientWidth;
-    const near = lefts.reduce((best, x) => Math.abs(x - pad - centred) < Math.abs(best - pad - centred) ? x : best, lefts[0] ?? centred + pad);
-    strip4.scrollLeft = Math.min(max, Math.max(0, near - pad));
+    const near = lefts.reduce((best, x) => Math.abs(x - pad2 - centred) < Math.abs(best - pad2 - centred) ? x : best, lefts[0] ?? centred + pad2);
+    strip4.scrollLeft = Math.min(max, Math.max(0, near - pad2));
   }, [currentId]);
   useEffect19(() => {
     const el = box.current;
@@ -9063,9 +9084,9 @@ function Lanes({ children, marks, ariaLabel, nameWidth, lines, fill, fillWithin,
     const measure = () => {
       let w = 0;
       el.querySelectorAll(".ad-lane__name").forEach((n) => {
-        const pad = parseFloat(getComputedStyle(n).paddingRight) || 0;
+        const pad2 = parseFloat(getComputedStyle(n).paddingRight) || 0;
         const kid = n.firstElementChild;
-        w = Math.max(w, (kid ? kid.scrollWidth : n.scrollWidth - pad) + pad);
+        w = Math.max(w, (kid ? kid.scrollWidth : n.scrollWidth - pad2) + pad2);
       });
       setFit((was) => was === Math.ceil(w) ? was : Math.ceil(w));
     };
@@ -9501,7 +9522,7 @@ var Arrow = ({ up }) => /* @__PURE__ */ jsx58(SortGlyph, { direction: up ? "asce
 function NameRow({ on, children }) {
   return on ? /* @__PURE__ */ jsx58("span", { className: "ad-table__name-row", children }) : /* @__PURE__ */ jsx58(Fragment29, { children });
 }
-function Table({ columns: named, rows: given, rowId, caption, sort, onSort, picked, onPickedChange, onPickAllChange, pickLabel, pickAllLabel = "Pick all", onOpen, opens, openLabel = "Open", rowProps, groupProps, grip, addRow, addToGroup, striped = true, columnLines, rowTone, group, groups, groupHeading, foldGroups, foldedGroups, onFoldGroup, depth, foldParents, foldedRows, onFoldRow, foldLabel, nameColumn, fixed, density, onInsertRow, onInsertColumn, insertRowLabel = "Insert a row here", insertColumnLabel = "Insert a column here", total, sheet, onMoveColumn, zoom, fill, className }) {
+function Table({ columns: named, rows: given, rowId, caption, sort, onSort, picked, onPickedChange, onPickAllChange, pickLabel, pickAllLabel = "Pick all", onOpen, opens, openLabel = "Open", rowProps, groupProps, grip, addRow, addToGroup, striped = true, columnLines, rowTone, group, groups, groupHeading, foldGroups, foldedGroups, onFoldGroup, depth, foldParents, foldedRows, onFoldRow, foldLabel, nameColumn, fixed, density, onInsertRow, onInsertColumn, insertRowLabel = "Insert a row here", insertColumnLabel = "Insert a column here", total, sheet, onMoveColumn, onResizeColumn, zoom, fill, className }) {
   const columns = onOpen && !named.some((c) => c.id === "open") ? [...named, { id: "open", label: openLabel, labelHidden: true, frozen: "end", width: "var(--h-btn)", cell: (r) => opens?.(r) === false ? null : /* @__PURE__ */ jsx58(Icon, { job: "chevron-right", size: "sm", className: "ad-table__arrow ad-glyph-quiet" }) }] : named;
   const span = columns.length + (onPickedChange ? 1 : 0);
   const appSorts = sort !== void 0 || onSort !== void 0;
@@ -9594,9 +9615,9 @@ function Table({ columns: named, rows: given, rowId, caption, sort, onSort, pick
     const holder = t.parentElement;
     const measure = (probe = false) => {
       const cs = getComputedStyle(box);
-      const edge = sc ? sc.getBoundingClientRect().left + sc.clientLeft + parseFloat(cs.paddingLeft || "0") : 0;
+      const edge2 = sc ? sc.getBoundingClientRect().left + sc.clientLeft + parseFloat(cs.paddingLeft || "0") : 0;
       const along = sc ? sc.scrollLeft : window.scrollX;
-      const inset = Math.max(0, Math.round(t.getBoundingClientRect().left + along - edge));
+      const inset = Math.max(0, Math.round(t.getBoundingClientRect().left + along - edge2));
       t.style.setProperty("--ad-held-in", `${inset}px`);
       if (along > 0) t.setAttribute("data-ad-slid", "");
       else t.removeAttribute("data-ad-slid");
@@ -9683,6 +9704,57 @@ function Table({ columns: named, rows: given, rowId, caption, sort, onSort, pick
   const [landing, setLanding] = useState35(null);
   const pressedOn = useRef42(null);
   const moves = (c) => !!onMoveColumn && !c.labelHidden && c.movable !== false;
+  const edge = (c) => {
+    if (!onResizeColumn || c.labelHidden || c.label === "" || c.label == null) return null;
+    const least = (head) => Math.max(tokenPx("--h-btn", 32) * 2, head.querySelector(".ad-table__floor")?.offsetWidth ?? 0);
+    return /* @__PURE__ */ jsx58(
+      "span",
+      {
+        role: "separator",
+        "aria-orientation": "vertical",
+        "aria-label": typeof c.label === "string" ? `Resize ${c.label}` : "Resize this column",
+        tabIndex: 0,
+        className: "ad-table__edge",
+        draggable: false,
+        onMouseDown: (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+        },
+        onClick: (e) => e.stopPropagation(),
+        onDoubleClick: (e) => {
+          e.stopPropagation();
+          onResizeColumn(c.id, null);
+        },
+        onKeyDown: (e) => {
+          if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+          e.preventDefault();
+          e.stopPropagation();
+          const head = e.currentTarget.parentElement;
+          const step = tokenPx("--space-4", 16) * (e.key === "ArrowRight" ? 1 : -1);
+          onResizeColumn(c.id, Math.max(least(head), Math.round(head.getBoundingClientRect().width + step)));
+        },
+        onPointerDown: (e) => {
+          if (e.button !== 0) return;
+          e.preventDefault();
+          e.stopPropagation();
+          const el = e.currentTarget, head = el.parentElement;
+          const start = head.getBoundingClientRect().width, from = e.clientX, floor = least(head);
+          el.setPointerCapture(e.pointerId);
+          el.dataset.dragging = "";
+          const move = (m) => onResizeColumn(c.id, Math.max(floor, Math.round(start + m.clientX - from)));
+          const up = () => {
+            delete el.dataset.dragging;
+            el.removeEventListener("pointermove", move);
+            el.removeEventListener("pointerup", up);
+            el.removeEventListener("pointercancel", up);
+          };
+          el.addEventListener("pointermove", move);
+          el.addEventListener("pointerup", up);
+          el.addEventListener("pointercancel", up);
+        }
+      }
+    );
+  };
   const moveProps = (c) => {
     if (!onMoveColumn || c.labelHidden) return {};
     const shown = columns.filter((x) => !x.labelHidden);
@@ -9800,7 +9872,8 @@ function Table({ columns: named, rows: given, rowId, caption, sort, onSort, pick
                 c.labelHidden ? /* @__PURE__ */ jsx58("span", { className: "ad-sr", children: c.label }) : sorts(c) && (!appSorts || onSort) ? /* @__PURE__ */ jsxs52("button", { type: "button", className: "ad-table__sort ad-sort-button", title: typeof c.label === "string" ? c.label : void 0, onClick: () => press(c.id), children: [
                   /* @__PURE__ */ jsx58("span", { className: "ad-table__sort-words", children: c.label }),
                   sorted ? /* @__PURE__ */ jsx58(Arrow, { up: sorted === "ascending" }) : /* @__PURE__ */ jsx58("span", { className: "ad-table__sort-room", "aria-hidden": "true", children: /* @__PURE__ */ jsx58(Arrow, { up: true }) })
-                ] }) : c.label
+                ] }) : c.label,
+                edge(c)
               ] }, c.id);
             })
           ] }) }),
@@ -10119,8 +10192,8 @@ function Ruler({ start, days, dayWidth, locale = "en-US", pinned, holdLeft, end,
   const dayLabel = (d) => withWeekday ? `${d.toLocaleDateString(locale, { weekday: "short" })} ${d.getDate()}` : String(d.getDate());
   const monthRoom = tokenPx("--w-col-sm", 64);
   let weeks = 0;
-  const pad = (n) => String(n).padStart(2, "0");
-  const dayKey = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const pad2 = (n) => String(n).padStart(2, "0");
+  const dayKey2 = (d) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
   const marked = new Map((marks ?? []).map((m) => [m.date, m.label]));
   const dots = [];
   const halfLabel = withWeekday ? weekdayRoom / 2 : tokenPx("--space-3", 12);
@@ -10136,7 +10209,7 @@ function Ruler({ start, days, dayWidth, locale = "en-US", pinned, holdLeft, end,
         months.push({ x: i * dayWidth, partial: i === 0 && d.getDate() !== 1, label: d.toLocaleDateString(locale, { month: "short", year: d.getMonth() === 0 || first ? "numeric" : void 0 }).toUpperCase() });
       }
     }
-    const mark = showDay && dayEvery && !covered(i * dayWidth) ? marked.get(dayKey(d)) : void 0;
+    const mark = showDay && dayEvery && !covered(i * dayWidth) ? marked.get(dayKey2(d)) : void 0;
     if (mark) dots.push({ x: i * dayWidth, label: mark, words: `${mark}, ${d.toLocaleDateString(locale, { weekday: "long", month: "long", day: "numeric" })}` });
     const monday = d.getDay() === 1;
     const monthStart = d.getDate() === 1;
@@ -10153,13 +10226,13 @@ function Ruler({ start, days, dayWidth, locale = "en-US", pinned, holdLeft, end,
     const r = root.current?.getBoundingClientRect();
     if (!r) return;
     const i = Math.floor((e.clientX - r.left) / dayWidth);
-    if (i >= 0 && i < days) onPickDay(dayKey(at(i)));
+    if (i >= 0 && i < days) onPickDay(dayKey2(at(i)));
   } : void 0, style: { width: days * dayWidth, ["--ad-day-w"]: `${dayWidth}px`, ...pickedReach ? { ["--ad-picked-reach"]: `${pickedReach}px` } : {}, ...holdLeft ? { ["--ad-hold-left"]: `${holdLeft}px` } : {} }, children: [
     weekendRuns.length > 0 && /* @__PURE__ */ jsx59("div", { className: "ad-ruler__weekends", "aria-hidden": "true", children: weekendRuns.map((r) => /* @__PURE__ */ jsx59("span", { className: "ad-ruler__weekend ad-weekend", style: { left: r.x, width: r.w } }, r.x)) }),
     /* @__PURE__ */ jsx59("div", { className: "ad-ruler__months", "aria-hidden": "true", children: months.map((m) => /* @__PURE__ */ jsx59("span", { className: "ad-ruler__span", style: { left: m.x, width: (m.end ?? m.x) - m.x }, children: /* @__PURE__ */ jsx59("span", { className: "ad-ruler__month", children: m.label }) }, m.x)) }),
     end != null && /* @__PURE__ */ jsx59("div", { ref: corner, className: "ad-ruler__end", children: end }),
     picked && (() => {
-      const i = Array.from({ length: days }, (_, n) => n).find((n) => dayKey(at(n)) === picked);
+      const i = Array.from({ length: days }, (_, n) => n).find((n) => dayKey2(at(n)) === picked);
       return i == null ? null : /* @__PURE__ */ jsx59("span", { className: "ad-ruler__picked", "aria-hidden": "true", style: { left: i * dayWidth, width: Math.max(1, Math.min(pickedDays, days - i)) * dayWidth } });
     })(),
     /* @__PURE__ */ jsx59("div", { className: "ad-ruler__ticks", "aria-hidden": "true", children: ticks.map((t) => /* @__PURE__ */ jsx59("span", { className: "ad-ruler__tick", style: { left: t.x }, children: t.label && /* @__PURE__ */ jsx59("span", { className: "ad-ruler__day", children: t.label }) }, t.x)) }),
@@ -11079,37 +11152,37 @@ function TourStep({ open, anchor, heading, step, total, title, children, onBack,
   }
   if (!open || !rect) return null;
   const gap = tokenPx("--notch-size", 12);
-  const pad = tokenPx("--space-1", 4);
+  const pad2 = tokenPx("--space-1", 4);
   const notchMax = tokenPx("--space-8", 32);
   const win = doc.defaultView ?? window;
   const vw = win.innerWidth;
   const vh = win.innerHeight;
-  const edge = pad * 4;
+  const edge = pad2 * 4;
   const w = size?.w ?? 0;
   const h = size?.h ?? 0;
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(v, Math.max(lo, hi)));
   let side = asked;
   if (size) {
-    if (side === "below" && rect.bottom + pad + gap + h > vh - edge && rect.top - pad - gap - h >= edge) side = "above";
-    else if (side === "above" && rect.top - pad - gap - h < edge && rect.bottom + pad + gap + h <= vh - edge) side = "below";
-    else if (side === "right" && rect.right + pad + gap + w > vw - edge && rect.left - pad - gap - w >= edge) side = "left";
-    else if (side === "left" && rect.left - pad - gap - w < edge && rect.right + pad + gap + w <= vw - edge) side = "right";
+    if (side === "below" && rect.bottom + pad2 + gap + h > vh - edge && rect.top - pad2 - gap - h >= edge) side = "above";
+    else if (side === "above" && rect.top - pad2 - gap - h < edge && rect.bottom + pad2 + gap + h <= vh - edge) side = "below";
+    else if (side === "right" && rect.right + pad2 + gap + w > vw - edge && rect.left - pad2 - gap - w >= edge) side = "left";
+    else if (side === "left" && rect.left - pad2 - gap - w < edge && rect.right + pad2 + gap + w <= vw - edge) side = "right";
   }
   let cardStyle;
   if (side === "below" || side === "above") {
     const left = size ? clamp(rect.left, edge, vw - w - edge) : Math.max(edge, rect.left);
     const target = rect.left + Math.min(rect.width / 2, notchMax);
     const notch = size ? clamp(target - left - gap / 2, gap, w - gap * 2) : Math.min(rect.width / 2, notchMax) - gap / 2;
-    cardStyle = { top: side === "below" ? rect.bottom + pad + gap : rect.top - pad - gap - h, left, ["--ad-notch-x"]: `${Math.round(notch)}px` };
+    cardStyle = { top: side === "below" ? rect.bottom + pad2 + gap : rect.top - pad2 - gap - h, left, ["--ad-notch-x"]: `${Math.round(notch)}px` };
   } else {
     const top = size ? clamp(rect.top, edge, vh - h - edge) : Math.max(edge, rect.top);
     const target = rect.top + Math.min(rect.height / 2, notchMax);
     const notch = size ? clamp(target - top - gap / 2, gap, h - gap * 2) : Math.min(rect.height / 2, notchMax) - gap / 2;
-    cardStyle = { top, left: side === "right" ? rect.right + pad + gap : rect.left - pad - gap - w, ["--ad-notch-y"]: `${Math.round(notch)}px` };
+    cardStyle = { top, left: side === "right" ? rect.right + pad2 + gap : rect.left - pad2 - gap - w, ["--ad-notch-y"]: `${Math.round(notch)}px` };
   }
   if (!size) cardStyle.visibility = "hidden";
   return /* @__PURE__ */ jsxs59(Portal, { children: [
-    /* @__PURE__ */ jsx66("div", { className: "ad-spotlight", "aria-hidden": "true", style: { top: rect.top - pad, left: rect.left - pad, width: rect.width + pad * 2, height: rect.height + pad * 2 } }),
+    /* @__PURE__ */ jsx66("div", { className: "ad-spotlight", "aria-hidden": "true", style: { top: rect.top - pad2, left: rect.left - pad2, width: rect.width + pad2 * 2, height: rect.height + pad2 * 2 } }),
     /* @__PURE__ */ jsx66("div", { ref: holdCard, role: "dialog", "aria-label": typeof title === "string" ? title : void 0, tabIndex: -1, className: cx("ad-tour-card", `ad-tour-card--${side}`, onClose && "ad-tour-card--closes"), style: cardStyle, children: body })
   ] });
 }
@@ -11619,8 +11692,8 @@ function Footer({ code: code2, number, venue, description, countdown: countdown2
     const roomy = (words2, letters = 6) => {
       if (!words2 || !words2.offsetParent) return true;
       const cs = getComputedStyle(words2);
-      const pad = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
-      return words2.clientWidth + 0.5 >= Math.min(words2.scrollWidth, parseFloat(cs.fontSize) * letters + pad);
+      const pad2 = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
+      return words2.clientWidth + 0.5 >= Math.min(words2.scrollWidth, parseFloat(cs.fontSize) * letters + pad2);
     };
     const fit = () => {
       const start = el.querySelector('[data-footer-player="start"]')?.parentElement;
@@ -12145,6 +12218,679 @@ function ClockDigits({ time }) {
     /* @__PURE__ */ jsx70("svg", { className: "ad-clock-face__segments", viewBox: `0 0 ${width} 20`, width, height: 20, "aria-hidden": "true", fill: "currentColor", children: marks })
   ] });
 }
+
+// src/components/ShowTodos/ShowTodos.tsx
+import { createContext as createContext14, useContext as useContext18, useMemo as useMemo10, useRef as useRef51, useState as useState43, useSyncExternalStore } from "react";
+
+// src/components/ShowTodos/TodoLine.tsx
+import { useMemo as useMemo9, useRef as useRef50, useState as useState42 } from "react";
+
+// src/components/ShowTodos/showTodosModel.ts
+function departmentWords(d) {
+  const k = (x) => x.trim().toLowerCase();
+  const def = departmentDefinitions.find((x) => x.id === d.glyph || k(x.name) === k(d.name) || k(x.id) === k(d.id) || x.aliases.some((a) => k(a) === k(d.id) || k(a) === k(d.name)));
+  const all = [d.id, d.name, ...def ? [def.name, ...def.aliases] : []];
+  return all.filter((w, i) => w && all.findIndex((x) => k(x) === k(w)) === i);
+}
+var SHOW_TODOS_COLUMNS = ["title", "track", "dept", "to", "from", "priority", "date", "response"];
+var SHOW_TODOS_GROUPS = ["none", "day", "dept", "to", "track"];
+var SHOW_TODOS_SORTS = ["manual", "done", "track", "title", "dept", "to", "from", "priority", "date", "response"];
+var GROUPED_COLUMN = { day: "date", dept: "dept", to: "to", track: "track", none: null };
+var pad = (n) => String(n).padStart(2, "0");
+var dayKey = (ms) => {
+  const d = new Date(ms);
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+};
+var dayOfKey = (key) => {
+  const [y, m, d] = key.split("-").map(Number);
+  return new Date(y, m - 1, d);
+};
+function cellWords(t, col, v) {
+  switch (col) {
+    case "title":
+      return t.title;
+    case "track":
+      return t.trackId ? v.tracks.find((x) => x.id === t.trackId)?.title ?? "" : "";
+    case "dept":
+      return t.dept ? v.departments.find((x) => x.id === t.dept)?.name ?? t.dept : "";
+    case "to":
+      return t.to ? v.people.find((x) => x.id === t.to)?.name ?? "" : "";
+    case "from":
+      return t.from ? v.people.find((x) => x.id === t.from)?.name ?? "" : "";
+    case "priority":
+      return t.priority ? `P${t.priority}` : "";
+    case "date":
+      return dayKey(t.takenAt);
+    case "response":
+      return t.response ?? "";
+  }
+}
+var sortValue = (t, key, v) => {
+  if (key === "manual") return null;
+  if (key === "done") return t.done ? 1 : 0;
+  if (key === "priority") return t.priority || null;
+  if (key === "date") return t.takenAt;
+  const w = cellWords(t, key, v);
+  return w === "" ? null : w;
+};
+function sortShowTodos(rows, sort, v) {
+  if (sort.key === "manual") return rows.slice();
+  const keyed = rows.map((t, i) => ({ t, i, s: sortValue(t, sort.key, v) }));
+  keyed.sort((a, b) => {
+    const ab = a.s === null, bb = b.s === null;
+    if (ab || bb) return ab === bb ? a.i - b.i : ab ? 1 : -1;
+    const c = typeof a.s === "number" && typeof b.s === "number" ? a.s - b.s : String(a.s).localeCompare(String(b.s), void 0, { sensitivity: "base", numeric: true });
+    return c ? c * sort.dir : a.i - b.i;
+  });
+  return keyed.map((k) => k.t);
+}
+function groupKeyOf(t, by) {
+  switch (by) {
+    case "day":
+      return dayKey(t.takenAt);
+    case "dept":
+      return t.dept || "";
+    case "to":
+      return t.to || "";
+    case "track":
+      return t.trackId || "";
+    default:
+      return "all";
+  }
+}
+function groupShowTodos(shown, all, by, v, today) {
+  if (by === "none") return [{ key: "all", rows: shown.slice() }];
+  const keys = /* @__PURE__ */ new Map();
+  if (by === "day") keys.set(dayKey(today.getTime()), null);
+  for (const t of all) {
+    const k = groupKeyOf(t, by);
+    if (!keys.has(k) || keys.get(k) === null) keys.set(k, t);
+  }
+  const nameOf = (k) => by === "dept" ? v.departments.find((d) => d.id === k)?.name ?? k : by === "to" ? v.people.find((p) => p.id === k)?.name ?? k : by === "track" ? v.tracks.find((x) => x.id === k)?.title ?? k : k;
+  const ordered2 = [...keys.keys()].sort((a, b) => {
+    if (by === "day") return a < b ? 1 : a > b ? -1 : 0;
+    if (a === "" || b === "") return a === b ? 0 : a === "" ? 1 : -1;
+    return nameOf(a).localeCompare(nameOf(b), void 0, { sensitivity: "base" });
+  });
+  for (const t of shown) {
+    const k = groupKeyOf(t, by);
+    if (!ordered2.includes(k)) ordered2.push(k);
+  }
+  return ordered2.map((k) => ({ key: k, rows: shown.filter((t) => groupKeyOf(t, by) === k) }));
+}
+function showTodosRows(groups, by) {
+  if (!groups.length) return [{ id: "add:all", add: true, groupKey: "all" }];
+  return groups.flatMap((g) => {
+    const group = by === "none" ? void 0 : g.key;
+    return [...g.rows.map((todo) => ({ id: todo.id, group, todo })), { id: `add:${g.key}`, group, add: true, groupKey: g.key }];
+  });
+}
+function taskVocabularyOf(v) {
+  return {
+    projects: [],
+    sections: v.departments.flatMap((d) => departmentWords(d).map((name) => ({ id: d.id, name }))),
+    people: v.people.map((p) => ({ id: p.id, name: p.name, handle: p.name.split(" ")[0], aliases: p.initials ? [p.initials] : void 0 })),
+    tracks: v.tracks.map((t) => ({ id: t.id, title: t.title, projectId: SHOW }))
+  };
+}
+var SHOW = "show";
+function readShowTodoLine(text, v, today) {
+  const read2 = parseTask(text, { today, vocabulary: taskVocabularyOf(v), projectId: SHOW, fromSign: true });
+  const patch = {};
+  if (read2.trackId) patch.trackId = read2.trackId;
+  if (read2.sectionId) patch.dept = read2.sectionId;
+  if (read2.assigneeIds.length) patch.to = read2.assigneeIds[read2.assigneeIds.length - 1];
+  if (read2.fromId) patch.from = read2.fromId;
+  if (read2.priority) patch.priority = read2.priority;
+  if (read2.dueDate) {
+    const at = new Date(read2.dueDate);
+    const now2 = /* @__PURE__ */ new Date();
+    at.setHours(now2.getHours(), now2.getMinutes(), 0, 0);
+    patch.takenAt = at.getTime();
+  }
+  return { title: read2.title, patch };
+}
+function ghostRow(base, text, v, today) {
+  const { patch } = readShowTodoLine(text, v, today);
+  const start = base ?? { id: "ghost", title: "", takenAt: today.getTime() };
+  return { ...start, ...patch };
+}
+function firstMatch(options, typed) {
+  const w = typed.trim().toLowerCase();
+  if (!w) return null;
+  const exact = options.find((o) => o.id.toLowerCase() === w || o.label.toLowerCase() === w || o.also?.some((a) => a.toLowerCase() === w));
+  if (exact) return exact.id;
+  const starts = options.find((o) => o.label.toLowerCase().startsWith(w) || o.also?.some((a) => a.toLowerCase().startsWith(w)));
+  if (starts) return starts.id;
+  const holds = options.find((o) => o.label.toLowerCase().includes(w));
+  if (holds) return holds.id;
+  const parts = w.split(/\s+/);
+  const words2 = options.find((o) => {
+    const ow = o.label.toLowerCase().split(/\s+/);
+    return parts.every((p) => ow.some((x) => x.startsWith(p)));
+  });
+  if (words2) return words2.id;
+  const n = /^\d+$/.test(w) ? Number(w) : 0;
+  return n >= 1 && n <= options.length ? options[n - 1].id : null;
+}
+function typedPriority(typed) {
+  const w = typed.trim().toLowerCase().replace(/^p/, "");
+  if (w === "0" || w === "none") return 0;
+  return w === "1" || w === "2" || w === "3" || w === "4" ? Number(w) : null;
+}
+
+// src/components/ShowTodos/TodoLine.tsx
+import { jsx as jsx71, jsxs as jsxs63 } from "react/jsx-runtime";
+function signAt(value, caret) {
+  if (caret == null) return null;
+  const before = value.slice(0, caret);
+  const m = before.match(/(^|\s)([$/+~])([^$/+~\n]{0,40})$/);
+  if (!m) return null;
+  const query = m[3];
+  if (query.split(/\s+/).length > 5) return null;
+  return { start: before.length - query.length - 1, sign: m[2], query };
+}
+var wordsStart = (name, query) => {
+  const q = query.trim().toLowerCase();
+  if (!q) return true;
+  const n = name.toLowerCase();
+  return n.startsWith(q) || n.split(/[\s—-]+/).some((w) => w.startsWith(q));
+};
+function TodoLine({ value, onChange, onSubmit, vocabulary, today, label, placeholder, autoFocus, onBlur, onEscape, suggestionsLabel = "Suggestions", size, caretTo: given, className }) {
+  const wrap = useRef50(null);
+  const [caret, setCaret] = useState42(null);
+  const [sel, setSel] = useState42(0);
+  const [navigated, setNavigated] = useState42(false);
+  const [closed, setClosed] = useState42(false);
+  const [caretTo, setCaretTo] = useState42();
+  const read2 = useMemo9(() => ({ kind: "todo", today, vocabulary: taskVocabularyOf(vocabulary), projectId: SHOW, fromSign: true }), [vocabulary, today]);
+  const at = signAt(value, caret);
+  const cands = useMemo9(() => {
+    if (!at) return [];
+    const q = at.query;
+    if (at.sign === "$") return vocabulary.tracks.filter((t) => wordsStart(t.title, q)).map((t) => ({ key: t.id, insert: `$${t.title}`, label: t.title, icon: "kind-track" }));
+    if (at.sign === "/") return vocabulary.departments.filter((d) => wordsStart(d.name, q) || wordsStart(d.id, q)).map((d) => ({ key: d.id, insert: `/${d.name}`, label: d.name, icon: d.glyph ? `dept-${d.glyph}` : "tag" }));
+    return vocabulary.people.filter((p) => wordsStart(p.name, q)).map((p) => ({ key: p.id, insert: `${at.sign}${p.name.split(" ")[0]}`, label: p.name, icon: "user" }));
+  }, [at?.sign, at?.query, vocabulary]);
+  const open = !closed && cands.length > 0;
+  const lit = Math.min(Math.max(sel, 0), Math.max(cands.length - 1, 0));
+  const take = (c) => {
+    if (!at) return;
+    const end = at.start + 1 + at.query.length;
+    const before = value.slice(0, at.start);
+    const after = value.slice(end);
+    const gap = after.startsWith(" ") ? "" : " ";
+    const next = before + c.insert + gap + after;
+    onChange(next);
+    setSel(0);
+    setNavigated(false);
+    setClosed(true);
+    setCaretTo({ at: (before + c.insert + gap).length, key: Date.now() });
+  };
+  const onKeyDown2 = (e) => {
+    if (open) {
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        setNavigated(true);
+        setSel((lit + 1) % cands.length);
+        return;
+      }
+      if (e.key === "ArrowUp") {
+        e.preventDefault();
+        setNavigated(true);
+        setSel((lit - 1 + cands.length) % cands.length);
+        return;
+      }
+      if (e.key === "Tab") {
+        e.preventDefault();
+        take(cands[lit]);
+        return;
+      }
+      if (e.key === "Enter" && (navigated || cands[lit].insert.toLowerCase() !== value.slice(at.start, at.start + 1 + at.query.length).trim().toLowerCase())) {
+        e.preventDefault();
+        take(cands[lit]);
+        return;
+      }
+      if (e.key === "Escape") {
+        e.preventDefault();
+        e.stopPropagation();
+        setClosed(true);
+        return;
+      }
+    } else if (e.key === "Escape" && onEscape) {
+      e.preventDefault();
+      e.stopPropagation();
+      onEscape();
+      return;
+    }
+    if (e.key === "Enter") {
+      e.preventDefault();
+      onSubmit(value);
+    }
+  };
+  const boxRect = open ? wrap.current?.querySelector(".ad-token-input__box")?.getBoundingClientRect() : void 0;
+  const items = cands.map((c) => ({ id: c.key, label: c.label, sub: c.sub, icon: c.icon, onSelect: () => take(c) }));
+  return /* @__PURE__ */ jsxs63("div", { ref: wrap, className, children: [
+    /* @__PURE__ */ jsx71(
+      TokenInput,
+      {
+        value,
+        onChange: (v) => {
+          setClosed(false);
+          setNavigated(false);
+          setSel(0);
+          onChange(v);
+        },
+        read: read2,
+        label,
+        placeholder,
+        showResolved: false,
+        size,
+        autoFocus,
+        caretTo: given && (!caretTo || given.key > caretTo.key) ? given : caretTo,
+        onCaret: setCaret,
+        onKeyDown: onKeyDown2,
+        onBlur
+      }
+    ),
+    open && boxRect && /* @__PURE__ */ jsx71(
+      Menu,
+      {
+        open: true,
+        keepCursor: true,
+        active: lit,
+        onActiveChange: (i) => {
+          setNavigated(true);
+          setSel(i);
+        },
+        at: { x: boxRect.left, y: boxRect.bottom },
+        items,
+        onClose: () => setClosed(true),
+        ariaLabel: suggestionsLabel
+      }
+    )
+  ] });
+}
+
+// src/components/ShowTodos/ShowTodos.tsx
+import { Fragment as Fragment35, jsx as jsx72, jsxs as jsxs64 } from "react/jsx-runtime";
+var SHOW_TODOS_WORDS = {
+  caption: "Show Todos",
+  quickAdd: "Type a todo: $track /department +to ~from p1",
+  typeLine: "Type a todo, press Return",
+  columns: { title: "Todo", track: "Track", dept: "Department", to: "To", from: "From", priority: "Priority", date: "Date", response: "Response" },
+  groups: { none: "None", day: "Day", dept: "Department", to: "To", track: "Track" },
+  sorts: { manual: "None (My order)", done: "Done" },
+  noTrack: "No track",
+  noDept: "No department",
+  nobody: "Nobody",
+  noPriority: "No priority",
+  done: (title) => `Done: ${title}`,
+  showDone: "Show completed",
+  trackFilter: "Track",
+  allTracks: "All tracks",
+  more: "More",
+  open: "Open details",
+  addResponse: "Add a response",
+  archive: "Archive todo",
+  groupBy: "Group by",
+  sortBy: "Sort by",
+  columnsShown: "Columns",
+  suggestions: "Suggestions"
+};
+function liveStore() {
+  const lines = /* @__PURE__ */ new Map();
+  const subs = /* @__PURE__ */ new Set();
+  return {
+    set(key, words2) {
+      if (words2 === null || !words2.trim()) {
+        if (!lines.has(key)) return;
+        lines.delete(key);
+      } else if (lines.get(key) === words2) return;
+      else lines.set(key, words2);
+      subs.forEach((f) => f());
+    },
+    get: (key) => lines.get(key) ?? null,
+    subscribe: (f) => {
+      subs.add(f);
+      return () => {
+        subs.delete(f);
+      };
+    }
+  };
+}
+var Live = createContext14(null);
+function LiveCell({ rowKey, col, base, render, vocabulary, today }) {
+  const store = useContext18(Live);
+  const words2 = useSyncExternalStore(store.subscribe, () => store.get(rowKey));
+  if (words2 === null) return base ? /* @__PURE__ */ jsx72(Fragment35, { children: render(base) }) : null;
+  const { patch } = readShowTodoLine(words2, vocabulary, today);
+  const named = col === "track" ? "trackId" : col;
+  if (!(named in patch)) return base ? /* @__PURE__ */ jsx72(Fragment35, { children: render(base) }) : null;
+  return /* @__PURE__ */ jsx72("span", { inert: true, "data-live-cell": "", children: render(ghostRow(base, words2, vocabulary, today)) });
+}
+function TitleCell({ todo, disabled, vocabulary, today, label, onEdit, live }) {
+  const [editing, setEditing] = useState43(null);
+  const kept = useRef51(null);
+  kept.current = editing;
+  const save = () => {
+    const text = kept.current;
+    kept.current = null;
+    setEditing(null);
+    live.set(todo.id, null);
+    if (text === null || !text.trim() || text === todo.title) return;
+    const { title, patch } = readShowTodoLine(text, vocabulary, today);
+    onEdit(todo.id, { ...patch, title: title || todo.title }, text);
+  };
+  if (editing === null) {
+    return /* @__PURE__ */ jsx72(InlineEdit, { wrap: true, disabled, value: todo.title, size: "body", ariaLabel: label, onFocus: () => {
+      if (!disabled) setEditing(todo.title);
+    }, onCommit: () => {
+    } });
+  }
+  return /* @__PURE__ */ jsx72(
+    TodoLine,
+    {
+      autoFocus: true,
+      value: editing,
+      onChange: (v) => {
+        setEditing(v);
+        live.set(todo.id, v);
+      },
+      onSubmit: save,
+      onBlur: save,
+      onEscape: save,
+      vocabulary,
+      today,
+      label,
+      className: "ad-show-todos__line"
+    }
+  );
+}
+function AddLine({ groupKey, placeholder, vocabulary, today, onAdd, live }) {
+  const [words2, setWords] = useState43("");
+  const kept = useRef51("");
+  kept.current = words2;
+  const key = `add:${groupKey}`;
+  const type = (v) => {
+    setWords(v);
+    live.set(key, v);
+  };
+  const add = () => {
+    const w = kept.current.trim();
+    live.set(key, null);
+    if (!w) return;
+    onAdd(w, groupKey);
+    kept.current = "";
+    setWords("");
+  };
+  return /* @__PURE__ */ jsx72(TodoLine, { value: words2, onChange: type, onSubmit: add, onBlur: add, onEscape: () => type(""), vocabulary, today, label: placeholder, placeholder, className: "ad-show-todos__line ad-show-todos__line--add" });
+}
+function ResponseCell({ todo, disabled, adding, label, onDone, onEdit }) {
+  if (!todo.response && !adding) return null;
+  return /* @__PURE__ */ jsx72("span", { onBlurCapture: onDone, ref: (el) => {
+    if (adding && el) el.querySelector("input, textarea, [contenteditable]")?.focus();
+  }, children: /* @__PURE__ */ jsx72(InlineEdit, { wrap: true, disabled, size: "detail", value: todo.response || "", ariaLabel: label, onCommit: (words2) => onEdit(todo.id, { response: words2 }) }) });
+}
+function popMs() {
+  if (typeof document === "undefined") return 0;
+  const v = getComputedStyle(document.documentElement).getPropertyValue("--dur-check-pop").trim();
+  const n = parseFloat(v);
+  return Number.isFinite(n) ? v.endsWith("ms") ? n : n * 1e3 : 0;
+}
+var rowToneOf = (p) => p === 1 ? "p1" : p === 2 ? "p2" : p === 3 ? "p3" : void 0;
+function QuickAdd({ create, vocabulary, today, words: W }) {
+  const [draft, setDraft] = useState43("");
+  const [caretTo, setCaretTo] = useState43();
+  const addSign = (sign) => {
+    const next = draft + (draft && !draft.endsWith(" ") ? " " : "") + sign + (sign.startsWith("p") ? " " : "");
+    setDraft(next);
+    setCaretTo({ at: next.length, key: Date.now() });
+  };
+  return /* @__PURE__ */ jsxs64(Fragment35, { children: [
+    /* @__PURE__ */ jsx72(
+      TodoLine,
+      {
+        value: draft,
+        onChange: setDraft,
+        onSubmit: (text) => {
+          if (!text.trim()) return;
+          create(text);
+          setDraft("");
+        },
+        vocabulary,
+        today,
+        label: W.quickAdd,
+        placeholder: W.quickAdd,
+        size: "roomy",
+        suggestionsLabel: W.suggestions,
+        caretTo
+      }
+    ),
+    /* @__PURE__ */ jsxs64("div", { className: "ad-show-todos__signs", children: [
+      [["$", "kind-track", W.columns.track], ["/", "tag", W.columns.dept], ["+", "user", W.columns.to], ["~", "from", W.columns.from]].map(([sign, job, label]) => /* @__PURE__ */ jsx72(IconButton, { label, onMouseDown: (e) => {
+        e.preventDefault();
+        addSign(sign);
+      }, children: /* @__PURE__ */ jsx72(Icon, { job, size: "sm" }) }, sign)),
+      /* @__PURE__ */ jsx72(
+        MenuButton,
+        {
+          label: W.columns.priority,
+          items: [1, 2, 3, 4].map((p) => ({ id: `p${p}`, label: `P${p}`, onSelect: () => addSign(`p${p}`) })),
+          face: (o) => /* @__PURE__ */ jsx72(IconButton, { ref: o.ref, label: W.columns.priority, "aria-haspopup": o["aria-haspopup"], "aria-expanded": o["aria-expanded"], onClick: o.onClick, children: /* @__PURE__ */ jsx72(Icon, { job: "flag", size: "sm" }) })
+        }
+      )
+    ] })
+  ] });
+}
+function ShowTodos({ rows, vocabulary, today, weekStart = 1, view, onViewChange, onCreate, onEdit, onArchive, onOpen, rowMenu, canCreate = true, canEdit = () => true, canArchive = () => !!onArchive, extraColumns = [], sheet, frame, selection, words: given }) {
+  const W = { ...SHOW_TODOS_WORDS, ...given, columns: { ...SHOW_TODOS_WORDS.columns, ...given?.columns } };
+  const live = useMemo10(liveStore, []);
+  const [respondingTo, setRespondingTo] = useState43(null);
+  const [lingering, setLingering] = useState43(() => /* @__PURE__ */ new Set());
+  const tick = (t) => {
+    if (!t.done && !view.showDone) {
+      setLingering((s) => new Set(s).add(t.id));
+      setTimeout(() => setLingering((s) => {
+        const n = new Set(s);
+        n.delete(t.id);
+        return n;
+      }), popMs());
+    }
+    onEdit(t.id, { done: !t.done });
+  };
+  const visible2 = useMemo10(() => rows.filter((t) => (!view.track || t.trackId === view.track) && (view.showDone || !t.done || lingering.has(t.id))), [rows, view.showDone, view.track, lingering]);
+  const todayKey = dayKey(today.getTime());
+  const trackOptions = useMemo10(() => vocabulary.tracks.map((t) => ({ id: t.id, label: t.title })), [vocabulary]);
+  const deptOptions = useMemo10(() => vocabulary.departments.map((d) => ({ id: d.id, label: d.name, also: departmentWords(d), lead: d.glyph ? /* @__PURE__ */ jsx72(Department, { dept: d.glyph, name: d.name, glyphOnly: true }) : void 0 })), [vocabulary]);
+  const personOptions = useMemo10(() => vocabulary.people.map((p) => ({ id: p.id, label: p.name, lead: /* @__PURE__ */ jsx72(Avatar, { name: p.name, initials: p.initials, src: p.src, size: "sm" }) })), [vocabulary]);
+  const create = (text, groupKey) => {
+    const { title, patch } = readShowTodoLine(text, vocabulary, today);
+    if (!title.trim() && !Object.keys(patch).length) return;
+    const p = { ...patch };
+    if (view.track && p.trackId === void 0) p.trackId = view.track;
+    if (groupKey && groupKey !== "all" && groupKey !== "") {
+      if (view.group === "day" && p.takenAt === void 0 && groupKey !== todayKey) {
+        const at = dayOfKey(groupKey);
+        const now2 = /* @__PURE__ */ new Date();
+        at.setHours(now2.getHours(), now2.getMinutes(), 0, 0);
+        p.takenAt = at.getTime();
+      }
+      if (view.group === "dept" && p.dept === void 0) p.dept = groupKey;
+      if (view.group === "to" && p.to === void 0) p.to = groupKey;
+      if (view.group === "track" && p.trackId === void 0) p.trackId = groupKey;
+    }
+    onCreate({ text, title, patch: p, groupKey });
+  };
+  const pick = (t, key, options, label, clearLabel, value) => /* @__PURE__ */ jsx72(
+    PickField,
+    {
+      small: true,
+      fill: true,
+      typed: true,
+      placeholder: "",
+      disabled: !canEdit(t),
+      value: value || null,
+      options,
+      label,
+      clearLabel,
+      onTyped: (w) => {
+        const id = firstMatch(options, w);
+        if (id) onEdit(t.id, { [key]: id });
+      },
+      onPick: (id) => onEdit(t.id, { [key]: id }),
+      onClear: () => onEdit(t.id, { [key]: null })
+    }
+  );
+  const priority = (t) => /* @__PURE__ */ jsx72("span", { className: "ad-show-todos__prio", onKeyDown: (e) => {
+    if (!canEdit(t) || e.altKey || e.metaKey || e.ctrlKey) return;
+    const p = typedPriority(e.key);
+    if (p === null) return;
+    e.preventDefault();
+    onEdit(t.id, { priority: p });
+  }, children: /* @__PURE__ */ jsx72(PriorityPicker, { small: true, none: W.noPriority, disabled: !canEdit(t), label: W.columns.priority, value: t.priority ?? 0, onChange: (v) => onEdit(t.id, { priority: v }) }) });
+  const all = [
+    { id: "title", label: W.columns.title, frozen: "start", movable: false, sortValue: (t) => t.title, cell: (t) => /* @__PURE__ */ jsxs64("span", { className: "ad-show-todos__title", children: [
+      /* @__PURE__ */ jsx72(TodoCheck, { disabled: !canEdit(t), checked: !!t.done, priority: t.priority ? t.priority : void 0, ariaLabel: W.done(t.title), onChange: () => tick(t) }),
+      /* @__PURE__ */ jsx72("span", { className: "ad-show-todos__words", children: /* @__PURE__ */ jsx72(TitleCell, { todo: t, disabled: !canEdit(t), vocabulary, today, label: W.columns.title, onEdit, live }) })
+    ] }) },
+    { id: "track", label: W.columns.track, width: "10%", sortValue: (t) => trackOptions.find((o) => o.id === t.trackId)?.label ?? null, cell: (t) => pick(t, "trackId", trackOptions, W.columns.track, W.noTrack, t.trackId) },
+    { id: "dept", label: W.columns.dept, width: "14%", sortValue: (t) => deptOptions.find((o) => o.id === t.dept)?.label ?? null, cell: (t) => pick(t, "dept", deptOptions, W.columns.dept, W.noDept, t.dept) },
+    { id: "to", label: W.columns.to, width: "9%", sortValue: (t) => personOptions.find((o) => o.id === t.to)?.label ?? null, cell: (t) => pick(t, "to", personOptions, W.columns.to, W.nobody, t.to) },
+    { id: "from", label: W.columns.from, width: "9%", sortValue: (t) => personOptions.find((o) => o.id === t.from)?.label ?? null, cell: (t) => pick(t, "from", personOptions, W.columns.from, W.nobody, t.from) },
+    { id: "priority", label: W.columns.priority, width: "12%", sortValue: (t) => t.priority || null, cell: priority },
+    ...extraColumns.map((c) => ({ id: c.id, label: c.label, width: c.width ?? "8%", sortValue: c.sortValue, cell: c.cell })),
+    { id: "date", label: W.columns.date, mono: true, width: "8%", sortValue: (t) => t.takenAt, cell: (t) => /* @__PURE__ */ jsx72(
+      DateField,
+      {
+        compact: true,
+        disabled: !canEdit(t),
+        label: W.columns.date,
+        value: new Date(t.takenAt),
+        today,
+        weekStart,
+        onChange: (d) => {
+          if (!d) return;
+          const was = new Date(t.takenAt);
+          const at = new Date(d);
+          at.setHours(was.getHours(), was.getMinutes(), 0, 0);
+          onEdit(t.id, { takenAt: at.getTime() });
+        }
+      }
+    ) },
+    { id: "response", label: W.columns.response, width: "12%", sortValue: (t) => t.response || null, cell: (t) => /* @__PURE__ */ jsx72(ResponseCell, { todo: t, disabled: !canEdit(t), adding: respondingTo === t.id, label: W.columns.response, onDone: () => setRespondingTo(null), onEdit }) },
+    { id: "menu", label: "", frozen: "end", sortable: false, movable: false, width: "calc(var(--h-btn-row) + var(--space-3) + var(--space-2) + var(--border-w))", cell: (t) => {
+      const items = [
+        ...onOpen ? [{ id: "open", label: W.open, onSelect: () => onOpen(t.id) }] : [],
+        ...canEdit(t) && !t.response ? [{ id: "respond", label: W.addResponse, onSelect: () => setRespondingTo(t.id) }] : [],
+        ...rowMenu?.(t) ?? [],
+        ...onArchive && canArchive(t) ? [{ id: "archive", label: W.archive, danger: true, onSelect: () => onArchive(t.id) }] : []
+      ];
+      return items.length ? /* @__PURE__ */ jsx72("span", { className: "ad-show-todos__menu", children: /* @__PURE__ */ jsx72(
+        MenuButton,
+        {
+          label: W.more,
+          items,
+          face: (o) => /* @__PURE__ */ jsx72(IconButton, { ref: o.ref, label: W.more, "aria-haspopup": o["aria-haspopup"], "aria-expanded": o["aria-expanded"], onClick: o.onClick, children: /* @__PURE__ */ jsx72(Icon, { job: "more", size: "sm" }) })
+        }
+      ) }) : null;
+    } }
+  ];
+  const hidden = new Set(view.hidden ?? []);
+  const grouped = GROUPED_COLUMN[view.group];
+  const known = all.map((c) => c.id);
+  const order = [...(view.order ?? []).filter((id) => known.includes(id)), ...known.filter((id) => !(view.order ?? []).includes(id))];
+  const columns = order.map((id) => all.find((c) => c.id === id)).filter((c) => c.id === "title" || c.id === "menu" || !hidden.has(c.id) && c.id !== grouped).sort((a, b) => a.id === "title" ? -1 : b.id === "title" ? 1 : a.id === "menu" ? 1 : b.id === "menu" ? -1 : 0).map((c) => view.widths?.[c.id] ? { ...c, width: `${view.widths[c.id]}px` } : c);
+  const sorted = useMemo10(() => sortShowTodos(visible2, view.sort, vocabulary), [visible2, view.sort, vocabulary]);
+  const groups = useMemo10(() => groupShowTodos(sorted, visible2, view.group, vocabulary, today), [sorted, visible2, view.group, vocabulary, today]);
+  const tableRows = useMemo10(() => showTodosRows(groups, view.group), [groups, view.group]);
+  const groupName = (key) => {
+    if (view.group === "day") return /* @__PURE__ */ jsx72(DayHeading, { day: dayOfKey(key), today, level: 3 });
+    if (view.group === "dept") return key ? vocabulary.departments.find((d) => d.id === key)?.name ?? key : W.noDept;
+    if (view.group === "to") return key ? vocabulary.people.find((p) => p.id === key)?.name ?? key : W.nobody;
+    if (view.group === "track") return key ? vocabulary.tracks.find((x) => x.id === key)?.title ?? key : W.noTrack;
+    return null;
+  };
+  const tableColumns = columns.map(({ meta: _m, sortValue: sortValue2, cell, ...c }) => ({
+    ...c,
+    sortValue: sortValue2 && ((r) => r.add ? null : sortValue2(r.todo)),
+    cell: (r) => r.add ? c.id === "title" ? canCreate ? /* @__PURE__ */ jsx72(AddLine, { groupKey: r.groupKey, placeholder: W.typeLine, vocabulary, today, onAdd: create, live }) : null : /* @__PURE__ */ jsx72(LiveCell, { rowKey: `add:${r.groupKey}`, col: c.id, base: null, render: cell, vocabulary, today }) : c.id === "title" || c.id === "menu" ? cell(r.todo) : /* @__PURE__ */ jsx72(LiveCell, { rowKey: r.todo.id, col: c.id, base: r.todo, render: cell, vocabulary, today })
+  }));
+  const ids = useMemo10(() => tableRows.flatMap((r) => r.todo ? [r.todo.id] : []), [tableRows]);
+  const moveColumn = (from, to, after) => {
+    const now2 = columns.map((c) => c.id).filter((id) => id !== "title" && id !== "menu");
+    const rest = order.filter((id) => id !== from);
+    const at = rest.indexOf(to === "title" ? now2[0] ?? to : to);
+    rest.splice(to === "title" ? rest.indexOf(now2[0] ?? to) : after ? at + 1 : at, 0, from);
+    onViewChange({ ...view, order: rest });
+  };
+  const resizeColumn = (id, width) => {
+    const widths = { ...view.widths ?? {} };
+    if (width == null) delete widths[id];
+    else widths[id] = width;
+    onViewChange({ ...view, widths });
+  };
+  const table = /* @__PURE__ */ jsx72(
+    Table,
+    {
+      sheet,
+      fixed: true,
+      striped: true,
+      columnLines: true,
+      columns: tableColumns,
+      onMoveColumn: moveColumn,
+      onResizeColumn: resizeColumn,
+      rows: tableRows,
+      rowId: (r) => r.id,
+      rowTone: (r) => r.todo ? rowToneOf(r.todo.priority) : void 0,
+      caption: W.caption,
+      group: view.group === "none" ? void 0 : (r) => r.group,
+      groupHeading: view.group === "none" ? void 0 : (g) => groupName(g),
+      picked: selection?.picked,
+      onPickedChange: selection ? (id, on) => selection.onPicked(id, on) : void 0,
+      onPickAllChange: selection ? (on) => selection.onPickAll(on) : void 0,
+      pickLabel: selection ? (r) => r.todo?.title ?? "" : void 0,
+      rowProps: (r) => r.add ? {} : { "data-show-todo": r.todo.id }
+    }
+  );
+  return /* @__PURE__ */ jsx72(Live.Provider, { value: live, children: /* @__PURE__ */ jsxs64(SectionFrame, { className: "ad-show-todos", "data-show-todos": "", "data-rows": ids.length, children: [
+    canCreate && /* @__PURE__ */ jsx72(Section, { children: /* @__PURE__ */ jsx72(QuickAdd, { create, vocabulary, today, words: W }) }),
+    /* @__PURE__ */ jsx72(Section, { children: frame ? frame(table) : table })
+  ] }) });
+}
+function showTodosViewParts(view, onViewChange, given, extraColumns = [], vocabTracks = []) {
+  const W = { ...SHOW_TODOS_WORDS, ...given, columns: { ...SHOW_TODOS_WORDS.columns, ...given?.columns } };
+  const word = (k) => W.sorts[k] ?? W.columns[k];
+  const cols = [...SHOW_TODOS_COLUMNS.filter((c) => c !== "title").map((c) => ({ id: c, label: W.columns[c] })), ...extraColumns];
+  const hidden = new Set(view.hidden ?? []);
+  const tracks = [{ value: "", label: W.allTracks }, ...vocabTracks.map((t) => ({ value: t.id, label: t.title }))];
+  return {
+    groupBy: { value: view.group, onChange: (v) => onViewChange({ ...view, group: v }), options: SHOW_TODOS_GROUPS.map((g) => ({ value: g, label: W.groups[g] })) },
+    sortBy: {
+      value: view.sort.key,
+      onChange: (v) => onViewChange({ ...view, sort: { key: v, dir: view.sort.dir } }),
+      options: SHOW_TODOS_SORTS.map((k) => ({ value: k, label: word(k) })),
+      direction: { value: view.sort.dir === 1 ? "ascending" : "descending", onChange: (d) => onViewChange({ ...view, sort: { key: view.sort.key, dir: d === "ascending" ? 1 : -1 } }) }
+    },
+    show: [
+      {
+        kind: "columns",
+        id: "show-todos-columns",
+        label: W.columnsShown,
+        columns: cols.map((c) => ({ id: c.id, label: c.label, on: !hidden.has(c.id) })),
+        onChange: (id, on) => {
+          const h = new Set(hidden);
+          if (on) h.delete(id);
+          else h.add(id);
+          onViewChange({ ...view, hidden: [...h] });
+        },
+        onReorder: (ids) => onViewChange({ ...view, order: ["title", ...ids] })
+      },
+      ...vocabTracks.length ? [{ kind: "choice", id: "show-todos-track", label: W.trackFilter, value: view.track ?? "", options: tracks, onChange: (v) => onViewChange({ ...view, track: v || null }) }] : [],
+      { kind: "switch", id: "show-todos-done", label: W.showDone, on: !!view.showDone, onChange: (on) => onViewChange({ ...view, showDone: on }) }
+    ]
+  };
+}
 export {
   AccessRow,
   ActiveFilters,
@@ -12332,6 +13078,7 @@ export {
   ShowOptionsGear,
   ShowStrip,
   ShowStripPlayhead,
+  ShowTodos,
   SideMenu,
   SidePanel,
   SideStripe,
@@ -12355,6 +13102,7 @@ export {
   TimeRange,
   TodayLine,
   TodoCheck,
+  TodoLine,
   TodoRow,
   TokenInput,
   TokenPill,
@@ -12387,6 +13135,7 @@ export {
   departmentDefinitions,
   describeViolations,
   dropLineProps,
+  firstMatch,
   hexToHsl,
   hslToHex,
   hueNames,
@@ -12395,10 +13144,13 @@ export {
   projectHue,
   readAppearance,
   readHex,
+  readShowTodoLine,
   resetDesignViolations,
   scanIn,
   showOrder,
+  showTodosViewParts,
   studioDepartments,
+  typedPriority,
   useAppearance,
   useContextMenu,
   useFloatingDocument,
