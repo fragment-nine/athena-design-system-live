@@ -9138,7 +9138,7 @@ function useFill(ref, within) {
     };
   }, [ref, within]);
 }
-function Lane({ name, children, tall, wash, nameFill, dragging, heading, laneProps }) {
+function Lane({ name, children, tall, wash, nameFill, dragging, heading, compact, laneProps }) {
   const { className: _c, style: _s, ...hooks } = laneProps ?? {};
   const { drawn } = useFreeColour(wash);
   const was = useRef40(dragging);
@@ -9152,7 +9152,7 @@ function Lane({ name, children, tall, wash, nameFill, dragging, heading, lanePro
     "div",
     {
       ...hooks,
-      className: cx("ad-lane", tall && "ad-lane--tall", tall === "share" && "ad-lane--share", drawn && "ad-lane--washed", nameFill && "ad-lane--name-fill", heading && "ad-lane--heading"),
+      className: cx("ad-lane", tall && "ad-lane--tall", tall === "share" && "ad-lane--share", drawn && "ad-lane--washed", nameFill && "ad-lane--name-fill", heading && "ad-lane--heading", compact && "ad-lane--compact"),
       style: drawn ? { ["--ad-wash"]: drawn } : void 0,
       "data-dragging": dragging || void 0,
       "data-settling": settling || void 0,
@@ -12171,6 +12171,7 @@ export {
   BudgetBar,
   BudgetLines,
   Button,
+  ButtonSizeScope,
   Caption,
   Card,
   CardGrid,
