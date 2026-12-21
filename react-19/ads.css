@@ -3733,6 +3733,9 @@ button.ad-row__name:focus-visible { outline: none; }
 .ad-slider__value { min-width: var(--w-col-xs); font: var(--type-data); font-size: var(--text-xs); color: var(--text-primary); text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 /* The figure before the line (a player's clock): set against the line's start, so the clock and the line read as one. */
 .ad-slider--figure-start .ad-slider__value { text-align: right; }
+/* Small (`size="sm"`): a short line of its own width for a control row (a lane's volume beside its icon buttons), the knob and the grey as
+   ever; it neither grows nor asks the default line's room (added 2026-12-20 for Story's timeline lanes). */
+.ad-slider--sm .ad-slider__track { flex: 0 0 calc(var(--space-8) + var(--space-1)); min-width: calc(var(--space-8) + var(--space-1)); }
 .ad-slider--disabled { opacity: var(--opacity-disabled); }
 .ad-slider--disabled .ad-slider__track { cursor: default; }
 

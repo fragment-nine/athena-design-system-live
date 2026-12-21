@@ -6483,7 +6483,7 @@ import { useEffect as useEffect16, useId as useId14, useRef as useRef26, useStat
 // src/components/Slider/Slider.tsx
 import { useRef as useRef25 } from "react";
 import { jsx as jsx36, jsxs as jsxs32 } from "react/jsx-runtime";
-function Slider({ value, onChange, min = 0, max = 100, step = 1, ariaLabel, display, disabled, figure = "end", className }) {
+function Slider({ value, onChange, min = 0, max = 100, step = 1, ariaLabel, display, disabled, figure = "end", size = "md", className }) {
   const track = useRef25(null);
   const range = Array.isArray(value);
   const vals = range ? [...value] : [value];
@@ -6531,7 +6531,7 @@ function Slider({ value, onChange, min = 0, max = 100, step = 1, ariaLabel, disp
   const lo = range ? at(vals[0]) : 0;
   const hi = at(range ? vals[1] : vals[0]);
   const shown = figure === "none" ? null : /* @__PURE__ */ jsx36("span", { className: "ad-slider__value", "aria-hidden": "true", children: range ? `${words2(vals[0])} \u2013 ${words2(vals[1])}` : words2(vals[0]) });
-  return /* @__PURE__ */ jsxs32("div", { className: cx("ad-slider", disabled && "ad-slider--disabled", figure === "start" && "ad-slider--figure-start", className), children: [
+  return /* @__PURE__ */ jsxs32("div", { className: cx("ad-slider", disabled && "ad-slider--disabled", figure === "start" && "ad-slider--figure-start", size === "sm" && "ad-slider--sm", className), children: [
     figure === "start" && shown,
     /* @__PURE__ */ jsxs32("div", { ref: track, className: "ad-slider__track", onPointerDown: press, children: [
       /* @__PURE__ */ jsx36("span", { className: "ad-slider__set", style: { left: `${lo}%`, width: `${hi - lo}%` } }),
