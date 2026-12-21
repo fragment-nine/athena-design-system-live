@@ -4627,20 +4627,17 @@ button.ad-milestone:focus-visible { outline: none; }
 .ad-cue-block__picture img { display: block; width: auto; height: auto; max-width: 100%; max-height: var(--ad-cue-pic-h); object-fit: contain; }
 /* The DS Picture component has its own border-radius; inherit the holder's small corner instead. */
 .ad-cue-block__picture > .ad-picture { border-radius: inherit; }
-/* Pictures by zoom (the app's `pictures`, the whole timeline alike): 'show' holds one fixed box at the top of every card, h-row tall at
-   16:9, the picture cropped to fill it and never scaled to the card (an empty box where a card has none; a narrow card clips it), so
-   every name starts at the same height under it; 'hide' puts the name at the top beside the length (Jeremy, 2026-12-20: "instead of
-   the title scaling to different heights, I want it to always be in the same place, regardless of the image size" · "maybe images only
-   appear once you're at a specific zoom size that makes sense, not scaling like they do"). */
-.ad-cue-block[data-pictures="show"] > .ad-cue-block__top { height: calc(var(--h-row) + var(--space-1) + var(--space-hair)); box-sizing: border-box; overflow: hidden; }
-.ad-cue-block[data-pictures="show"] .ad-cue-block__picture { flex: 0 1 auto; width: calc(var(--h-row) * 16 / 9); height: var(--h-row); }
-.ad-cue-block[data-pictures="show"] .ad-cue-block__picture[data-empty] { visibility: hidden; }
-.ad-cue-block[data-pictures="show"] .ad-cue-block__picture > * { width: calc(var(--h-row) * 16 / 9); max-width: none; height: var(--h-row); }
-.ad-cue-block[data-pictures="show"] .ad-cue-block__picture img { width: 100%; height: 100%; max-width: none; max-height: none; object-fit: cover; }
-.ad-cue-block[data-pictures="show"][data-band-off] > .ad-cue-block__top { height: auto; }
-.ad-cue-block[data-pictures="show"][data-band-off] .ad-cue-block__picture { display: none; }
-.ad-cue-block[data-pictures="hide"] > .ad-cue-block__top > .ad-cue-block__name { flex: 1 1 0; }
-.ad-cue-block[data-pictures="show"][data-pic-narrow] .ad-cue-block__picture { visibility: hidden; }
+/* Pictures by zoom (the app's `pictures`, the whole timeline alike): the name at the top beside the length either way, so it never moves
+   when pictures switch on or off (Jeremy, 2026-12-20: "instead of the title scaling to different heights, I want it to always be in the
+   same place, regardless of the image size" · "maybe images only appear once you're at a specific zoom size that makes sense"). */
+.ad-cue-block[data-pictures] > .ad-cue-block__top > .ad-cue-block__name { flex: 1 1 0; }
+/* 'show': the picture under the name and description, at the card's bottom left in a fixed box (h-row tall, 16:9), cropped to fill it;
+   drawn only where CueBlock found room (data-pic-on) (Jeremy, 2026-12-20: "put the title and description on TOP left of the cue card,
+   and put the images below"). */
+.ad-cue-block[data-pictures="show"] > .ad-cue-block__picture { position: absolute; left: calc(var(--w-stripe-bar) + var(--space-2)); bottom: calc(var(--space-hair) * 2); width: calc(var(--h-row) * 16 / 9); height: var(--h-row); }
+.ad-cue-block[data-pictures="show"] > .ad-cue-block__picture > * { width: 100%; max-width: none; height: 100%; }
+.ad-cue-block[data-pictures="show"] > .ad-cue-block__picture img { width: 100%; height: 100%; max-width: none; max-height: none; object-fit: cover; }
+.ad-cue-block[data-pictures="show"]:not([data-pic-on]) > .ad-cue-block__picture { display: none; }
 .ad-cue-block__time { flex: none; line-height: var(--lh-none); white-space: nowrap; }
 /* The name wraps at its words onto the lines CueBlock gives it (--ad-cue-name-lines, as many as the block holds, before the description
    shows); one longer than that ends its last line in "…" (Jeremy, 2026-12-20: "Titles longer than cue cards should wrap, before we show

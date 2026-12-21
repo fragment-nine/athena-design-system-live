@@ -8838,13 +8838,24 @@ function CueBlock({ name, meta, time, picture, pictures, stripe, selected, ghost
         return n2;
       };
       let roomFull = 0, wideFull = false, over = 0;
+      let picTake = 0, picKeep = 0;
       if (pictures === "show" && nm && top) {
         const cs = getComputedStyle(el), ts = getComputedStyle(top);
         const band = parseFloat(cs.getPropertyValue("--h-row")) || 40;
-        const need = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + parseFloat(ts.paddingTop) + parseFloat(ts.paddingBottom) + band + (lhName || nm.offsetHeight);
-        el.toggleAttribute("data-band-off", el.clientHeight + 0.5 < need);
-        el.toggleAttribute("data-pic-narrow", top.clientWidth + 0.5 < band * 16 / 9);
-      }
+        const picW = band * 16 / 9;
+        const gapPic = parseFloat(cs.getPropertyValue("--space-1")) || 4;
+        const hair = parseFloat(cs.getPropertyValue("--space-hair")) || 2;
+        const lhMeta = m ? parseFloat(getComputedStyle(m).lineHeight) || 0 : 0;
+        const empty = picture == null || picture === false;
+        const inner = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+        const need = parseFloat(cs.paddingTop) + parseFloat(ts.paddingTop) + (lhName || nm.offsetHeight) + parseFloat(ts.paddingBottom) + lhMeta + gapPic + band + hair + parseFloat(cs.paddingBottom);
+        const on = !empty && el.clientHeight + 0.5 >= need && inner + 0.5 >= picW;
+        el.toggleAttribute("data-pic-on", on);
+        if (on) {
+          picTake = band + gapPic;
+          picKeep = lhMeta;
+        }
+      } else el.removeAttribute("data-pic-on");
       if (nm) {
         const ctx = measurer();
         let tight = false;
@@ -8888,7 +8899,7 @@ function CueBlock({ name, meta, time, picture, pictures, stripe, selected, ghost
         const hair = parseFloat(getComputedStyle(el).getPropertyValue("--space-hair")) || 2;
         const besideNow = !!nm.parentElement?.classList.contains("ad-cue-block__beside");
         const pic3 = top?.querySelector(":scope > .ad-cue-block__picture");
-        const room2 = besideNow ? pic3?.offsetHeight ?? 0 : el.clientHeight - nm.offsetTop - (parseFloat(getComputedStyle(el).paddingBottom) || 0) - hair - (pictures === "hide" && top ? parseFloat(getComputedStyle(top).paddingBottom) || 0 : 0);
+        const room2 = besideNow ? pic3?.offsetHeight ?? 0 : el.clientHeight - nm.offsetTop - (parseFloat(getComputedStyle(el).paddingBottom) || 0) - hair - (pictures && top ? parseFloat(getComputedStyle(top).paddingBottom) || 0 : 0) - picTake - picKeep;
         nameLines = el.hasAttribute("data-name-tight") ? 1 : Math.max(1, Math.min(wants, Math.floor((room2 + 0.5) / lhName)));
         nm.style.setProperty("--ad-cue-name-lines", String(nameLines));
       }
@@ -8923,8 +8934,8 @@ function CueBlock({ name, meta, time, picture, pictures, stripe, selected, ghost
       } else {
         const paddingBottom = parseFloat(getComputedStyle(el).paddingBottom) || 0;
         const spaceHair = parseFloat(getComputedStyle(el).getPropertyValue("--space-hair")) || 2;
-        const above = pictures === "hide" ? top.offsetTop + top.offsetHeight : nm.offsetTop + nm.offsetHeight;
-        const available = el.clientHeight - above - paddingBottom - spaceHair;
+        const above = pictures ? top.offsetTop + top.offsetHeight : nm.offsetTop + nm.offsetHeight;
+        const available = el.clientHeight - above - paddingBottom - spaceHair - picTake;
         n = lh > 0 ? Math.max(0, Math.floor(available / lh)) : 0;
       }
       const across = wide ? room : top.clientWidth;
@@ -8957,15 +8968,16 @@ function CueBlock({ name, meta, time, picture, pictures, stripe, selected, ghost
       style: { ...style, ...drawn ? { ["--ad-stripe"]: drawn } : {} },
       children: !ghost && /* @__PURE__ */ jsxs51(Fragment28, { children: [
         /* @__PURE__ */ jsxs51("span", { className: "ad-cue-block__top", children: [
-          pictures === "hide" ? title : pictures === "show" ? /* @__PURE__ */ jsx56("span", { className: "ad-cue-block__picture", "data-empty": picture == null || picture === false ? "" : void 0, children: picture != null && picture !== false ? picture : null }) : picture != null && picture !== false ? /* @__PURE__ */ jsx56("span", { className: "ad-cue-block__picture", children: picture }) : /* @__PURE__ */ jsx56("span", {}),
+          pictures ? title : picture != null && picture !== false ? /* @__PURE__ */ jsx56("span", { className: "ad-cue-block__picture", children: picture }) : /* @__PURE__ */ jsx56("span", {}),
           beside && /* @__PURE__ */ jsxs51("span", { className: "ad-cue-block__beside", children: [
             title,
             desc
           ] }),
           time != null && time !== "" && /* @__PURE__ */ jsx56("span", { className: "ad-cue-block__time", children: /* @__PURE__ */ jsx56(DataText, { small: true, dim: true, children: time }) })
         ] }),
-        !beside && pictures !== "hide" && title,
+        !beside && !pictures && title,
         !beside && desc,
+        pictures === "show" && picture != null && picture !== false && /* @__PURE__ */ jsx56("span", { className: "ad-cue-block__picture", children: picture }),
         grip("start", ends?.start),
         grip("end", ends?.end)
       ] })
