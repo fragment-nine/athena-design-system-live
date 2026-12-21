@@ -4228,6 +4228,20 @@ var InlineWords = forwardRef2(function InlineWords2({ value, onCommit, ariaLabel
         return;
       }
       if (e.key === "Enter" && lines && e.shiftKey) return;
+      if (e.key === "Enter" && lines && (e.metaKey || e.ctrlKey)) {
+        e.preventDefault();
+        const ta = e.currentTarget;
+        const start = ta.selectionStart ?? 0;
+        const end2 = ta.selectionEnd ?? 0;
+        const next = ta.value.slice(0, start) + "\n" + ta.value.slice(end2);
+        setDraft(next);
+        onType?.(next);
+        requestAnimationFrame(() => {
+          ta.selectionStart = start + 1;
+          ta.selectionEnd = start + 1;
+        });
+        return;
+      }
       if (e.key === "Enter") {
         if (wrap) e.preventDefault();
         e.currentTarget.blur();
