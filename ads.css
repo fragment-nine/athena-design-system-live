@@ -3534,6 +3534,23 @@ button.ad-row__name:focus-visible { outline: none; }
 /* The tag is a row button tall; it keeps the name's line height, so an internal row is as tall as its neighbours. */
 .ad-row__body > .ad-row__name-line > .ad-internal { margin-block: calc((var(--text-base) * 1.25 - var(--h-btn-row)) / 2); }
 
+/* A wrapping name (Row `wrap`, a comment's words): every line it takes, never cut with "…"; the other slots stay on its first line.
+   Edited, the box reaches a hair past the words on each side so the words stay where they read at rest, in line with a row that
+   cannot be edited (Jeremy, 2026-12-20: picked B, a comment as a todo row with no ring, the same in every pop-over). */
+.ad-row--wrap { align-items: flex-start; }
+.ad-row--wrap:not(.ad-row--two) { padding-block: var(--space-2); }
+.ad-row--wrap > :not(.ad-row__body) { min-height: calc(var(--text-base) * 1.25); display: flex; align-items: center; }
+.ad-row--wrap .ad-row__name { white-space: pre-wrap; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
+.ad-row--wrap .ad-inline-edit.ad-row__name { width: calc(100% + var(--space-1) * 2); margin-inline: calc(var(--space-1) * -1); }
+/* The name the app draws (Row `nameView`): editable, it reads and takes the pointer as the edit box does at rest, the words in
+   the same place, so pressing it to edit moves nothing; a link in it keeps its own press. */
+.ad-row__name-edit { display: block; min-width: 0; }
+.ad-row__name--rich { padding: 0 var(--space-1); border-radius: var(--radius-page); cursor: text; outline: none; }
+.ad-row--wrap .ad-row__name--rich { margin-inline: calc(var(--space-1) * -1); }
+.ad-row__name--rich:hover { background: var(--bg-raised); }
+:where(:root:not([data-ad-pointer])) .ad-row__name--rich:focus-visible { box-shadow: var(--ring-select); }
+.ad-row__name--rich a { cursor: pointer; }
+
 /* src/components/Search/Search.css */
 /* CommandSearch (the Finding card): a glass card near the top, the typing line 40 tall with a hairline under it, no fill;
    results grouped under small caps headings, a kind icon and the project code on each row. */

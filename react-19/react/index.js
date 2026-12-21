@@ -4179,7 +4179,8 @@ function inlineFrame(box, end, error, errorId, empty = false) {
 var InlineEdit = forwardRef2(function InlineEdit2(props, ref) {
   return props.figure ? /* @__PURE__ */ jsx18(InlineFigure, { ...props, ref }) : /* @__PURE__ */ jsx18(InlineWords, { ...props, ref });
 });
-var InlineWords = forwardRef2(function InlineWords2({ value, onCommit, ariaLabel, placeholder, size = "body", onType, onLeaveDown, disabled, wrap, bare, className, mono, error, end, onKeyDown: onKeyDown2, onFocus, ...rest }, ref) {
+var InlineWords = forwardRef2(function InlineWords2({ value, onCommit, ariaLabel, placeholder, size = "body", onType, onLeaveDown, disabled, wrap: wrapOnly, lines, bare, className, mono, error, end, onKeyDown: onKeyDown2, onFocus, ...rest }, ref) {
+  const wrap = wrapOnly || lines;
   const errorId = useId6();
   const [draft, setDraft] = useState12(value);
   const [boxed, setBoxed] = useState12(false);
@@ -4226,7 +4227,11 @@ var InlineWords = forwardRef2(function InlineWords2({ value, onCommit, ariaLabel
         onLeaveDown(e.key);
         return;
       }
-      if (e.key === "Enter") e.currentTarget.blur();
+      if (e.key === "Enter" && lines && e.shiftKey) return;
+      if (e.key === "Enter") {
+        if (wrap) e.preventDefault();
+        e.currentTarget.blur();
+      }
       if (e.key === "Escape" && draft !== value) {
         e.stopPropagation();
         cancelled.current = true;
@@ -5467,10 +5472,46 @@ function PictureFrame({ src, alt, fit, focus, ratio: given, width, onOpen, openR
 
 // src/components/Row/Row.tsx
 import { Fragment as Fragment12, jsx as jsx29, jsxs as jsxs25 } from "react/jsx-runtime";
+function RichName({ name, view, onRename, label, wrap }) {
+  const [editing, setEditing] = useState18(false);
+  const box = useRef20(null);
+  useEffect12(() => {
+    if (editing) {
+      const b = box.current;
+      b?.focus();
+      b?.setSelectionRange?.(b.value.length, b.value.length);
+    }
+  }, [editing]);
+  if (editing) {
+    return /* @__PURE__ */ jsx29("span", { className: "ad-row__name-edit", onBlur: () => setEditing(false), onKeyDown: (e) => {
+      if (e.key === "Escape") setEditing(false);
+    }, children: /* @__PURE__ */ jsx29(InlineEdit, { ref: box, value: name, onCommit: onRename, ariaLabel: label, className: "ad-row__name", lines: wrap }) });
+  }
+  return /* @__PURE__ */ jsx29(
+    "span",
+    {
+      className: "ad-row__name ad-row__name--rich",
+      tabIndex: 0,
+      "aria-label": label,
+      onClick: (e) => {
+        if (e.target.closest("a, button")) return;
+        e.stopPropagation();
+        setEditing(true);
+      },
+      onKeyDown: (e) => {
+        if (e.target === e.currentTarget && e.key === "Enter") {
+          e.preventDefault();
+          setEditing(true);
+        }
+      },
+      children: view
+    }
+  );
+}
 function Grip() {
   return /* @__PURE__ */ jsx29("span", { className: "ad-grip", "aria-hidden": "true", children: /* @__PURE__ */ jsx29(Icon, { job: "drag", size: "sm" }) });
 }
-var Row = forwardRef8(function Row2({ name, meta, grip, lead, status, dates, tags, people, trail, selected, picked, dragging, flash, heading, onOpen, onRename, renameLabel, nameMark, cells, className, onClick, ...rest }, ref) {
+var Row = forwardRef8(function Row2({ name, meta, grip, lead, status, dates, tags, people, trail, selected, picked, dragging, flash, heading, onOpen, onRename, renameLabel, nameMark, wrap, nameView, cells, className, onClick, ...rest }, ref) {
   const shown = useContext12(ListShown);
   const [arrive, setArrive] = useState18(() => !!shown?.current);
   useEffect12(() => {
@@ -5507,13 +5548,13 @@ var Row = forwardRef8(function Row2({ name, meta, grip, lead, status, dates, tag
         onClick?.(e);
         if (onOpen && !e.defaultPrevented && !fromControl(e)) onOpen();
       },
-      className: cx("ad-row", meta != null && "ad-row--two", compactRows && "ad-row--compact", heading && "ad-row--heading", onOpen && "ad-row--opens", className),
+      className: cx("ad-row", meta != null && "ad-row--two", compactRows && "ad-row--compact", heading && "ad-row--heading", onOpen && "ad-row--opens", wrap && "ad-row--wrap", className),
       children: [
         grip === "space" ? /* @__PURE__ */ jsx29("span", { className: "ad-grip ad-grip--space", "aria-hidden": "true" }) : grip && /* @__PURE__ */ jsx29(Grip, {}),
         lead != null && /* @__PURE__ */ jsx29("span", { className: "ad-row__lead", children: /* @__PURE__ */ jsx29(ButtonSizeScope, { size: "row", children: lead }) }),
         /* @__PURE__ */ jsxs25("span", { className: "ad-row__body", children: [
           (() => {
-            const named = onRename ? /* @__PURE__ */ jsx29(InlineEdit, { value: String(name), onCommit: onRename, ariaLabel: renameLabel ?? "Name", className: "ad-row__name" }) : onOpen ? /* @__PURE__ */ jsx29("button", { type: "button", className: "ad-row__name ad-open", "aria-current": selected || void 0, onClick: (e) => {
+            const named = onRename && nameView != null ? /* @__PURE__ */ jsx29(RichName, { name: String(name), view: nameView, onRename, label: renameLabel ?? "Name", wrap }) : nameView != null ? /* @__PURE__ */ jsx29("span", { className: "ad-row__name", children: nameView }) : onRename ? /* @__PURE__ */ jsx29(InlineEdit, { value: String(name), onCommit: onRename, ariaLabel: renameLabel ?? "Name", className: "ad-row__name", lines: wrap }) : onOpen ? /* @__PURE__ */ jsx29("button", { type: "button", className: "ad-row__name ad-open", "aria-current": selected || void 0, onClick: (e) => {
               e.stopPropagation();
               onOpen();
             }, children: name }) : /* @__PURE__ */ jsx29("span", { className: "ad-row__name", children: name });
@@ -5625,7 +5666,7 @@ function TodoCheck({ hooks, checked, onChange, priority = 4, ariaLabel, disabled
 function UnseenDeliverable({ onAcknowledge, acknowledgeLabel }) {
   return /* @__PURE__ */ jsx29(ButtonSizeScope, { size: "row", children: /* @__PURE__ */ jsx29(IconButton, { label: acknowledgeLabel, onClick: onAcknowledge, className: "ad-unseen-mark", children: /* @__PURE__ */ jsx29(Icon, { job: "kind-deliverable", size: "sm", fill: true }) }) });
 }
-function TodoRow({ mark, ringProps, factProps, dragging, flash, name, priority, done, onTick, due, review, deadline, dateLayout = "inline", today, dept, who, whoLead, selected, onOpen, completeLabel = "Complete", unacknowledged, onAcknowledge, acknowledgeLabel = "Acknowledge", repeat, pastDeadline, pastDeadlineLabel = "Deadline passed", dateLabels, role, deliverable, project, picking, onPressDate, onPressWho, onPressDeliverable, pressLabels, onRename, onPressProject, onPressDept, rowProps, cells, ring = true, whoMax, rowRef, more, moreLabel = "More", facts }) {
+function TodoRow({ mark, ringProps, factProps, dragging, flash, name, priority, done, onTick, due, review, deadline, dateLayout = "inline", today, dept, who, whoLead, selected, onOpen, completeLabel = "Complete", unacknowledged, onAcknowledge, acknowledgeLabel = "Acknowledge", repeat, pastDeadline, pastDeadlineLabel = "Deadline passed", dateLabels, role, deliverable, project, picking, onPressDate, onPressWho, onPressDeliverable, pressLabels, onRename, onPressProject, onPressDept, rowProps, cells, ring = true, wrap, nameView, whoMax, rowRef, more, moreLabel = "More", facts }) {
   const d = (k) => factProps?.[k] ? Object.fromEntries(Object.entries(factProps[k]).filter(([n]) => n.startsWith("data-"))) : {};
   const roleWords = Array.isArray(role) ? role.join(" \xB7 ") : role;
   const dated = !!(review || deadline);
@@ -5679,7 +5720,9 @@ function TodoRow({ mark, ringProps, factProps, dragging, flash, name, priority, 
       renameLabel: onRename ? String(name) : void 0,
       dragging,
       flash,
-      lead: /* @__PURE__ */ jsxs25(Fragment12, { children: [
+      wrap,
+      nameView,
+      lead: !picking && !ring ? void 0 : /* @__PURE__ */ jsxs25(Fragment12, { children: [
         picking && /* @__PURE__ */ jsx29(Checkbox, { "aria-label": picking.label ?? `Pick: ${name}`, checked: picking.picked, onChange: picking.onChange }),
         ring && /* @__PURE__ */ jsx29(TodoCheck, { hooks: ringProps, checked: done, onChange: onTick, priority, ariaLabel: `${completeLabel}: ${name}`, unacknowledged, onAcknowledge, acknowledgeLabel: `${acknowledgeLabel}: ${name}` })
       ] }),
