@@ -4025,8 +4025,16 @@ button.ad-row__name:focus-visible { outline: none; }
 .ad-insert--column .ad-insert__mark { top: 0; left: 50%; transform: translateX(-50%); }
 .ad-insert__mark:focus-visible { outline: none; }
 :where(:root:not([data-ad-pointer])) .ad-insert__mark:focus-visible { box-shadow: var(--ring-select); }
-/* The totals row: held under the last row behind the one stronger line, its words white. */
-.ad-table .ad-table__total td, .ad-table .ad-table__total th[scope="row"] { position: sticky; bottom: 0; z-index: 1; border-top: var(--border-w-strong) solid var(--line-strong); border-bottom: 0; background: var(--ad-under); color: var(--text-primary); }
+/* The totals row: held under the last row behind the one stronger line, its words white. The line is drawn inside the cell (as the
+   heading row draws its own), since a collapsed border stays where the row sits in the table and so vanishes while the row is held; the
+   row above it then gives up its own hairline. The row sits over everything in the rows that scroll under it (a cell's selection,
+   a long description), its held cells over the totals passing under them sideways (Story's Cue sheet, 20 Dec 2026: a description from
+   the row behind read as part of "25 shots"). */
+.ad-table .ad-table__total td, .ad-table .ad-table__total th[scope="row"] { position: sticky; bottom: 0; z-index: 2; border-top: 0; border-bottom: 0; box-shadow: inset 0 var(--border-w-strong) 0 0 var(--line-strong); background: var(--ad-under); color: var(--text-primary); }
+.ad-table .ad-table__total :is(.ad-table__frozen--start, .ad-table__frozen--end) { z-index: 3; }
+.ad-table tbody:has(+ .ad-table__total) > tr:last-child > * { border-bottom: 0; }
+.ad-table[data-ad-slid] .ad-table__total :is(td, th[scope="row"]).ad-table__frozen--last { box-shadow: inset calc(var(--border-w-strong) * -1) 0 0 0 var(--line-strong), inset 0 var(--border-w-strong) 0 0 var(--line-strong), var(--shadow-held-start); }
+.ad-table[data-ad-end-held] .ad-table__total :is(td, th[scope="row"]).ad-table__frozen--end-first { box-shadow: inset var(--border-w-strong) 0 0 0 var(--line-strong), inset 0 var(--border-w-strong) 0 0 var(--line-strong), var(--shadow-held-end); }
 /* A reorderable table row's grip, first in its name cell. */
 .ad-table__name > .ad-grip, .ad-table__name-row > .ad-grip { margin-right: var(--space-2); vertical-align: middle; }
 /* Striped: every other row no priority washes takes the lanes' quiet alternate ground, painted as the wash is, so frozen cells keep it. */
