@@ -11,7 +11,7 @@ function textIs(a, b) {
   return fold(a) === fold(b);
 }
 function initials(name) {
-  return name.trim().split(/\s+/).slice(0, 2).map((w) => w[0] ?? "").join("").toUpperCase();
+  return name.trim().split(/\s+/).slice(0, 2).map((w) => Array.from(w)[0] ?? "").join("").toUpperCase();
 }
 var MODIFIERS = "\u2303\u2325\u21E7\u2318";
 function keyChord(keys) {
@@ -1951,4 +1951,4 @@ export {
   parseDurationHours,
   formatDurationHours
 };
-//# sourceMappingURL=chunk-4EFTCS5B.js.map
+//# sourceMappingURL=chunk-MWOQNEYL.js.map

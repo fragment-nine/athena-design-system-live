@@ -1403,6 +1403,7 @@ button.ad-card__name:focus-visible { outline: none; }
 .ad-card__name { line-height: var(--lh-tight); margin-bottom: var(--space-2); }
 /* CardName weight strong: a look's or a section's name at 600, as Story's boards draw it. */
 .ad-card__name.ad-card__name--strong { font-weight: 600; }
+.ad-card__name[data-lines] { --ad-card-name-lines: 2; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--ad-card-name-lines); overflow: hidden; overflow-wrap: anywhere; }
 /* A widget's dials: three across, as the Dashboard card lays them. */
 /* Built 2026-10-25 for Athena: a picked card is one tone lighter, its tick box at the top left; a name may carry a lead (the todo's ring). */
 .ad-card { position: relative; }
@@ -1902,8 +1903,8 @@ button.ad-picture:focus-visible { outline: none; }
 
 /* src/components/EmptyState/EmptyState.css */
 /* EmptyState */
-.ad-empty { display: flex; flex-direction: column; align-items: flex-start; }
-.ad-empty__sentence { margin: var(--space-2) 0 var(--space-4); font: var(--type-body); line-height: var(--lh-normal); color: var(--text-secondary); }
+.ad-empty { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; max-width: 100%; }
+.ad-empty__sentence { max-width: 100%; white-space: normal; overflow-wrap: break-word; margin: var(--space-2) 0 var(--space-4); font: var(--type-body); line-height: var(--lh-normal); color: var(--text-secondary); }
 .ad-empty > :not(.ad-empty__sentence) { align-self: stretch; }
 /* The room under the sentence is for what follows it (an add row, actions); alone, it keeps none, so its box is as snug below as above. */
 .ad-empty__sentence:last-child { margin-bottom: 0; }
@@ -2036,6 +2037,8 @@ button.ad-picture:focus-visible { outline: none; }
 /* OverlayTextArea: a see-through box over a copy of its words. Both take the type around
  them and wrap alike, so the caret lands on the painted words; the mirror sets the height, the box fills it. */
 .ad-overlay-text { position: relative; display: block; flex: 1; min-width: 0; }
+/* Reached with Tab, a bare note box draws the keyboard's ring like every field (inside a Field, the Field's own ring shows). */
+:where(:root:not([data-ad-pointer])) .ad-overlay-text:not(.ad-field .ad-overlay-text):has(.ad-overlay-text__field:focus-visible) { border-radius: var(--radius-page); box-shadow: var(--ring-select); }
 .ad-overlay-text__mirror { display: block; color: var(--text-primary); pointer-events: none; white-space: pre-wrap; overflow-wrap: anywhere; }
 .ad-overlay-text__placeholder { color: var(--text-muted); }
 .ad-overlay-text__field { position: absolute; inset: 0; box-sizing: border-box; width: 100%; height: 100%; min-width: 0; margin: 0; padding: 0; border: none; outline: none; background: transparent; color: transparent; caret-color: var(--text-primary); resize: none; overflow: hidden; font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }
@@ -2105,7 +2108,7 @@ button.ad-picture:focus-visible { outline: none; }
 /* Footer, Contents, Caption, DualUnit, Ground, Frame */
 .ad-footer { box-sizing: border-box; display: grid; grid-template-columns: max-content minmax(0, 1fr) minmax(0, 2fr) max-content; height: var(--h-footer); border-top: var(--border-w) solid var(--border); background: var(--bg-side); font: var(--type-heading); text-transform: uppercase; letter-spacing: var(--track-caps); color: var(--text-secondary); white-space: nowrap; }
 .ad-footer__cell { display: flex; align-items: center; padding: 0 var(--space-4); border-right: var(--border-w) solid var(--border); }
-.ad-footer__code { gap: var(--space-2); }
+.ad-footer__code { gap: var(--space-2); min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 /* New since you were here: the unread mark after the code, pressed to open what is new; coral under the cursor. */
 /* The news mark is the one icon button (IconButton, row size): its tile and tip are the button's; the dot lights as an icon does. */
 .ad-footer__news { flex: none; }
@@ -2173,6 +2176,7 @@ button.ad-picture:focus-visible { outline: none; }
 .ad-footer--transport[data-fit~="venue"] .ad-footer__side > .ad-footer__venue { display: none; }
 .ad-footer--transport[data-fit~="total"] .ad-footer__player-end > [data-footer-total] { display: none; }
 .ad-footer--transport[data-fit~="volume"] .ad-footer__transport .ad-footer__volume { display: none; }
+.ad-footer--transport[data-fit~="name"] .ad-footer__player-end > .ad-footer__now, .ad-footer--transport[data-fit~="name"] .ad-footer__player-end > .ad-footer__sep:first-child { display: none; }
 /* The player's buttons read dark, as the header host's do (Jeremy, 2026-12-05: "play, next, last should be dark filled"): the app hands the filled glyphs (Icon fill). */
 :is(.ad-footer__transport, .ad-footer__player-start, .ad-footer__player-end) .ad-icon-button { color: var(--text-primary); }
 /* FooterTransport: a hairline between its groups (the buttons with Loop and Volume · the name and its time · the total), as the footer's own cells are split. */
@@ -2625,7 +2629,9 @@ button.ad-contents__button:focus-visible { outline: none; }
 /* One line, ending with … when the name is long (Jeremy, 6 Dec: B); the full words show on hover. */
 .ad-menu__heading .ad-group-heading__title { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* The menu's title: what it acts on, in the pop-over title type (as a To-do's pop-over), one line with …, the rows' left edge. */
-.ad-menu__title { min-width: 0; padding: var(--space-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-primary); }
+/* The title never sets the menu's width (its rows do): a long name takes at most two lines and ends in "…", the whole name on hover
+   (Story's sweep: a 200-letter song name stretched a row's menu across the window). */
+.ad-menu__title { contain: inline-size; min-width: 0; padding: 0 var(--space-2); margin-block: var(--space-2); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; color: var(--text-primary); }
 /* Opening at a point (a right-click): the zero-size mark the menu drops from. */
 .ad-menu__at { position: fixed; width: 0; height: 0; pointer-events: none; }
 /* An item that holds a submenu: a quiet caret at its right, and the mark its submenu opens from: the menu's width (its insets undone)
@@ -2648,6 +2654,8 @@ button.ad-contents__button:focus-visible { outline: none; }
 .ad-menu--closable:not(:has(> .ad-close + .ad-menu__title)) { padding-top: calc(var(--space-2) + var(--h-close)); }
 /* Beside a title, the X is centred on the title's line (it takes the title's type, so 1lh is that line). */
 .ad-menu--closable > .ad-close:has(+ .ad-menu__title) { font: var(--type-title); top: calc(var(--space-2) * 2 + (1lh - var(--h-close)) / 2); }
+/* The row the keys are on shows the keyboard's ring (as a focused field does), never a tint alone (Story's sweep: ~1.05:1). */
+:where(:root:not([data-ad-pointer])) .ad-menu__item[data-active] { box-shadow: var(--ring-select); }
 
 /* src/components/Navigation/Navigation.css */
 /* Rail, SideMenu, ProjectPill */
@@ -2709,7 +2717,10 @@ button:hover > .ad-project-pill:not(.ad-project-pill--current) { color: var(--te
 /* The menu itself never scrolls and its foot never gives way: if its runs need more room than the window has, the runs are cut at their
    bottom, the foot whole under them; only the starred Projects under Projects scroll (below). */
 .ad-menu-frame > .ad-menu__foot { flex: none; }
-.ad-menu-frame > .ad-menu__list { min-height: 0; overflow-x: visible; overflow-y: clip; overflow-clip-margin: var(--space-1); }
+/* A menu too tall for the window (a high browser zoom) scrolls, so every page stays reachable; its bar is hidden (the icon strip has no
+   room for one) and a space-1 band keeps the focus ring inside what scrolls (Story's sweep at 150–200%). */
+.ad-menu-frame > .ad-menu__list { min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; padding-block: var(--space-1); margin-block: calc(var(--space-1) * -1); }
+.ad-menu-frame > .ad-menu__list::-webkit-scrollbar { display: none; }
 /* The starred Projects under the Projects row scroll on their own, between Projects and the foot: with many stars the run no longer
    goes under Archive and Settings, which stay put at the bottom (Jeremy, 2026-12-16, on the question page: "The star list scrolls on
    its own"). A few stars: it looks the same. */
@@ -2781,6 +2792,8 @@ button:hover > .ad-project-pill:not(.ad-project-pill--current) { color: var(--te
 /* Its name sizes itself to its length (Jeremy, 2026-12-04): the title rung at 20, then 17, then 14 (Title's own sizes), the largest at which every word fits whole
    in two lines at most (PageList measures it); a word breaks only where one is still wider than the column at 14. */
 .ad-page-list__title { font: var(--type-title); text-transform: uppercase; color: var(--text-primary); overflow-wrap: break-word; }
+/* A long name takes at most two lines and ends in "…" (the whole name on hover), so the pages below always keep their room. */
+.ad-page-list__title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .ad-page-list__title[data-fit='1'] { font: var(--type-title); font-size: var(--text-17); }
 .ad-page-list__title[data-fit='2'] { font: var(--type-title); font-size: var(--text-base); }
 .ad-page-list__sub { margin-top: calc(var(--space-1) * -1); font: var(--type-detail); color: var(--text-muted); overflow-wrap: anywhere; }
@@ -2831,8 +2844,10 @@ button:hover > .ad-project-pill:not(.ad-project-pill--current) { color: var(--te
 }
 /* A side menu taller than the window scrolls its pages, never its head or its foot (the Settings gear): the pages sit in their own
    scrolling area between them (Story's sweep, 21 Dec 2026: the gear pushed off at 1280x800, then the head scrolled away). */
-.ad-side.ad-page-list:not(.ad-page-list--inline) { overflow: hidden; }
-.ad-page-list__pages { display: flex; flex-direction: column; gap: var(--space-4); flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+/* The pages always keep room for a few rows; in a window too short for that (a high browser zoom), the whole menu scrolls instead, so
+   every page stays reachable (Story's sweep at 150–200%). */
+.ad-side.ad-page-list:not(.ad-page-list--inline) { overflow-x: hidden; overflow-y: auto; }
+.ad-page-list__pages { display: flex; flex-direction: column; gap: var(--space-4); flex: 1 1 auto; min-height: min(calc(var(--h-row) * 4), 100%); overflow-y: auto; overscroll-behavior: contain; }
 .ad-page-list--inline .ad-page-list__pages { overflow: visible; }
 
 /* src/components/PageHeader/PageHeader.css */
@@ -3085,6 +3100,7 @@ button.ad-steps__press:focus-visible { outline: none; }
 .ad-datefield__drop.ad-popover { width: auto; padding: var(--space-2); }
 /* What is picked shows: one pick carries a check at the right; picking several draws the tick box before each row. Never coral. */
 .ad-picklist__check { display: inline-flex; margin-left: auto; color: var(--text-secondary); }
+.ad-picklist__check[data-off] { visibility: hidden; }
 .ad-datepicker__pick .ad-picklist__check { flex: none; width: var(--icon-sm); margin-left: 0; }
 .ad-datepicker__pick > :first-child { flex: 1; }
 /* Bare figures in a pick list (a time list) are in mono, as the date quick picks' are. */
@@ -3159,6 +3175,8 @@ button.ad-steps__press:focus-visible { outline: none; }
 .ad-field.ad-pick-field--compact.ad-pick-field--typed { background: var(--bg-raised); }
 .ad-pick-field--compact.ad-pick-field--typed .ad-pick-field__caret { visibility: visible; }
 .ad-pick-field--compact.ad-pick-field--typed .ad-field__input { min-width: calc(var(--check-size) * 4); }
+/* The row the keys are on shows the keyboard's ring, never a tint alone (Story's sweep: ~1.05:1). */
+:where(:root:not([data-ad-pointer])) .ad-picklist[data-keyed] .ad-picklist__option[data-active] { box-shadow: var(--ring-select); }
 
 /* src/components/Popover/Popover.css */
 /* Popover and its pieces */
@@ -3748,6 +3766,12 @@ button.ad-row__name:focus-visible { outline: none; }
 .ad-show-todos__add { min-width: 0; } /* the line and its buttons are one thing: the section's gap never falls between them */
 .ad-show-todos__signs { display: flex; align-items: center; gap: var(--space-1); margin-top: var(--space-2); }
 .ad-show-todos__table { min-width: 0; }
+/* A day heading in a group's row draws one line: the row's own, not the heading's too (Story's sweep, 22 Dec). */
+.ad-show-todos .ad-table__group .ad-day-heading { padding-bottom: 0; border-bottom: 0; }
+/* A tall row (a title on several lines): every cell starts at the top, level with the title's first line (Story's sweep, 22 Dec). */
+.ad-show-todos .ad-table tbody td { vertical-align: top; }
+/* The words' edit box reaches back toward the done circle to line its ink up; it stops a hair short so its hover and focus box never touch the circle (Story sweep F21c). The words stay where they were. */
+.ad-show-todos__title > .ad-todo-check + .ad-show-todos__words .ad-inline-edit { padding-left: calc(var(--space-2) - var(--space-hair)); margin-left: calc((var(--space-2) - var(--space-hair)) * -1); }
 
 /* src/components/Slider/Slider.css */
 /* Slider: the empty track, the grey part it sets, the switch's white knob, the figure at the right in mono. */
@@ -4704,6 +4728,9 @@ button.ad-milestone:focus-visible { outline: none; }
 .ad-cue-block[data-name-clip] .ad-cue-block__name { display: block; -webkit-line-clamp: none; white-space: nowrap; text-overflow: clip; }
 .ad-cue-block__meta { display: -webkit-box; -webkit-box-orient: vertical; --ad-cue-lines: 1; -webkit-line-clamp: var(--ad-cue-lines); max-height: calc(var(--ad-cue-lines) * 1lh); overflow: hidden; overflow-wrap: normal; word-break: normal; white-space: normal; font: var(--type-detail); color: var(--text-muted); }
 .ad-cue-block__meta[data-gone] { display: none; }
+/* One line of description ends in "…" even when a single word is wider than the card (a clamp alone would cut it with none). */
+.ad-cue-block__meta[data-one-line] { display: block; white-space: nowrap; text-overflow: ellipsis; }
+.ad-cue-block[data-time-gone] > .ad-cue-block__top > .ad-cue-block__time { display: none; }
 /* Below the picture (the default): fills the free height under the name, never past its whole lines (the max-height above:
    a box grown taller than its clamp showed half of the next line). */
 .ad-cue-block > .ad-cue-block__meta { flex: 1 1 auto; min-height: 0; }
@@ -4870,6 +4897,8 @@ button.ad-milestone:focus-visible { outline: none; }
 .ad-tool-tray .ad-tool-button.ad-icon-button--active { background: var(--bg-hover); color: var(--text-primary); }
 .ad-tool-tray > .ad-toolbar__separator { margin: 0 var(--space-1); }
 .ad-tool-tray:is(.ad-tool-tray--start, .ad-tool-tray--end) > .ad-toolbar__separator { width: var(--icon-lg); height: var(--border-w); margin: var(--space-1) 0; }
+/* The view button's keyboard ring shows over its edge line, first in the row or not (Story sweep R30: the edge rules came later and won). */
+:where(:root:not([data-ad-pointer])) .ad-toolbar__end > .ad-button--view:is(:focus-visible, :first-child:focus-visible) { box-shadow: var(--ring-select); }
 
 /* src/components/Tooltip/HoverCard.css */
 /* HoverCard: the floating glass, an inset of 8 (as a menu), as wide as its words up to a card's width; it holds no control, so the pointer

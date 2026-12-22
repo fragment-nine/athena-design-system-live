@@ -19,7 +19,7 @@ import {
   sameDay,
   searchRank,
   weekStartOf
-} from "../chunk-4EFTCS5B.js";
+} from "../chunk-MWOQNEYL.js";
 import {
   describeViolations,
   scanIn
@@ -336,12 +336,25 @@ function usePlacement(open, anchor, floating, placement, within) {
       if (fromFoot) top = fh <= floor - edge - ceiling ? floor - edge - fh : ceiling;
       else if (fh <= below) top = down;
       else if (fh <= above) top = a.top - gap - fh;
+      else if (anchor?.current?.classList.contains("ad-menu__at") && fh <= floor - edge - ceiling) top = floor - edge - fh;
       else top = below >= above ? down : ceiling;
     }
     const placedTop = Math.round(Math.max(ceiling, top));
-    const roof = placement === "drop" && a && !fromFoot && placedTop < a.top ? a.top - gap : floor - edge;
-    const next = { top: placedTop, left: Math.round(Math.max(edge, left)), maxHeight: Math.max(0, Math.round(roof - placedTop)), trigger: placement === "drop" && a ? Math.round(a.width) : 0 };
-    const key = `${next.top},${next.left},${next.maxHeight},${next.trigger}`;
+    const roof = placement === "drop" && a && !fromFoot && placedTop < a.top && !anchor?.current?.classList.contains("ad-menu__at") ? a.top - gap : floor - edge;
+    let away = false;
+    if (a && anchor?.current && !anchor.current.classList.contains("ad-menu__at") && (placement === "drop" || placement === "side")) {
+      for (let p = anchor.current.parentElement; p && p !== (doc ?? document).body; p = p.parentElement) {
+        const cs = win.getComputedStyle(p);
+        if (!/(auto|scroll|hidden|clip)/.test(cs.overflowX + cs.overflowY)) continue;
+        const c = p.getBoundingClientRect();
+        if (a.right <= c.left + 1 || a.left >= c.right - 1 || a.bottom <= c.top + 1 || a.top >= c.bottom - 1) {
+          away = true;
+          break;
+        }
+      }
+    }
+    const next = { top: placedTop, left: Math.round(Math.max(edge, left)), maxHeight: Math.max(0, Math.round(roof - placedTop)), trigger: placement === "drop" && a ? Math.round(a.width) : 0, away };
+    const key = `${next.top},${next.left},${next.maxHeight},${next.trigger},${away}`;
     if (key === placed.current) return;
     const g = guard.current;
     if (g.halted) return;
@@ -361,7 +374,7 @@ function usePlacement(open, anchor, floating, placement, within) {
     });
     if (placed.current !== null) g.history = [...g.history, { key: placed.current, at: t }].slice(-2);
     placed.current = key;
-    setPos((p) => p && p.top === next.top && p.left === next.left && p.maxHeight === next.maxHeight && p.trigger === next.trigger ? p : next);
+    setPos((p) => p && p.top === next.top && p.left === next.left && p.maxHeight === next.maxHeight && p.trigger === next.trigger && p.away === next.away ? p : next);
   };
   const observed = useRef2({ frame: 0, missed: false });
   const onObserved = () => {
@@ -409,14 +422,40 @@ function usePlacement(open, anchor, floating, placement, within) {
       place.current();
     };
     const win = doc?.defaultView ?? window;
-    win.addEventListener("resize", run);
-    win.addEventListener("scroll", run, true);
+    let settle = 0, late;
+    const again = () => {
+      unhalt();
+      place.current();
+    };
+    const settled = () => {
+      if (win.requestAnimationFrame) {
+        win.cancelAnimationFrame?.(settle);
+        settle = win.requestAnimationFrame(() => {
+          settle = win.requestAnimationFrame(again);
+        });
+      }
+      clearTimeout(late);
+      late = setTimeout(again, 150);
+    };
+    const onMove = (e) => {
+      run(e);
+      const t = e?.target;
+      if (!(e?.type === "scroll" && t instanceof Node && floating.current?.contains(t))) settled();
+    };
+    win.addEventListener("resize", onMove);
+    win.addEventListener("scroll", onMove, true);
+    const trigger = anchor?.current;
+    const seen2 = trigger && typeof ResizeObserver !== "undefined" ? new ResizeObserver(() => again()) : null;
+    if (trigger) seen2?.observe(trigger);
     return () => {
       watched.current?.ro.disconnect();
       watched.current?.mo?.disconnect();
       watched.current = null;
-      win.removeEventListener("resize", run);
-      win.removeEventListener("scroll", run, true);
+      seen2?.disconnect();
+      win.cancelAnimationFrame?.(settle);
+      clearTimeout(late);
+      win.removeEventListener("resize", onMove);
+      win.removeEventListener("scroll", onMove, true);
       const g = guard.current;
       if (g.frame) {
         win.cancelAnimationFrame?.(g.frame);
@@ -430,7 +469,7 @@ function usePlacement(open, anchor, floating, placement, within) {
       }
     };
   }, [open]);
-  return pos ? { position: "fixed", top: pos.top, left: pos.left, maxHeight: pos.maxHeight, ...pos.trigger ? { "--ad-trigger-w": `${pos.trigger}px` } : {} } : { position: "fixed", top: 0, left: 0, visibility: "hidden" };
+  return pos ? { position: "fixed", top: pos.top, left: pos.left, maxHeight: pos.maxHeight, ...pos.away ? { visibility: "hidden", pointerEvents: "none" } : {}, ...pos.trigger ? { "--ad-trigger-w": `${pos.trigger}px` } : {} } : { position: "fixed", top: 0, left: 0, visibility: "hidden" };
 }
 var layers = [];
 var listening = /* @__PURE__ */ new Map();
@@ -458,9 +497,37 @@ function onPointerDown(e) {
   });
 }
 function onKeyDown(e) {
-  if (e.key !== "Escape" || !layers.length) return;
+  if (!layers.length) return;
+  const top = layers[layers.length - 1];
+  if (e.key === "Tab") {
+    tabOut(e, top);
+    return;
+  }
+  if (e.key !== "Escape") return;
   e.preventDefault();
-  layers[layers.length - 1].close();
+  top.close();
+}
+function tabOut(e, top) {
+  if (top.level === "dialog") return;
+  const [own, ...anchors] = top.boxes();
+  const doc = top.doc;
+  const at = doc.activeElement;
+  if (!own || !at || !own.contains(at)) return;
+  const menu = own.matches('[role="menu"]') || !!own.querySelector('[role="menu"]');
+  if (!menu) {
+    const stops = Array.from(own.querySelectorAll(FOCUSABLE)).filter((el) => el.offsetParent !== null || el === at);
+    const i = stops.indexOf(at);
+    const leaving = stops.length === 0 || (e.shiftKey ? i <= 0 : i === stops.length - 1);
+    if (!leaving) return;
+  }
+  e.preventDefault();
+  const trigger = anchors.map((a) => a?.matches(FOCUSABLE) ? a : a?.querySelector(FOCUSABLE) ?? a?.closest(FOCUSABLE)).find(Boolean) ?? null;
+  top.close();
+  const win = doc.defaultView ?? window;
+  win.requestAnimationFrame(() => {
+    const now2 = doc.activeElement;
+    if (trigger && doc.contains(trigger) && (!now2 || now2 === doc.body || own.contains(now2) || !doc.contains(now2))) trigger.focus({ preventScroll: true });
+  });
 }
 function useLayer(open, onClose, refs, level = "popover", stays = false) {
   const latest = useRef2(onClose);
@@ -470,7 +537,7 @@ function useLayer(open, onClose, refs, level = "popover", stays = false) {
   const [z, setZ] = useState2(base);
   useIsoLayoutEffect(() => {
     if (!open) return;
-    const layer = { boxes: () => refs.map((r) => r?.current), close: () => latest.current?.(), base, z: -1, setZ, doc, stays };
+    const layer = { boxes: () => refs.map((r) => r?.current), close: () => latest.current?.(), base, z: -1, setZ, doc, stays, level };
     const n = listening.get(doc) ?? 0;
     if (!n) {
       doc.addEventListener("pointerdown", onPointerDown, true);
@@ -505,6 +572,8 @@ function useFocusReturn(open, box, start = "first") {
     const id = requestAnimationFrame(() => {
       const el = box.current;
       if (!el) return;
+      const now2 = doc.activeElement;
+      if (now2 && now2 !== el && el.contains(now2)) return;
       const target = el.querySelector("[data-autofocus]") ?? (start === "first" ? el.querySelector(FOCUSABLE) : null) ?? el;
       target.focus({ preventScroll: true });
     });
@@ -2467,7 +2536,7 @@ function HelpMark({ text }) {
 var Help = HelpMark;
 
 // src/components/Field/Field.tsx
-import { Children, createContext as createContext8, forwardRef as forwardRef2, isValidElement as isValidElement3, useContext as useContext9, useEffect as useEffect8, useId as useId6, useImperativeHandle, useRef as useRef13, useState as useState12 } from "react";
+import { Children, createContext as createContext8, forwardRef as forwardRef2, isValidElement as isValidElement3, useContext as useContext9, useEffect as useEffect8, useId as useId6, useImperativeHandle, useRef as useRef14, useState as useState12 } from "react";
 
 // src/components/GroupHeading/GroupHeading.tsx
 import { useId as useId2 } from "react";
@@ -2500,16 +2569,19 @@ function useRowLabel(own, namesItself = false) {
 }
 
 // src/components/Pickers/Pickers.tsx
-import { cloneElement as cloneElement2, isValidElement as isValidElement2, useContext as useContext8, useEffect as useEffect7, useRef as useRef12, useState as useState11 } from "react";
+import { cloneElement as cloneElement2, isValidElement as isValidElement2, useContext as useContext8, useEffect as useEffect7, useRef as useRef13, useState as useState11 } from "react";
 
 // src/components/Pickers/PickList.tsx
 import { useId as useId3, useLayoutEffect as useLayoutEffect3, useMemo, useRef as useRef6, useState as useState6 } from "react";
 import { Fragment as Fragment5, jsx as jsx9, jsxs as jsxs7 } from "react/jsx-runtime";
 function searchOptions(options, query) {
   if (!query.trim()) return options;
+  const exact = query.trim().toLowerCase();
   const found = options.flatMap((o) => {
     const rank = searchRank(query, String(o.label), o.keywords);
-    return rank == null ? [] : [{ o, rank }];
+    if (rank == null) return [];
+    const none = String(o.id).startsWith("__ad-");
+    return [{ o, rank: none ? rank + 1e6 : String(o.label).trim().toLowerCase() === exact ? rank - 1e6 : rank }];
   });
   const best = /* @__PURE__ */ new Map();
   for (const { o, rank } of found) best.set(o.group, Math.min(best.get(o.group) ?? rank, rank));
@@ -2517,7 +2589,7 @@ function searchOptions(options, query) {
   return found.sort((a, b) => best.get(a.o.group) - best.get(b.o.group) || order.indexOf(a.o.group) - order.indexOf(b.o.group) || a.rank - b.rank).map((m) => m.o);
 }
 var ADD_ROW = "__ad-add";
-function PickList({ options, value, onPick, searchLabel, noMatch = "Nothing matches", noSearch, query, onQuery, onAdd, addLabel, footer, className }) {
+function PickList({ options, value, onPick, searchLabel, noMatch = "Nothing matches", noSearch, query, onQuery, onAdd, addLabel, footer, className, startLit }) {
   const [own, setOwn] = useState6("");
   const searching = !noSearch && (options.length > 8 || !!onAdd || !!onQuery);
   const q = query ?? own;
@@ -2539,9 +2611,16 @@ function PickList({ options, value, onPick, searchLabel, noMatch = "Nothing matc
     else onPick(id);
   };
   const live = shown.filter((o) => !o.disabled);
-  const start = Math.max(0, live.findIndex((o) => picked.has(o.id)));
+  const firstReal = live.findIndex((o) => !String(o.id).startsWith("__ad-"));
+  const start = Math.max(0, live.findIndex((o) => picked.has(o.id)) >= 0 ? live.findIndex((o) => picked.has(o.id)) : startLit && firstReal >= 0 ? firstReal : 0);
   const [at, setAt] = useState6(start);
-  const [lit, setLit] = useState6(false);
+  const [lit, setLit] = useState6(!!startLit);
+  useLayoutEffect3(() => {
+    if (startLit) {
+      setLit(true);
+      setAt(start);
+    }
+  }, [startLit]);
   const cur = live[Math.min(at, live.length - 1)];
   const listRef = useRef6(null);
   useScrollFade(listRef);
@@ -2594,7 +2673,7 @@ function PickList({ options, value, onPick, searchLabel, noMatch = "Nothing matc
       o.leadControl != null ? control(o.leadControl, "ad-picklist__lead") : o.lead != null && /* @__PURE__ */ jsx9("span", { className: "ad-picklist__lead", children: o.lead }),
       /* @__PURE__ */ jsx9("span", { className: "ad-picklist__label ad-clamp-line", children: o.label }),
       o.hintControl != null ? control(o.hintControl, "ad-picklist__hint") : o.hint != null && /* @__PURE__ */ jsx9("span", { className: "ad-picklist__hint", children: o.hint }),
-      picked.has(o.id) && /* @__PURE__ */ jsx9("span", { className: "ad-picklist__check", "aria-hidden": "true", children: /* @__PURE__ */ jsx9(Icon, { name: "check", size: "sm" }) })
+      picked.has(o.id) ? /* @__PURE__ */ jsx9("span", { className: "ad-picklist__check", "aria-hidden": "true", children: /* @__PURE__ */ jsx9(Icon, { name: "check", size: "sm" }) }) : picked.size > 0 && /* @__PURE__ */ jsx9("span", { className: "ad-picklist__check", "data-off": "", "aria-hidden": "true", children: /* @__PURE__ */ jsx9(Icon, { name: "check", size: "sm" }) })
     ] });
   };
   const next = shown.find((o) => o.actions != null && picked.has(o.id));
@@ -2679,7 +2758,7 @@ function PickList({ options, value, onPick, searchLabel, noMatch = "Nothing matc
 }
 
 // src/components/Navigation/Navigation.tsx
-import { useLayoutEffect as useLayoutEffect4, useMemo as useMemo2, useRef as useRef7, useState as useState7 } from "react";
+import { useLayoutEffect as useLayoutEffect4, useMemo as useMemo2, useRef as useRef8, useState as useState7 } from "react";
 
 // src/components/dropLine.ts
 function dropLineProps(at, axis = "y") {
@@ -2688,7 +2767,7 @@ function dropLineProps(at, axis = "y") {
 }
 
 // src/components/Navigation/MenuPieces.tsx
-import { createContext as createContext5, useContext as useContext5 } from "react";
+import { createContext as createContext5, useContext as useContext5, useRef as useRef7 } from "react";
 import { jsx as jsx10, jsxs as jsxs8 } from "react/jsx-runtime";
 var strip = (h) => {
   if (!h) return {};
@@ -2703,7 +2782,9 @@ function MenuFrame({ rail = false, ariaLabel, children, frameProps }) {
 function MenuList({ children, listProps, form }) {
   const rail = useContext5(Folded);
   const cls = rail ? cx(form === "nested" ? "ad-rail__pinned" : "ad-rail__group", form === "projects" && "ad-rail__group--projects") : cx("ad-side__list", form === "nested" && "ad-side__list--nested");
-  return /* @__PURE__ */ jsx10("ul", { ...strip(listProps), className: cx(cls, "ad-menu__list"), children: /* @__PURE__ */ jsx10(InList.Provider, { value: true, children }) });
+  const list = useRef7(null);
+  useScrollFade(list);
+  return /* @__PURE__ */ jsx10("ul", { ref: list, ...strip(listProps), className: cx(cls, "ad-menu__list"), children: /* @__PURE__ */ jsx10(InList.Provider, { value: true, children }) });
 }
 function MenuItem({ icon, home, pill, label, current, onPress, trail, children, itemProps, ariaLabel, codeSlot, expanded }) {
   const rail = useContext5(Folded);
@@ -2867,8 +2948,9 @@ function SideMenu({ foot = [], screens, projects, views = [], current, onSelect,
 }
 var TITLE_STEPS = 3;
 function useFitTitle(text) {
-  const ref = useRef7(null);
+  const ref = useRef8(null);
   const [step, setStep] = useState7(0);
+  const [cut, setCut] = useState7(false);
   useLayoutEffect4(() => {
     const el = ref.current;
     if (!el) return void 0;
@@ -2876,9 +2958,10 @@ function useFitTitle(text) {
       for (let i = 0; i < TITLE_STEPS; i += 1) {
         el.dataset.fit = String(i);
         const line = parseFloat(getComputedStyle(el).lineHeight) || 0;
-        const fits = el.scrollWidth <= el.clientWidth + 0.5 && (line === 0 || el.getBoundingClientRect().height <= line * 2 + 1);
+        const fits = el.scrollWidth <= el.clientWidth + 0.5 && (line === 0 || el.scrollHeight <= line * 2 + 1);
         if (fits || i === TITLE_STEPS - 1) {
           setStep(i);
+          setCut(!fits);
           return;
         }
       }
@@ -2895,7 +2978,7 @@ function useFitTitle(text) {
     ro.observe(el.parentElement ?? el);
     return () => ro.disconnect();
   }, [text]);
-  return { ref, step };
+  return { ref, step, cut };
 }
 function PageList({ ariaLabel, head, search, groups: given, current, onPick, onReorder, order, inline, onToggle, lead, foot = [], onSettings, labels: l = {} }) {
   const searching = !!search && search.value.trim() !== "" && search.results != null;
@@ -2909,6 +2992,9 @@ function PageList({ ariaLabel, head, search, groups: given, current, onPick, onR
   const movable = useMenuDrag(onReorder ? (group, ids) => onReorder(groups.flatMap((g, i) => String(i) === group ? ids : g.pages.map((p) => p.id))) : void 0);
   const foldTip = useQuietTip(L.fold, { folds: true }), gearTip = useQuietTip(L.settings);
   const title = useFitTitle(head?.title);
+  const titleTip = useQuietTip(title.cut && typeof head?.title === "string" ? head.title : void 0);
+  const pagesRef = useRef8(null);
+  useScrollFade(pagesRef);
   return /* @__PURE__ */ jsxs9("nav", { className: cx("ad-side ad-page-list", inline && "ad-page-list--inline", top && "ad-page-list--menu"), "aria-label": ariaLabel, children: [
     top && /* @__PURE__ */ jsxs9("div", { className: "ad-page-list__top", children: [
       onToggle && /* @__PURE__ */ jsx11("button", { type: "button", className: "ad-rail__item ad-page-list__x", "aria-label": L.fold, ...foldTip.hover, "aria-expanded": true, onClick: onToggle, children: /* @__PURE__ */ jsx11(X, {}) }),
@@ -2917,7 +3003,8 @@ function PageList({ ariaLabel, head, search, groups: given, current, onPick, onR
     ] }),
     head && /* @__PURE__ */ jsxs9("div", { className: "ad-page-list__head", children: [
       head.eyebrow != null && /* @__PURE__ */ jsx11("span", { className: "ad-page-list__eyebrow ad-type-heading", children: head.eyebrow }),
-      /* @__PURE__ */ jsx11("span", { ref: title.ref, className: "ad-page-list__title", "data-fit": title.step, children: head.title }),
+      /* @__PURE__ */ jsx11("span", { ref: title.ref, className: "ad-page-list__title", "data-fit": title.step, tabIndex: titleTip.node ? 0 : void 0, ...titleTip.hover, children: head.title }),
+      titleTip.node,
       head.sub != null && /* @__PURE__ */ jsx11("span", { className: "ad-page-list__sub", children: head.sub }),
       head.state != null && /* @__PURE__ */ jsx11("span", { className: "ad-page-list__state", children: head.state })
     ] }),
@@ -2947,7 +3034,7 @@ function PageList({ ariaLabel, head, search, groups: given, current, onPick, onR
         }
       }
     ) }),
-    /* @__PURE__ */ jsxs9("div", { className: "ad-page-list__pages", children: [
+    /* @__PURE__ */ jsxs9("div", { ref: pagesRef, className: "ad-page-list__pages", children: [
       searching && /* @__PURE__ */ jsx11("div", { className: "ad-page-list__results", children: search.results }),
       !searching && groups.map((g, gi) => /* @__PURE__ */ jsxs9("div", { className: "ad-page-list__group", children: [
         g.label !== "" && /* @__PURE__ */ jsx11(GroupHeading, { rule: "none", children: g.label }),
@@ -2973,10 +3060,10 @@ function PageList({ ariaLabel, head, search, groups: given, current, onPick, onR
 }
 
 // src/components/Popover/Popover.tsx
-import { createContext as createContext6, useCallback as useCallback2, useContext as useContext6, useEffect as useEffect5, useId as useId4, useRef as useRef9, useState as useState9 } from "react";
+import { createContext as createContext6, useCallback as useCallback2, useContext as useContext6, useEffect as useEffect5, useId as useId4, useRef as useRef10, useState as useState9 } from "react";
 
 // src/components/Writing/TokenInput.tsx
-import { useEffect as useEffect4, useLayoutEffect as useLayoutEffect5, useRef as useRef8, useState as useState8 } from "react";
+import { useEffect as useEffect4, useLayoutEffect as useLayoutEffect5, useRef as useRef9, useState as useState8 } from "react";
 
 // src/components/Tag/Tag.tsx
 import { Fragment as Fragment6, jsx as jsx12, jsxs as jsxs10 } from "react/jsx-runtime";
@@ -3108,11 +3195,11 @@ function placeCaret(root, at) {
 }
 function TokenInput({ value, onChange, read: read2, onSubmit, label, placeholder, suggestions, lead, showResolved = true, onRemoveToken, removeLabel = "Remove", resolvedLabel = "Understood", onKeyDown: onKeys, size, caretTo, onCaret, autoFocus, onFocus, onBlur, className }) {
   const kind = read2.kind;
-  const box = useRef8(null);
-  const caret = useRef8(null);
-  const blurred = useRef8(false);
-  const composing = useRef8(false);
-  const justComposed = useRef8(false);
+  const box = useRef9(null);
+  const caret = useRef9(null);
+  const blurred = useRef9(false);
+  const composing = useRef9(false);
+  const justComposed = useRef9(false);
   const [moved, setMoved] = useState8(0);
   const tokens = readTokens(value, read2);
   const refresh = (leaving = false) => {
@@ -3146,7 +3233,7 @@ function TokenInput({ value, onChange, read: read2, onSubmit, label, placeholder
     caret.current = null;
     onCaret?.(at);
   }, [value, moved]);
-  const placed = useRef8(null);
+  const placed = useRef9(null);
   useIso(() => {
     if (!caretTo || placed.current === caretTo.key || !box.current) return;
     placed.current = caretTo.key;
@@ -3279,8 +3366,8 @@ function CloseButton({ onClose, label = "Close" }) {
   return /* @__PURE__ */ jsx14("button", { type: "button", className: "ad-close", "aria-label": label, title: label, onClick: onClose });
 }
 function Popover({ open, onClose, anchor: given, at, within, placement = "drop", width = "card", ariaLabel, noClose, closeLabel, fromBar, keepFocus, id, children, foot, header, className }) {
-  const box = useRef9(null);
-  const mark = useRef9(null);
+  const box = useRef10(null);
+  const mark = useRef10(null);
   const anchor = at ? mark : given;
   const coarse = useCoarsePointer();
   const style = usePlacement(open, anchor, box, within && coarse ? "foot" : placement, within);
@@ -3296,7 +3383,7 @@ function PopoverCard({ onClose, width = "card", ariaLabel, noClose, closeLabel, 
   const titleId = useId4();
   const { className: _c, style: _s, ...hooks } = cardProps ?? {};
   const framed = header != null || rail != null || foot != null;
-  const own = useRef9(null);
+  const own = useRef10(null);
   const setCard = useCallback2((el) => {
     own.current = el;
     if (typeof cardRef === "function") cardRef(el);
@@ -3335,7 +3422,7 @@ function PopoverCard({ onClose, width = "card", ariaLabel, noClose, closeLabel, 
   );
 }
 function Body({ rail, children }) {
-  const ref = useRef9(null);
+  const ref = useRef10(null);
   useKeyScroll(ref);
   useScrollFade(ref);
   return /* @__PURE__ */ jsx14("div", { ref, className: cx("ad-popover__body", rail && "ad-popover__rail"), children });
@@ -3343,7 +3430,7 @@ function Body({ rail, children }) {
 function PopoverHeader({ eyebrow, title, chip, lead, description, onRename, renameLabel, action, read: read2, suggestions }) {
   const own = useId4();
   const [draft, setDraft] = useState9(null);
-  const abandoned = useRef9(false);
+  const abandoned = useRef10(false);
   const id = useContext6(TitleId) ?? own;
   return /* @__PURE__ */ jsxs12("header", { className: "ad-popover__header", children: [
     eyebrow && /* @__PURE__ */ jsx14("div", { id: title == null ? id : void 0, className: "ad-popover__eyebrow ad-type-heading", children: eyebrow }),
@@ -3410,8 +3497,8 @@ function PopoverSection({ label, children, end, collapsible, collapsed, onToggle
   ] });
 }
 function EditorCard({ open, onClose, anchor: given, at, kind, title, lead, chip, sub, action, onRename, renameLabel, read: read2, suggestions, head, rail, foot, noClose, closeLabel, cardProps, flushRef, children }) {
-  const box = useRef9(null);
-  const mark = useRef9(null);
+  const box = useRef10(null);
+  const mark = useRef10(null);
   const anchor = at ? mark : given;
   const phone = useIsPhone();
   const style = usePlacement(open && !phone, anchor, box, "side");
@@ -3467,13 +3554,13 @@ function EditorCard({ open, onClose, anchor: given, at, kind, title, lead, chip,
 }
 
 // src/components/Menu/Menu.tsx
-import { createContext as createContext7, useContext as useContext7, useEffect as useEffect6, useId as useId5, useMemo as useMemo3, useRef as useRef11, useState as useState10 } from "react";
+import { createContext as createContext7, useContext as useContext7, useEffect as useEffect6, useId as useId5, useMemo as useMemo3, useRef as useRef12, useState as useState10 } from "react";
 
 // src/components/Segmented/Segmented.tsx
-import { useRef as useRef10 } from "react";
+import { useRef as useRef11 } from "react";
 import { jsx as jsx15 } from "react/jsx-runtime";
 function Segmented({ options, value, onChange, ariaLabel, disabled, icons, className }) {
-  const group = useRef10(null);
+  const group = useRef11(null);
   const live = options.filter((o) => !o.disabled);
   const choose = (o) => {
     onChange(o.value);
@@ -3541,8 +3628,8 @@ function ordered(items) {
 }
 function MenuRow({ item, i, lit, keepCursor, focusable, checks, onEnter, onChoose, sub, onSubClose, closeAll }) {
   const { triggerProps, node } = useTooltip(item.tip);
-  const row = useRef11(null);
-  const at = useRef11(null);
+  const row = useRef12(null);
+  const at = useRef12(null);
   const parent = !!item.children && !keepCursor;
   return /* @__PURE__ */ jsxs13(Fragment8, { children: [
     /* @__PURE__ */ jsxs13(
@@ -3593,13 +3680,26 @@ function MenuRow({ item, i, lit, keepCursor, focusable, checks, onEnter, onChoos
 }
 function Menu({ open, onClose, anchor: given_anchor, at: point, items: given, ariaLabel, placement = "drop", keepCursor, active, onActiveChange, columns, className }) {
   const items = ordered(given);
-  const box = useRef11(null);
-  const mark = useRef11(null);
-  const pressed = useRef11(null);
+  const box = useRef12(null);
+  const mark = useRef12(null);
+  const pressed = useRef12(null);
   const onButton = useMemo3(() => {
     if (!point || typeof document === "undefined" || typeof document.elementFromPoint !== "function") return false;
-    const at2 = (dx) => document.elementFromPoint(point.x - dx, point.y - dx)?.closest('button, [role="button"]') ?? null;
-    pressed.current = at2(0) ?? at2(1) ?? at2(2);
+    const at2 = (dx, dy) => document.elementFromPoint(point.x + dx, point.y + dy)?.closest('button, [role="button"]') ?? null;
+    let found = null;
+    for (const d of [0, 1, 2]) {
+      for (const [dx, dy] of [[0, 0], [-d, -d], [d, -d], [-d, d], [d, d], [0, -d], [-d, 0], [d, 0], [0, d]]) {
+        found = at2(dx, dy);
+        if (found) break;
+      }
+      if (found) break;
+    }
+    if (found) {
+      const r = found.getBoundingClientRect();
+      const onCorner = Math.min(Math.abs(point.x - r.left), Math.abs(point.x - r.right)) <= 3 && Math.min(Math.abs(point.y - r.top), Math.abs(point.y - r.bottom)) <= 3;
+      if (!onCorner) found = null;
+    }
+    pressed.current = found;
     return !!pressed.current;
   }, [point?.x, point?.y]);
   const anchor = point ? onButton ? pressed : mark : given_anchor;
@@ -3609,12 +3709,12 @@ function Menu({ open, onClose, anchor: given_anchor, at: point, items: given, ar
   const live = items.filter((i) => isStop(i) && !(isItem(i) && i.disabled));
   const [at, setAt] = useState10(0);
   const [moved, setMoved] = useState10(false);
-  const typed = useRef11({ word: "", at: 0 });
+  const typed = useRef12({ word: "", at: 0 });
   const doc = useFloatingDocument() ?? document;
   const [sub, setSub] = useState10(null);
   const home = useContext7(SubLevel);
-  const chooser = useRef11(null);
-  const pending2 = useRef11(null);
+  const chooser = useRef12(null);
+  const pending2 = useRef12(null);
   const fileInput = !given.some((e) => isItem(e) && e.files) ? null : /* @__PURE__ */ jsx16(
     "input",
     {
@@ -3696,10 +3796,7 @@ function Menu({ open, onClose, anchor: given_anchor, at: point, items: given, ar
       choose(at);
       return;
     }
-    if (e.key === "Tab") {
-      onClose();
-      return;
-    }
+    if (e.key === "Tab") return;
     if (e.key.length === 1 && /\S/.test(e.key)) {
       const k = e.key.toLowerCase();
       const now2 = Date.now();
@@ -3837,7 +3934,7 @@ function Menu({ open, onClose, anchor: given_anchor, at: point, items: given, ar
 }
 function MenuButton({ face, items, label }) {
   const [open, setOpen] = useState10(false);
-  const anchor = useRef11(null);
+  const anchor = useRef12(null);
   return /* @__PURE__ */ jsxs13(Fragment8, { children: [
     face({ ref: anchor, onClick: () => setOpen((o) => !o), "aria-haspopup": "menu", "aria-expanded": open }),
     /* @__PURE__ */ jsx16(Menu, { open, onClose: () => setOpen(false), anchor, ariaLabel: label, items })
@@ -3903,7 +4000,7 @@ function PickField(props) {
 function PickCard({ label, words: words2, placeholder, icon, title, children, width = "card", disabled, fill, compact, small, className, id, ...rest }) {
   const data = Object.fromEntries(Object.entries(rest).filter(([k]) => k.startsWith("data-")));
   const [open, setOpen] = useState11(false);
-  const anchor = useRef12(null);
+  const anchor = useRef13(null);
   const close = () => {
     setOpen(false);
     anchor.current?.focus({ preventScroll: true });
@@ -3948,18 +4045,20 @@ function PickFromList({ options: given, value, onPick: pickGiven, label, header,
   const [open, setOpen] = useState11(false);
   const [draft, setDraft] = useState11(null);
   const [editing, setEditing] = useState11(false);
-  const settle = useRef12(false);
-  const holding = useRef12(false);
-  const pressed = useRef12(false);
+  const settle = useRef13(false);
+  const holding = useRef13(false);
+  const pressed = useRef13(false);
   const quiet = !!(compact && typed && !editing);
-  const anchor = useRef12(null);
-  const box = useRef12(null);
+  const anchor = useRef13(null);
+  const box = useRef13(null);
   const style = usePlacement(open, anchor, box, "drop");
   const opener = () => (anchor.current?.matches("button, [tabindex]") ? anchor.current : anchor.current?.querySelector("button, [tabindex], input")) ?? null;
   const close = () => {
     setOpen(false);
+    setDraft(null);
     opener()?.focus({ preventScroll: true });
   };
+  const [keyed, setKeyed] = useState11(false);
   const z = useLayer(open, close, [box, anchor]);
   useEffect7(() => {
     if (!open || typed) return;
@@ -4044,9 +4143,13 @@ function PickFromList({ options: given, value, onPick: pickGiven, label, header,
                 } : void 0,
                 onChange: (e) => {
                   setDraft(e.target.value);
+                  setKeyed(false);
                   setOpen(true);
                 },
-                onClick: () => setOpen(true),
+                onClick: () => {
+                  setKeyed(false);
+                  setOpen(true);
+                },
                 onKeyDown: (e) => {
                   if (e.key === "Enter" && draft?.trim()) {
                     e.preventDefault();
@@ -4057,14 +4160,19 @@ function PickFromList({ options: given, value, onPick: pickGiven, label, header,
                       setOpen(false);
                     }
                   }
-                  if (e.key === "Escape" && compact) {
-                    e.preventDefault();
-                    leave(true);
+                  if (e.key === "Escape") {
+                    if (compact) {
+                      e.preventDefault();
+                      leave(true);
+                    } else if (!open) setDraft(null);
                   }
                   if (e.key === "ArrowDown") {
                     e.preventDefault();
+                    setKeyed(true);
                     setOpen(true);
-                    requestAnimationFrame(() => box.current?.querySelector('[role="listbox"]')?.focus());
+                    const now2 = box.current?.querySelector('[role="listbox"]');
+                    if (now2) now2.focus();
+                    else requestAnimationFrame(() => box.current?.querySelector('[role="listbox"]')?.focus());
                   }
                 }
               }
@@ -4076,7 +4184,7 @@ function PickFromList({ options: given, value, onPick: pickGiven, label, header,
       ),
       open && narrowed.length > 0 && /* @__PURE__ */ jsx17(Portal, { children: /* @__PURE__ */ jsx17("div", { ref: box, style: { ...style, zIndex: z }, className: "ad-float ad-pick-field__list", onPointerDownCapture: () => {
         holding.current = true;
-      }, children: /* @__PURE__ */ jsx17(PickList, { options: narrowed, value: listValue, searchLabel: label, noSearch: true, footer: foot, onPick: (id2) => {
+      }, children: /* @__PURE__ */ jsx17(PickList, { startLit: keyed, options: narrowed, value: listValue, searchLabel: label, noSearch: true, footer: foot, onPick: (id2) => {
         onPick(id2);
         if (compact) leave(true);
         else {
@@ -4192,7 +4300,7 @@ var TextField = forwardRef2(function TextField2({ icon, end, parsed, error, mono
   ] });
 });
 function useGrowingBox(value) {
-  const ref = useRef13(null);
+  const ref = useRef14(null);
   const grow = () => {
     const el = ref.current;
     if (el) {
@@ -4235,8 +4343,8 @@ var InlineWords = forwardRef2(function InlineWords2({ value, onCommit, ariaLabel
   const errorId = useId6();
   const [draft, setDraft] = useState12(value);
   const [boxed, setBoxed] = useState12(false);
-  const editing = useRef13(false);
-  const cancelled = useRef13(false);
+  const editing = useRef14(false);
+  const cancelled = useRef14(false);
   useEffect8(() => {
     if (!editing.current) setDraft(value);
   }, [value]);
@@ -4317,10 +4425,19 @@ function moneyRead(typed) {
   const minor = Number(whole) * 100 + Number(cents.padEnd(2, "0"));
   return Number.isSafeInteger(minor) ? minor : void 0;
 }
+function readFigure(typed) {
+  const t = typed.trim();
+  let plain = t;
+  if (/^[-+]?\d+,\d{1,2}$/.test(t)) plain = t.replace(",", ".");
+  else if (/^[-+]?\d{1,3}(,\d{3})+(\.\d+)?$/.test(t)) plain = t.replace(/,/g, "");
+  else if (t.includes(",")) return void 0;
+  const n = Number(plain);
+  return plain !== "" && Number.isFinite(n) ? n : void 0;
+}
 var InlineFigure = forwardRef2(function InlineFigure2({ value, onCommit, unit, money, onRefuse, ariaLabel, placeholder, onLeaveDown, disabled, className, error, end, onKeyDown: onKeyDown2, onFocus, ...rest }, ref) {
   const errorId = useId6();
   const [draft, setDraft] = useState12(null);
-  const cancelled = useRef13(false);
+  const cancelled = useRef14(false);
   const typedNow = money ? moneyTyped(value) : value == null ? "" : String(value);
   const commit = () => {
     const typed = draft;
@@ -4332,9 +4449,8 @@ var InlineFigure = forwardRef2(function InlineFigure2({ value, onCommit, unit, m
     let next;
     if (money) next = typed.trim() === "" ? null : moneyRead(typed);
     else {
-      const bare = typed.replace(/,/g, "").replace(unit ? new RegExp(`${unit.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`, "i") : /$^/, "").trim();
-      next = bare === "" ? null : Number(bare);
-      if (next !== null && !Number.isFinite(next)) next = void 0;
+      const bare = typed.replace(unit ? new RegExp(`${unit.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`, "i") : /$^/, "").trim();
+      next = bare === "" ? null : readFigure(bare);
     }
     if (next === void 0) {
       onRefuse?.(typed);
@@ -4407,7 +4523,7 @@ var Select = forwardRef2(function Select2({ options: given, children, placeholde
   const [own, setOwn] = useState12(() => String(defaultValue ?? (placeholder != null ? "" : options.find((o) => !o.disabled)?.value ?? "")));
   const current = value != null ? String(value) : own;
   const shown = options.some((o) => o.value === current) ? current : placeholder != null ? null : options.find((o) => !o.disabled)?.value ?? null;
-  const now2 = useRef13(shown);
+  const now2 = useRef14(shown);
   now2.current = shown;
   const made = useId6();
   const boxId = id ?? `ad-pick-${made}`;
@@ -4493,7 +4609,7 @@ function FieldRow({ label, children, help, hint, beside, nameFits, controlWidth,
   }
   const labelId = useId6();
   const hintId = useId6();
-  const box = useRef13(null);
+  const box = useRef14(null);
   useEffect8(() => {
     if (hint == null) return;
     const control = box.current?.querySelector('input:not([type="hidden"]), select, textarea, button, [role="switch"], [role="checkbox"], [role="combobox"]');
@@ -4563,10 +4679,10 @@ var OverlayTextArea = forwardRef2(function OverlayTextArea2({ value, onChange, m
 });
 
 // src/components/Checkbox/Checkbox.tsx
-import { forwardRef as forwardRef3, useEffect as useEffect9, useImperativeHandle as useImperativeHandle2, useRef as useRef14 } from "react";
+import { forwardRef as forwardRef3, useEffect as useEffect9, useImperativeHandle as useImperativeHandle2, useRef as useRef15 } from "react";
 import { jsx as jsx19, jsxs as jsxs16 } from "react/jsx-runtime";
 var Checkbox = forwardRef3(function Checkbox2({ checked, onChange, label, partly, className, style, disabled, ...rest }, ref) {
-  const box = useRef14(null);
+  const box = useRef15(null);
   useImperativeHandle2(ref, () => box.current);
   const mixed = !!partly && !checked;
   useEffect9(() => {
@@ -4624,10 +4740,10 @@ var Switch = forwardRef4(function Switch2({ checked, onChange, label, className,
 });
 
 // src/components/Segmented/RadioList.tsx
-import { useId as useId7, useRef as useRef15, useState as useState13 } from "react";
+import { useId as useId7, useRef as useRef16, useState as useState13 } from "react";
 import { jsx as jsx21, jsxs as jsxs18 } from "react/jsx-runtime";
 function RadioList({ options, value, onChange, ariaLabel, disabled, className }) {
-  const group = useRef15(null);
+  const group = useRef16(null);
   const id = useId7();
   const live = options.filter((o) => !o.disabled);
   const [cursor, setCursor] = useState13(null);
@@ -4679,7 +4795,7 @@ function RadioList({ options, value, onChange, ariaLabel, disabled, className })
 }
 
 // src/components/TextScramble/TextScramble.tsx
-import { useCallback as useCallback3, useEffect as useEffect10, useLayoutEffect as useLayoutEffect7, useRef as useRef16, useState as useState14 } from "react";
+import { useCallback as useCallback3, useEffect as useEffect10, useLayoutEffect as useLayoutEffect7, useRef as useRef17, useState as useState14 } from "react";
 import { jsx as jsx22, jsxs as jsxs19 } from "react/jsx-runtime";
 var useIsoLayoutEffect2 = typeof window === "undefined" ? useEffect10 : useLayoutEffect7;
 var scrambled = (text, chars) => text.split("").map((ch) => ch === " " ? " " : chars[Math.floor(Math.random() * chars.length)]).join("");
@@ -4696,11 +4812,11 @@ function TextScramble({
   // token-guard: browser api (from the handoff)
   holdWidth = true
 }) {
-  const elRef = useRef16(null);
-  const innerRef = useRef16(null);
-  const frameRef = useRef16(void 0);
-  const timeoutRef = useRef16(void 0);
-  const startedRef = useRef16(false);
+  const elRef = useRef17(null);
+  const innerRef = useRef17(null);
+  const frameRef = useRef17(void 0);
+  const timeoutRef = useRef17(void 0);
+  const startedRef = useRef17(false);
   const [inView, setInView] = useState14(false);
   const [display, setDisplay] = useState14(text);
   const [minWidth, setMinWidth] = useState14();
@@ -5105,10 +5221,10 @@ function Department({ dept: given, name, glyphOnly, onPress, pressLabel }) {
 }
 
 // src/components/List/List.tsx
-import React, { createContext as createContext11, useContext as useContext13, useEffect as useEffect13, useId as useId10, useLayoutEffect as useLayoutEffect10, useRef as useRef21, useState as useState19 } from "react";
+import React, { createContext as createContext11, useContext as useContext13, useEffect as useEffect13, useId as useId10, useLayoutEffect as useLayoutEffect10, useRef as useRef22, useState as useState19 } from "react";
 
 // src/components/Toolbar/Sort.tsx
-import { useRef as useRef17, useState as useState15 } from "react";
+import { useRef as useRef18, useState as useState15 } from "react";
 import { jsx as jsx24, jsxs as jsxs21 } from "react/jsx-runtime";
 function SortGlyph({ direction = "ascending", size = "md" }) {
   return /* @__PURE__ */ jsx24("span", { className: cx("ad-sort-glyph", direction === "descending" && "ad-sort-glyph--descending"), "aria-hidden": "true", children: /* @__PURE__ */ jsx24(Icon, { job: "sort", size }) });
@@ -5116,7 +5232,7 @@ function SortGlyph({ direction = "ascending", size = "md" }) {
 function SortButton({ keys, value, onKey, direction, onDirection, label = "Sort", labels }) {
   const L = { ascending: "Ascending", descending: "Descending", ...labels };
   const [open, setOpen] = useState15(false);
-  const at = useRef17(null);
+  const at = useRef18(null);
   const current = keys.find((k) => k.id === value);
   const items = [
     ...keys.map((k) => ({ id: `key:${k.id}`, label: k.label, checked: k.id === value, onSelect: () => onKey(k.id) })),
@@ -5134,10 +5250,10 @@ function SortButton({ keys, value, onKey, direction, onDirection, label = "Sort"
 }
 
 // src/components/Row/Row.tsx
-import { forwardRef as forwardRef8, useContext as useContext12, useEffect as useEffect12, useRef as useRef20, useState as useState18 } from "react";
+import { forwardRef as forwardRef8, useContext as useContext12, useEffect as useEffect12, useRef as useRef21, useState as useState18 } from "react";
 
 // src/components/Card/Card.tsx
-import { createContext as createContext10, forwardRef as forwardRef7, useContext as useContext11, useEffect as useEffect11, useId as useId9, useLayoutEffect as useLayoutEffect9, useRef as useRef19, useState as useState17 } from "react";
+import { createContext as createContext10, forwardRef as forwardRef7, useContext as useContext11, useEffect as useEffect11, useId as useId9, useLayoutEffect as useLayoutEffect9, useRef as useRef20, useState as useState17 } from "react";
 
 // src/components/Text/Eyebrow.tsx
 import { jsx as jsx25 } from "react/jsx-runtime";
@@ -5203,7 +5319,7 @@ function watchLoop(el, src) {
 }
 
 // src/components/Section/Section.tsx
-import { createContext as createContext9, forwardRef as forwardRef5, useContext as useContext10, useId as useId8, useLayoutEffect as useLayoutEffect8, useRef as useRef18, useState as useState16 } from "react";
+import { createContext as createContext9, forwardRef as forwardRef5, useContext as useContext10, useId as useId8, useLayoutEffect as useLayoutEffect8, useRef as useRef19, useState as useState16 } from "react";
 import { Fragment as Fragment11, jsx as jsx26, jsxs as jsxs22 } from "react/jsx-runtime";
 var Ctx = createContext9(null);
 function useSectionFrame() {
@@ -5230,7 +5346,7 @@ var Section = forwardRef5(function Section2({ widget, ...props }, ref) {
 var FrameSection = forwardRef5(function FrameSection2({ title, day, beside, children, className, bodyId, rule, needsYou, lead, end, help, collapsible, collapsed, onToggle, onMore, moreLabel = "More", fill, density: ownDensity, showIndex: _i, headerLayout: _h, dragging: _d, selected: _s, onOpen: _o, stripe: _st, moreItems: _m, ...rest }, ref) {
   const frame = useContext10(Ctx);
   if (!frame) throw new Error("Section: a section sits inside a SectionFrame; a heading on its own is a GroupHeading used as a label.");
-  const own = useRef18(null);
+  const own = useRef19(null);
   const [index, setIndex] = useState16(0);
   const madeId = useId8();
   const body = bodyId ?? madeId;
@@ -5346,7 +5462,7 @@ var Card = forwardRef7(function Card2({ size, ...props }, ref) {
 var CardFace = forwardRef7(function CardFace2({ title, headerLayout = "row", density, end, onMore, moreLabel = "More", children, onOpen, selected, dragging, picking, size = "tile", showIndex = true, stripe, lead, moreItems, look, stretch, minHeight, height, cover, stripeWidth, className, onClick, onContextMenu, onKeyDown: onKeyDown2, ...rest }, ref) {
   const { drawn: stripeColour, free: stripeFree } = useFreeColour(stripe);
   const [moreOpen, setMoreOpen] = useState17(false);
-  const moreAnchor = useRef19(null);
+  const moreAnchor = useRef20(null);
   const hasMoreItems = Array.isArray(moreItems) && moreItems.length > 0;
   const ctx = useContextMenu(moreLabel);
   return /* @__PURE__ */ jsxs24(
@@ -5434,12 +5550,13 @@ function InternalBlock({ label = "Internal", children, pin, inline, lines = 1, n
     /* @__PURE__ */ jsx28("div", { className: "ad-internal__body", children })
   ] });
 }
-function CardName({ children, lead, leadAlign = "start", mark, onRename, renameLabel, weight }) {
+function CardName({ children, lead, leadAlign = "start", mark, onRename, renameLabel, weight, lines }) {
   const open = useContext11(OpenCard);
-  const name = onRename ? /* @__PURE__ */ jsx28(CardRename, { value: String(children), onRename, label: renameLabel ?? "Name" }) : open ? /* @__PURE__ */ jsx28("button", { type: "button", className: cx("ad-card__name ad-open", weight === "strong" && "ad-card__name--strong"), onClick: (e) => {
+  const capped = lines ? { "data-lines": "", style: { ["--ad-card-name-lines"]: lines }, title: typeof children === "string" ? children : void 0 } : {};
+  const name = onRename ? /* @__PURE__ */ jsx28(CardRename, { value: String(children), onRename, label: renameLabel ?? "Name" }) : open ? /* @__PURE__ */ jsx28("button", { type: "button", ...capped, className: cx("ad-card__name ad-open", weight === "strong" && "ad-card__name--strong"), onClick: (e) => {
     e.stopPropagation();
     open();
-  }, children }) : /* @__PURE__ */ jsx28("div", { className: cx("ad-card__name", weight === "strong" && "ad-card__name--strong"), children });
+  }, children }) : /* @__PURE__ */ jsx28("div", { ...capped, className: cx("ad-card__name", weight === "strong" && "ad-card__name--strong"), children });
   const marked = mark ? /* @__PURE__ */ jsxs24("span", { className: "ad-card__name-line", children: [
     /* @__PURE__ */ jsx28(NameMark, { icon: mark.icon, label: mark.label }),
     name
@@ -5451,8 +5568,8 @@ function CardName({ children, lead, leadAlign = "start", mark, onRename, renameL
 }
 function CardRename({ value, onRename, label }) {
   const [editing, setEditing] = useState17(false);
-  const box = useRef19(null);
-  const down = useRef19(null);
+  const box = useRef20(null);
+  const down = useRef20(null);
   useLayoutEffect9(() => {
     const el = box.current;
     if (editing && el) {
@@ -5494,7 +5611,7 @@ function CardGrid({ children, columns = 3, align, compact, rows, className, styl
   return /* @__PURE__ */ jsx28("div", { ...rest, style: { ...style, "--ad-cols": columns }, className: cx("ad-card-grid", align === "start" && "ad-card-grid--start", compact && "ad-card-grid--compact", rows === "equal" && "ad-card-grid--equal-rows", className), children });
 }
 function PictureVideo({ video, poster, label, controls, draggable }) {
-  const ref = useRef19(null);
+  const ref = useRef20(null);
   useEffect11(() => controls ? void 0 : watchLoop(ref.current, video), [video, controls]);
   return controls ? /* @__PURE__ */ jsx28("video", { className: "ad-picture__img", src: video, poster: poster || void 0, "aria-label": label, controls: true, autoPlay: true, loop: true, playsInline: true, draggable: draggable ? false : void 0 }) : /* @__PURE__ */ jsx28("video", { ref, className: "ad-picture__img", poster: poster || void 0, "aria-label": label, muted: true, loop: true, playsInline: true, preload: "none", disablePictureInPicture: true, draggable: draggable ? false : void 0 });
 }
@@ -5523,7 +5640,7 @@ function PictureFrame({ src, alt, fit, focus, ratio: given, width, onOpen, openR
         className,
         style,
         draggable: draggable || void 0,
-        "aria-label": shown ? void 0 : said || void 0,
+        "aria-label": said ? shown ? void 0 : said : "Open picture",
         onClick: (e) => {
           rest.onClick?.(e);
           if (!e.defaultPrevented) onOpen();
@@ -5539,7 +5656,7 @@ function PictureFrame({ src, alt, fit, focus, ratio: given, width, onOpen, openR
 import { Fragment as Fragment12, jsx as jsx29, jsxs as jsxs25 } from "react/jsx-runtime";
 function RichName({ name, view, onRename, label, wrap }) {
   const [editing, setEditing] = useState18(false);
-  const box = useRef20(null);
+  const box = useRef21(null);
   useEffect12(() => {
     if (editing) {
       const b = box.current;
@@ -5582,7 +5699,7 @@ var Row = forwardRef8(function Row2({ name, meta, grip, lead, status, dates, tag
   useEffect12(() => {
     if (shown) shown.seen = true;
   }, [shown]);
-  const was = useRef20(dragging);
+  const was = useRef21(dragging);
   const [settling, setSettling] = useState18(false);
   useEffect12(() => {
     if (was.current && !dragging) setSettling(true);
@@ -5742,7 +5859,7 @@ function TodoRow({ mark, ringProps, factProps, dragging, flash, name, priority, 
   const hasMore = Array.isArray(more) && more.length > 0;
   const ctx = useContextMenu(moreLabel);
   const [moreOpen, setMoreOpen] = useState18(false);
-  const moreAnchor = useRef20(null);
+  const moreAnchor = useRef21(null);
   const hooks = (() => {
     const { className: _c, style: _s, ...h } = rowProps ?? {};
     return h;
@@ -6018,7 +6135,7 @@ import { Fragment as Fragment14, jsx as jsx31, jsxs as jsxs27 } from "react/jsx-
 var InList2 = createContext11(false);
 var ListShown = createContext11(null);
 function useShownMark() {
-  const shown = useRef21({ current: false, seen: false }).current;
+  const shown = useRef22({ current: false, seen: false }).current;
   useEffect13(() => {
     if (shown.seen) shown.current = true;
   });
@@ -6032,9 +6149,9 @@ function leaveMs() {
 }
 function useLeaving(children) {
   const now2 = React.Children.toArray(children);
-  const prev = useRef21(now2);
+  const prev = useRef22(now2);
   const [gone, setGone] = useState19([]);
-  const timers = useRef21([]);
+  const timers = useRef22([]);
   useEffect13(() => () => timers.current.forEach(clearTimeout), []);
   useEffect13(() => {
     const keys = new Set(now2.map((c) => React.isValidElement(c) ? String(c.key) : ""));
@@ -6150,7 +6267,7 @@ function DayHeading({ level = 3, caption, ...given }) {
 }
 function AddRow({ label, onAdd, icon, files }) {
   const inList = useInList();
-  const chooser = useRef21(null);
+  const chooser = useRef22(null);
   const button = /* @__PURE__ */ jsxs27(Fragment14, { children: [
     /* @__PURE__ */ jsxs27("button", { type: "button", className: "ad-add-row", onClick: (e) => {
       onAdd?.(e);
@@ -6216,7 +6333,7 @@ function LoadError({ sentence, onRetry, retryLabel = "Try again" }) {
 }
 function useFileOver(disabled, onDrop) {
   const [over, setOver] = useState19(false);
-  const depth = useRef21(0);
+  const depth = useRef22(0);
   const hasFile = (e) => !disabled && Array.from(e.dataTransfer?.types ?? []).includes("Files");
   return {
     over,
@@ -6265,7 +6382,7 @@ var sizeWords = (n) => {
   return `${i === 0 ? v : v < 10 ? v.toFixed(1) : Math.round(v)} ${units[i]}`;
 };
 function UploadRow({ item }) {
-  const nameRef = useRef21(null);
+  const nameRef = useRef22(null);
   const [cut, setCut] = useState19(false);
   useLayoutEffect10(() => {
     const n = nameRef.current;
@@ -6315,14 +6432,14 @@ function EmptyState({ sentence, add, clear, also, className }) {
 }
 
 // src/components/Dialog/Dialog.tsx
-import { useId as useId11, useRef as useRef22 } from "react";
+import { useId as useId11, useRef as useRef23 } from "react";
 import { Fragment as Fragment16, jsx as jsx33, jsxs as jsxs29 } from "react/jsx-runtime";
 var hooksOf2 = (a) => Object.fromEntries(Object.entries(a).filter(([k]) => k.startsWith("data-")));
 function Dialog({ open, onClose, title, children, body, actions, role = "dialog", width = "dialog", closeLabel, blur, modal = true, className }) {
-  const rich = useRef22(null);
+  const rich = useRef23(null);
   useScrollFade(rich);
   useKeyScroll(rich);
-  const box = useRef22(null);
+  const box = useRef23(null);
   const titleId = useId11();
   const bodyId = useId11();
   const z = useLayer(open, onClose, [box], "dialog", !modal);
@@ -6379,10 +6496,10 @@ function ConfirmDialog({ open, act, thing, detail, onConfirm, onKeep, labels: l 
 }
 
 // src/components/Dialog/Lightbox.tsx
-import { useEffect as useEffect14, useId as useId12, useRef as useRef23, useState as useState20 } from "react";
+import { useEffect as useEffect14, useId as useId12, useRef as useRef24, useState as useState20 } from "react";
 import { Fragment as Fragment17, jsx as jsx34, jsxs as jsxs30 } from "react/jsx-runtime";
 function Lightbox({ open, items, index, onIndex, onClose, actions, caption, side, sideLabel, strip: strip4 = true, stripLabel = "All pictures", label = "Pictures", closeLabel = "Close", previousLabel = "Previous picture", nextLabel = "Next picture" }) {
-  const box = useRef23(null);
+  const box = useRef24(null);
   const placeId = useId12();
   const z = useLayer(open, onClose, [box], "dialog");
   usePageInert(open, [box]);
@@ -6393,7 +6510,7 @@ function Lightbox({ open, items, index, onIndex, onClose, actions, caption, side
   useEffect14(() => {
     if (open && box.current && !box.current.contains(document.activeElement)) box.current.focus({ preventScroll: true });
   }, [open, at]);
-  const film = useRef23(null);
+  const film = useRef24(null);
   useEffect14(() => {
     if (open) film.current?.querySelector("[data-current]")?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
   }, [open, at]);
@@ -6455,7 +6572,7 @@ function Lightbox({ open, items, index, onIndex, onClose, actions, caption, side
   ] });
 }
 function PreviewPicture({ src, previewSrc, alt }) {
-  const full = useRef23(null);
+  const full = useRef24(null);
   const [loaded2, setLoaded] = useState20(false);
   useEffect14(() => {
     if (full.current?.complete && full.current.naturalWidth > 0) setLoaded(true);
@@ -6467,15 +6584,15 @@ function PreviewPicture({ src, previewSrc, alt }) {
 }
 
 // src/components/Tooltip/HoverCard.tsx
-import { cloneElement as cloneElement3, isValidElement as isValidElement4, useEffect as useEffect15, useId as useId13, useRef as useRef24, useState as useState21 } from "react";
+import { cloneElement as cloneElement3, isValidElement as isValidElement4, useEffect as useEffect15, useId as useId13, useRef as useRef25, useState as useState21 } from "react";
 import { Fragment as Fragment18, jsx as jsx35, jsxs as jsxs31 } from "react/jsx-runtime";
 function HoverCard({ content, children, className }) {
   const doc = useFloatingDocument();
   const id = useId13();
   const [open, setOpen] = useState21(false);
-  const anchor = useRef24(null);
-  const box = useRef24(null);
-  const timer = useRef24(void 0);
+  const anchor = useRef25(null);
+  const box = useRef25(null);
+  const timer = useRef25(void 0);
   const style = usePlacement(open, anchor, box, "drop");
   const hide = () => {
     clearTimeout(timer.current);
@@ -6543,13 +6660,13 @@ function HoverCard({ content, children, className }) {
 }
 
 // src/components/Pickers/ColourPicker.tsx
-import { useEffect as useEffect16, useId as useId14, useRef as useRef26, useState as useState22 } from "react";
+import { useEffect as useEffect16, useId as useId14, useRef as useRef27, useState as useState22 } from "react";
 
 // src/components/Slider/Slider.tsx
-import { useRef as useRef25 } from "react";
+import { useRef as useRef26 } from "react";
 import { jsx as jsx36, jsxs as jsxs32 } from "react/jsx-runtime";
 function Slider({ value, onChange, min = 0, max = 100, step = 1, ariaLabel, display, disabled, figure = "end", size = "md", className }) {
-  const track = useRef25(null);
+  const track = useRef26(null);
   const range = Array.isArray(value);
   const vals = range ? [...value] : [value];
   const span = Math.max(1e-9, max - min);
@@ -6667,7 +6784,7 @@ function ColourPicker({ value, onChange, label, colours = pickColours, noFree, d
   const [hsl, setHsl] = useState22(() => free ? hexToHsl(free) : SEED);
   const [draft, setDraft] = useState22(free ?? "");
   const [bad, setBad] = useState22(false);
-  const root = useRef26(null);
+  const root = useRef27(null);
   const panelId = useId14();
   useEffect16(() => {
     if (!free) return;
@@ -6783,7 +6900,7 @@ function ColourPicker({ value, onChange, label, colours = pickColours, noFree, d
 }
 
 // src/components/Pickers/DatePicker.tsx
-import { useContext as useContext14, useEffect as useEffect17, useId as useId15, useMemo as useMemo4, useRef as useRef27, useState as useState23 } from "react";
+import { useContext as useContext14, useEffect as useEffect17, useId as useId15, useMemo as useMemo4, useRef as useRef28, useState as useState23 } from "react";
 import { Fragment as Fragment19, jsx as jsx38, jsxs as jsxs34 } from "react/jsx-runtime";
 var EN = { today: "Today", tomorrow: "Tomorrow", nextWeek: "Next week", inTwoWeeks: "In two weeks", previousMonth: "Previous month", nextMonth: "Next month", previousYear: "Previous year", nextYear: "Next year", noDate: "No date", repeat: "Repeat" };
 function DroppedDatePicker({ open, anchor, onClose, repeatEditor, backLabel, ...picker }) {
@@ -6812,15 +6929,15 @@ function DatePickerBody({ value, onChange, today: todayIn, weekStart = 1, locale
   const labels = { ...EN, ...l };
   const today = dayOf(todayIn);
   const [focus, setFocus] = useState23(dayOf(value ?? openOn ?? today));
-  const grid = useRef27(null);
-  const moved = useRef27(false);
+  const grid = useRef28(null);
+  const moved = useRef28(false);
   const [drag, setDrag] = useState23(null);
   const lo = (x, y) => x <= y ? x : y;
   const hi = (x, y) => x <= y ? y : x;
   const shownSpan = drag ? { from: lo(drag.a, drag.b), to: hi(drag.a, drag.b) } : span?.from && span.to ? { from: dayOf(span.from), to: dayOf(span.to) } : null;
   const inSpan = (d) => !!shownSpan && d >= shownSpan.from && d <= shownSpan.to;
-  const dragRef = useRef27(null);
-  const spanRef = useRef27(span);
+  const dragRef = useRef28(null);
+  const spanRef = useRef28(span);
   spanRef.current = span;
   const startDrag = (d) => {
     dragRef.current = { a: d, b: d };
@@ -6971,9 +7088,9 @@ function DateField({ onParsed, label, error, text: given, onText, format, icon, 
   };
   const [open, setOpen] = useState23(false);
   const dropId = useId15();
-  const anchor = useRef27(null);
-  const drop = useRef27(null);
-  const input = useRef27(null);
+  const anchor = useRef28(null);
+  const drop = useRef28(null);
+  const input = useRef28(null);
   const say = (d) => {
     setText(d ? fmt(d) : "");
     onChange(d);
@@ -7068,13 +7185,13 @@ function DateRange({ from, to, onChange, today, weekStart, fromLabel = "From", t
 }
 
 // src/components/Pickers/TimeField.tsx
-import { useEffect as useEffect18, useRef as useRef28, useState as useState24 } from "react";
+import { useEffect as useEffect18, useRef as useRef29, useState as useState24 } from "react";
 import { jsx as jsx39, jsxs as jsxs35 } from "react/jsx-runtime";
 function TimeField({ value, onChange, label, step = 30, bareHoursArePm, min, className }) {
   const shown = value == null ? "" : formatTimeOfDay(value);
   const [text, setText] = useState24(shown);
   const [open, setOpen] = useState24(false);
-  const anchor = useRef28(null);
+  const anchor = useRef29(null);
   useEffect18(() => setText(shown), [shown]);
   const read2 = text.trim() && text !== shown ? parseTimeOfDay(text, void 0, { bareHoursArePm }) : null;
   const early = read2 != null && min != null && read2 < min;
@@ -7135,10 +7252,10 @@ function TimeRange({ start, end, onChange, startLabel = "Starts", endLabel = "En
 }
 
 // src/components/ShowStrip/ShowStrip.tsx
-import { useEffect as useEffect19, useRef as useRef30 } from "react";
+import { useEffect as useEffect19, useRef as useRef31 } from "react";
 
 // src/components/Text/Text.tsx
-import { useCallback as useCallback4, useLayoutEffect as useLayoutEffect11, useRef as useRef29 } from "react";
+import { useCallback as useCallback4, useLayoutEffect as useLayoutEffect11, useRef as useRef30 } from "react";
 import { Fragment as Fragment20, jsx as jsx40, jsxs as jsxs36 } from "react/jsx-runtime";
 function DataText({ children, dim, small, size, estimate, className }) {
   return /* @__PURE__ */ jsx40("span", { className: cx("ad-type-data", "ad-data-text", small && "ad-data-text--small", size === "large" && !small && "ad-data-text--large", size === "medium" && !small && "ad-data-text--medium", dim && "ad-data-text--dim", estimate && "ad-figure-estimate", className), children });
@@ -7163,10 +7280,10 @@ function Figures({ items, ariaLabel, layout = "strip", density, face = "data", c
       f.change.display
     ] })
   ] });
-  const track = useRef29(null);
+  const track = useRef30(null);
   const clocks = layout === "clocks";
   const intrinsic = (clocks || layout === "rail") && onIntrinsicWidth != null;
-  const told = useRef29(null);
+  const told = useRef30(null);
   const measure = useCallback4(() => {
     const el = track.current;
     if (!el) return;
@@ -7212,13 +7329,13 @@ function Kbd({ children, className }) {
 // src/components/ShowStrip/ShowStrip.tsx
 import { jsx as jsx41, jsxs as jsxs37 } from "react/jsx-runtime";
 function ShowStrip({ items, ariaLabel, onOpen, onMenu, className }) {
-  const press = useRef30(null);
+  const press = useRef31(null);
   const open = (id) => {
     const at = press.current?.id === id ? press.current.at : void 0;
     press.current = null;
     onOpen(id, at);
   };
-  const box = useRef30(null);
+  const box = useRef31(null);
   const currentId = items.find((s) => s.current)?.id;
   useEffect19(() => {
     const strip4 = box.current;
@@ -7317,7 +7434,7 @@ function UpdateNotice({ version, lines = [], onReload, collapsed, onCollapse, ti
 }
 
 // src/components/PageHeader/PageHeader.tsx
-import { useEffect as useEffect22, useId as useId18, useLayoutEffect as useLayoutEffect13, useRef as useRef35, useState as useState30 } from "react";
+import { useEffect as useEffect22, useId as useId18, useLayoutEffect as useLayoutEffect13, useRef as useRef36, useState as useState30 } from "react";
 
 // src/components/ShowOptions/Appearance.tsx
 import { useCallback as useCallback5, useState as useState25 } from "react";
@@ -7367,7 +7484,7 @@ function useAppearance({ storageKey } = {}) {
 }
 
 // src/components/ShowOptions/ShowOptions.tsx
-import { useRef as useRef31, useState as useState26 } from "react";
+import { useRef as useRef32, useState as useState26 } from "react";
 import { Fragment as Fragment21, jsx as jsx44, jsxs as jsxs39 } from "react/jsx-runtime";
 var showOrder = ["compactRows", "projectColours", "itemColours", "departmentColours", "lightMode", "weekendShading", "people", "archive"];
 var WORDS = {
@@ -7382,7 +7499,7 @@ var WORDS = {
 };
 function ShowOptionsGear({ value, onChange, options = [...showOrder], labels: l = {}, extra, sections = [], look }) {
   const [open, setOpen] = useState26(false);
-  const gear = useRef31(null);
+  const gear = useRef32(null);
   const now2 = { ...SHOW_DEFAULTS, ...value };
   const shown = showOrder.filter((o) => options.includes(o) && o !== "lightMode");
   const gearLabel = l.gear ?? "Show options";
@@ -7399,10 +7516,10 @@ function ShowOptionsGear({ value, onChange, options = [...showOrder], labels: l 
 }
 
 // src/components/Toolbar/Toolbar.tsx
-import { Children as Children2, createContext as createContext12, forwardRef as forwardRef10, useCallback as useCallback7, useContext as useContext15, useEffect as useEffect21, useId as useId17, useLayoutEffect as useLayoutEffect12, useMemo as useMemo5, useRef as useRef34, useState as useState29 } from "react";
+import { Children as Children2, createContext as createContext12, forwardRef as forwardRef10, useCallback as useCallback7, useContext as useContext15, useEffect as useEffect21, useId as useId17, useLayoutEffect as useLayoutEffect12, useMemo as useMemo5, useRef as useRef35, useState as useState29 } from "react";
 
 // src/components/Writing/Writing.tsx
-import { Fragment as Fragment22, forwardRef as forwardRef9, useCallback as useCallback6, useId as useId16, useRef as useRef32, useState as useState27 } from "react";
+import { Fragment as Fragment22, forwardRef as forwardRef9, useCallback as useCallback6, useId as useId16, useRef as useRef33, useState as useState27 } from "react";
 import { jsx as jsx45, jsxs as jsxs40 } from "react/jsx-runtime";
 function NoteBox({ heading = "Notes", className, value, ...rest }) {
   const { ref } = useGrowingBox(value);
@@ -7422,9 +7539,9 @@ function Composer({ label, placeholder, value, onChange, onSubmit, submitLabel, 
   const text = value.trim();
   const [mention, setMention] = useState27(null);
   const [at, setAt] = useState27(0);
-  const mentioned = useRef32(/* @__PURE__ */ new Map());
+  const mentioned = useRef33(/* @__PURE__ */ new Map());
   const listId = useId16();
-  const list = useRef32(null);
+  const list = useRef33(null);
   const found = mention && people ? searchOptions(people.map(personOption), mention.query) : [];
   const open = !!mention && found.length > 0;
   const style = usePlacement(open, ref, list, "drop");
@@ -7624,11 +7741,11 @@ var RuleValue = forwardRef9(function RuleValue2({ icon, end, mono, className, ty
 });
 
 // src/components/PageHeader/HeaderPick.tsx
-import { useRef as useRef33, useState as useState28 } from "react";
+import { useRef as useRef34, useState as useState28 } from "react";
 import { jsx as jsx46, jsxs as jsxs41 } from "react/jsx-runtime";
 function HeaderPick({ label, items, marked, ariaLabel, columns }) {
   const [open, setOpen] = useState28(false);
-  const at = useRef33(null);
+  const at = useRef34(null);
   return /* @__PURE__ */ jsxs41("span", { className: "ad-page-header__menu", children: [
     /* @__PURE__ */ jsxs41("button", { ref: at, type: "button", className: cx("ad-page-header__pick", open && "ad-page-header__pick--open"), "aria-label": ariaLabel ? `${ariaLabel}: ${label}` : void 0, "aria-haspopup": "menu", "aria-expanded": open, onClick: () => setOpen((o) => !o), children: [
       /* @__PURE__ */ jsx46("span", { className: "ad-page-header__pick-words", children: label }),
@@ -7670,10 +7787,10 @@ function ToolbarItem({ children, priority = 0, entries }) {
   return /* @__PURE__ */ jsx47("span", { className: cx("ad-toolbar__item", fold.folded.has(id) && "ad-toolbar__item--folded"), "data-fold-id": id, children });
 }
 function FoldingToolbar({ children, end, moreLabel, ariaLabel, className }) {
-  const start = useRef34(null);
-  const more = useRef34(null);
-  const items = useRef34(/* @__PURE__ */ new Map());
-  const widths = useRef34(/* @__PURE__ */ new Map());
+  const start = useRef35(null);
+  const more = useRef35(null);
+  const items = useRef35(/* @__PURE__ */ new Map());
+  const widths = useRef35(/* @__PURE__ */ new Map());
   const [folded, setFolded] = useState29(() => /* @__PURE__ */ new Set());
   const [open, setOpen] = useState29(false);
   const [tick, setTick] = useState29(0);
@@ -7767,7 +7884,7 @@ function ToolbarTray({ children, ariaLabel, floating, size, pickerMenu, connecti
   return /* @__PURE__ */ jsx47("div", { className: cx("ad-toolbar__end", "ad-toolbar__end--alone", size === "small" && "ad-toolbar__end--small", className), role: "group", "aria-label": ariaLabel, children: /* @__PURE__ */ jsx47(ButtonSizeScope, { size: size === "small" ? "row" : "bar", children: Children2.toArray(children).map((tool, i) => /* @__PURE__ */ jsx47("span", { className: "ad-toolbar__group", children: tool }, i)) }) });
 }
 function FloatingTray({ at, small, ariaLabel, className, children }) {
-  const box = useRef34(null);
+  const box = useRef35(null);
   const buttons = () => Array.from(box.current?.querySelectorAll("button:not(:disabled)") ?? []);
   useLayoutEffect12(() => {
     const all = buttons();
@@ -7869,7 +7986,7 @@ function ViewPopover({ open, onClose, anchor, builtInViews = [], savedViews, cur
   const [name, setName] = useState29("");
   const [scope, setScope] = useState29(saveScopes?.[0]?.value);
   const [menuFor, setMenuFor] = useState29(null);
-  const menuAnchor = useRef34(null);
+  const menuAnchor = useRef35(null);
   const [drag, setDrag] = useState29(null);
   const [over, setOver] = useState29(null);
   const savedIds = (savedViews ?? []).map((v) => v.id);
@@ -8149,7 +8266,7 @@ function PageHeader({ title, star, icon, stamp, back, trail, description, countd
   const anyEnd = gear || onSearch || onPopOut || onHelp || pickerMenu || connection || actions != null;
   const shownStamp = typeof stamp === "string" && STATES.has(stamp);
   const countdown2 = given && typeof given === "object" && given.to instanceof Date ? countdownWords(given) : null;
-  const rowRef = useRef35(null);
+  const rowRef = useRef36(null);
   useNameWraps(rowRef);
   return /* @__PURE__ */ jsx48("header", { className: cx("ad-page-header", className), children: /* @__PURE__ */ jsxs43("div", { ref: rowRef, className: "ad-page-header__row", children: [
     /* @__PURE__ */ jsxs43("div", { className: "ad-page-header__lead", children: [
@@ -8188,7 +8305,7 @@ function PageHeader({ title, star, icon, stamp, back, trail, description, countd
 }
 function TrailMenu({ label, items, ariaLabel }) {
   const [open, setOpen] = useState30(false);
-  const at = useRef35(null);
+  const at = useRef36(null);
   const toggle = () => setOpen((o) => !o);
   return /* @__PURE__ */ jsxs43(Fragment25, { children: [
     /* @__PURE__ */ jsxs43(
@@ -8223,7 +8340,7 @@ function HeaderActions({ groupProps, ...rest }) {
 }
 function HeaderHost({ ariaLabel, bug, apps, channel, me }) {
   const [open, setOpen] = useState30(false);
-  const face = useRef35(null);
+  const face = useRef36(null);
   const meLabel = me?.label ?? "Your account";
   const [look, setLook] = useAppearance({ storageKey: me?.appearanceKey ?? "ads.appearance" });
   const al = me?.appearanceLabels ?? {};
@@ -8255,7 +8372,7 @@ function HeaderHost({ ariaLabel, bug, apps, channel, me }) {
   ] });
 }
 function Tabs({ tabs, value, onChange, ariaLabel, numbered = true, panelId, className }) {
-  const list = useRef35(null);
+  const list = useRef36(null);
   const base = useId18();
   const at = tabs.findIndex((t) => t.id === value);
   const onKeyDown2 = (e) => {
@@ -8354,7 +8471,7 @@ var SettingsList = forwardRef11(function SettingsList2({ title, help, end, ariaL
 });
 
 // src/components/Warnings/Warnings.tsx
-import { forwardRef as forwardRef12, useId as useId20, useLayoutEffect as useLayoutEffect14, useRef as useRef36, useState as useState32 } from "react";
+import { forwardRef as forwardRef12, useId as useId20, useLayoutEffect as useLayoutEffect14, useRef as useRef37, useState as useState32 } from "react";
 import { Fragment as Fragment26, jsx as jsx50, jsxs as jsxs45 } from "react/jsx-runtime";
 function AlertsFloat({ open, onClose, anchor, ariaLabel = "Alerts", id, children }) {
   return /* @__PURE__ */ jsx50(Popover, { open, onClose, anchor, placement: "drop", width: "wide", ariaLabel, noClose: true, id, className: "ad-alerts-float", children: /* @__PURE__ */ jsx50("div", { role: "list", "aria-label": ariaLabel, className: "ad-alert-list", children }) });
@@ -8362,7 +8479,7 @@ function AlertsFloat({ open, onClose, anchor, ariaLabel = "Alerts", id, children
 function AlertsLine({ alerts, label = "Alerts", snoozeLabel = "Snooze", pillLabel = (p, n) => `${n} priority ${p}`, priorityLabel = (p) => `Priority ${p}`, defaultOpen = false, open, onOpenChange, className }) {
   const [own, setOwn] = useState32(defaultOpen);
   const isOpen = open ?? own;
-  const box = useRef36(null);
+  const box = useRef37(null);
   const listId = useId20();
   if (!alerts.length) return null;
   const counts = [1, 2, 3, 4].map((p) => [p, alerts.filter((a) => a.priority === p).length]);
@@ -8424,7 +8541,7 @@ function AlertRow({ priority, priorityLabel = `Priority ${priority}`, sentence, 
     /* @__PURE__ */ jsx50("span", { className: "ad-alert__end", children: end != null && /* @__PURE__ */ jsx50(ButtonSizeScope, { size: "row", children: end }) }),
     /* @__PURE__ */ jsx50("span", { className: "ad-alert__go", children: go && !go.fixes && /* @__PURE__ */ jsx50("span", { "aria-hidden": "true", className: "ad-alert__go-mark", onClick: go.onSelect, children: /* @__PURE__ */ jsx50(Icon, { job: "chevron-right", size: "sm" }) }) })
   ] });
-  const box = useRef36(null);
+  const box = useRef37(null);
   const [narrow, setNarrow] = useState32(false);
   useLayoutEffect14(() => {
     const el = box.current;
@@ -8515,10 +8632,10 @@ function Notice({ tone = "neutral", text, action, onDismiss, dismissLabel = "Dis
 }
 
 // src/components/Board/Board.tsx
-import { useRef as useRef37 } from "react";
+import { useRef as useRef38 } from "react";
 import { jsx as jsx52, jsxs as jsxs47 } from "react/jsx-runtime";
 function Board({ children, ariaLabel, className }) {
-  const ref = useRef37(null);
+  const ref = useRef38(null);
   useScrollFade(ref);
   return /* @__PURE__ */ jsx52("div", { ref, className: cx("ad-board", className), role: "region", "aria-label": ariaLabel, children });
 }
@@ -8550,10 +8667,10 @@ function DropLine() {
 }
 
 // src/components/Splitter/Splitter.tsx
-import { useRef as useRef38 } from "react";
+import { useRef as useRef39 } from "react";
 import { Fragment as Fragment27, jsx as jsx53, jsxs as jsxs48 } from "react/jsx-runtime";
 function Splitter({ main, side, size, onResize, min = 0, max = Number.POSITIVE_INFINITY, at = "end", scrollPanes = true, label, divider, onReset, className }) {
-  const box = useRef38(null);
+  const box = useRef39(null);
   const clamp = (n) => Math.max(min, Math.min(max, Math.round(n)));
   const onPointerDown2 = (e) => {
     const el = e.currentTarget;
@@ -8626,13 +8743,13 @@ function Splitter({ main, side, size, onResize, min = 0, max = Number.POSITIVE_I
 }
 
 // src/components/Splitter/SidePanel.tsx
-import { useId as useId21, useLayoutEffect as useLayoutEffect15, useRef as useRef39 } from "react";
+import { useId as useId21, useLayoutEffect as useLayoutEffect15, useRef as useRef40 } from "react";
 import { jsx as jsx54, jsxs as jsxs49 } from "react/jsx-runtime";
 function SidePanel({ title, help, onMore, moreOpen, onClose, toolbar, children, labels: l = {}, className, ...rest }) {
   const L = { more: `More: ${title}`, close: `Close ${title}`, ...l };
   const titleId = useId21();
-  const own = useRef39(null);
-  const opener = useRef39(null);
+  const own = useRef40(null);
+  const opener = useRef40(null);
   useLayoutEffect15(() => {
     const was = document.activeElement;
     if (was && was !== document.body && !own.current?.contains(was)) opener.current = was;
@@ -8736,10 +8853,10 @@ function sortRows(rows, value, direction, depth, group) {
 }
 
 // src/components/Table/Table.tsx
-import { useLayoutEffect as useLayoutEffect17, useRef as useRef42, useState as useState35 } from "react";
+import { useLayoutEffect as useLayoutEffect17, useRef as useRef43, useState as useState35 } from "react";
 
 // src/components/Timeline/Timeline.tsx
-import { useEffect as useEffect23, useLayoutEffect as useLayoutEffect16, useRef as useRef40, useState as useState33 } from "react";
+import { useEffect as useEffect23, useLayoutEffect as useLayoutEffect16, useRef as useRef41, useState as useState33 } from "react";
 import { Fragment as Fragment28, jsx as jsx56, jsxs as jsxs51 } from "react/jsx-runtime";
 var strip3 = (h) => {
   if (!h) return {};
@@ -8763,13 +8880,13 @@ function Bar({ code: code2, travel, dim, day: dayGiven, billing, label, unconfir
   const paint = { ...barColour(color, hue), ...kind ? { "--ad-stripe": kind } : {} };
   const plain = !thin && !code2;
   const day = code2 ? dayGiven ?? (travel ? "travel" : dim ? "dark" : void 0) : void 0;
-  const root = useRef40(null);
+  const root = useRef41(null);
   const [cramped, setCramped] = useState33(false);
   const [suffixFits, setSuffixFits] = useState33(true);
   const [suffixText, setSuffixText] = useState33("");
   const [nameGone, setNameGone] = useState33(false);
   const [leadGone, setLeadGone] = useState33(false);
-  const tell = useRef40(onCramped);
+  const tell = useRef41(onCramped);
   tell.current = onCramped;
   useLayoutEffect16(() => {
     const el = root.current;
@@ -8884,7 +9001,7 @@ function measurer() {
 function CueBlock({ name, meta, time, picture, pictures, stripe, selected, ghost, dim, ends, blockProps, style }) {
   const hooks = strip3(blockProps);
   const { drawn, free } = useFreeColour(stripe);
-  const root = useRef40(null);
+  const root = useRef41(null);
   const [lines, setLines] = useState33(null);
   const [beside, setBeside] = useState33(false);
   useLayoutEffect16(() => {
@@ -8971,14 +9088,23 @@ function CueBlock({ name, meta, time, picture, pictures, stripe, selected, ghost
       if (nm) {
         const words2 = (nm.textContent ?? "").trim();
         let gone = false, clip = false;
-        if (words2) {
+        const timeBeside = nm.parentElement === top ? top?.querySelector(":scope > .ad-cue-block__time") : null;
+        el.removeAttribute("data-time-gone");
+        const judge = () => {
+          gone = false;
+          clip = false;
+          if (!words2) return;
           const ctx = measurer();
-          if (ctx) {
-            ctx.font = getComputedStyle(nm).font;
-            const w = nm.clientWidth + 0.5, whole = ctx.measureText(words2).width;
-            gone = w < Math.min(whole, ctx.measureText(words2.split(/\s+/)[0]).width);
-            clip = !gone && w < whole && w < ctx.measureText(`${[...words2].slice(0, 2).join("").trimEnd()}\u2026`).width;
-          }
+          if (!ctx) return;
+          ctx.font = getComputedStyle(nm).font;
+          const w = nm.clientWidth + 0.5, whole = ctx.measureText(words2).width;
+          gone = w < Math.min(whole, ctx.measureText(words2.split(/\s+/)[0]).width);
+          clip = !gone && w < whole && w < ctx.measureText(`${[...words2].slice(0, 2).join("").trimEnd()}\u2026`).width;
+        };
+        judge();
+        if ((gone || clip) && timeBeside) {
+          el.setAttribute("data-time-gone", "");
+          judge();
         }
         el.toggleAttribute("data-name-gone", gone);
         el.toggleAttribute("data-name-clip", clip);
@@ -9018,7 +9144,7 @@ function CueBlock({ name, meta, time, picture, pictures, stripe, selected, ghost
   }, [meta, picture, pictures, time, name, beside]);
   const grip = (side, h) => h && /* @__PURE__ */ jsx56("span", { role: h["aria-label"] ? "button" : void 0, "aria-hidden": h["aria-label"] ? void 0 : true, ...strip3(h), className: `ad-bar__grip ad-bar__grip--${side}` });
   const title = /* @__PURE__ */ jsx56("span", { className: "ad-cue-block__name", children: name });
-  const desc = meta != null && meta !== "" && /* @__PURE__ */ jsx56("span", { className: cx("ad-cue-block__meta", beside && "ad-cue-block__meta--beside"), "data-gone": lines === 0 ? "" : void 0, style: lines ? { ["--ad-cue-lines"]: lines } : void 0, children: meta });
+  const desc = meta != null && meta !== "" && /* @__PURE__ */ jsx56("span", { className: cx("ad-cue-block__meta", beside && "ad-cue-block__meta--beside"), "data-gone": lines === 0 ? "" : void 0, "data-one-line": (lines ?? 1) === 1 ? "" : void 0, style: lines ? { ["--ad-cue-lines"]: lines } : void 0, children: meta });
   return /* @__PURE__ */ jsx56(
     "div",
     {
@@ -9070,7 +9196,7 @@ function DeliverableBar({ parts, ...props }) {
 }
 function DeliverableRow({ lead, status, showStatus, statusLabel, markers: given, expandable, expanded, onToggle, toggleLabel = "Show parts", className, ...bar }) {
   const done = status === "good";
-  const row = useRef40(null);
+  const row = useRef41(null);
   const [marksOff, setMarksOff] = useState33(null);
   const onCramped = (c) => {
     const width = row.current?.clientWidth ?? 0;
@@ -9104,8 +9230,8 @@ function DeliverableRow({ lead, status, showStatus, statusLabel, markers: given,
 }
 var LEAD_AT = 0.12;
 function Lanes({ children, marks, ariaLabel, nameWidth, lines, fill, fillWithin, className }) {
-  const box = useRef40(null);
-  const room = useRef40(null);
+  const box = useRef41(null);
+  const room = useRef41(null);
   useFill(fill ? room : null, fillWithin);
   const [fit, setFit] = useState33(null);
   useLayoutEffect16(() => {
@@ -9192,7 +9318,7 @@ function useFill(ref, within) {
 function Lane({ name, children, tall, wash, nameFill, dragging, heading, compact, laneProps }) {
   const { className: _c, style: _s, ...hooks } = laneProps ?? {};
   const { drawn } = useFreeColour(wash);
-  const was = useRef40(dragging);
+  const was = useRef41(dragging);
   const [settling, setSettling] = useState33(false);
   useEffect23(() => {
     if (was.current && !dragging) setSettling(true);
@@ -9224,7 +9350,7 @@ function Milestone({ label, past, unconfirmed, opening, ariaLabel, onOpen, selec
   ] });
 }
 function TodayLine({ cap: cap2 = true, word, style, label = "Today", look }) {
-  const wordRef = useRef40(null);
+  const wordRef = useRef41(null);
   useEffect23(() => {
     const w = wordRef.current;
     if (!w) return;
@@ -9364,7 +9490,7 @@ function PartStrip({ parts, duration, at, onSeek, ariaLabel, valueText, labelIns
     e.preventDefault();
     onSeek(Math.min(Math.max(next, 0), duration));
   };
-  const strip4 = useRef40(null);
+  const strip4 = useRef41(null);
   useLayoutEffect16(() => {
     const el = strip4.current;
     if (!el) return;
@@ -9411,13 +9537,13 @@ function PartStrip({ parts, duration, at, onSeek, ariaLabel, valueText, labelIns
 }
 
 // src/components/Table/sheet.tsx
-import { useEffect as useEffect24, useRef as useRef41, useState as useState34 } from "react";
+import { useEffect as useEffect24, useRef as useRef42, useState as useState34 } from "react";
 import { jsx as jsx57 } from "react/jsx-runtime";
 var typing = (t) => t instanceof HTMLElement && !!t.closest('input, textarea, select, [contenteditable="true"]');
 var ARROWS = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] };
 function useSheet(sheet, rowIds, colIds, table) {
   const [fillTo, setFillTo] = useState34(null);
-  const anchor = useRef41(null);
+  const anchor = useRef42(null);
   const sel = sheet?.selection ?? null;
   const ri = (id) => rowIds.indexOf(id);
   const ci = (id) => colIds.indexOf(id);
@@ -9566,7 +9692,7 @@ function Table({ columns: named, rows: given, rowId, caption, sort, onSort, pick
     return c.numeric ? figureOf(said) ?? said : said;
   };
   const rows = by && ownSort ? sortRows(given, sortBy(by), ownSort.direction, depth, group) : given;
-  const sheetTable = useRef42(null);
+  const sheetTable = useRef43(null);
   const { cellProps, handleAt } = useSheet(sheet, sheet ? rows.map(rowId) : [], sheet ? columns.filter((c) => c.id !== "open").map((c) => c.id) : [], sheetTable);
   const now2 = appSorts ? sort : by && ownSort ? ownSort : void 0;
   const press = (id) => {
@@ -9607,7 +9733,7 @@ function Table({ columns: named, rows: given, rowId, caption, sort, onSort, pick
   const all = rows.length > 0 && rows.every((r) => picked?.has(rowId(r)));
   const nameAt = Math.max(0, nameColumn ? columns.findIndex((c) => c.id === nameColumn) : 0);
   const bare = !onPickedChange && columns.every((c) => c.labelHidden);
-  const headRow = useRef42(null);
+  const headRow = useRef43(null);
   const [held, setHeld] = useState35({});
   const heldKey = columns.filter((c) => c.frozen === "start").map((c) => c.id).join(" ");
   useLayoutEffect17(() => {
@@ -9701,7 +9827,7 @@ function Table({ columns: named, rows: given, rowId, caption, sort, onSort, pick
       holder?.removeAttribute("data-ad-end-room");
     };
   }, [firstHeld, endHeld, wide]);
-  const wrap = useRef42(null);
+  const wrap = useRef43(null);
   useKeyScroll(wrap);
   const [snug, setSnug] = useState35(false);
   useLayoutEffect17(() => {
@@ -9732,7 +9858,7 @@ function Table({ columns: named, rows: given, rowId, caption, sort, onSort, pick
   }, []);
   const [moving, setMoving] = useState35(null);
   const [landing, setLanding] = useState35(null);
-  const pressedOn = useRef42(null);
+  const pressedOn = useRef43(null);
   const moves = (c) => !!onMoveColumn && !c.labelHidden && c.movable !== false;
   const sized = columns.every((c) => !!c.width);
   const sizedFloor = `calc(${[...picked ? ["calc(var(--check-size) + 2 * var(--space-2))"] : [], ...columns.flatMap((c) => {
@@ -10097,7 +10223,7 @@ function useDockRise(on) {
 function SelectionBar({ count, countLabel = (n) => `${n} selected`, actions, lead, onClear, clearLabel = "Clear", showAtZero, emptyLabel = "Nothing selected", onExit, exitLabel = "Exit", aboveDock, className }) {
   const [open, setOpen] = useState35(null);
   const rise = useDockRise(!!aboveDock && (count > 0 || !!showAtZero));
-  const anchor = useRef42(null);
+  const anchor = useRef43(null);
   const ordered2 = [...actions.filter((a) => !a.danger), ...actions.filter((a) => a.danger)];
   if (count <= 0 && !showAtZero) return null;
   const zero = count <= 0;
@@ -10145,15 +10271,15 @@ function SelectionBarRoom() {
 }
 
 // src/components/Timeline/Ruler.tsx
-import { useEffect as useEffect25, useRef as useRef43, useState as useState36 } from "react";
+import { useEffect as useEffect25, useRef as useRef44, useState as useState36 } from "react";
 import { jsx as jsx59, jsxs as jsxs53 } from "react/jsx-runtime";
 function DayLines({ days, dayWidth }) {
   if (!Number.isFinite(days) || !Number.isFinite(dayWidth) || days <= 0 || dayWidth <= 0) return null;
   return /* @__PURE__ */ jsx59("div", { "aria-hidden": "true", className: "ad-day-lines", style: { width: days * dayWidth, ["--ad-day-w"]: `${dayWidth}px` } });
 }
 function Ruler({ start, days, dayWidth, locale = "en-US", pinned, holdLeft, end, marks, picked, onPickDay, pickedReach, pickedDays = 1, className }) {
-  const root = useRef43(null);
-  const corner = useRef43(null);
+  const root = useRef44(null);
+  const corner = useRef44(null);
   const [under, setUnder] = useState36(null);
   const hasEnd = end != null;
   useEffect25(() => {
@@ -10321,7 +10447,7 @@ function ZoomCluster({
 }
 
 // src/components/Calendar/Calendar.tsx
-import { useEffect as useEffect26, useLayoutEffect as useLayoutEffect18, useRef as useRef44, useState as useState37 } from "react";
+import { useEffect as useEffect26, useLayoutEffect as useLayoutEffect18, useRef as useRef45, useState as useState37 } from "react";
 import { Fragment as Fragment30, jsx as jsx60, jsxs as jsxs54 } from "react/jsx-runtime";
 var code = (it) => it.code ? /* @__PURE__ */ jsx60(ProjectPill, { code: it.code, color: it.color?.startsWith("project-") ? it.color : void 0 }) : null;
 var hooksOf3 = (h) => {
@@ -10422,7 +10548,7 @@ function Booking({ name, time, unconfirmed, color, stripe, style, onOpen, bookin
   const hue = useHue(color);
   const kind = useNamedColour(stripe);
   const hooks = hooksOf3(bookingProps);
-  const boxRef = useRef44(null);
+  const boxRef = useRef45(null);
   const [gone, setGone] = useState37(0);
   useLayoutEffect18(() => {
     const el = boxRef.current;
@@ -10515,7 +10641,7 @@ function scrollerAbove(el) {
 }
 function TimeGrid({ headerEnd, startHour, endHour, bookings = [], columns, now: now2, hourLabel = clockHour, onOpen, itemProps, columnProps, ariaLabel, bandHours, onPressAt, over, visibleHours, scrollTo, asideWidth = "narrow", hourHeight = "compact", bandHeading, allDayContent, todayLine, columnsShown, pageStart, pageEnd, className }) {
   const hours = Math.max(1, endHour - startHour);
-  const frame = useRef44(null);
+  const frame = useRef45(null);
   const [barW, setBarW] = useState37(0);
   useEffect26(() => {
     const el = frame.current;
@@ -10776,7 +10902,7 @@ function PhaseBand({ label, color, unconfirmed }) {
 }
 
 // src/components/Map/Map.tsx
-import { useEffect as useEffect27, useMemo as useMemo6, useRef as useRef45, useState as useState38 } from "react";
+import { useEffect as useEffect27, useMemo as useMemo6, useRef as useRef46, useState as useState38 } from "react";
 
 // src/components/Map/worldGeo.ts
 var GEO_LAT_MAX = 84;
@@ -10847,7 +10973,7 @@ var PICKS = new Set(pickColours);
 function WorldMap({ pins, at, ariaLabel, onPin, hoverCard, pinProps }) {
   const [hover, setHover] = useState38(null);
   const night = useMemo6(() => nightPath(at), [at]);
-  const wrap = useRef45(null);
+  const wrap = useRef46(null);
   const [w, setW] = useState38(0);
   useEffect27(() => {
     const el = wrap.current;
@@ -11096,10 +11222,10 @@ function Comment({ author, date, children, internal, resolved, onResolve, onRepl
 }
 
 // src/components/Search/Search.tsx
-import { useRef as useRef46 } from "react";
+import { useRef as useRef47 } from "react";
 import { jsx as jsx65 } from "react/jsx-runtime";
 function CommandSearch({ open, onClose, query, onQuery, results, onPick, label = "Search everything", noMatch = "Nothing by that name" }) {
-  const box = useRef46(null);
+  const box = useRef47(null);
   const z = useLayer(open, onClose, [box], "dialog");
   usePageInert(open, [box]);
   useFocusReturn(open, box);
@@ -11122,11 +11248,11 @@ function CommandSearch({ open, onClose, query, onQuery, results, onPick, label =
 }
 
 // src/components/Guidance/Guidance.tsx
-import { useCallback as useCallback8, useEffect as useEffect28, useLayoutEffect as useLayoutEffect19, useRef as useRef47, useState as useState39 } from "react";
+import { useCallback as useCallback8, useEffect as useEffect28, useLayoutEffect as useLayoutEffect19, useRef as useRef48, useState as useState39 } from "react";
 import { Fragment as Fragment32, jsx as jsx66, jsxs as jsxs59 } from "react/jsx-runtime";
 var useIsoLayoutEffect4 = typeof window === "undefined" ? useEffect28 : useLayoutEffect19;
 function TourStep({ open, anchor, heading, step, total, title, children, onBack, onNext, onExit, backLabel = "Back", nextLabel = "Next", backOff, nextOff, exitLabel = "Skip tour", progressLabel = (s, t) => `${s} of ${t}`, placement, side: older, onClose, closeLabel, cardRef }) {
-  const card = useRef47(null);
+  const card = useRef48(null);
   const holdCard = useCallback8((el) => {
     card.current = el;
     if (typeof cardRef === "function") cardRef(el);
@@ -11301,17 +11427,17 @@ function useWindowHeight(doc) {
 function PixxAssistant({ body, tail, face, unread = 0, open: held, onOpenChange, children, onAsk, thinking, askPlaceholder = "Ask Pixx", sendLabel = "Send", chat, conversation, action, onMarkAllRead, markAllLabel = "Mark all read", eyebrow = "Assistant", title = "Pixx", tip = pixxTip, completed, calm, hooks, cardHooks, fab, bottomBar }) {
   const [own, setOwn] = useState39(false);
   const open = held ?? own;
-  const latest = useRef47({ held, onOpenChange });
+  const latest = useRef48({ held, onOpenChange });
   latest.current = { held, onOpenChange };
   const setOpen = useCallback8((next) => {
     if (latest.current.held === void 0) setOwn(next);
     latest.current.onOpenChange?.(next);
   }, []);
   const close = useCallback8(() => setOpen(false), [setOpen]);
-  const anchor = useRef47(null);
-  const card = useRef47(null);
+  const anchor = useRef48(null);
+  const card = useRef48(null);
   const doc = useFloatingDocument();
-  const inMenu = useRef47(false);
+  const inMenu = useRef48(false);
   useEffect28(() => {
     if (!open) return void 0;
     const win = doc?.defaultView ?? window;
@@ -11342,7 +11468,7 @@ function PixxAssistant({ body, tail, face, unread = 0, open: held, onOpenChange,
   }, [open]);
   const talk = useCallback8(() => setTalking(true), []);
   const showTalk = talking && conversation != null;
-  const talkBox = useRef47(null);
+  const talkBox = useRef48(null);
   useEffect28(() => {
     if (!open || !showTalk) return void 0;
     talkBox.current?.lastElementChild?.scrollIntoView?.({ block: "nearest" });
@@ -11358,7 +11484,7 @@ function PixxAssistant({ body, tail, face, unread = 0, open: held, onOpenChange,
   const lift = Math.max(baseLift, dockLift);
   const tallH = Math.max(0, winH - lift - headBottom - tokenPx("--space-4", 16, doc));
   const [happy, setHappy] = useState39(false);
-  const before = useRef47(unread);
+  const before = useRef48(unread);
   useEffect28(() => {
     const was = before.current;
     before.current = unread;
@@ -11368,7 +11494,7 @@ function PixxAssistant({ body, tail, face, unread = 0, open: held, onOpenChange,
     return () => clearTimeout(t);
   }, [unread]);
   const [flip, setFlip] = useState39(false);
-  const firstDone = useRef47(completed);
+  const firstDone = useRef48(completed);
   useEffect28(() => {
     if (completed === firstDone.current) return void 0;
     firstDone.current = completed;
@@ -11458,7 +11584,7 @@ function PixxMessage({ from, pending: pending2, thinkingLabel = "Pixx is thinkin
 }
 
 // src/components/CloudArt/CloudArt.tsx
-import { useEffect as useEffect30, useRef as useRef49, useState as useState41 } from "react";
+import { useEffect as useEffect30, useRef as useRef50, useState as useState41 } from "react";
 
 // src/components/CloudArt/cloudField.ts
 var HEX2 = /^#[0-9a-f]{6}$/i;
@@ -11550,11 +11676,11 @@ function stepSwarm(s, probe, dt, t, { field = CUBE_FIELD } = {}) {
 var LOUDBOX_X = "data:image/png;base64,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";
 
 // src/components/Furniture/Furniture.tsx
-import { createContext as createContext13, useContext as useContext16, useEffect as useEffect29, useId as useId22, useLayoutEffect as useLayoutEffect20, useMemo as useMemo7, useRef as useRef48, useState as useState40 } from "react";
+import { createContext as createContext13, useContext as useContext16, useEffect as useEffect29, useId as useId22, useLayoutEffect as useLayoutEffect20, useMemo as useMemo7, useRef as useRef49, useState as useState40 } from "react";
 import { createPortal as createPortal2 } from "react-dom";
 import { Fragment as Fragment33, jsx as jsx67, jsxs as jsxs60 } from "react/jsx-runtime";
 function useUndoTime(undo, held) {
-  const dismiss = useRef48(undo?.onDismiss);
+  const dismiss = useRef49(undo?.onDismiss);
   dismiss.current = undo?.onDismiss;
   const key = undo && undo.autoDismiss && undo.onDismiss ? `${undo.id ?? ""}\0${undo.message}` : "";
   useEffect29(() => {
@@ -11566,7 +11692,7 @@ function useUndoTime(undo, held) {
 function useFooterMessage(message) {
   const key = message ? `${message.id ?? ""}\0${message.text}\0${message.tone ?? ""}` : "";
   const [gone, setGone] = useState40(null);
-  const clear = useRef48(message?.onClear);
+  const clear = useRef49(message?.onClear);
   clear.current = message?.onClear;
   useEffect29(() => {
     if (!key || message?.stay) return;
@@ -11583,6 +11709,20 @@ var REPEAT_SAID = { off: "Loop is off", all: "Looping the whole list", one: "Loo
 var REPEAT_NEXT = { off: "all", all: "one", one: "off" };
 var REPEAT_PRESS = { off: "off", all: "the whole list", one: "this song" };
 var FooterPlayerSlots = createContext13(null);
+function tipWhenCut(e) {
+  const t = e.target instanceof HTMLElement ? e.target : null;
+  const el = t?.closest(".ad-footer__cell, .ad-footer__now, .ad-footer__venue-words, .ad-footer__description, .ad-footer__page") ?? null;
+  if (!el) return;
+  const cut = el.scrollWidth > el.clientWidth + 0.5;
+  const words2 = (el.textContent ?? "").trim();
+  if (cut && words2) {
+    el.title = words2;
+    el.dataset.adCutTip = "";
+  } else if (el.dataset.adCutTip != null) {
+    el.removeAttribute("title");
+    delete el.dataset.adCutTip;
+  }
+}
 function FooterTransport({
   title,
   loading,
@@ -11607,7 +11747,7 @@ function FooterTransport({
 }) {
   const slots = useContext16(FooterPlayerSlots);
   const [volOpen, setVolOpen] = useState40(false);
-  const volAnchor = useRef48(null);
+  const volAnchor = useRef49(null);
   const volId = useId22();
   const on = title != null;
   const rep = repeat && REPEAT_SAID[repeat] ? repeat : "off";
@@ -11708,7 +11848,7 @@ function Footer({ code: code2, number, venue, description, countdown: countdown2
   const [playerStart, setPlayerStart] = useState40(null);
   const [playerEnd, setPlayerEnd] = useState40(null);
   const slots = useMemo7(() => ({ start: playerStart, end: playerEnd }), [playerStart, playerEnd]);
-  const footerRef = useRef48(null);
+  const footerRef = useRef49(null);
   const hasTransport = transport != null;
   useLayoutEffect20(() => {
     const el = footerRef.current;
@@ -11737,7 +11877,8 @@ function Footer({ code: code2, number, venue, description, countdown: countdown2
       const levels = [
         [["", "venue"], () => start.scrollWidth <= start.clientWidth + 0.5 && roomy(start.querySelector("[data-footer-venue]"))],
         // With the total gone the name playing is cut on down to four letters' room before the volume bar steps out.
-        [["", "page", "page total", "page total volume"], (step) => slot2.scrollWidth <= slot2.clientWidth + 0.5 && !!slot2.parentElement && slot2.parentElement.scrollWidth <= slot2.parentElement.clientWidth + 0.5 && roomy(slot2.querySelector('[data-player="name"]'), step === "page total" ? 4 : 6) && roomy(slot2.parentElement?.querySelector("[data-footer-page]") ?? null)]
+        // Still short with all of that gone, the name playing steps out whole (the header names it), never squeezed to one letter.
+        [["", "page", "page total", "page total volume", "page total volume name"], (step) => step === "page total volume name" || slot2.scrollWidth <= slot2.clientWidth + 0.5 && !!slot2.parentElement && slot2.parentElement.scrollWidth <= slot2.parentElement.clientWidth + 0.5 && roomy(slot2.querySelector('[data-player="name"]'), step === "page total" ? 4 : 6) && roomy(slot2.parentElement?.querySelector("[data-footer-page]") ?? null)]
       ];
       const chosen = ["", ""];
       levels.forEach(([steps, fits], side) => {
@@ -11773,7 +11914,7 @@ function Footer({ code: code2, number, venue, description, countdown: countdown2
       window.removeEventListener("resize", both);
     };
   }, [hasTransport]);
-  return transport != null ? /* @__PURE__ */ jsxs60("footer", { ref: footerRef, className: "ad-footer ad-footer--transport", children: [
+  return transport != null ? /* @__PURE__ */ jsxs60("footer", { ref: footerRef, className: "ad-footer ad-footer--transport", onPointerOver: tipWhenCut, children: [
     /* @__PURE__ */ jsxs60("span", { className: "ad-footer__side", children: [
       /* @__PURE__ */ jsxs60("span", { className: "ad-footer__cell ad-footer__code", children: [
         news && /* @__PURE__ */ jsx67(ButtonSizeScope, { size: "row", children: /* @__PURE__ */ jsx67(IconButton, { ref: news.anchorRef, className: "ad-footer__news", label: news.label, onClick: news.onOpen, children: /* @__PURE__ */ jsx67("span", { className: "ad-unread", "aria-hidden": "true" }) }) }),
@@ -11821,7 +11962,7 @@ function Footer({ code: code2, number, venue, description, countdown: countdown2
       ),
       /* @__PURE__ */ jsx67("span", { className: "ad-footer__cell ad-footer__page", "data-footer-page": "", children: page })
     ] })
-  ] }) : /* @__PURE__ */ jsxs60("footer", { className: "ad-footer", children: [
+  ] }) : /* @__PURE__ */ jsxs60("footer", { className: "ad-footer", onPointerOver: tipWhenCut, children: [
     /* @__PURE__ */ jsxs60("span", { className: "ad-footer__cell ad-footer__code", children: [
       news && /* @__PURE__ */ jsx67(ButtonSizeScope, { size: "row", children: /* @__PURE__ */ jsx67(IconButton, { ref: news.anchorRef, className: "ad-footer__news", label: news.label, onClick: news.onOpen, children: /* @__PURE__ */ jsx67("span", { className: "ad-unread", "aria-hidden": "true" }) }) }),
       code2 ?? "LOUDBOX",
@@ -11930,7 +12071,7 @@ function FrameKey({ children }) {
   return /* @__PURE__ */ jsx67("div", { className: "ad-frame__key", children });
 }
 function FrameWork({ scroll, children }) {
-  const work = useRef48(null);
+  const work = useRef49(null);
   const scrolls = scroll === true;
   useLayoutEffect20(() => {
     const el = work.current;
@@ -12004,7 +12145,7 @@ var FRAG = `
     #include <colorspace_fragment>
   }`;
 function CloudArt({ quiet = false, glow = true, caption, className }) {
-  const host = useRef49(null);
+  const host = useRef50(null);
   const [still] = useState41(() => (typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) ?? false);
   useEffect30(() => {
     const el = host.current;
@@ -12255,10 +12396,10 @@ function ClockDigits({ time }) {
 }
 
 // src/components/ShowTodos/ShowTodos.tsx
-import { createContext as createContext14, useContext as useContext18, useMemo as useMemo10, useRef as useRef51, useState as useState43, useSyncExternalStore } from "react";
+import { createContext as createContext14, useContext as useContext18, useMemo as useMemo10, useRef as useRef52, useState as useState43, useSyncExternalStore } from "react";
 
 // src/components/ShowTodos/TodoLine.tsx
-import { useMemo as useMemo9, useRef as useRef50, useState as useState42 } from "react";
+import { useEffect as useEffect32, useMemo as useMemo9, useRef as useRef51, useState as useState42 } from "react";
 
 // src/components/ShowTodos/showTodosModel.ts
 function departmentWords(d) {
@@ -12432,7 +12573,7 @@ var wordsStart = (name, query) => {
   return n.startsWith(q) || n.split(/[\s—-]+/).some((w) => w.startsWith(q));
 };
 function TodoLine({ value, onChange, onSubmit, vocabulary, today, label, placeholder, autoFocus, onBlur, onEscape, suggestionsLabel = "Suggestions", size, caretTo: given, className }) {
-  const wrap = useRef50(null);
+  const wrap = useRef51(null);
   const [caret, setCaret] = useState42(null);
   const [sel, setSel] = useState42(0);
   const [navigated, setNavigated] = useState42(false);
@@ -12449,8 +12590,13 @@ function TodoLine({ value, onChange, onSubmit, vocabulary, today, label, placeho
   }, [at?.sign, at?.query, vocabulary]);
   const open = !closed && cands.length > 0;
   const lit = Math.min(Math.max(sel, 0), Math.max(cands.length - 1, 0));
+  const picked = useRef51(false);
   const take = (c) => {
     if (!at) return;
+    picked.current = true;
+    setTimeout(() => {
+      picked.current = false;
+    }, 0);
     const end = at.start + 1 + at.query.length;
     const before = value.slice(0, at.start);
     const after = value.slice(end);
@@ -12462,6 +12608,16 @@ function TodoLine({ value, onChange, onSubmit, vocabulary, today, label, placeho
     setClosed(true);
     setCaretTo({ at: (before + c.insert + gap).length, key: Date.now() });
   };
+  const dropBareSign = () => {
+    if (!at || at.query || picked.current) return;
+    const before = value.slice(0, at.start).replace(/ $/, "");
+    const next = before + value.slice(at.start + 1);
+    onChange(next);
+    setCaretTo({ at: before.length, key: Date.now() });
+  };
+  useEffect32(() => {
+    if (given) setClosed(false);
+  }, [given?.key]);
   const onKeyDown2 = (e) => {
     if (open) {
       if (e.key === "ArrowDown") {
@@ -12489,6 +12645,7 @@ function TodoLine({ value, onChange, onSubmit, vocabulary, today, label, placeho
       if (e.key === "Escape") {
         e.preventDefault();
         e.stopPropagation();
+        dropBareSign();
         setClosed(true);
         return;
       }
@@ -12540,7 +12697,10 @@ function TodoLine({ value, onChange, onSubmit, vocabulary, today, label, placeho
         },
         at: { x: boxRect.left, y: boxRect.bottom },
         items,
-        onClose: () => setClosed(true),
+        onClose: () => {
+          dropBareSign();
+          setClosed(true);
+        },
         ariaLabel: suggestionsLabel
       }
     )
@@ -12607,7 +12767,7 @@ function LiveCell({ rowKey, col, base, render, vocabulary, today }) {
 }
 function TitleCell({ todo, disabled, vocabulary, today, label, onEdit, live }) {
   const [editing, setEditing] = useState43(null);
-  const kept = useRef51(null);
+  const kept = useRef52(null);
   kept.current = editing;
   const save = () => {
     const text = kept.current;
@@ -12645,7 +12805,7 @@ function TitleCell({ todo, disabled, vocabulary, today, label, onEdit, live }) {
 }
 function AddLine({ groupKey, placeholder, vocabulary, today, onAdd, live }) {
   const [words2, setWords] = useState43("");
-  const kept = useRef51("");
+  const kept = useRef52("");
   kept.current = words2;
   const key = `add:${groupKey}`;
   const type = (v) => {
@@ -12860,7 +13020,7 @@ function ShowTodos({ rows, vocabulary, today, weekStart = 1, view, onViewChange,
     rest.splice(to === "title" ? rest.indexOf(now2[0] ?? to) : after ? at + 1 : at, 0, from);
     onViewChange({ ...view, order: rest });
   };
-  const wrap = useRef51(null);
+  const wrap = useRef52(null);
   const resizeColumn = (id, width) => {
     const widths = { ...view.widths ?? {} };
     wrap.current?.querySelectorAll("th[data-head-id]").forEach((th) => {
