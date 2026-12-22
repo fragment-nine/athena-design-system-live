@@ -659,7 +659,7 @@ function useTooltip(text, { describes = true, line = false, folds = false } = {}
       const r = el.getBoundingClientRect();
       const gap = tokenPx("--space-2", 8, doc);
       setPlaced(null);
-      setAt({ top: r.bottom + gap, left: r.left + r.width / 2, above: r.top - gap });
+      setAt({ top: r.bottom + gap, left: r.left + r.width / 2, above: r.top - gap, beside: el.closest(".ad-rail") ? { right: r.right + gap, middle: r.top + r.height / 2 } : void 0 });
     };
     if (now2) go();
     else timer.current = setTimeout(go, tokenMs("--delay-tip", 500));
@@ -675,7 +675,13 @@ function useTooltip(text, { describes = true, line = false, folds = false } = {}
     const h = tip.current.offsetHeight;
     const edge = tokenPx("--space-2", 8, doc);
     const win = doc?.defaultView ?? window;
-    const left = Math.min(Math.max(at.left, edge + w / 2), win.innerWidth - edge - w / 2);
+    if (at.beside) {
+      setPlaced({ left: at.beside.right + w / 2, top: Math.min(Math.max(at.beside.middle - h / 2, edge), win.innerHeight - edge - h) });
+      return;
+    }
+    const rail = doc?.querySelector(".ad-rail")?.getBoundingClientRect();
+    const floor = rail && rail.width > 0 && at.left > rail.right ? Math.max(edge, rail.right + tokenPx("--space-hair", 3, doc)) : edge;
+    const left = Math.min(Math.max(at.left, floor + w / 2), win.innerWidth - edge - w / 2);
     const top = at.top + h > win.innerHeight - edge && at.above - h >= edge ? at.above - h : at.top;
     setPlaced({ left, top });
   }, [at]);
@@ -2941,21 +2947,23 @@ function PageList({ ariaLabel, head, search, groups: given, current, onPick, onR
         }
       }
     ) }),
-    searching && /* @__PURE__ */ jsx11("div", { className: "ad-page-list__results", children: search.results }),
-    !searching && groups.map((g, gi) => /* @__PURE__ */ jsxs9("div", { className: "ad-page-list__group", children: [
-      g.label !== "" && /* @__PURE__ */ jsx11(GroupHeading, { rule: "none", children: g.label }),
-      /* @__PURE__ */ jsx11("ul", { className: "ad-side__list", children: g.pages.map((p) => /* @__PURE__ */ jsxs9("li", { ...dataOnly(p.hooks), ...movable(String(gi), p.id, g.pages.map((x) => x.id)), children: [
-        /* @__PURE__ */ jsxs9("button", { type: "button", className: "ad-side__item", "aria-current": p.id === current ? "page" : void 0, onClick: () => onPick(p.id), children: [
-          (p.face || p.icon) && /* @__PURE__ */ jsx11("span", { className: "ad-side__icon", "aria-hidden": "true", children: p.face ? /* @__PURE__ */ jsx11(Avatar, { name: p.face.name, src: p.face.src, decorative: true }) : slotIcon(p.icon) }),
-          /* @__PURE__ */ jsx11("span", { className: "ad-menu__label ad-clamp-line", children: p.label }),
-          p.count != null && /* @__PURE__ */ jsx11("span", { className: "ad-page-list__count", children: p.count })
-        ] }),
-        p.pages != null && p.pages.length > 0 && /* @__PURE__ */ jsx11("ul", { className: "ad-side__list ad-side__list--nested ad-page-list__inside", children: p.pages.map((s) => /* @__PURE__ */ jsx11("li", { ...dataOnly(s.hooks), children: /* @__PURE__ */ jsxs9("button", { type: "button", className: "ad-side__item", "aria-current": s.id === current ? "page" : void 0, onClick: () => onPick(s.id), children: [
-          s.icon && /* @__PURE__ */ jsx11("span", { className: "ad-side__icon", "aria-hidden": "true", children: slotIcon(s.icon) }),
-          /* @__PURE__ */ jsx11("span", { className: "ad-menu__label ad-clamp-line", children: s.label })
-        ] }) }, s.id)) })
-      ] }, p.id)) })
-    ] }, g.label || g.pages[0]?.id)),
+    /* @__PURE__ */ jsxs9("div", { className: "ad-page-list__pages", children: [
+      searching && /* @__PURE__ */ jsx11("div", { className: "ad-page-list__results", children: search.results }),
+      !searching && groups.map((g, gi) => /* @__PURE__ */ jsxs9("div", { className: "ad-page-list__group", children: [
+        g.label !== "" && /* @__PURE__ */ jsx11(GroupHeading, { rule: "none", children: g.label }),
+        /* @__PURE__ */ jsx11("ul", { className: "ad-side__list", children: g.pages.map((p) => /* @__PURE__ */ jsxs9("li", { ...dataOnly(p.hooks), ...movable(String(gi), p.id, g.pages.map((x) => x.id)), children: [
+          /* @__PURE__ */ jsxs9("button", { type: "button", className: "ad-side__item", "aria-current": p.id === current ? "page" : void 0, onClick: () => onPick(p.id), children: [
+            (p.face || p.icon) && /* @__PURE__ */ jsx11("span", { className: "ad-side__icon", "aria-hidden": "true", children: p.face ? /* @__PURE__ */ jsx11(Avatar, { name: p.face.name, src: p.face.src, decorative: true }) : slotIcon(p.icon) }),
+            /* @__PURE__ */ jsx11("span", { className: "ad-menu__label ad-clamp-line", children: p.label }),
+            p.count != null && /* @__PURE__ */ jsx11("span", { className: "ad-page-list__count", children: p.count })
+          ] }),
+          p.pages != null && p.pages.length > 0 && /* @__PURE__ */ jsx11("ul", { className: "ad-side__list ad-side__list--nested ad-page-list__inside", children: p.pages.map((s) => /* @__PURE__ */ jsx11("li", { ...dataOnly(s.hooks), children: /* @__PURE__ */ jsxs9("button", { type: "button", className: "ad-side__item", "aria-current": s.id === current ? "page" : void 0, onClick: () => onPick(s.id), children: [
+            s.icon && /* @__PURE__ */ jsx11("span", { className: "ad-side__icon", "aria-hidden": "true", children: slotIcon(s.icon) }),
+            /* @__PURE__ */ jsx11("span", { className: "ad-menu__label ad-clamp-line", children: s.label })
+          ] }) }, s.id)) })
+        ] }, p.id)) })
+      ] }, g.label || g.pages[0]?.id))
+    ] }),
     (foot.length > 0 || onSettings) && /* @__PURE__ */ jsxs9(MenuFoot, { children: [
       foot.map((s) => /* @__PURE__ */ jsx11(MenuItem, { icon: s.icon, label: s.label, current: current === s.id, onPress: () => onPick(s.id), itemProps: dataOnly(s.hooks) }, s.id)),
       onSettings && /* @__PURE__ */ jsx11("button", { type: "button", className: "ad-rail__item ad-page-list__gear", "aria-label": L.settings, ...gearTip.hover, "aria-current": current === "settings" ? "page" : void 0, onClick: onSettings, children: slotIcon("gear", { size: "lg", weight: "light" }) }),
@@ -3587,7 +3595,14 @@ function Menu({ open, onClose, anchor: given_anchor, at: point, items: given, ar
   const items = ordered(given);
   const box = useRef11(null);
   const mark = useRef11(null);
-  const anchor = point ? mark : given_anchor;
+  const pressed = useRef11(null);
+  const onButton = useMemo3(() => {
+    if (!point || typeof document === "undefined" || typeof document.elementFromPoint !== "function") return false;
+    const at2 = (dx) => document.elementFromPoint(point.x - dx, point.y - dx)?.closest('button, [role="button"]') ?? null;
+    pressed.current = at2(0) ?? at2(1) ?? at2(2);
+    return !!pressed.current;
+  }, [point?.x, point?.y]);
+  const anchor = point ? onButton ? pressed : mark : given_anchor;
   const headId = useId5();
   const style = usePlacement(open, anchor, box, placement);
   const z = useLayer(open, onClose, [box, anchor]);
@@ -3993,57 +4008,72 @@ function PickFromList({ options: given, value, onPick: pickGiven, label, header,
     const words22 = draft ?? words2;
     const narrowed = draft ? searchOptions(options, draft) : options;
     return /* @__PURE__ */ jsxs14(Fragment9, { children: [
-      /* @__PURE__ */ jsxs14("span", { ref: anchor, className: cx("ad-field", "ad-pick-field", "ad-pick-field--typed", compact && "ad-pick-field--compact", small && "ad-pick-field--small", fill && "ad-field--fill", disabled && "ad-field--disabled", className), children: [
-        icon && /* @__PURE__ */ jsx17(Icon, { job: icon, size: "md", className: "ad-pick-field__icon" }),
-        /* @__PURE__ */ jsx17(
-          "input",
-          {
-            ...data,
-            id,
-            "aria-labelledby": labelledBy,
-            className: cx("ad-field__input", !words22 && !(fallback ?? emptyWords) && "ad-pick-field__input--empty"),
-            role: "combobox",
-            "aria-label": label || void 0,
-            "aria-haspopup": "listbox",
-            "aria-expanded": open,
-            disabled,
-            placeholder: fallback ?? emptyWords,
-            value: words22,
-            autoFocus: compact,
-            onFocus: compact ? (e) => e.currentTarget.select() : void 0,
-            onBlur: compact ? (e) => {
-              if (!holding.current && !box.current?.contains(e.relatedTarget)) leave(false);
-            } : void 0,
-            onChange: (e) => {
-              setDraft(e.target.value);
-              setOpen(true);
-            },
-            onClick: () => setOpen(true),
-            onKeyDown: (e) => {
-              if (e.key === "Enter" && draft?.trim()) {
-                e.preventDefault();
-                onTyped?.(draft.trim());
-                if (compact) leave(true);
-                else {
-                  setDraft(null);
-                  setOpen(false);
+      /* @__PURE__ */ jsxs14(
+        "span",
+        {
+          ref: anchor,
+          onMouseDown: disabled ? void 0 : (e) => {
+            const field = e.currentTarget.querySelector("input");
+            if (!field || e.target === field) return;
+            e.preventDefault();
+            field.focus({ preventScroll: true });
+            setOpen(true);
+          },
+          className: cx("ad-field", "ad-pick-field", "ad-pick-field--typed", compact && "ad-pick-field--compact", small && "ad-pick-field--small", fill && "ad-field--fill", disabled && "ad-field--disabled", className),
+          children: [
+            icon && /* @__PURE__ */ jsx17(Icon, { job: icon, size: "md", className: "ad-pick-field__icon" }),
+            /* @__PURE__ */ jsx17(
+              "input",
+              {
+                ...data,
+                id,
+                "aria-labelledby": labelledBy,
+                className: cx("ad-field__input", !words22 && !(fallback ?? emptyWords) && "ad-pick-field__input--empty"),
+                role: "combobox",
+                "aria-label": label || void 0,
+                "aria-haspopup": "listbox",
+                "aria-expanded": open,
+                disabled,
+                placeholder: fallback ?? emptyWords,
+                value: words22,
+                title: words22 || void 0,
+                autoFocus: compact,
+                onFocus: compact ? (e) => e.currentTarget.select() : void 0,
+                onBlur: compact ? (e) => {
+                  if (!holding.current && !box.current?.contains(e.relatedTarget)) leave(false);
+                } : void 0,
+                onChange: (e) => {
+                  setDraft(e.target.value);
+                  setOpen(true);
+                },
+                onClick: () => setOpen(true),
+                onKeyDown: (e) => {
+                  if (e.key === "Enter" && draft?.trim()) {
+                    e.preventDefault();
+                    onTyped?.(draft.trim());
+                    if (compact) leave(true);
+                    else {
+                      setDraft(null);
+                      setOpen(false);
+                    }
+                  }
+                  if (e.key === "Escape" && compact) {
+                    e.preventDefault();
+                    leave(true);
+                  }
+                  if (e.key === "ArrowDown") {
+                    e.preventDefault();
+                    setOpen(true);
+                    requestAnimationFrame(() => box.current?.querySelector('[role="listbox"]')?.focus());
+                  }
                 }
               }
-              if (e.key === "Escape" && compact) {
-                e.preventDefault();
-                leave(true);
-              }
-              if (e.key === "ArrowDown") {
-                e.preventDefault();
-                setOpen(true);
-                requestAnimationFrame(() => box.current?.querySelector('[role="listbox"]')?.focus());
-              }
-            }
-          }
-        ),
-        /* @__PURE__ */ jsx17(Icon, { name: "caret-down", size: "sm", className: "ad-pick-field__caret ad-glyph-quiet" }),
-        /* @__PURE__ */ jsx17(Icon, { job: "plus", size: "sm", className: "ad-field__add" })
-      ] }),
+            ),
+            /* @__PURE__ */ jsx17(Icon, { name: "caret-down", size: "sm", className: "ad-pick-field__caret ad-glyph-quiet" }),
+            /* @__PURE__ */ jsx17(Icon, { job: "plus", size: "sm", className: "ad-field__add" })
+          ]
+        }
+      ),
       open && narrowed.length > 0 && /* @__PURE__ */ jsx17(Portal, { children: /* @__PURE__ */ jsx17("div", { ref: box, style: { ...style, zIndex: z }, className: "ad-float ad-pick-field__list", onPointerDownCapture: () => {
         holding.current = true;
       }, children: /* @__PURE__ */ jsx17(PickList, { options: narrowed, value: listValue, searchLabel: label, noSearch: true, footer: foot, onPick: (id2) => {
@@ -4230,10 +4260,10 @@ var InlineWords = forwardRef2(function InlineWords2({ value, onCommit, ariaLabel
     ...hooksOf(rest),
     "aria-invalid": error != null || void 0,
     "aria-describedby": error != null ? errorId : void 0,
-    onFocus: () => {
+    onFocus: (e) => {
       editing.current = true;
       setBoxed(!draft && !bare);
-      onFocus?.();
+      onFocus?.(e);
     },
     onChange: (e) => {
       setDraft(e.target.value);
@@ -4325,9 +4355,9 @@ var InlineFigure = forwardRef2(function InlineFigure2({ value, onCommit, unit, m
         "aria-invalid": error != null || void 0,
         "aria-describedby": error != null ? errorId : void 0,
         value: draft ?? (money ? moneyWords(value) : figureWords(value, unit)),
-        onFocus: () => {
+        onFocus: (e) => {
           setDraft(typedNow);
-          onFocus?.();
+          onFocus?.(e);
         },
         onChange: (e) => setDraft(e.target.value),
         onBlur: commit,
@@ -9603,6 +9633,7 @@ function Table({ columns: named, rows: given, rowId, caption, sort, onSort, pick
   const endHeld = columns.some((c) => c.frozen === "end");
   const firstEnd = columns.find((c) => c.frozen === "end")?.id;
   const heldClass = (c) => c.frozen && cx(`ad-table__frozen--${c.frozen}`, c.id === firstHeld && "ad-table__frozen--first", c.frozen === "start" && c.id === lastHeld && "ad-table__frozen--last", c.frozen === "end" && c.id === firstEnd && "ad-table__frozen--end-first");
+  const [wide, setWide] = useState35(false);
   useLayoutEffect17(() => {
     const t = sheetTable.current;
     if (!t || !(firstHeld || endHeld) || typeof window === "undefined") return;
@@ -9669,10 +9700,9 @@ function Table({ columns: named, rows: given, rowId, caption, sort, onSort, pick
       holder?.style.removeProperty("--ad-end-room");
       holder?.removeAttribute("data-ad-end-room");
     };
-  }, [firstHeld, endHeld]);
+  }, [firstHeld, endHeld, wide]);
   const wrap = useRef42(null);
   useKeyScroll(wrap);
-  const [wide, setWide] = useState35(false);
   const [snug, setSnug] = useState35(false);
   useLayoutEffect17(() => {
     const el = wrap.current;
@@ -9704,6 +9734,11 @@ function Table({ columns: named, rows: given, rowId, caption, sort, onSort, pick
   const [landing, setLanding] = useState35(null);
   const pressedOn = useRef42(null);
   const moves = (c) => !!onMoveColumn && !c.labelHidden && c.movable !== false;
+  const sized = columns.every((c) => !!c.width);
+  const sizedFloor = `calc(${[...picked ? ["calc(var(--check-size) + 2 * var(--space-2))"] : [], ...columns.flatMap((c) => {
+    const w = c.width ?? c.minWidth;
+    return w ? [w] : [];
+  })].join(" + ") || "100%"})`;
   const edge = (c) => {
     if (!onResizeColumn || c.labelHidden || c.label === "" || c.label == null) return null;
     const least = (head) => Math.max(tokenPx("--h-btn", 32) * 2, head.querySelector(".ad-table__floor")?.offsetWidth ?? 0);
@@ -9860,14 +9895,14 @@ function Table({ columns: named, rows: given, rowId, caption, sort, onSort, pick
       {
         ref: sheetTable,
         className: cx("ad-table", fixed && "ad-table--fixed", density === "compact" && "ad-table--compact", columnLines && "ad-table--column-lines", sheet && "ad-table--sheet"),
-        style: zoom != null && zoom !== 1 ? { "--ad-table-zoom": String(zoom) } : void 0,
+        style: { ...zoom != null && zoom !== 1 ? { "--ad-table-zoom": String(zoom) } : {}, ...fixed && onResizeColumn ? sized ? { width: sizedFloor, minWidth: 0 } : { minWidth: sizedFloor } : {} },
         children: [
           /* @__PURE__ */ jsx58("caption", { className: "ad-sr", children: caption }),
           bare ? /* @__PURE__ */ jsx58("colgroup", { children: columns.map((c) => /* @__PURE__ */ jsx58("col", { style: c.width ? { width: c.width } : void 0 }, c.id)) }) : /* @__PURE__ */ jsx58("thead", { children: /* @__PURE__ */ jsxs52("tr", { ref: headRow, children: [
             onPickedChange && /* @__PURE__ */ jsx58("th", { scope: "col", className: "ad-table__pick", children: /* @__PURE__ */ jsx58(Checkbox, { "aria-label": pickAllLabel, checked: all, onChange: (on) => onPickAllChange?.(on) }) }),
             columns.map((c) => {
               const sorted = now2?.id === c.id ? now2.direction : void 0;
-              return /* @__PURE__ */ jsxs52("th", { scope: "col", ...moveProps(c), "data-col-at": onInsertColumn ? columns.indexOf(c) : void 0, "data-held": c.frozen === "start" ? c.id : void 0, "aria-sort": sorted ?? (sorts(c) ? "none" : void 0), className: cx(c.numeric && "ad-num", heldClass(c), moves(c) && "ad-table__head--moves"), style: { ...c.width ? { width: c.width } : {}, ...c.minWidth ? { minWidth: c.minWidth } : {}, ...at(c) }, children: [
+              return /* @__PURE__ */ jsxs52("th", { scope: "col", "data-head-id": c.id, ...moveProps(c), "data-col-at": onInsertColumn ? columns.indexOf(c) : void 0, "data-held": c.frozen === "start" ? c.id : void 0, "aria-sort": sorted ?? (sorts(c) ? "none" : void 0), className: cx(c.numeric && "ad-num", heldClass(c), moves(c) && "ad-table__head--moves"), style: { ...c.width ? { width: c.width } : {}, ...c.minWidth ? { minWidth: c.minWidth } : {}, ...at(c) }, children: [
                 c.minWidth && /* @__PURE__ */ jsx58("span", { className: "ad-table__floor", "aria-hidden": "true", style: { width: c.minWidth } }),
                 c.labelHidden ? /* @__PURE__ */ jsx58("span", { className: "ad-sr", children: c.label }) : sorts(c) && (!appSorts || onSort) ? /* @__PURE__ */ jsxs52("button", { type: "button", className: "ad-table__sort ad-sort-button", title: typeof c.label === "string" ? c.label : void 0, onClick: () => press(c.id), children: [
                   /* @__PURE__ */ jsx58("span", { className: "ad-table__sort-words", children: c.label }),
@@ -11745,7 +11780,7 @@ function Footer({ code: code2, number, venue, description, countdown: countdown2
         code2 ?? "LOUDBOX",
         number && /* @__PURE__ */ jsx67("span", { className: "ad-footer__number", children: number })
       ] }),
-      /* @__PURE__ */ jsxs60("span", { className: "ad-footer__cell ad-footer__venue", children: [
+      (venue != null || description != null) && /* @__PURE__ */ jsxs60("span", { className: "ad-footer__cell ad-footer__venue", children: [
         venue != null && /* @__PURE__ */ jsx67("span", { className: "ad-footer__venue-words", "data-footer-venue": "", title: typeof venue === "string" ? venue : void 0, children: venue }),
         description != null && /* @__PURE__ */ jsx67("span", { className: "ad-footer__description", title: typeof description === "string" ? description : void 0, children: description })
       ] }),
@@ -11792,7 +11827,7 @@ function Footer({ code: code2, number, venue, description, countdown: countdown2
       code2 ?? "LOUDBOX",
       number && /* @__PURE__ */ jsx67("span", { className: "ad-footer__number", children: number })
     ] }),
-    /* @__PURE__ */ jsxs60("span", { className: "ad-footer__cell ad-footer__venue", children: [
+    (venue != null || description != null) && /* @__PURE__ */ jsxs60("span", { className: "ad-footer__cell ad-footer__venue", children: [
       venue != null && /* @__PURE__ */ jsx67("span", { className: "ad-footer__venue-words", title: typeof venue === "string" ? venue : void 0, children: venue }),
       description != null && /* @__PURE__ */ jsx67("span", { className: "ad-footer__description", title: typeof description === "string" ? description : void 0, children: description })
     ] }),
@@ -12648,7 +12683,7 @@ function QuickAdd({ create, vocabulary, today, words: W }) {
     setDraft(next);
     setCaretTo({ at: next.length, key: Date.now() });
   };
-  return /* @__PURE__ */ jsxs64(Fragment35, { children: [
+  return /* @__PURE__ */ jsxs64("div", { className: "ad-show-todos__add", children: [
     /* @__PURE__ */ jsx72(
       TodoLine,
       {
@@ -12751,15 +12786,15 @@ function ShowTodos({ rows, vocabulary, today, weekStart = 1, view, onViewChange,
     onEdit(t.id, { priority: p });
   }, children: /* @__PURE__ */ jsx72(PriorityPicker, { small: true, none: W.noPriority, disabled: !canEdit(t), label: W.columns.priority, value: t.priority ?? 0, onChange: (v) => onEdit(t.id, { priority: v }) }) });
   const all = [
-    { id: "title", label: W.columns.title, frozen: "start", movable: false, sortValue: (t) => t.title, cell: (t) => /* @__PURE__ */ jsxs64("span", { className: "ad-show-todos__title", children: [
+    { id: "title", label: W.columns.title, frozen: "start", movable: false, minWidth: "calc(var(--h-btn) * 8)", sortValue: (t) => t.title, cell: (t) => /* @__PURE__ */ jsxs64("span", { className: "ad-show-todos__title", children: [
       /* @__PURE__ */ jsx72(TodoCheck, { disabled: !canEdit(t), checked: !!t.done, priority: t.priority ? t.priority : void 0, ariaLabel: W.done(t.title), onChange: () => tick(t) }),
       /* @__PURE__ */ jsx72("span", { className: "ad-show-todos__words", children: /* @__PURE__ */ jsx72(TitleCell, { todo: t, disabled: !canEdit(t), vocabulary, today, label: W.columns.title, onEdit, live }) })
     ] }) },
-    { id: "track", label: W.columns.track, width: "10%", sortValue: (t) => trackOptions.find((o) => o.id === t.trackId)?.label ?? null, cell: (t) => pick(t, "trackId", trackOptions, W.columns.track, W.noTrack, t.trackId) },
-    { id: "dept", label: W.columns.dept, width: "14%", sortValue: (t) => deptOptions.find((o) => o.id === t.dept)?.label ?? null, cell: (t) => pick(t, "dept", deptOptions, W.columns.dept, W.noDept, t.dept) },
-    { id: "to", label: W.columns.to, width: "9%", sortValue: (t) => personOptions.find((o) => o.id === t.to)?.label ?? null, cell: (t) => pick(t, "to", personOptions, W.columns.to, W.nobody, t.to) },
-    { id: "from", label: W.columns.from, width: "9%", sortValue: (t) => personOptions.find((o) => o.id === t.from)?.label ?? null, cell: (t) => pick(t, "from", personOptions, W.columns.from, W.nobody, t.from) },
-    { id: "priority", label: W.columns.priority, width: "12%", sortValue: (t) => t.priority || null, cell: priority },
+    { id: "track", label: W.columns.track, minWidth: "calc(var(--h-btn) * 3)", width: "10%", sortValue: (t) => trackOptions.find((o) => o.id === t.trackId)?.label ?? null, cell: (t) => pick(t, "trackId", trackOptions, W.columns.track, W.noTrack, t.trackId) },
+    { id: "dept", label: W.columns.dept, minWidth: "calc(var(--h-btn) * 3)", width: "14%", sortValue: (t) => deptOptions.find((o) => o.id === t.dept)?.label ?? null, cell: (t) => pick(t, "dept", deptOptions, W.columns.dept, W.noDept, t.dept) },
+    { id: "to", label: W.columns.to, minWidth: "calc(var(--h-btn) * 3)", width: "9%", sortValue: (t) => personOptions.find((o) => o.id === t.to)?.label ?? null, cell: (t) => pick(t, "to", personOptions, W.columns.to, W.nobody, t.to) },
+    { id: "from", label: W.columns.from, minWidth: "calc(var(--h-btn) * 3)", width: "9%", sortValue: (t) => personOptions.find((o) => o.id === t.from)?.label ?? null, cell: (t) => pick(t, "from", personOptions, W.columns.from, W.nobody, t.from) },
+    { id: "priority", label: W.columns.priority, minWidth: "calc(var(--h-btn) * 4)", width: "12%", sortValue: (t) => t.priority || null, cell: priority },
     ...extraColumns.map((c) => ({ id: c.id, label: c.label, width: c.width ?? "8%", sortValue: c.sortValue, cell: c.cell })),
     { id: "date", label: W.columns.date, mono: true, width: "8%", sortValue: (t) => t.takenAt, cell: (t) => /* @__PURE__ */ jsx72(
       DateField,
@@ -12825,8 +12860,13 @@ function ShowTodos({ rows, vocabulary, today, weekStart = 1, view, onViewChange,
     rest.splice(to === "title" ? rest.indexOf(now2[0] ?? to) : after ? at + 1 : at, 0, from);
     onViewChange({ ...view, order: rest });
   };
+  const wrap = useRef51(null);
   const resizeColumn = (id, width) => {
     const widths = { ...view.widths ?? {} };
+    wrap.current?.querySelectorAll("th[data-head-id]").forEach((th) => {
+      const at = th.dataset.headId;
+      if (at !== "menu" && at !== id && widths[at] == null) widths[at] = Math.round(th.getBoundingClientRect().width);
+    });
     if (width == null) delete widths[id];
     else widths[id] = width;
     onViewChange({ ...view, widths });
@@ -12856,7 +12896,7 @@ function ShowTodos({ rows, vocabulary, today, weekStart = 1, view, onViewChange,
   );
   return /* @__PURE__ */ jsx72(Live.Provider, { value: live, children: /* @__PURE__ */ jsxs64(SectionFrame, { className: "ad-show-todos", "data-show-todos": "", "data-rows": ids.length, children: [
     canCreate && /* @__PURE__ */ jsx72(Section, { children: /* @__PURE__ */ jsx72(QuickAdd, { create, vocabulary, today, words: W }) }),
-    /* @__PURE__ */ jsx72(Section, { children: frame ? frame(table) : table })
+    /* @__PURE__ */ jsx72(Section, { children: /* @__PURE__ */ jsx72("div", { ref: wrap, className: "ad-show-todos__table", children: frame ? frame(table) : table }) })
   ] }) });
 }
 function showTodosViewParts(view, onViewChange, given, extraColumns = [], vocabTracks = []) {
