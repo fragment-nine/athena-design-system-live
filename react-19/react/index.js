@@ -19,7 +19,7 @@ import {
   sameDay,
   searchRank,
   weekStartOf
-} from "../chunk-MWOQNEYL.js";
+} from "../chunk-FJDBUCJJ.js";
 import {
   describeViolations,
   scanIn
@@ -10722,6 +10722,29 @@ function scrollerAbove(el) {
   while (box && !/auto|scroll/.test(getComputedStyle(box).overflowY)) box = box.parentElement;
   return box ?? document.documentElement;
 }
+var SCROLL_REST_MS = 120;
+function headsInView(grid, across) {
+  const all = [...grid.querySelectorAll(".ad-time-grid__head")];
+  if (!across) return all;
+  const left = grid.querySelector(".ad-time-grid__gutter")?.getBoundingClientRect().right ?? grid.getBoundingClientRect().left;
+  const right = grid.querySelector(".ad-time-grid__tail")?.getBoundingClientRect().left ?? grid.getBoundingClientRect().right;
+  const seen2 = all.filter((n) => {
+    const b = n.getBoundingClientRect();
+    return b.right > left + 1 && b.left < right - 1;
+  });
+  return seen2.length ? seen2 : all;
+}
+function headContentHeight(head) {
+  let foot = 0;
+  for (const n of head.children) {
+    if (!(n instanceof HTMLElement)) continue;
+    const cs = getComputedStyle(n);
+    if (cs.position === "absolute" || cs.display === "none") continue;
+    foot = Math.max(foot, n.offsetTop + n.offsetHeight + (parseFloat(cs.marginBottom) || 0));
+  }
+  if (!foot) return head.offsetHeight;
+  return Math.ceil(foot + (parseFloat(getComputedStyle(head).paddingBottom) || 0));
+}
 function TimeGrid({ headerEnd, startHour, endHour, bookings = [], columns, now: now2, hourLabel = clockHour, onOpen, itemProps, columnProps, ariaLabel, bandHours, onPressAt, over, visibleHours, scrollTo, asideWidth = "narrow", hourHeight = "compact", bandHeading, allDayContent, todayLine, columnsShown, pageStart, pageEnd, className }) {
   const hours = Math.max(1, endHour - startHour);
   const frame = useRef45(null);
@@ -10759,8 +10782,8 @@ function TimeGrid({ headerEnd, startHour, endHour, bookings = [], columns, now: 
     if (!el) return;
     const measure = () => {
       let h = 0;
-      el.querySelectorAll(".ad-time-grid__head").forEach((n) => {
-        h = Math.max(h, n.offsetHeight);
+      headsInView(el, across).forEach((n) => {
+        h = Math.max(h, headContentHeight(n));
       });
       setHeadH((was) => was === h ? was : h);
       const content = el.querySelector(".ad-time-grid__allday-content");
@@ -10786,8 +10809,23 @@ function TimeGrid({ headerEnd, startHour, endHour, bookings = [], columns, now: 
     measure();
     if (typeof ResizeObserver === "undefined") return;
     const ro = new ResizeObserver(measure);
-    el.querySelectorAll(".ad-time-grid__head, .ad-time-grid__allday-content").forEach((n) => ro.observe(n));
-    return () => ro.disconnect();
+    el.querySelectorAll(".ad-time-grid__head, .ad-time-grid__head > *, .ad-time-grid__allday-content").forEach((n) => ro.observe(n));
+    let off = false;
+    if (document.fonts?.status === "loading") void document.fonts.ready.then(() => {
+      if (!off) measure();
+    });
+    let rest = 0;
+    const onScroll = () => {
+      window.clearTimeout(rest);
+      rest = window.setTimeout(measure, SCROLL_REST_MS);
+    };
+    if (across) el.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      off = true;
+      ro.disconnect();
+      window.clearTimeout(rest);
+      el.removeEventListener("scroll", onScroll);
+    };
   });
   useEffect26(() => {
     const el = frame.current;

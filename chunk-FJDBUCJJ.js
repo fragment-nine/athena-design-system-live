@@ -474,7 +474,7 @@ function exactDate(d, w = ENGLISH) {
   return `${w.monthsShort[d.getMonth()]} ${d.getDate()} ${d.getFullYear()}`;
 }
 function monoDate(d, w = ENGLISH) {
-  return `${w.weekdaysShort[d.getDay()]} ${w.monthsShort[d.getMonth()]} ${d.getDate()}`.toLowerCase();
+  return `${w.weekdaysShort[d.getDay()]} ${w.monthsShort[d.getMonth()]} ${d.getDate()}`;
 }
 function weekdayDate(d, w = ENGLISH) {
   return `${w.weekdaysShort[d.getDay()]}, ${w.monthsShort[d.getMonth()]} ${d.getDate()}`;
@@ -504,7 +504,7 @@ function dateWhen(due, today, opts = {}) {
 function dayHeading(day, today, w = ENGLISH) {
   const d = daysBetween(today, day);
   const named = d === 0 ? w.today : d === 1 ? w.tomorrow : d === -1 ? w.yesterday : null;
-  const date = named ? monoDate(day, w) : `${w.monthsShort[day.getMonth()]} ${day.getDate()}`.toLowerCase();
+  const date = named ? monoDate(day, w) : `${w.monthsShort[day.getMonth()]} ${day.getDate()}`;
   return { name: (named ?? w.weekdays[day.getDay()]).toUpperCase(), date, ...named ? {} : { short: w.weekdaysShort[day.getDay()].toUpperCase() } };
 }
 function relative(d, today, w = ENGLISH) {
@@ -1722,6 +1722,7 @@ function queryTokens(text, vocab = {}) {
 }
 
 // src/language/readDate.ts
+var DAY_OR_MONTH = new RegExp(`\\b(?:${[...ENGLISH.weekdays, ...ENGLISH.months].flatMap((n) => [n, n.slice(0, 3)]).join("|").toLowerCase()}|tues|thurs?|weds|sept)\\b`, "g");
 function readDate(text, today, opts = {}) {
   const w = opts.words ?? ENGLISH;
   if (!text.trim()) return null;
@@ -1730,7 +1731,7 @@ function readDate(text, today, opts = {}) {
   if (r.recurrence) {
     const first = r.dueDate ?? firstOccurrence(r.recurrence, today, { weekStart: opts.weekStart ?? 1 });
     const typed = r.tokens.find((t) => t.kind === "recurrence");
-    const said = (typed ? text.slice(typed.start, typed.end) : describeRecurrence(r.recurrence, { today, words: w })).trim().replace(/\s+/g, " ").toLowerCase();
+    const said = (typed ? text.slice(typed.start, typed.end) : describeRecurrence(r.recurrence, { today, words: w })).trim().replace(/\s+/g, " ").toLowerCase().replace(DAY_OR_MONTH, (m) => m[0].toUpperCase() + m.slice(1));
     return { date: first, recurrence: r.recurrence, readback: `${said} ${w.from} ${monoDate(first, w)}` };
   }
   if (r.dueDate) return { date: r.dueDate, readback: monoDate(r.dueDate, w) };
@@ -1951,4 +1952,4 @@ export {
   parseDurationHours,
   formatDurationHours
 };
-//# sourceMappingURL=chunk-MWOQNEYL.js.map
+//# sourceMappingURL=chunk-FJDBUCJJ.js.map
