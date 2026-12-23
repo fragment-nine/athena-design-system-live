@@ -5207,6 +5207,12 @@ function DeptGlyph({ hue }) {
   if (!hue?.startsWith("dept-") || !colour) return null;
   return /* @__PURE__ */ jsx23("span", { className: "ad-dept ad-dept--coloured", "aria-hidden": "true", style: { ["--ad-dept"]: colour }, children: /* @__PURE__ */ jsx23(Icon, { job: hue, size: "sm" }) });
 }
+var tipWhenCut = (e) => {
+  const words2 = e.currentTarget.querySelector(".ad-dept__name");
+  if (!words2) return;
+  if (words2.scrollWidth > words2.clientWidth) words2.title = words2.textContent ?? "";
+  else words2.removeAttribute("title");
+};
 function Department({ dept: given, name, glyphOnly, onPress, pressLabel }) {
   const definition = departmentDefinition(given);
   const tint = useHue(definition?.colorToken);
@@ -5214,7 +5220,7 @@ function Department({ dept: given, name, glyphOnly, onPress, pressLabel }) {
   return /* @__PURE__ */ jsxs20(Tag, { type: onPress ? "button" : void 0, "aria-label": onPress ? pressLabel ?? String(name) : void 0, onClick: onPress ? (e) => {
     e.stopPropagation();
     onPress();
-  } : void 0, className: cx("ad-dept", tint && "ad-dept--coloured", onPress && "ad-dept--press"), style: tint ? { ["--ad-dept"]: tint } : void 0, children: [
+  } : void 0, onPointerEnter: glyphOnly ? void 0 : tipWhenCut, className: cx("ad-dept", tint && "ad-dept--coloured", onPress && "ad-dept--press"), style: tint ? { ["--ad-dept"]: tint } : void 0, children: [
     /* @__PURE__ */ jsx23(Icon, { job: definition?.iconJob ?? "tag", size: "sm" }),
     glyphOnly ? /* @__PURE__ */ jsx23("span", { className: "ad-sr", children: String(name) }) : /* @__PURE__ */ jsx23("span", { className: "ad-dept__name ad-clamp-line", children: String(name) })
   ] });
@@ -8235,12 +8241,32 @@ function countdownWords(c) {
   return `${days} ${c.what}`;
 }
 var useIsoLayoutEffect3 = typeof window === "undefined" ? useEffect22 : useLayoutEffect13;
-function useNameWraps(row) {
+var NAME_SIZES = ["17", "14"];
+var TOOL = "button, a[href]";
+var toolsIn = (el) => Array.from(el?.querySelectorAll(`.ad-page-header__tools :is(${TOOL})`) ?? []);
+function useNameFits(row) {
+  const [folded, setFolded] = useState30(false);
   const fit = () => {
     const el = row.current;
     if (!el) return;
+    const name = el.querySelector(".ad-page-header__titled");
+    const lead = el.querySelector(".ad-page-header__lead");
+    const tight = () => el.scrollWidth > el.clientWidth + 1 || !!name && !!lead && name.getBoundingClientRect().right > lead.getBoundingClientRect().right + 1;
     el.removeAttribute("data-ad-name-wraps");
-    if (el.scrollWidth > el.clientWidth + 1) el.setAttribute("data-ad-name-wraps", "");
+    el.removeAttribute("data-ad-name-size");
+    el.removeAttribute("data-ad-tools-folded");
+    let fold = false;
+    if (tight()) {
+      fold = toolsIn(el).filter((b) => b.getClientRects().length > 0).length > 1;
+      if (fold) el.setAttribute("data-ad-tools-folded", "");
+      for (const size of NAME_SIZES) {
+        if (!tight()) break;
+        el.setAttribute("data-ad-name-size", size);
+      }
+      if (tight()) el.setAttribute("data-ad-name-wraps", "");
+    }
+    el.querySelector(".ad-page-header__tools")?.toggleAttribute("inert", fold);
+    setFolded(fold);
   };
   useIsoLayoutEffect3(fit);
   useEffect22(() => {
@@ -8255,19 +8281,48 @@ function useNameWraps(row) {
     observer2.observe(el);
     const words2 = el.querySelector(".ad-page-header__words");
     if (words2) observer2.observe(words2);
+    const came = new MutationObserver(later);
+    el.querySelectorAll(".ad-page-header__tools, .ad-page-header__after").forEach((part) => came.observe(part, { childList: true, subtree: true, characterData: true }));
     document.fonts?.ready.then(later);
     return () => {
       observer2.disconnect();
+      came.disconnect();
       cancelAnimationFrame(frame);
     };
   }, []);
+  return folded;
+}
+function glyphOf(button) {
+  const d = button.querySelector("svg path")?.getAttribute("d");
+  if (!d) return void 0;
+  return Object.keys(REGULAR).find((g) => REGULAR[g][0] === d || FILL[g]?.[0] === d);
+}
+function FoldedTools({ label }) {
+  const [items, setItems] = useState30(null);
+  const at = useRef36(null);
+  const read2 = () => toolsIn(at.current?.closest(".ad-header-actions")).filter((b) => b.getClientRects().length > 0).map((b, i) => {
+    const pressed = b.getAttribute("aria-pressed");
+    return {
+      id: `tool-${i}`,
+      label: b.getAttribute("aria-label") || b.textContent?.trim() || "",
+      icon: glyphOf(b),
+      ...pressed != null ? { checked: pressed === "true" } : {},
+      disabled: b.disabled || b.getAttribute("aria-disabled") === "true",
+      tip: b.getAttribute("aria-description") ?? void 0,
+      onSelect: () => b.click()
+    };
+  });
+  return /* @__PURE__ */ jsxs43(Fragment25, { children: [
+    /* @__PURE__ */ jsx48(IconButton, { ref: at, className: "ad-page-header__more", label, active: !!items, "aria-haspopup": "menu", "aria-expanded": !!items, onClick: () => setItems(items ? null : read2()), children: /* @__PURE__ */ jsx48(Icon, { job: "more", size: "md" }) }),
+    /* @__PURE__ */ jsx48(Menu, { open: !!items, onClose: () => setItems(null), anchor: at, ariaLabel: label, items: items ?? [] })
+  ] });
 }
 function PageHeader({ title, star, icon, stamp, back, trail, description, countdown: given, alerts, gear, onSearch, onPopOut, onHelp, headerLabels, pickerMenu, connection, connectionLabels, actions, after, scramble = true, className }) {
   const anyEnd = gear || onSearch || onPopOut || onHelp || pickerMenu || connection || actions != null;
   const shownStamp = typeof stamp === "string" && STATES.has(stamp);
   const countdown2 = given && typeof given === "object" && given.to instanceof Date ? countdownWords(given) : null;
   const rowRef = useRef36(null);
-  useNameWraps(rowRef);
+  const folded = useNameFits(rowRef);
   return /* @__PURE__ */ jsx48("header", { className: cx("ad-page-header", className), children: /* @__PURE__ */ jsxs43("div", { ref: rowRef, className: "ad-page-header__row", children: [
     /* @__PURE__ */ jsxs43("div", { className: "ad-page-header__lead", children: [
       /* @__PURE__ */ jsxs43("div", { className: "ad-page-header__titled", children: [
@@ -8294,11 +8349,14 @@ function PageHeader({ title, star, icon, stamp, back, trail, description, countd
     alerts && /* @__PURE__ */ jsx48("div", { className: "ad-page-header__alerts", children: alerts }),
     shownStamp && /* @__PURE__ */ jsx48("div", { className: "ad-page-header__stamp", children: stamp }),
     anyEnd && /* @__PURE__ */ jsxs43(ToolbarTray, { size: "header", ariaLabel: headerLabels?.group ?? "Screen actions", pickerMenu, connection, connectionLabels, children: [
-      gear && /* @__PURE__ */ jsx48(ShowOptionsGear, { ...gear }),
-      actions,
-      onSearch && /* @__PURE__ */ jsx48(IconButton, { label: headerLabels?.search ?? "Search", onClick: onSearch, children: /* @__PURE__ */ jsx48(Icon, { job: "search", size: "md" }) }),
-      onPopOut && /* @__PURE__ */ jsx48(IconButton, { label: headerLabels?.popOut ?? "Pop out", onClick: onPopOut, children: /* @__PURE__ */ jsx48(Icon, { job: "external", size: "md" }) }),
-      onHelp && /* @__PURE__ */ jsx48(IconButton, { label: headerLabels?.help ?? "Help", onClick: onHelp, children: /* @__PURE__ */ jsx48(Icon, { job: "help", size: "md" }) })
+      /* @__PURE__ */ jsxs43("span", { className: "ad-page-header__tools", children: [
+        gear && /* @__PURE__ */ jsx48(ShowOptionsGear, { ...gear }),
+        actions,
+        onSearch && /* @__PURE__ */ jsx48(IconButton, { label: headerLabels?.search ?? "Search", onClick: onSearch, children: /* @__PURE__ */ jsx48(Icon, { job: "search", size: "md" }) }),
+        onPopOut && /* @__PURE__ */ jsx48(IconButton, { label: headerLabels?.popOut ?? "Pop out", onClick: onPopOut, children: /* @__PURE__ */ jsx48(Icon, { job: "external", size: "md" }) }),
+        onHelp && /* @__PURE__ */ jsx48(IconButton, { label: headerLabels?.help ?? "Help", onClick: onHelp, children: /* @__PURE__ */ jsx48(Icon, { job: "help", size: "md" }) })
+      ] }),
+      folded && /* @__PURE__ */ jsx48(FoldedTools, { label: headerLabels?.more ?? "More" })
     ] }),
     after != null && /* @__PURE__ */ jsx48("div", { className: "ad-page-header__after", children: after })
   ] }) });
@@ -8998,12 +9056,17 @@ function measurer() {
   if (measuring === void 0) measuring = typeof document !== "undefined" ? document.createElement("canvas").getContext?.("2d") ?? null : null;
   return measuring;
 }
+function cueNumber(words2) {
+  const m = /^([A-Za-z]?\d+(?:[.-]\d+)*[A-Za-z]?)(?=\s|\||$)[\s|·:–-]*\S?/.exec(words2);
+  return m && { number: m[1], more: m[0] };
+}
 function CueBlock({ name, meta, time, picture, pictures, stripe, selected, ghost, dim, ends, blockProps, style }) {
   const hooks = strip3(blockProps);
   const { drawn, free } = useFreeColour(stripe);
   const root = useRef41(null);
   const [lines, setLines] = useState33(null);
   const [beside, setBeside] = useState33(false);
+  const [only, setOnly] = useState33(null);
   useLayoutEffect16(() => {
     const el = root.current;
     if (!el) return;
@@ -9038,12 +9101,39 @@ function CueBlock({ name, meta, time, picture, pictures, stripe, selected, ghost
           picKeep = lhMeta;
         }
       } else el.removeAttribute("data-pic-on");
+      const words2 = (nm?.textContent ?? "").trim();
+      const num = cueNumber(words2);
+      let gone = false, clip = false;
+      const judge = () => {
+        gone = false;
+        clip = false;
+        const ctx2 = nm && words2 ? measurer() : null;
+        if (!nm || !ctx2) return;
+        ctx2.font = getComputedStyle(nm).font;
+        const w = nm.clientWidth + 0.5, whole = ctx2.measureText(words2).width;
+        if (w >= whole) return;
+        if (num) {
+          gone = w < ctx2.measureText(`${num.more}\u2026`).width;
+          return;
+        }
+        gone = w < ctx2.measureText(words2.split(/\s+/)[0]).width;
+        clip = !gone && w < ctx2.measureText(`${[...words2].slice(0, 2).join("").trimEnd()}\u2026`).width;
+      };
+      if (nm && nm.parentElement === top && top?.querySelector(":scope > .ad-cue-block__time")) {
+        el.removeAttribute("data-time-gone");
+        judge();
+        el.toggleAttribute("data-time-gone", gone || clip);
+      } else el.removeAttribute("data-time-gone");
       if (nm) {
-        const ctx = measurer();
-        let tight = false;
-        if (ctx) {
-          ctx.font = getComputedStyle(nm).font;
-          tight = (nm.textContent ?? "").split(/\s+/).some((w) => w && ctx.measureText(w).width > nm.clientWidth + 0.5);
+        const ctx2 = measurer();
+        el.removeAttribute("data-name-tight");
+        el.removeAttribute("data-name-clip");
+        nm.style.setProperty("--ad-cue-name-lines", "none");
+        let tight = nm.scrollWidth > nm.clientWidth + 1;
+        nm.style.setProperty("--ad-cue-name-lines", "1");
+        if (ctx2 && !tight) {
+          ctx2.font = getComputedStyle(nm).font;
+          tight = (nm.textContent ?? "").split(/\s+/).some((w) => w && ctx2.measureText(w).width > nm.clientWidth + 0.5);
         }
         el.toggleAttribute("data-name-tight", tight);
       }
@@ -9085,30 +9175,22 @@ function CueBlock({ name, meta, time, picture, pictures, stripe, selected, ghost
         nameLines = el.hasAttribute("data-name-tight") ? 1 : Math.max(1, Math.min(wants, Math.floor((room2 + 0.5) / lhName)));
         nm.style.setProperty("--ad-cue-name-lines", String(nameLines));
       }
-      if (nm) {
-        const words2 = (nm.textContent ?? "").trim();
-        let gone = false, clip = false;
-        const timeBeside = nm.parentElement === top ? top?.querySelector(":scope > .ad-cue-block__time") : null;
-        el.removeAttribute("data-time-gone");
-        const judge = () => {
-          gone = false;
-          clip = false;
-          if (!words2) return;
-          const ctx = measurer();
-          if (!ctx) return;
-          ctx.font = getComputedStyle(nm).font;
-          const w = nm.clientWidth + 0.5, whole = ctx.measureText(words2).width;
-          gone = w < Math.min(whole, ctx.measureText(words2.split(/\s+/)[0]).width);
-          clip = !gone && w < whole && w < ctx.measureText(`${[...words2].slice(0, 2).join("").trimEnd()}\u2026`).width;
-        };
-        judge();
-        if ((gone || clip) && timeBeside) {
-          el.setAttribute("data-time-gone", "");
-          judge();
+      judge();
+      el.toggleAttribute("data-name-gone", gone);
+      el.toggleAttribute("data-name-clip", clip);
+      let alone = null;
+      const ctx = gone && num && nm ? measurer() : null;
+      if (ctx && num && nm) {
+        const cs = getComputedStyle(el), token = (n2, or) => parseFloat(cs.getPropertyValue(n2)) || or;
+        const font = getComputedStyle(nm).font, past = el.clientWidth - (parseFloat(getComputedStyle(el, "::before").width) || 4);
+        ctx.font = font;
+        if (ctx.measureText(num.number).width <= past - token("--space-1", 4)) alone = { number: num.number, small: false, top: nm.offsetTop };
+        else {
+          ctx.font = font.replace(/[\d.]+px/, `${token("--text-xs", 12)}px`);
+          if (ctx.measureText(num.number).width <= past - token("--space-hair", 2)) alone = { number: num.number, small: true, top: nm.offsetTop };
         }
-        el.toggleAttribute("data-name-gone", gone);
-        el.toggleAttribute("data-name-clip", clip);
       }
+      setOnly((p) => p?.number === alone?.number && p?.small === alone?.small && p?.top === alone?.top ? p : alone);
       if (!m || !nm || !top) {
         setLines(null);
         setBeside(false);
@@ -9169,6 +9251,7 @@ function CueBlock({ name, meta, time, picture, pictures, stripe, selected, ghost
         !beside && !pictures && title,
         !beside && desc,
         pictures === "show" && picture != null && picture !== false && /* @__PURE__ */ jsx56("span", { className: "ad-cue-block__picture", children: picture }),
+        only && /* @__PURE__ */ jsx56("span", { className: cx("ad-cue-block__number", only.small && "ad-cue-block__number--small"), "aria-hidden": "true", style: { top: only.top }, children: only.number }),
         grip("start", ends?.start),
         grip("end", ends?.end)
       ] })
@@ -11709,7 +11792,7 @@ var REPEAT_SAID = { off: "Loop is off", all: "Looping the whole list", one: "Loo
 var REPEAT_NEXT = { off: "all", all: "one", one: "off" };
 var REPEAT_PRESS = { off: "off", all: "the whole list", one: "this song" };
 var FooterPlayerSlots = createContext13(null);
-function tipWhenCut(e) {
+function tipWhenCut2(e) {
   const t = e.target instanceof HTMLElement ? e.target : null;
   const el = t?.closest(".ad-footer__cell, .ad-footer__now, .ad-footer__venue-words, .ad-footer__description, .ad-footer__page") ?? null;
   if (!el) return;
@@ -11914,7 +11997,7 @@ function Footer({ code: code2, number, venue, description, countdown: countdown2
       window.removeEventListener("resize", both);
     };
   }, [hasTransport]);
-  return transport != null ? /* @__PURE__ */ jsxs60("footer", { ref: footerRef, className: "ad-footer ad-footer--transport", onPointerOver: tipWhenCut, children: [
+  return transport != null ? /* @__PURE__ */ jsxs60("footer", { ref: footerRef, className: "ad-footer ad-footer--transport", onPointerOver: tipWhenCut2, children: [
     /* @__PURE__ */ jsxs60("span", { className: "ad-footer__side", children: [
       /* @__PURE__ */ jsxs60("span", { className: "ad-footer__cell ad-footer__code", children: [
         news && /* @__PURE__ */ jsx67(ButtonSizeScope, { size: "row", children: /* @__PURE__ */ jsx67(IconButton, { ref: news.anchorRef, className: "ad-footer__news", label: news.label, onClick: news.onOpen, children: /* @__PURE__ */ jsx67("span", { className: "ad-unread", "aria-hidden": "true" }) }) }),
@@ -11962,7 +12045,7 @@ function Footer({ code: code2, number, venue, description, countdown: countdown2
       ),
       /* @__PURE__ */ jsx67("span", { className: "ad-footer__cell ad-footer__page", "data-footer-page": "", children: page })
     ] })
-  ] }) : /* @__PURE__ */ jsxs60("footer", { className: "ad-footer", onPointerOver: tipWhenCut, children: [
+  ] }) : /* @__PURE__ */ jsxs60("footer", { className: "ad-footer", onPointerOver: tipWhenCut2, children: [
     /* @__PURE__ */ jsxs60("span", { className: "ad-footer__cell ad-footer__code", children: [
       news && /* @__PURE__ */ jsx67(ButtonSizeScope, { size: "row", children: /* @__PURE__ */ jsx67(IconButton, { ref: news.anchorRef, className: "ad-footer__news", label: news.label, onClick: news.onOpen, children: /* @__PURE__ */ jsx67("span", { className: "ad-unread", "aria-hidden": "true" }) }) }),
       code2 ?? "LOUDBOX",
