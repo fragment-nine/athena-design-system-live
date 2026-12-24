@@ -9060,9 +9060,10 @@ function cueNumber(words2) {
   const m = /^([A-Za-z]?\d+(?:[.-]\d+)*[A-Za-z]?)(?=\s|\||$)[\s|·:–-]*\S?/.exec(words2);
   return m && { number: m[1], more: m[0] };
 }
-function CueBlock({ name, meta, time, picture, pictures, stripe, selected, ghost, dim, ends, blockProps, style }) {
+function CueBlock({ name, meta, time, picture, pictures, media: mediaGiven, mediaLabel = "Has pictures or videos", stripe, selected, ghost, dim, ends, blockProps, style }) {
   const hooks = strip3(blockProps);
   const { drawn, free } = useFreeColour(stripe);
+  const media = !!mediaGiven && !!pictures;
   const root = useRef41(null);
   const [lines, setLines] = useState33(null);
   const [beside, setBeside] = useState33(false);
@@ -9180,17 +9181,24 @@ function CueBlock({ name, meta, time, picture, pictures, stripe, selected, ghost
       el.toggleAttribute("data-name-clip", clip);
       let alone = null;
       const ctx = gone && num && nm ? measurer() : null;
+      const marked = media && !el.hasAttribute("data-pic-on");
       if (ctx && num && nm) {
         const cs = getComputedStyle(el), token = (n2, or) => parseFloat(cs.getPropertyValue(n2)) || or;
         const font = getComputedStyle(nm).font, past = el.clientWidth - (parseFloat(getComputedStyle(el, "::before").width) || 4);
         ctx.font = font;
-        if (ctx.measureText(num.number).width <= past - token("--space-1", 4)) alone = { number: num.number, small: false, top: nm.offsetTop };
+        if (ctx.measureText(num.number).width <= past - token("--space-1", 4)) alone = { number: num.number, small: false, top: nm.offsetTop, mark: null };
         else {
           ctx.font = font.replace(/[\d.]+px/, `${token("--text-xs", 12)}px`);
-          if (ctx.measureText(num.number).width <= past - token("--space-hair", 2)) alone = { number: num.number, small: true, top: nm.offsetTop };
+          if (ctx.measureText(num.number).width <= past - token("--space-hair", 2)) alone = { number: num.number, small: true, top: nm.offsetTop, mark: null };
+        }
+        if (marked && alone) {
+          const icon = token("--icon-sm", 14), edge = alone.small ? token("--space-hair", 2) : token("--space-1", 4);
+          const wide2 = ctx.measureText(num.number).width;
+          const tall = alone.top + (lhName || nm.offsetHeight) + icon + token("--space-hair", 2);
+          alone.mark = icon + token("--space-1", 4) + wide2 <= past - edge ? "before" : icon <= past - token("--space-hair", 2) && tall <= el.clientHeight ? "under" : null;
         }
       }
-      setOnly((p) => p?.number === alone?.number && p?.small === alone?.small && p?.top === alone?.top ? p : alone);
+      setOnly((p) => p?.number === alone?.number && p?.small === alone?.small && p?.top === alone?.top && p?.mark === alone?.mark ? p : alone);
       if (!m || !nm || !top) {
         setLines(null);
         setBeside(false);
@@ -9223,9 +9231,10 @@ function CueBlock({ name, meta, time, picture, pictures, stripe, selected, ghost
     const pic = el.querySelector(".ad-cue-block__picture");
     if (pic) ro?.observe(pic);
     return () => ro?.disconnect();
-  }, [meta, picture, pictures, time, name, beside]);
+  }, [meta, picture, pictures, media, time, name, beside]);
   const grip = (side, h) => h && /* @__PURE__ */ jsx56("span", { role: h["aria-label"] ? "button" : void 0, "aria-hidden": h["aria-label"] ? void 0 : true, ...strip3(h), className: `ad-bar__grip ad-bar__grip--${side}` });
   const title = /* @__PURE__ */ jsx56("span", { className: "ad-cue-block__name", children: name });
+  const mark = (read2) => /* @__PURE__ */ jsx56("span", { className: "ad-cue-block__media", role: read2 ? "img" : void 0, "aria-label": read2 ? mediaLabel : void 0, children: /* @__PURE__ */ jsx56(Icon, { job: "picture", size: "sm" }) });
   const desc = meta != null && meta !== "" && /* @__PURE__ */ jsx56("span", { className: cx("ad-cue-block__meta", beside && "ad-cue-block__meta--beside"), "data-gone": lines === 0 ? "" : void 0, "data-one-line": (lines ?? 1) === 1 ? "" : void 0, style: lines ? { ["--ad-cue-lines"]: lines } : void 0, children: meta });
   return /* @__PURE__ */ jsx56(
     "div",
@@ -9241,6 +9250,7 @@ function CueBlock({ name, meta, time, picture, pictures, stripe, selected, ghost
       style: { ...style, ...drawn ? { ["--ad-stripe"]: drawn } : {} },
       children: !ghost && /* @__PURE__ */ jsxs51(Fragment28, { children: [
         /* @__PURE__ */ jsxs51("span", { className: "ad-cue-block__top", children: [
+          media && mark(true),
           pictures ? title : picture != null && picture !== false ? /* @__PURE__ */ jsx56("span", { className: "ad-cue-block__picture", children: picture }) : /* @__PURE__ */ jsx56("span", {}),
           beside && /* @__PURE__ */ jsxs51("span", { className: "ad-cue-block__beside", children: [
             title,
@@ -9251,7 +9261,11 @@ function CueBlock({ name, meta, time, picture, pictures, stripe, selected, ghost
         !beside && !pictures && title,
         !beside && desc,
         pictures === "show" && picture != null && picture !== false && /* @__PURE__ */ jsx56("span", { className: "ad-cue-block__picture", children: picture }),
-        only && /* @__PURE__ */ jsx56("span", { className: cx("ad-cue-block__number", only.small && "ad-cue-block__number--small"), "aria-hidden": "true", style: { top: only.top }, children: only.number }),
+        only && /* @__PURE__ */ jsxs51("span", { className: cx("ad-cue-block__number", only.small && "ad-cue-block__number--small", only.mark && `ad-cue-block__number--mark-${only.mark}`), "aria-hidden": "true", style: { top: only.top }, children: [
+          only.mark === "before" && mark(false),
+          only.number,
+          only.mark === "under" && mark(false)
+        ] }),
         grip("start", ends?.start),
         grip("end", ends?.end)
       ] })
@@ -10103,7 +10117,7 @@ function Table({ columns: named, rows: given, rowId, caption, sort, onSort, pick
       "table",
       {
         ref: sheetTable,
-        className: cx("ad-table", fixed && "ad-table--fixed", density === "compact" && "ad-table--compact", columnLines && "ad-table--column-lines", sheet && "ad-table--sheet"),
+        className: cx("ad-table", fixed && "ad-table--fixed", density === "compact" && "ad-table--compact", columnLines && "ad-table--column-lines", sheet && "ad-table--sheet", total && "ad-table--totals"),
         style: { ...zoom != null && zoom !== 1 ? { "--ad-table-zoom": String(zoom) } : {}, ...fixed && onResizeColumn ? sized ? { width: sizedFloor, minWidth: 0 } : { minWidth: sizedFloor } : {} },
         children: [
           /* @__PURE__ */ jsx58("caption", { className: "ad-sr", children: caption }),
@@ -12477,42 +12491,64 @@ function AdsScope({ project, children }) {
   return /* @__PURE__ */ jsx69(HueSwitches.Provider, { value, children: /* @__PURE__ */ jsx69("div", { "data-ads-project": project, style: { display: "contents" }, children }) });
 }
 
+// src/components/PrintedPage/PrintedPage.tsx
+import { jsx as jsx70, jsxs as jsxs62 } from "react/jsx-runtime";
+var paperNameClass = (name) => name.length <= 32 ? "ad-paper__name" : name.length <= 39 ? "ad-paper__name ad-paper__name--long" : "ad-paper__name ad-paper__name--longest";
+function PrintedPage({ name, title, date, page, logo, wide, className, children, ...rest }) {
+  return /* @__PURE__ */ jsxs62("section", { ...rest, className: cx("ad-paper", wide && "ad-paper--wide", className), children: [
+    /* @__PURE__ */ jsxs62("header", { className: "ad-paper__head", children: [
+      logo && /* @__PURE__ */ jsx70("img", { className: "ad-paper__logo", src: logo, alt: "" }),
+      /* @__PURE__ */ jsxs62("div", { className: "ad-paper__names", children: [
+        /* @__PURE__ */ jsx70("span", { className: paperNameClass(name), children: name }),
+        /* @__PURE__ */ jsx70("span", { className: "ad-paper__title", children: title })
+      ] }),
+      /* @__PURE__ */ jsx70("span", { className: "ad-paper__x", "aria-hidden": true })
+    ] }),
+    /* @__PURE__ */ jsx70("div", { className: "ad-paper__body", children }),
+    /* @__PURE__ */ jsxs62("footer", { className: "ad-paper__foot", children: [
+      /* @__PURE__ */ jsx70("span", { children: date }),
+      /* @__PURE__ */ jsx70("i", { className: "ad-paper__mark", role: "img", "aria-label": "loudbox" }),
+      /* @__PURE__ */ jsx70("span", { children: page })
+    ] })
+  ] });
+}
+
 // src/components/ClockFace/ClockFace.tsx
 import { forwardRef as forwardRef13 } from "react";
-import { Fragment as Fragment34, jsx as jsx70, jsxs as jsxs62 } from "react/jsx-runtime";
+import { Fragment as Fragment34, jsx as jsx71, jsxs as jsxs63 } from "react/jsx-runtime";
 var ClockFace = forwardRef13(function ClockFace2({ label, time: given, period, daytime, detail, size, className, ...props }, ref) {
   const time = period ? given.replace(/^0(?=\d:)/, "") : given;
-  return /* @__PURE__ */ jsxs62("button", { type: "button", ...props, ref, title: detail, "aria-label": props["aria-label"] ?? `Options for ${label}, ${time}${period ? ` ${period}` : ""}${detail ? `, ${detail}` : ""}`, className: cx("ad-clock-face", size === "compact" && "ad-clock-face--compact", className), children: [
-    /* @__PURE__ */ jsxs62("span", { className: "ad-clock-face__label", children: [
+  return /* @__PURE__ */ jsxs63("button", { type: "button", ...props, ref, title: detail, "aria-label": props["aria-label"] ?? `Options for ${label}, ${time}${period ? ` ${period}` : ""}${detail ? `, ${detail}` : ""}`, className: cx("ad-clock-face", size === "compact" && "ad-clock-face--compact", className), children: [
+    /* @__PURE__ */ jsxs63("span", { className: "ad-clock-face__label", children: [
       label,
-      typeof daytime === "boolean" && /* @__PURE__ */ jsx70(Icon, { job: daytime ? "weather-clear" : "moon", size: "sm", label: daytime ? "Daytime" : "Nighttime" })
+      typeof daytime === "boolean" && /* @__PURE__ */ jsx71(Icon, { job: daytime ? "weather-clear" : "moon", size: "sm", label: daytime ? "Daytime" : "Nighttime" })
     ] }),
-    /* @__PURE__ */ jsxs62("span", { className: "ad-clock-face__bezel", children: [
-      /* @__PURE__ */ jsx70("span", { className: "ad-clock-face__digits", children: /* @__PURE__ */ jsx70(ClockDigits, { time }) }),
-      period && /* @__PURE__ */ jsx70("span", { className: "ad-clock-face__period", "aria-hidden": "true", children: /* @__PURE__ */ jsx70("span", { "data-active": "", children: period.toUpperCase() }) })
+    /* @__PURE__ */ jsxs63("span", { className: "ad-clock-face__bezel", children: [
+      /* @__PURE__ */ jsx71("span", { className: "ad-clock-face__digits", children: /* @__PURE__ */ jsx71(ClockDigits, { time }) }),
+      period && /* @__PURE__ */ jsx71("span", { className: "ad-clock-face__period", "aria-hidden": "true", children: /* @__PURE__ */ jsx71("span", { "data-active": "", children: period.toUpperCase() }) })
     ] })
   ] });
 });
 var segments = { 0: "abcdef", 1: "bc", 2: "abged", 3: "abgcd", 4: "fgbc", 5: "afgcd", 6: "afgecd", 7: "abc", 8: "abcdefg", 9: "abfgcd" };
 var bars = { a: [1.5, 0, 6, 2], g: [1.5, 9, 6, 2], d: [1.5, 18, 6, 2], b: [7, 2, 2, 7], f: [0, 2, 2, 7], c: [7, 11, 2, 7], e: [0, 11, 2, 7] };
 function ClockDigits({ time }) {
-  if (!/^\d{1,2}:\d{2}$/.test(time)) return /* @__PURE__ */ jsx70(Fragment34, { children: time });
+  if (!/^\d{1,2}:\d{2}$/.test(time)) return /* @__PURE__ */ jsx71(Fragment34, { children: time });
   let x = 0;
   const marks = time.split("").map((char, i) => {
     const left = x;
     x += (char === ":" ? 4 : 9) + 2;
-    return /* @__PURE__ */ jsx70("g", { transform: `translate(${left} 0)`, children: char === ":" ? /* @__PURE__ */ jsxs62(Fragment34, { children: [
-      /* @__PURE__ */ jsx70("circle", { cx: 2, cy: 6, r: 1 }),
-      /* @__PURE__ */ jsx70("circle", { cx: 2, cy: 14, r: 1 })
+    return /* @__PURE__ */ jsx71("g", { transform: `translate(${left} 0)`, children: char === ":" ? /* @__PURE__ */ jsxs63(Fragment34, { children: [
+      /* @__PURE__ */ jsx71("circle", { cx: 2, cy: 6, r: 1 }),
+      /* @__PURE__ */ jsx71("circle", { cx: 2, cy: 14, r: 1 })
     ] }) : segments[char].split("").map((name) => {
       const [x2, y, width2, height] = bars[name];
-      return /* @__PURE__ */ jsx70("rect", { x: x2, y, width: width2, height, rx: 1 }, name);
+      return /* @__PURE__ */ jsx71("rect", { x: x2, y, width: width2, height, rx: 1 }, name);
     }) }, i);
   });
   const width = x - 2;
-  return /* @__PURE__ */ jsxs62(Fragment34, { children: [
-    /* @__PURE__ */ jsx70("span", { className: "ad-sr", children: time }),
-    /* @__PURE__ */ jsx70("svg", { className: "ad-clock-face__segments", viewBox: `0 0 ${width} 20`, width, height: 20, "aria-hidden": "true", fill: "currentColor", children: marks })
+  return /* @__PURE__ */ jsxs63(Fragment34, { children: [
+    /* @__PURE__ */ jsx71("span", { className: "ad-sr", children: time }),
+    /* @__PURE__ */ jsx71("svg", { className: "ad-clock-face__segments", viewBox: `0 0 ${width} 20`, width, height: 20, "aria-hidden": "true", fill: "currentColor", children: marks })
   ] });
 }
 
@@ -12677,7 +12713,7 @@ function typedPriority(typed) {
 }
 
 // src/components/ShowTodos/TodoLine.tsx
-import { jsx as jsx71, jsxs as jsxs63 } from "react/jsx-runtime";
+import { jsx as jsx72, jsxs as jsxs64 } from "react/jsx-runtime";
 function signAt(value, caret) {
   if (caret == null) return null;
   const before = value.slice(0, caret);
@@ -12783,8 +12819,8 @@ function TodoLine({ value, onChange, onSubmit, vocabulary, today, label, placeho
   };
   const boxRect = open ? wrap.current?.querySelector(".ad-token-input__box")?.getBoundingClientRect() : void 0;
   const items = cands.map((c) => ({ id: c.key, label: c.label, sub: c.sub, icon: c.icon, onSelect: () => take(c) }));
-  return /* @__PURE__ */ jsxs63("div", { ref: wrap, className, children: [
-    /* @__PURE__ */ jsx71(
+  return /* @__PURE__ */ jsxs64("div", { ref: wrap, className, children: [
+    /* @__PURE__ */ jsx72(
       TokenInput,
       {
         value,
@@ -12806,7 +12842,7 @@ function TodoLine({ value, onChange, onSubmit, vocabulary, today, label, placeho
         onBlur
       }
     ),
-    open && boxRect && /* @__PURE__ */ jsx71(
+    open && boxRect && /* @__PURE__ */ jsx72(
       Menu,
       {
         open: true,
@@ -12829,7 +12865,7 @@ function TodoLine({ value, onChange, onSubmit, vocabulary, today, label, placeho
 }
 
 // src/components/ShowTodos/ShowTodos.tsx
-import { Fragment as Fragment35, jsx as jsx72, jsxs as jsxs64 } from "react/jsx-runtime";
+import { Fragment as Fragment35, jsx as jsx73, jsxs as jsxs65 } from "react/jsx-runtime";
 var SHOW_TODOS_WORDS = {
   caption: "Show Todos",
   quickAdd: "Type a todo: $track /department +to ~from p1",
@@ -12880,11 +12916,11 @@ function LiveCell({ rowKey, col, base, render, vocabulary, today }) {
   const store = useContext18(Live);
   const read2 = () => store.get(rowKey);
   const words2 = useSyncExternalStore(store.subscribe, read2, read2);
-  if (words2 === null) return base ? /* @__PURE__ */ jsx72(Fragment35, { children: render(base) }) : null;
+  if (words2 === null) return base ? /* @__PURE__ */ jsx73(Fragment35, { children: render(base) }) : null;
   const { patch } = readShowTodoLine(words2, vocabulary, today);
   const named = col === "track" ? "trackId" : col;
-  if (!(named in patch)) return base ? /* @__PURE__ */ jsx72(Fragment35, { children: render(base) }) : null;
-  return /* @__PURE__ */ jsx72("span", { inert: true, "data-live-cell": "", children: render(ghostRow(base, words2, vocabulary, today)) });
+  if (!(named in patch)) return base ? /* @__PURE__ */ jsx73(Fragment35, { children: render(base) }) : null;
+  return /* @__PURE__ */ jsx73("span", { inert: true, "data-live-cell": "", children: render(ghostRow(base, words2, vocabulary, today)) });
 }
 function TitleCell({ todo, disabled, vocabulary, today, label, onEdit, live }) {
   const [editing, setEditing] = useState43(null);
@@ -12900,12 +12936,12 @@ function TitleCell({ todo, disabled, vocabulary, today, label, onEdit, live }) {
     onEdit(todo.id, { ...patch, title: title || todo.title }, text);
   };
   if (editing === null) {
-    return /* @__PURE__ */ jsx72(InlineEdit, { wrap: true, disabled, value: todo.title, size: "body", ariaLabel: label, onFocus: () => {
+    return /* @__PURE__ */ jsx73(InlineEdit, { wrap: true, disabled, value: todo.title, size: "body", ariaLabel: label, onFocus: () => {
       if (!disabled) setEditing(todo.title);
     }, onCommit: () => {
     } });
   }
-  return /* @__PURE__ */ jsx72(
+  return /* @__PURE__ */ jsx73(
     TodoLine,
     {
       autoFocus: true,
@@ -12941,13 +12977,13 @@ function AddLine({ groupKey, placeholder, vocabulary, today, onAdd, live }) {
     kept.current = "";
     setWords("");
   };
-  return /* @__PURE__ */ jsx72(TodoLine, { value: words2, onChange: type, onSubmit: add, onBlur: add, onEscape: () => type(""), vocabulary, today, label: placeholder, placeholder, className: "ad-show-todos__line ad-show-todos__line--add" });
+  return /* @__PURE__ */ jsx73(TodoLine, { value: words2, onChange: type, onSubmit: add, onBlur: add, onEscape: () => type(""), vocabulary, today, label: placeholder, placeholder, className: "ad-show-todos__line ad-show-todos__line--add" });
 }
 function ResponseCell({ todo, disabled, adding, label, onDone, onEdit }) {
   if (!todo.response && !adding) return null;
-  return /* @__PURE__ */ jsx72("span", { onBlurCapture: onDone, ref: (el) => {
+  return /* @__PURE__ */ jsx73("span", { onBlurCapture: onDone, ref: (el) => {
     if (adding && el) el.querySelector("input, textarea, [contenteditable]")?.focus();
-  }, children: /* @__PURE__ */ jsx72(InlineEdit, { wrap: true, disabled, size: "detail", value: todo.response || "", ariaLabel: label, onCommit: (words2) => onEdit(todo.id, { response: words2 }) }) });
+  }, children: /* @__PURE__ */ jsx73(InlineEdit, { wrap: true, disabled, size: "detail", value: todo.response || "", ariaLabel: label, onCommit: (words2) => onEdit(todo.id, { response: words2 }) }) });
 }
 function popMs() {
   if (typeof document === "undefined") return 0;
@@ -12964,8 +13000,8 @@ function QuickAdd({ create, vocabulary, today, words: W }) {
     setDraft(next);
     setCaretTo({ at: next.length, key: Date.now() });
   };
-  return /* @__PURE__ */ jsxs64("div", { className: "ad-show-todos__add", children: [
-    /* @__PURE__ */ jsx72(
+  return /* @__PURE__ */ jsxs65("div", { className: "ad-show-todos__add", children: [
+    /* @__PURE__ */ jsx73(
       TodoLine,
       {
         value: draft,
@@ -12984,17 +13020,17 @@ function QuickAdd({ create, vocabulary, today, words: W }) {
         caretTo
       }
     ),
-    /* @__PURE__ */ jsxs64("div", { className: "ad-show-todos__signs", children: [
-      [["$", "kind-track", W.columns.track], ["/", "tag", W.columns.dept], ["+", "user", W.columns.to], ["~", "from", W.columns.from]].map(([sign, job, label]) => /* @__PURE__ */ jsx72(IconButton, { label, onMouseDown: (e) => {
+    /* @__PURE__ */ jsxs65("div", { className: "ad-show-todos__signs", children: [
+      [["$", "kind-track", W.columns.track], ["/", "tag", W.columns.dept], ["+", "user", W.columns.to], ["~", "from", W.columns.from]].map(([sign, job, label]) => /* @__PURE__ */ jsx73(IconButton, { label, onMouseDown: (e) => {
         e.preventDefault();
         addSign(sign);
-      }, children: /* @__PURE__ */ jsx72(Icon, { job, size: "sm" }) }, sign)),
-      /* @__PURE__ */ jsx72(
+      }, children: /* @__PURE__ */ jsx73(Icon, { job, size: "sm" }) }, sign)),
+      /* @__PURE__ */ jsx73(
         MenuButton,
         {
           label: W.columns.priority,
           items: [1, 2, 3, 4].map((p) => ({ id: `p${p}`, label: `P${p}`, onSelect: () => addSign(`p${p}`) })),
-          face: (o) => /* @__PURE__ */ jsx72(IconButton, { ref: o.ref, label: W.columns.priority, "aria-haspopup": o["aria-haspopup"], "aria-expanded": o["aria-expanded"], onClick: o.onClick, children: /* @__PURE__ */ jsx72(Icon, { job: "flag", size: "sm" }) })
+          face: (o) => /* @__PURE__ */ jsx73(IconButton, { ref: o.ref, label: W.columns.priority, "aria-haspopup": o["aria-haspopup"], "aria-expanded": o["aria-expanded"], onClick: o.onClick, children: /* @__PURE__ */ jsx73(Icon, { job: "flag", size: "sm" }) })
         }
       )
     ] })
@@ -13019,8 +13055,8 @@ function ShowTodos({ rows, vocabulary, today, weekStart = 1, view, onViewChange,
   const visible2 = useMemo10(() => rows.filter((t) => (!view.track || t.trackId === view.track) && (view.showDone || !t.done || lingering.has(t.id))), [rows, view.showDone, view.track, lingering]);
   const todayKey = dayKey(today.getTime());
   const trackOptions = useMemo10(() => vocabulary.tracks.map((t) => ({ id: t.id, label: t.title })), [vocabulary]);
-  const deptOptions = useMemo10(() => vocabulary.departments.map((d) => ({ id: d.id, label: d.name, also: departmentWords(d), lead: d.glyph ? /* @__PURE__ */ jsx72(Department, { dept: d.glyph, name: d.name, glyphOnly: true }) : void 0 })), [vocabulary]);
-  const personOptions = useMemo10(() => vocabulary.people.map((p) => ({ id: p.id, label: p.name, lead: /* @__PURE__ */ jsx72(Avatar, { name: p.name, initials: p.initials, src: p.src, size: "sm" }) })), [vocabulary]);
+  const deptOptions = useMemo10(() => vocabulary.departments.map((d) => ({ id: d.id, label: d.name, also: departmentWords(d), lead: d.glyph ? /* @__PURE__ */ jsx73(Department, { dept: d.glyph, name: d.name, glyphOnly: true }) : void 0 })), [vocabulary]);
+  const personOptions = useMemo10(() => vocabulary.people.map((p) => ({ id: p.id, label: p.name, lead: /* @__PURE__ */ jsx73(Avatar, { name: p.name, initials: p.initials, src: p.src, size: "sm" }) })), [vocabulary]);
   const create = (text, groupKey) => {
     const { title, patch } = readShowTodoLine(text, vocabulary, today);
     if (!title.trim() && !Object.keys(patch).length) return;
@@ -13039,7 +13075,7 @@ function ShowTodos({ rows, vocabulary, today, weekStart = 1, view, onViewChange,
     }
     onCreate({ text, title, patch: p, groupKey });
   };
-  const pick = (t, key, options, label, clearLabel, value) => /* @__PURE__ */ jsx72(
+  const pick = (t, key, options, label, clearLabel, value) => /* @__PURE__ */ jsx73(
     PickField,
     {
       small: true,
@@ -13059,17 +13095,17 @@ function ShowTodos({ rows, vocabulary, today, weekStart = 1, view, onViewChange,
       onClear: () => onEdit(t.id, { [key]: null })
     }
   );
-  const priority = (t) => /* @__PURE__ */ jsx72("span", { className: "ad-show-todos__prio", onKeyDown: (e) => {
+  const priority = (t) => /* @__PURE__ */ jsx73("span", { className: "ad-show-todos__prio", onKeyDown: (e) => {
     if (!canEdit(t) || e.altKey || e.metaKey || e.ctrlKey) return;
     const p = typedPriority(e.key);
     if (p === null) return;
     e.preventDefault();
     onEdit(t.id, { priority: p });
-  }, children: /* @__PURE__ */ jsx72(PriorityPicker, { small: true, none: W.noPriority, disabled: !canEdit(t), label: W.columns.priority, value: t.priority ?? 0, onChange: (v) => onEdit(t.id, { priority: v }) }) });
+  }, children: /* @__PURE__ */ jsx73(PriorityPicker, { small: true, none: W.noPriority, disabled: !canEdit(t), label: W.columns.priority, value: t.priority ?? 0, onChange: (v) => onEdit(t.id, { priority: v }) }) });
   const all = [
-    { id: "title", label: W.columns.title, frozen: "start", movable: false, minWidth: "calc(var(--h-btn) * 8)", sortValue: (t) => t.title, cell: (t) => /* @__PURE__ */ jsxs64("span", { className: "ad-show-todos__title", children: [
-      /* @__PURE__ */ jsx72(TodoCheck, { disabled: !canEdit(t), checked: !!t.done, priority: t.priority ? t.priority : void 0, ariaLabel: W.done(t.title), onChange: () => tick(t) }),
-      /* @__PURE__ */ jsx72("span", { className: "ad-show-todos__words", children: /* @__PURE__ */ jsx72(TitleCell, { todo: t, disabled: !canEdit(t), vocabulary, today, label: W.columns.title, onEdit, live }) })
+    { id: "title", label: W.columns.title, frozen: "start", movable: false, minWidth: "calc(var(--h-btn) * 8)", sortValue: (t) => t.title, cell: (t) => /* @__PURE__ */ jsxs65("span", { className: "ad-show-todos__title", children: [
+      /* @__PURE__ */ jsx73(TodoCheck, { disabled: !canEdit(t), checked: !!t.done, priority: t.priority ? t.priority : void 0, ariaLabel: W.done(t.title), onChange: () => tick(t) }),
+      /* @__PURE__ */ jsx73("span", { className: "ad-show-todos__words", children: /* @__PURE__ */ jsx73(TitleCell, { todo: t, disabled: !canEdit(t), vocabulary, today, label: W.columns.title, onEdit, live }) })
     ] }) },
     { id: "track", label: W.columns.track, minWidth: "calc(var(--h-btn) * 3)", width: "10%", sortValue: (t) => trackOptions.find((o) => o.id === t.trackId)?.label ?? null, cell: (t) => pick(t, "trackId", trackOptions, W.columns.track, W.noTrack, t.trackId) },
     { id: "dept", label: W.columns.dept, minWidth: "calc(var(--h-btn) * 3)", width: "14%", sortValue: (t) => deptOptions.find((o) => o.id === t.dept)?.label ?? null, cell: (t) => pick(t, "dept", deptOptions, W.columns.dept, W.noDept, t.dept) },
@@ -13077,7 +13113,7 @@ function ShowTodos({ rows, vocabulary, today, weekStart = 1, view, onViewChange,
     { id: "from", label: W.columns.from, minWidth: "calc(var(--h-btn) * 3)", width: "9%", sortValue: (t) => personOptions.find((o) => o.id === t.from)?.label ?? null, cell: (t) => pick(t, "from", personOptions, W.columns.from, W.nobody, t.from) },
     { id: "priority", label: W.columns.priority, minWidth: "calc(var(--h-btn) * 4)", width: "12%", sortValue: (t) => t.priority || null, cell: priority },
     ...extraColumns.map((c) => ({ id: c.id, label: c.label, width: c.width ?? "8%", sortValue: c.sortValue, cell: c.cell })),
-    { id: "date", label: W.columns.date, mono: true, width: "8%", sortValue: (t) => t.takenAt, cell: (t) => /* @__PURE__ */ jsx72(
+    { id: "date", label: W.columns.date, mono: true, width: "8%", sortValue: (t) => t.takenAt, cell: (t) => /* @__PURE__ */ jsx73(
       DateField,
       {
         compact: true,
@@ -13095,7 +13131,7 @@ function ShowTodos({ rows, vocabulary, today, weekStart = 1, view, onViewChange,
         }
       }
     ) },
-    { id: "response", label: W.columns.response, width: "12%", sortValue: (t) => t.response || null, cell: (t) => /* @__PURE__ */ jsx72(ResponseCell, { todo: t, disabled: !canEdit(t), adding: respondingTo === t.id, label: W.columns.response, onDone: () => setRespondingTo(null), onEdit }) },
+    { id: "response", label: W.columns.response, width: "12%", sortValue: (t) => t.response || null, cell: (t) => /* @__PURE__ */ jsx73(ResponseCell, { todo: t, disabled: !canEdit(t), adding: respondingTo === t.id, label: W.columns.response, onDone: () => setRespondingTo(null), onEdit }) },
     { id: "menu", label: "", frozen: "end", sortable: false, movable: false, width: "calc(var(--h-btn-row) + var(--space-3) + var(--space-2) + var(--border-w))", cell: (t) => {
       const items = [
         ...onOpen ? [{ id: "open", label: W.open, onSelect: () => onOpen(t.id) }] : [],
@@ -13103,12 +13139,12 @@ function ShowTodos({ rows, vocabulary, today, weekStart = 1, view, onViewChange,
         ...rowMenu?.(t) ?? [],
         ...onArchive && canArchive(t) ? [{ id: "archive", label: W.archive, danger: true, onSelect: () => onArchive(t.id) }] : []
       ];
-      return items.length ? /* @__PURE__ */ jsx72("span", { className: "ad-show-todos__menu", children: /* @__PURE__ */ jsx72(
+      return items.length ? /* @__PURE__ */ jsx73("span", { className: "ad-show-todos__menu", children: /* @__PURE__ */ jsx73(
         MenuButton,
         {
           label: W.more,
           items,
-          face: (o) => /* @__PURE__ */ jsx72(IconButton, { ref: o.ref, label: W.more, "aria-haspopup": o["aria-haspopup"], "aria-expanded": o["aria-expanded"], onClick: o.onClick, children: /* @__PURE__ */ jsx72(Icon, { job: "more", size: "sm" }) })
+          face: (o) => /* @__PURE__ */ jsx73(IconButton, { ref: o.ref, label: W.more, "aria-haspopup": o["aria-haspopup"], "aria-expanded": o["aria-expanded"], onClick: o.onClick, children: /* @__PURE__ */ jsx73(Icon, { job: "more", size: "sm" }) })
         }
       ) }) : null;
     } }
@@ -13122,7 +13158,7 @@ function ShowTodos({ rows, vocabulary, today, weekStart = 1, view, onViewChange,
   const groups = useMemo10(() => groupShowTodos(sorted, visible2, view.group, vocabulary, today), [sorted, visible2, view.group, vocabulary, today]);
   const tableRows = useMemo10(() => showTodosRows(groups, view.group), [groups, view.group]);
   const groupName = (key) => {
-    if (view.group === "day") return /* @__PURE__ */ jsx72(DayHeading, { day: dayOfKey(key), today, level: 3 });
+    if (view.group === "day") return /* @__PURE__ */ jsx73(DayHeading, { day: dayOfKey(key), today, level: 3 });
     if (view.group === "dept") return key ? vocabulary.departments.find((d) => d.id === key)?.name ?? key : W.noDept;
     if (view.group === "to") return key ? vocabulary.people.find((p) => p.id === key)?.name ?? key : W.nobody;
     if (view.group === "track") return key ? vocabulary.tracks.find((x) => x.id === key)?.title ?? key : W.noTrack;
@@ -13131,7 +13167,7 @@ function ShowTodos({ rows, vocabulary, today, weekStart = 1, view, onViewChange,
   const tableColumns = columns.map(({ meta: _m, sortValue: sortValue2, cell, ...c }) => ({
     ...c,
     sortValue: sortValue2 && ((r) => r.add ? null : sortValue2(r.todo)),
-    cell: (r) => r.add ? c.id === "title" ? canCreate ? /* @__PURE__ */ jsx72(AddLine, { groupKey: r.groupKey, placeholder: W.typeLine, vocabulary, today, onAdd: create, live }) : null : /* @__PURE__ */ jsx72(LiveCell, { rowKey: `add:${r.groupKey}`, col: c.id, base: null, render: cell, vocabulary, today }) : c.id === "title" || c.id === "menu" ? cell(r.todo) : /* @__PURE__ */ jsx72(LiveCell, { rowKey: r.todo.id, col: c.id, base: r.todo, render: cell, vocabulary, today })
+    cell: (r) => r.add ? c.id === "title" ? canCreate ? /* @__PURE__ */ jsx73(AddLine, { groupKey: r.groupKey, placeholder: W.typeLine, vocabulary, today, onAdd: create, live }) : null : /* @__PURE__ */ jsx73(LiveCell, { rowKey: `add:${r.groupKey}`, col: c.id, base: null, render: cell, vocabulary, today }) : c.id === "title" || c.id === "menu" ? cell(r.todo) : /* @__PURE__ */ jsx73(LiveCell, { rowKey: r.todo.id, col: c.id, base: r.todo, render: cell, vocabulary, today })
   }));
   const ids = useMemo10(() => tableRows.flatMap((r) => r.todo ? [r.todo.id] : []), [tableRows]);
   const moveColumn = (from, to, after) => {
@@ -13152,7 +13188,7 @@ function ShowTodos({ rows, vocabulary, today, weekStart = 1, view, onViewChange,
     else widths[id] = width;
     onViewChange({ ...view, widths });
   };
-  const table = /* @__PURE__ */ jsx72(
+  const table = /* @__PURE__ */ jsx73(
     Table,
     {
       sheet,
@@ -13175,9 +13211,9 @@ function ShowTodos({ rows, vocabulary, today, weekStart = 1, view, onViewChange,
       rowProps: (r) => r.add ? {} : { "data-show-todo": r.todo.id }
     }
   );
-  return /* @__PURE__ */ jsx72(Live.Provider, { value: live, children: /* @__PURE__ */ jsxs64(SectionFrame, { className: "ad-show-todos", "data-show-todos": "", "data-rows": ids.length, children: [
-    canCreate && /* @__PURE__ */ jsx72(Section, { children: /* @__PURE__ */ jsx72(QuickAdd, { create, vocabulary, today, words: W }) }),
-    /* @__PURE__ */ jsx72(Section, { children: /* @__PURE__ */ jsx72("div", { ref: wrap, className: "ad-show-todos__table", children: frame ? frame(table) : table }) })
+  return /* @__PURE__ */ jsx73(Live.Provider, { value: live, children: /* @__PURE__ */ jsxs65(SectionFrame, { className: "ad-show-todos", "data-show-todos": "", "data-rows": ids.length, children: [
+    canCreate && /* @__PURE__ */ jsx73(Section, { children: /* @__PURE__ */ jsx73(QuickAdd, { create, vocabulary, today, words: W }) }),
+    /* @__PURE__ */ jsx73(Section, { children: /* @__PURE__ */ jsx73("div", { ref: wrap, className: "ad-show-todos__table", children: frame ? frame(table) : table }) })
   ] }) });
 }
 function showTodosViewParts(view, onViewChange, given, extraColumns = [], vocabTracks = []) {
@@ -13368,6 +13404,7 @@ export {
   PopoverHeader,
   PopoverSection,
   Portal,
+  PrintedPage,
   PriorityPicker,
   ProgressBar,
   ProjectPicker,

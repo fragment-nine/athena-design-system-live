@@ -325,6 +325,10 @@
   --h-touch: 44px;
   --w-pop-rail: 292px;
   --w-wide: 680px;
+  --w-paper: 816px;
+  --h-paper: 1056px;
+  --paper-edge: 72px;
+  --w-paper-logo: 144px;
   --w-sheet: 880px;
   --w-dialog-full: 1500px;
   --w-side: 228px;
@@ -858,8 +862,10 @@
 /* One line between two things, at any depth. A row (a list's row, its add row, a field row) with no row after it before the end of
    the nearest card section, card body, card, page section's body, or one of a card body's children, draws no line under it: the next
    section's line, the next child's line or the foot's line is the one divider, however many wrappers an app puts round its list. A
-   row placed straight in a card's section or body draws none of its own either: the next child's hairline splits them. */
-:is(.ad-popover__section-body, .ad-popover__body, .ad-popover, .ad-section__body, .ad-list-section__body, .ad-popover__section-body > *, .ad-popover__body > *) :is(.ad-row, .ad-add-row, .ad-field-row):not(:has(~ :is(.ad-row, .ad-add-row, .ad-field-row), ~ * :is(.ad-row, .ad-add-row, .ad-field-row))):not(:is(.ad-popover__section-body, .ad-popover__body, .ad-popover, .ad-section__body, .ad-list-section__body, .ad-popover__section-body > *, .ad-popover__body > *) :has(~ :is(.ad-row, .ad-add-row, .ad-field-row), ~ * :is(.ad-row, .ad-add-row, .ad-field-row)):not(:has(:is(.ad-popover__section-body, .ad-popover__body, .ad-popover, .ad-section__body, .ad-list-section__body, .ad-popover__section-body > *, .ad-popover__body > *))) *),
+   row placed straight in a card's section or body draws none of its own either: the next child's hairline splits them.
+   The last part names the rows, never *: a * or a bare ::placeholder after a :has() makes the browser restyle the whole page whenever
+   anything is added or removed (tests/rules/has-restyle-2026-12-23.test.ts refuses it in every stylesheet). */
+:is(.ad-popover__section-body, .ad-popover__body, .ad-popover, .ad-section__body, .ad-list-section__body, .ad-popover__section-body > *, .ad-popover__body > *) :is(.ad-row, .ad-add-row, .ad-field-row):not(:has(~ :is(.ad-row, .ad-add-row, .ad-field-row), ~ * :is(.ad-row, .ad-add-row, .ad-field-row))):not(:is(.ad-popover__section-body, .ad-popover__body, .ad-popover, .ad-section__body, .ad-list-section__body, .ad-popover__section-body > *, .ad-popover__body > *) :has(~ :is(.ad-row, .ad-add-row, .ad-field-row), ~ * :is(.ad-row, .ad-add-row, .ad-field-row)):not(:has(:is(.ad-popover__section-body, .ad-popover__body, .ad-popover, .ad-section__body, .ad-list-section__body, .ad-popover__section-body > *, .ad-popover__body > *))) :where(.ad-row, .ad-add-row, .ad-field-row)),
 :is(.ad-popover__section-body, .ad-popover__body) > :is(.ad-row, .ad-add-row, .ad-field-row) { border-bottom: 0; }
 
 /* A chart's part in its Project's colour (Charts, the key's part mark): the colour at tint-chart-part over the page ground, so a hatch
@@ -984,11 +990,11 @@ tr[data-ad-drop="after"] > :is(td, th) { box-shadow: inset 0 calc(var(--bw-selec
    meet the icons' and the face's centre. */
 .ad-board-lane__cards > .ad-card:has(.ad-board-lane__card-meta) .ad-card__name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; height: 2lh; white-space: normal; overflow: hidden; }
 .ad-board-lane__cards > .ad-card:has(.ad-board-lane__card-meta) .ad-board-lane__card-meta { flex-wrap: nowrap; height: var(--h-btn-row); overflow: hidden; line-height: var(--lh-none); }
-.ad-board-lane__cards > .ad-card:has(.ad-board-lane__card-meta) .ad-board-lane__card-meta > * { display: inline-flex; align-items: center; }
+.ad-board-lane__cards > .ad-card .ad-board-lane__card-meta.ad-board-lane__card-meta > * { display: inline-flex; align-items: center; }
 /* On that one row the role and the deliverable give way first, then the dates, marks and code; the faces never do, so they always stay
    on the card. A fact that gives way takes its gap with it: the space before it is inside it (a leading spacer, the row's gap pulled back),
    so a fact shrunk to nothing leaves no hole and never cuts the date. */
-.ad-board-lane__cards > .ad-card:has(.ad-board-lane__card-meta) .ad-board-lane__card-meta > * { flex: 0 1 auto; min-width: 0; overflow: hidden; }
+.ad-board-lane__cards > .ad-card .ad-board-lane__card-meta.ad-board-lane__card-meta > * { flex: 0 1 auto; min-width: 0; overflow: hidden; }
 .ad-board-lane__cards > .ad-card:has(.ad-board-lane__card-meta) .ad-board-lane__card-meta > .ad-board-lane__card-fact { flex-shrink: 1000000;margin-inline-start: calc(-1 * var(--space-2)); }
 .ad-board-lane__cards > .ad-card:has(.ad-board-lane__card-meta) .ad-board-lane__card-meta > .ad-board-lane__card-fact::before { content: ''; flex: none; width: var(--space-2); margin-inline-end: calc(-1 * var(--space-1)); }
 .ad-board-lane__cards > .ad-card:has(.ad-board-lane__card-meta) .ad-board-lane__card-meta > .ad-board-lane__card-face { flex: none; overflow: visible; margin-left: auto; }
@@ -1931,7 +1937,7 @@ button.ad-picture:focus-visible { outline: none; }
 .ad-field-wrap:not(.ad-field-wrap--wide) > .ad-field__error > .ad-field__error-words { display: block; width: max-content; max-width: var(--w-card); }
 .ad-field--disabled { opacity: var(--opacity-disabled); }
 .ad-field__input { all: unset; box-sizing: border-box; flex: 1; min-width: 0; height: 100%; font: inherit; color: inherit; text-overflow: ellipsis; } /* a value wider than its box ends in …, never cut mid-letter */
-.ad-field__input::placeholder { color: var(--text-muted); }
+.ad-field__input::placeholder { color: var(--ad-placeholder, var(--text-muted)); }
 .ad-field__icon, .ad-field__end { display: inline-flex; color: var(--text-muted); }
 /* The + an empty fact shows in a card (Popover.css); hidden everywhere else. It is an icon, so the hiding names both classes and
    outranks the icon's own display in whatever order a bundle puts the files. */
@@ -3349,16 +3355,15 @@ button.ad-steps__press:focus-visible { outline: none; }
 /* Empty: the name alone on its line, a + at the right; the pick lies under the whole line, so pressing anywhere on it opens the
    picker. A typed date opens out to its box while it is typed in. */
 .ad-popover--framed .ad-field-row--beside:not(.ad-setting):has(:is(.ad-pick-field__words--empty, .ad-priority-pick--p0, .ad-datefield .ad-field__input:placeholder-shown), > .ad-field-row__control .ad-inline-edit--empty, > .ad-field-row__control .ad-pick-field__input--empty):not(:has(.ad-datefield .ad-field__input:focus, .ad-inline-edit:focus, .ad-pick-field--typed .ad-field__input:focus)) { display: grid; grid-template: "fact" var(--h-field) / minmax(0, 1fr); }
-.ad-popover--framed .ad-field-row--beside:not(.ad-setting):has(:is(.ad-pick-field__words--empty, .ad-priority-pick--p0, .ad-datefield .ad-field__input:placeholder-shown), > .ad-field-row__control .ad-inline-edit--empty, > .ad-field-row__control .ad-pick-field__input--empty):not(:has(.ad-datefield .ad-field__input:focus, .ad-inline-edit:focus, .ad-pick-field--typed .ad-field__input:focus)) > * { grid-area: fact; }
+.ad-popover--framed .ad-field-row--beside:not(.ad-setting):has(:is(.ad-pick-field__words--empty, .ad-priority-pick--p0, .ad-datefield .ad-field__input:placeholder-shown), > .ad-field-row__control .ad-inline-edit--empty, > .ad-field-row__control .ad-pick-field__input--empty):not(:has(.ad-datefield .ad-field__input:focus, .ad-inline-edit:focus, .ad-pick-field--typed .ad-field__input:focus)) > :where(.ad-field-row__label, .ad-field-row__control) { grid-area: fact; }
 .ad-popover--framed .ad-field-row--beside:not(.ad-setting):has(:is(.ad-pick-field__words--empty, .ad-priority-pick--p0, .ad-datefield .ad-field__input:placeholder-shown), > .ad-field-row__control .ad-inline-edit--empty, > .ad-field-row__control .ad-pick-field__input--empty):not(:has(.ad-datefield .ad-field__input:focus, .ad-inline-edit:focus, .ad-pick-field--typed .ad-field__input:focus)) > .ad-field-row__label { position: relative; z-index: 1; align-self: center; pointer-events: none; }
 /* With help, an empty fact's question mark sits right after its name, not at the end of the name's column where the + is: a hair or more
    between them, and the mark takes the pointer, for its tip. */
 .ad-popover--framed .ad-field-row--beside:not(.ad-setting):has(:is(.ad-pick-field__words--empty, .ad-priority-pick--p0, .ad-datefield .ad-field__input:placeholder-shown), > .ad-field-row__control .ad-inline-edit--empty, > .ad-field-row__control .ad-pick-field__input--empty):not(:has(.ad-datefield .ad-field__input:focus, .ad-inline-edit:focus, .ad-pick-field--typed .ad-field__input:focus)) > .ad-field-row__label > .ad-field-row__help { margin-left: 0; pointer-events: auto; }
 .ad-popover--framed .ad-field-row--beside:not(.ad-setting):has(:is(.ad-pick-field__words--empty, .ad-priority-pick--p0, .ad-datefield .ad-field__input:placeholder-shown), > .ad-field-row__control .ad-inline-edit--empty, > .ad-field-row__control .ad-pick-field__input--empty):not(:has(.ad-datefield .ad-field__input:focus, .ad-inline-edit:focus, .ad-pick-field--typed .ad-field__input:focus)) :is(.ad-pick-field, .ad-datefield .ad-field) { color: transparent; }
-.ad-popover--framed .ad-field-row--beside:not(.ad-setting):has(:is(.ad-pick-field__words--empty, .ad-priority-pick--p0, .ad-datefield .ad-field__input:placeholder-shown), > .ad-field-row__control .ad-inline-edit--empty, > .ad-field-row__control .ad-pick-field__input--empty):not(:has(.ad-datefield .ad-field__input:focus, .ad-inline-edit:focus, .ad-pick-field--typed .ad-field__input:focus)) :is(.ad-pick-field__words, .ad-pick-field__lead, .ad-pick-field__icon, .ad-field__input) { color: transparent; }
+.ad-popover--framed .ad-field-row--beside:not(.ad-setting):has(:is(.ad-pick-field__words--empty, .ad-priority-pick--p0, .ad-datefield .ad-field__input:placeholder-shown), > .ad-field-row__control .ad-inline-edit--empty, > .ad-field-row__control .ad-pick-field__input--empty):not(:has(.ad-datefield .ad-field__input:focus, .ad-inline-edit:focus, .ad-pick-field--typed .ad-field__input:focus)) :is(.ad-pick-field__words, .ad-pick-field__lead, .ad-pick-field__icon, .ad-field__input) { --ad-placeholder: transparent; color: transparent; }
 /* No priority is a picked choice, so its words are there under the name: hidden, not only clear, as the + line shows the name alone. */
 .ad-popover--framed .ad-field-row--beside:not(.ad-setting):has(:is(.ad-pick-field__words--empty, .ad-priority-pick--p0, .ad-datefield .ad-field__input:placeholder-shown), > .ad-field-row__control .ad-inline-edit--empty, > .ad-field-row__control .ad-pick-field__input--empty):not(:has(.ad-datefield .ad-field__input:focus, .ad-inline-edit:focus, .ad-pick-field--typed .ad-field__input:focus)) .ad-priority-pick--p0 .ad-pick-field__words { visibility: hidden; }
-.ad-popover--framed .ad-field-row--beside:not(.ad-setting):has(:is(.ad-pick-field__words--empty, .ad-priority-pick--p0, .ad-datefield .ad-field__input:placeholder-shown), > .ad-field-row__control .ad-inline-edit--empty, > .ad-field-row__control .ad-pick-field__input--empty):not(:has(.ad-datefield .ad-field__input:focus, .ad-inline-edit:focus, .ad-pick-field--typed .ad-field__input:focus)) .ad-field__input::placeholder { color: transparent; }
 .ad-popover--framed .ad-field-row--beside:not(.ad-setting):has(:is(.ad-pick-field__words--empty, .ad-priority-pick--p0, .ad-datefield .ad-field__input:placeholder-shown), > .ad-field-row__control .ad-inline-edit--empty, > .ad-field-row__control .ad-pick-field__input--empty):not(:has(.ad-datefield .ad-field__input:focus, .ad-inline-edit:focus, .ad-pick-field--typed .ad-field__input:focus)) .ad-pick-field__caret, .ad-popover--framed .ad-field-row--beside:not(.ad-setting):has(:is(.ad-pick-field__words--empty, .ad-priority-pick--p0, .ad-datefield .ad-field__input:placeholder-shown), > .ad-field-row__control .ad-inline-edit--empty, > .ad-field-row__control .ad-pick-field__input--empty):not(:has(.ad-datefield .ad-field__input:focus, .ad-inline-edit:focus, .ad-pick-field--typed .ad-field__input:focus)) .ad-priority-pick::before { display: none; }
 .ad-popover--framed .ad-field-row--beside:not(.ad-setting):has(:is(.ad-pick-field__words--empty, .ad-priority-pick--p0, .ad-datefield .ad-field__input:placeholder-shown), > .ad-field-row__control .ad-inline-edit--empty, > .ad-field-row__control .ad-pick-field__input--empty):not(:has(.ad-datefield .ad-field__input:focus, .ad-inline-edit:focus, .ad-pick-field--typed .ad-field__input:focus)) .ad-field__add { display: inline-flex; color: var(--text-secondary); }
 .ad-popover--framed .ad-field-row--beside:not(.ad-setting):has(:is(.ad-pick-field__words--empty, .ad-priority-pick--p0, .ad-datefield .ad-field__input:placeholder-shown), > .ad-field-row__control .ad-inline-edit--empty, > .ad-field-row__control .ad-pick-field__input--empty):not(:has(.ad-datefield .ad-field__input:focus, .ad-inline-edit:focus, .ad-pick-field--typed .ad-field__input:focus)) .ad-pick-field > .ad-field__add, .ad-popover--framed .ad-field-row--beside:not(.ad-setting):has(:is(.ad-pick-field__words--empty, .ad-priority-pick--p0, .ad-datefield .ad-field__input:placeholder-shown), > .ad-field-row__control .ad-inline-edit--empty, > .ad-field-row__control .ad-pick-field__input--empty):not(:has(.ad-datefield .ad-field__input:focus, .ad-inline-edit:focus, .ad-pick-field--typed .ad-field__input:focus)) .ad-field__end:has(> .ad-field__add) { display: inline-flex; position: absolute; right: var(--space-2); top: 50%; translate: 0 -50%; pointer-events: none; }
@@ -3423,6 +3428,74 @@ button.ad-steps__press:focus-visible { outline: none; }
 
 /* A person's + keeps its room but is not drawn once someone is set: the face says who. */
 .ad-fact-sign--held { visibility: hidden; }
+
+/* src/components/PrintedPage/PrintedPage.css */
+/* The printed page: everything an app prints. US letter, the header (the client's logo, the client and project, what the page is, the
+   coral X), the footer (the date, the loudbox wordmark, the page number) and the type on it. PrintedPage draws it; a page written as plain
+   HTML (a print window's own document) wears the same classes. The type classes also dress a page published for people outside. */
+@page ad-paper { size: letter portrait; margin: 0; }
+@page ad-paper-wide { size: letter landscape; margin: 0; }
+.ad-paper { page: ad-paper; position: relative; box-sizing: border-box; display: flex; flex-direction: column; width: var(--w-paper); height: var(--h-paper); margin: 0; padding: var(--paper-edge) var(--paper-edge) var(--space-12); overflow: hidden; break-after: page; background: var(--print-paper); }
+.ad-paper:last-child { break-after: auto; }
+.ad-paper--wide { page: ad-paper-wide; width: var(--h-paper); height: var(--w-paper); }
+.ad-paper { font: var(--type-detail); color: var(--print-ink); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+/* A page published for people outside: read on a screen, so in the app's own words size. */
+.ad-paper-words { font: var(--type-name); line-height: var(--lh-normal); color: var(--text-primary); }
+:is(.ad-paper, .ad-paper-words) b { font-weight: 600; }
+
+.ad-paper__head { flex: none; box-sizing: border-box; display: flex; justify-content: flex-end; align-items: flex-start; gap: var(--space-3); height: var(--space-12); text-align: right; color: var(--print-ink); }
+.ad-paper__logo { flex: none; width: var(--w-paper-logo); height: 100%; margin-right: auto; object-fit: contain; object-position: left center; }
+.ad-paper__names { min-width: 0; }
+.ad-paper__name { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: var(--type-title); font-size: var(--text-20); text-transform: uppercase; }
+/* A long name steps down so it keeps its one line; the longest takes two, in the same height. */
+.ad-paper__name--long { font: var(--type-title); font-size: var(--text-17); line-height: calc(var(--text-20) * var(--lh-tight)); }
+.ad-paper__name--longest { font: var(--type-title); font-size: var(--text-base); line-height: var(--lh-none); white-space: normal; }
+.ad-paper__title { display: block; font: var(--type-title); font-size: var(--text-17); line-height: var(--lh-tight); text-transform: uppercase; color: var(--accent); }
+.ad-paper__x { flex: none; width: var(--space-12); height: var(--space-12); background: url('assets/logos/loudbox-x.png') center / contain no-repeat; }
+
+.ad-paper__body { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; margin: var(--space-4) 0 var(--space-6); }
+.ad-paper__foot { flex: none; display: flex; align-items: center; height: var(--space-4); font: var(--type-data); font-size: var(--text-11); line-height: var(--lh-none); color: var(--print-ink); }
+.ad-paper__foot > span { flex: 1; }
+.ad-paper__foot > :last-child { text-align: right; }
+/* The wordmark, as wide as its own drawing (606 by 144) makes it at that height. */
+.ad-paper__mark { flex: none; aspect-ratio: 606 / 144; height: var(--space-6); background: url('assets/logos/loudbox-wordmark.png') center / contain no-repeat; }
+
+/* The type on it. */
+.ad-paper__date { margin: 0; font: var(--type-title); font-size: var(--text-17); line-height: var(--lh-tight); text-transform: uppercase; color: var(--accent); }
+.ad-paper__heading { margin: 0; font: var(--type-title); font-size: var(--text-base); line-height: var(--lh-tight); text-transform: uppercase; }
+.ad-paper__figure { font: var(--type-title); font-size: var(--text-20); line-height: var(--lh-tight); }
+.ad-paper__small { font-size: var(--text-11); line-height: var(--lh-tight); }
+.ad-paper__code { font: var(--type-data); font-size: var(--text-11); line-height: var(--lh-tight); }
+/* The kind of thing it is, as an edge in its colour (the host sets --ad-stripe). */
+.ad-paper__edge { padding-left: var(--space-2); border-left: var(--w-stripe) solid var(--ad-stripe, var(--print-ink)); }
+/* A stretch of work: the edge, and its colour faint behind its words. */
+.ad-paper__edge--filled { background: color-mix(in srgb, var(--ad-stripe) var(--tint-flash), var(--print-paper)); }
+/* Published: the day and a call a step up, the one count that opens it the largest, small words at the Detail rung. */
+.ad-paper-words :is(.ad-paper__date, .ad-paper__figure) { font: var(--type-title); font-size: var(--text-28); }
+.ad-paper-words .ad-paper__date--count { font: var(--type-title); font-size: var(--text-44); text-transform: none; }
+.ad-paper-words .ad-paper__x { width: var(--space-8); height: var(--space-8); }
+.ad-paper-words :is(small, .ad-paper__small) { font: var(--type-detail); }
+.ad-paper-words .ad-paper__code { font: var(--type-data); font-size: var(--text-xs); }
+
+/* A screen printed as it is: the header is a table heading, so the browser repeats it on every sheet; the footer sits in the paper's own
+   margin, where the page number is known. While it prints the app puts ad-paper-screen on the body,
+   ad-paper-screen__body on what holds the screen, and the date in --ad-paper-date on the page itself (a paper margin
+   reads only what is set there). */
+:root { --ad-paper-date: ""; }
+.ad-paper-screen__head { display: none; }
+@media print {
+  @page ad-paper-screen {
+    /* In inches: a browser reads no variable for a paper margin. The page's own: its edge at the sides, half an inch above its header. */
+    margin: 0.5in 0.75in 0.75in;
+    @bottom-left { content: var(--ad-paper-date); font: var(--type-data); font-size: var(--text-11); color: var(--print-ink); }
+    @bottom-center { content: " "; width: calc(var(--space-6) * 5); background: url('assets/logos/loudbox-wordmark.png') center / auto var(--space-6) no-repeat; }
+    @bottom-right { content: counter(page); font: var(--type-data); font-size: var(--text-11); color: var(--print-ink); }
+  }
+  .ad-paper-screen { page: ad-paper-screen; display: table !important; width: 100% !important; background: var(--print-paper) !important; color-scheme: light !important; }
+  .ad-paper-screen__body { display: table-row-group !important; }
+  .ad-paper-screen > .ad-paper-screen__head { display: table-header-group !important; break-inside: avoid; }
+  .ad-paper-screen__head .ad-paper__head { box-sizing: content-box; padding-bottom: var(--space-6); break-inside: avoid; }
+}
 
 /* src/components/Row/Row.css */
 /* Row, RowDate, TodoCheck */
@@ -4104,7 +4177,7 @@ button.ad-row__name:focus-visible { outline: none; }
    the row behind read as part of "25 shots"). */
 .ad-table .ad-table__total td, .ad-table .ad-table__total th[scope="row"] { position: sticky; bottom: 0; z-index: 2; border-top: 0; border-bottom: 0; box-shadow: inset 0 var(--border-w-strong) 0 0 var(--line-strong); background: var(--ad-under); color: var(--text-primary); }
 .ad-table .ad-table__total :is(.ad-table__frozen--start, .ad-table__frozen--end) { z-index: 3; }
-.ad-table tbody:has(+ .ad-table__total) > tr:last-child > * { border-bottom: 0; }
+.ad-table.ad-table--totals > tbody > tr:last-child > * { border-bottom: 0; }
 .ad-table[data-ad-slid] .ad-table__total :is(td, th[scope="row"]).ad-table__frozen--last { box-shadow: inset calc(var(--border-w-strong) * -1) 0 0 0 var(--line-strong), inset 0 var(--border-w-strong) 0 0 var(--line-strong), var(--shadow-held-start); }
 .ad-table[data-ad-end-held] .ad-table__total :is(td, th[scope="row"]).ad-table__frozen--end-first { box-shadow: inset var(--border-w-strong) 0 0 0 var(--line-strong), inset 0 var(--border-w-strong) 0 0 var(--line-strong), var(--shadow-held-end); }
 /* A reorderable table row's grip, first in its name cell. */
@@ -4741,6 +4814,16 @@ button.ad-milestone:focus-visible { outline: none; }
    stripe, where only that fits (Jeremy, 2026-12-22, very short cues: "Its cue number"). The whole name is still what is read aloud. */
 .ad-cue-block > .ad-cue-block__number { position: absolute; left: calc(var(--w-stripe-bar) + var(--space-1)); font: var(--type-name); font-weight: 600; white-space: nowrap; color: var(--text-primary); pointer-events: none; }
 .ad-cue-block > .ad-cue-block__number--small { left: calc(var(--w-stripe-bar) + var(--space-hair)); font: var(--type-detail); font-weight: 600; }
+/* It holds pictures or videos and draws none of them: a small picture mark before the name, on its first line's middle. In a card with
+   room for its number alone the mark goes with the number, before it or under it. */
+.ad-cue-block__media { flex: none; display: inline-flex; align-items: center; height: 1lh; font: var(--type-name); }
+.ad-cue-block__media > svg { color: var(--text-secondary); }
+.ad-cue-block[data-pic-on] .ad-cue-block__media { display: none; }
+.ad-cue-block[data-name-gone] > .ad-cue-block__top > .ad-cue-block__media { visibility: hidden; }
+.ad-cue-block > .ad-cue-block__number--mark-before { display: inline-flex; align-items: center; gap: var(--space-1); }
+.ad-cue-block > .ad-cue-block__number--mark-under { display: inline-flex; flex-direction: column; align-items: flex-start; }
+.ad-cue-block__number--mark-under > .ad-cue-block__media { height: auto; }
+.ad-cue-block__number--mark-under:not(.ad-cue-block__number--small) > .ad-cue-block__media { margin-left: calc(var(--space-hair) - var(--space-1)); } /* a hair from the stripe, so the narrowest card holds it */
 /* Wrapped only at spaces (Jeremy, 2026-12-20, "Sho / t 5" looked broken): a word wider than the line keeps the name on one line, cut
    with "…", the number first. */
 .ad-cue-block[data-name-tight] .ad-cue-block__name { display: block; -webkit-line-clamp: none; white-space: nowrap; text-overflow: ellipsis; }
@@ -4879,7 +4962,7 @@ button.ad-milestone:focus-visible { outline: none; }
 /* The choices in one part share one name column, as wide as their longest name: every field starts and ends on one x (a row's words
    start at one left edge). The part lays out on that column; its other rows (switches, lists) take the whole width. */
 .ad-popover .ad-popover__section-body:has(> .ad-view-choice) { display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: var(--space-4); }
-.ad-popover .ad-popover__section-body:has(> .ad-view-choice) > * { grid-column: 1 / -1; min-width: 0; }
+.ad-popover .ad-popover__section-body:has(> .ad-view-choice) > :where(.ad-field-row, .ad-view-order, .ad-view-columns, .ad-view__reason) { grid-column: 1 / -1; min-width: 0; }
 .ad-popover .ad-popover__section-body > .ad-field-row.ad-view-choice { display: grid; grid-template-columns: subgrid; }
 /* "Save this view…" is the card's pinned foot (Popover foot): it never scrolls away and keeps the foot's own room below it. */
 .ad-popover__foot > .ad-view-save { flex: 1; min-width: 0; margin-top: 0; }
