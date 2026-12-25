@@ -9860,10 +9860,14 @@ function Table({ columns: named, rows: given, rowId, caption, sort, onSort, pick
   useLayoutEffect17(() => {
     const t = sheetTable.current;
     if (!t || !(firstHeld || endHeld) || typeof window === "undefined") return;
-    let sc = t.parentElement;
-    while (sc && !/(auto|scroll)/.test(getComputedStyle(sc).overflowX)) sc = sc.parentElement;
-    const box = sc ?? document.documentElement;
-    const scroller = sc ?? window;
+    const find = () => {
+      let el = t.parentElement;
+      while (el && !/(auto|scroll)/.test(getComputedStyle(el).overflowX)) el = el.parentElement;
+      return el;
+    };
+    let sc = find();
+    let box = sc ?? document.documentElement;
+    let scroller = sc ?? window;
     let edgeOff = 0;
     let endRoom = 0;
     const holder = t.parentElement;
@@ -9917,7 +9921,23 @@ function Table({ columns: named, rows: given, rowId, caption, sort, onSort, pick
     const ro = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => measure(true));
     ro?.observe(box);
     ro?.observe(t);
+    const rebind = () => {
+      const next = find();
+      if (next === sc) return;
+      scroller.removeEventListener("scroll", onScroll);
+      ro?.unobserve(box);
+      sc = next;
+      box = sc ?? document.documentElement;
+      scroller = sc ?? window;
+      edgeOff = 0;
+      scroller.addEventListener("scroll", onScroll, { passive: true });
+      ro?.observe(box);
+      measure(true);
+    };
+    const mo = typeof MutationObserver === "undefined" ? null : new MutationObserver(rebind);
+    for (let el = t.parentElement; el; el = el.parentElement) mo?.observe(el, { attributes: true, attributeFilter: ["class"] });
     return () => {
+      mo?.disconnect();
       scroller.removeEventListener("scroll", onScroll);
       ro?.disconnect();
       holder?.style.removeProperty("--ad-end-room");
