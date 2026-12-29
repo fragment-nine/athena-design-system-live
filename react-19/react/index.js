@@ -9772,11 +9772,28 @@ function useSheet(sheet, rowIds, colIds, table) {
 import { Fragment as Fragment29, jsx as jsx58, jsxs as jsxs52 } from "react/jsx-runtime";
 var NEAR = 8;
 var Arrow = ({ up }) => /* @__PURE__ */ jsx58(SortGlyph, { direction: up ? "ascending" : "descending", size: "sm" });
+var sizedByPerson = (width) => !!width && /^[\d.]+px$/.test(width);
+var floorOf = (columns, ticked, ticks = "calc(var(--check-size) + 2 * var(--space-2))") => `calc(${[...ticked ? [ticks] : [], ...columns.flatMap((c) => {
+  const w = c.width ?? c.minWidth;
+  return w ? [w] : [];
+})].join(" + ") || "100%"})`;
+var TICKS = " ticks";
+var LEAST = " least";
 function NameRow({ on, children }) {
   return on ? /* @__PURE__ */ jsx58("span", { className: "ad-table__name-row", children }) : /* @__PURE__ */ jsx58(Fragment29, { children });
 }
 function Table({ columns: named, rows: given, rowId, caption, sort, onSort, picked, onPickedChange, onPickAllChange, pickLabel, pickAllLabel = "Pick all", onOpen, opens, openLabel = "Open", rowProps, groupProps, grip, addRow, addToGroup, striped = true, columnLines, rowTone, group, groups, groupHeading, foldGroups, foldedGroups, onFoldGroup, depth, foldParents, foldedRows, onFoldRow, foldLabel, nameColumn, fixed, density, onInsertRow, onInsertColumn, insertRowLabel = "Insert a row here", insertColumnLabel = "Insert a column here", total, sheet, onMoveColumn, onResizeColumn, zoom, fill, className }) {
-  const columns = onOpen && !named.some((c) => c.id === "open") ? [...named, { id: "open", label: openLabel, labelHidden: true, frozen: "end", width: "var(--h-btn)", cell: (r) => opens?.(r) === false ? null : /* @__PURE__ */ jsx58(Icon, { job: "chevron-right", size: "sm", className: "ad-table__arrow ad-glyph-quiet" }) }] : named;
+  const asked = onOpen && !named.some((c) => c.id === "open") ? [...named, { id: "open", label: openLabel, labelHidden: true, frozen: "end", width: "var(--h-btn)", cell: (r) => opens?.(r) === false ? null : /* @__PURE__ */ jsx58(Icon, { job: "chevron-right", size: "sm", className: "ad-table__arrow ad-glyph-quiet" }) }] : named;
+  const holds = !!onResizeColumn && asked.some((c) => sizedByPerson(c.width));
+  const [fits, setFits] = useState35(null);
+  const own = useRef43({});
+  const askedNow = useRef43(asked);
+  askedNow.current = asked;
+  asked.forEach((c) => {
+    if (!sizedByPerson(c.width)) own.current[c.id] = c.width;
+  });
+  const columns = holds && fits ? asked.map((c) => sizedByPerson(c.width) || fits[c.id] == null ? c : { ...c, width: `${fits[c.id]}px` }) : asked;
+  const ticks = holds && fits?.[TICKS] != null ? `${fits[TICKS]}px` : void 0;
   const span = columns.length + (onPickedChange ? 1 : 0);
   const appSorts = sort !== void 0 || onSort !== void 0;
   const [ownSort, setOwnSort] = useState35(null);
@@ -9831,6 +9848,8 @@ function Table({ columns: named, rows: given, rowId, caption, sort, onSort, pick
   const nameAt = Math.max(0, nameColumn ? columns.findIndex((c) => c.id === nameColumn) : 0);
   const bare = !onPickedChange && columns.every((c) => c.labelHidden);
   const headRow = useRef43(null);
+  const fitsNow = useRef43(false);
+  const room = useRef43(0);
   const [held, setHeld] = useState35({});
   const heldKey = columns.filter((c) => c.frozen === "start").map((c) => c.id).join(" ");
   useLayoutEffect17(() => {
@@ -9947,12 +9966,75 @@ function Table({ columns: named, rows: given, rowId, caption, sort, onSort, pick
   const wrap = useRef43(null);
   useKeyScroll(wrap);
   const [snug, setSnug] = useState35(false);
+  const askedKey = asked.map((c) => c.id).join(" ");
+  useLayoutEffect17(() => {
+    const el = wrap.current, t = sheetTable.current;
+    if (!holds || !el || !t) {
+      setFits(null);
+      return;
+    }
+    const read2 = () => {
+      if (!el.clientWidth) return;
+      const natural = askedNow.current.map((c) => !sizedByPerson(c.width) || fixed && !(c.id in own.current) ? c : { ...c, width: own.current[c.id] });
+      const heads = Array.from(headRow.current?.querySelectorAll("th") ?? []);
+      const idOf = (th) => th.dataset.headId ?? TICKS;
+      const { wide: scrolls } = el.dataset, slid = el.scrollLeft;
+      delete el.dataset.wide;
+      const { width, minWidth, marginRight } = t.style, was = heads.map((th) => [th.style.width, th.style.boxSizing]);
+      if (!fixed) t.classList.remove("ad-table--fixed");
+      t.style.width = "";
+      t.style.minWidth = fixed ? floorOf(natural, !!onPickedChange) : "";
+      t.style.marginRight = "";
+      heads.forEach((th) => {
+        const w = natural.find((c) => c.id === idOf(th))?.width;
+        th.style.width = w ?? "";
+        th.style.boxSizing = sizedByPerson(w) ? "border-box" : "";
+      });
+      const next = Object.fromEntries(heads.map((th) => [idOf(th), th.getBoundingClientRect().width]));
+      room.current = el.clientWidth;
+      const over = t.offsetWidth - room.current > 1;
+      t.style.width = "0";
+      next[LEAST] = t.offsetWidth;
+      heads.forEach((th, i) => {
+        [th.style.width, th.style.boxSizing] = was[i];
+      });
+      t.style.width = width;
+      t.style.minWidth = minWidth;
+      t.style.marginRight = marginRight;
+      if (fitsNow.current) t.classList.add("ad-table--fixed");
+      if (scrolls != null) {
+        el.dataset.wide = scrolls;
+        el.scrollLeft = slid;
+      }
+      if (over && el.dataset.snug == null) setSnug(true);
+      setFits((before) => before && Object.keys(next).length === Object.keys(before).length && Object.keys(next).every((k) => Math.abs((before[k] ?? -1) - next[k]) < 0.5) ? before : next);
+    };
+    read2();
+    if (typeof ResizeObserver === "undefined") return;
+    let across = el.clientWidth;
+    const ro = new ResizeObserver(() => {
+      if (el.clientWidth !== across) {
+        across = el.clientWidth;
+        read2();
+      }
+    });
+    ro.observe(el);
+    document.fonts?.addEventListener?.("loadingdone", read2);
+    return () => {
+      ro.disconnect();
+      document.fonts?.removeEventListener?.("loadingdone", read2);
+    };
+  }, [holds, fixed, askedKey, given.length, snug, !!onPickedChange]);
   useLayoutEffect17(() => {
     const el = wrap.current;
     const t = el?.querySelector("table");
     if (!el || !t || typeof ResizeObserver === "undefined") return;
     const check = () => {
       const over = t.offsetWidth - el.clientWidth;
+      if (el.dataset.holds != null) {
+        setWide(t.offsetWidth - room.current > 1);
+        return;
+      }
       const head = t.querySelector("thead tr, tbody tr");
       const saved = (head?.children.length ?? 0) * 2 * (tokenPx("--space-2", 8) - tokenPx("--space-1", 4));
       if (over > 1 && el.dataset.snug == null) {
@@ -9977,11 +10059,10 @@ function Table({ columns: named, rows: given, rowId, caption, sort, onSort, pick
   const [landing, setLanding] = useState35(null);
   const pressedOn = useRef43(null);
   const moves = (c) => !!onMoveColumn && !c.labelHidden && c.movable !== false;
+  const still = fixed || holds && !!fits;
+  fitsNow.current = still;
   const sized = columns.every((c) => !!c.width);
-  const sizedFloor = `calc(${[...picked ? ["calc(var(--check-size) + 2 * var(--space-2))"] : [], ...columns.flatMap((c) => {
-    const w = c.width ?? c.minWidth;
-    return w ? [w] : [];
-  })].join(" + ") || "100%"})`;
+  const sizedFloor = floorOf(columns, !!picked, ticks);
   const edge = (c) => {
     if (!onResizeColumn || c.labelHidden || c.label === "" || c.label == null) return null;
     const least = (head) => Math.max(tokenPx("--h-btn", 32) * 2, head.querySelector(".ad-table__floor")?.offsetWidth ?? 0);
@@ -9994,6 +10075,9 @@ function Table({ columns: named, rows: given, rowId, caption, sort, onSort, pick
         tabIndex: 0,
         className: "ad-table__edge",
         draggable: false,
+        ref: (el) => {
+          if (el) el.setAttribute("aria-valuenow", String(Math.round(el.parentElement.offsetWidth)));
+        },
         onMouseDown: (e) => {
           e.preventDefault();
           e.stopPropagation();
@@ -10132,20 +10216,20 @@ function Table({ columns: named, rows: given, rowId, caption, sort, onSort, pick
     const found = best;
     setNear((was) => was && found && was.kind === found.kind && was.at === found.at && was.x === found.x && was.y === found.y ? was : found);
   };
-  return /* @__PURE__ */ jsxs52("div", { ref: wrap, "data-wide": wide || void 0, "data-snug": snug || void 0, className: cx("ad-table-wrap", inserts && "ad-table-wrap--inserts", fill && "ad-table-wrap--fill", className), onPointerMove: inserts ? findNear : void 0, onPointerLeave: inserts ? () => setNear(null) : void 0, children: [
+  return /* @__PURE__ */ jsxs52("div", { ref: wrap, "data-wide": wide || void 0, "data-snug": snug || void 0, "data-holds": holds || void 0, className: cx("ad-table-wrap", inserts && "ad-table-wrap--inserts", fill && "ad-table-wrap--fill", className), onPointerMove: inserts ? findNear : void 0, onPointerLeave: inserts ? () => setNear(null) : void 0, children: [
     /* @__PURE__ */ jsxs52(
       "table",
       {
         ref: sheetTable,
-        className: cx("ad-table", fixed && "ad-table--fixed", density === "compact" && "ad-table--compact", columnLines && "ad-table--column-lines", sheet && "ad-table--sheet", total && "ad-table--totals"),
-        style: { ...zoom != null && zoom !== 1 ? { "--ad-table-zoom": String(zoom) } : {}, ...fixed && onResizeColumn ? sized ? { width: sizedFloor, minWidth: 0 } : { minWidth: sizedFloor } : {} },
+        className: cx("ad-table", still && "ad-table--fixed", density === "compact" && "ad-table--compact", columnLines && "ad-table--column-lines", sheet && "ad-table--sheet", total && "ad-table--totals"),
+        style: { ...zoom != null && zoom !== 1 ? { "--ad-table-zoom": String(zoom) } : {}, ...still && onResizeColumn ? sized ? { width: sizedFloor, minWidth: 0, ...holds && fits ? { marginRight: `min(0px, ${fits[LEAST]}px - ${sizedFloor})` } : {} } : { minWidth: sizedFloor } : {} },
         children: [
           /* @__PURE__ */ jsx58("caption", { className: "ad-sr", children: caption }),
           bare ? /* @__PURE__ */ jsx58("colgroup", { children: columns.map((c) => /* @__PURE__ */ jsx58("col", { style: c.width ? { width: c.width } : void 0 }, c.id)) }) : /* @__PURE__ */ jsx58("thead", { children: /* @__PURE__ */ jsxs52("tr", { ref: headRow, children: [
-            onPickedChange && /* @__PURE__ */ jsx58("th", { scope: "col", className: "ad-table__pick", children: /* @__PURE__ */ jsx58(Checkbox, { "aria-label": pickAllLabel, checked: all, onChange: (on) => onPickAllChange?.(on) }) }),
+            onPickedChange && /* @__PURE__ */ jsx58("th", { scope: "col", className: "ad-table__pick", style: ticks ? { width: ticks, boxSizing: "border-box" } : void 0, children: /* @__PURE__ */ jsx58(Checkbox, { "aria-label": pickAllLabel, checked: all, onChange: (on) => onPickAllChange?.(on) }) }),
             columns.map((c) => {
               const sorted = now2?.id === c.id ? now2.direction : void 0;
-              return /* @__PURE__ */ jsxs52("th", { scope: "col", "data-head-id": c.id, ...moveProps(c), "data-col-at": onInsertColumn ? columns.indexOf(c) : void 0, "data-held": c.frozen === "start" ? c.id : void 0, "aria-sort": sorted ?? (sorts(c) ? "none" : void 0), className: cx(c.numeric && "ad-num", heldClass(c), moves(c) && "ad-table__head--moves"), style: { ...c.width ? { width: c.width } : {}, ...c.minWidth ? { minWidth: c.minWidth } : {}, ...at(c) }, children: [
+              return /* @__PURE__ */ jsxs52("th", { scope: "col", "data-head-id": c.id, ...moveProps(c), "data-col-at": onInsertColumn ? columns.indexOf(c) : void 0, "data-held": c.frozen === "start" ? c.id : void 0, "aria-sort": sorted ?? (sorts(c) ? "none" : void 0), className: cx(c.numeric && "ad-num", heldClass(c), moves(c) && "ad-table__head--moves"), style: { ...c.width ? { width: c.width } : {}, ...onResizeColumn && sizedByPerson(c.width) ? { boxSizing: "border-box" } : {}, ...c.minWidth ? { minWidth: c.minWidth } : {}, ...at(c) }, children: [
                 c.minWidth && /* @__PURE__ */ jsx58("span", { className: "ad-table__floor", "aria-hidden": "true", style: { width: c.minWidth } }),
                 c.labelHidden ? /* @__PURE__ */ jsx58("span", { className: "ad-sr", children: c.label }) : sorts(c) && (!appSorts || onSort) ? /* @__PURE__ */ jsxs52("button", { type: "button", className: "ad-table__sort ad-sort-button", title: typeof c.label === "string" ? c.label : void 0, onClick: () => press(c.id), children: [
                   /* @__PURE__ */ jsx58("span", { className: "ad-table__sort-words", children: c.label }),
