@@ -12513,22 +12513,29 @@ function AdsScope({ project, children }) {
 
 // src/components/PrintedPage/PrintedPage.tsx
 import { jsx as jsx70, jsxs as jsxs62 } from "react/jsx-runtime";
-var paperNameClass = (name) => name.length <= 32 ? "ad-paper__name" : name.length <= 39 ? "ad-paper__name ad-paper__name--long" : "ad-paper__name ad-paper__name--longest";
-function PrintedPage({ name, title, date, page, logo, wide, className, children, ...rest }) {
+function PrintedPage({ name, title, version, page, date, day, legend, confidential, wide, className, children, ...rest }) {
   return /* @__PURE__ */ jsxs62("section", { ...rest, className: cx("ad-paper", wide && "ad-paper--wide", className), children: [
     /* @__PURE__ */ jsxs62("header", { className: "ad-paper__head", children: [
-      logo && /* @__PURE__ */ jsx70("img", { className: "ad-paper__logo", src: logo, alt: "" }),
       /* @__PURE__ */ jsxs62("div", { className: "ad-paper__names", children: [
-        /* @__PURE__ */ jsx70("span", { className: paperNameClass(name), children: name }),
+        /* @__PURE__ */ jsx70("span", { className: "ad-paper__name", children: name }),
         /* @__PURE__ */ jsx70("span", { className: "ad-paper__title", children: title })
       ] }),
       /* @__PURE__ */ jsx70("span", { className: "ad-paper__x", "aria-hidden": true })
     ] }),
+    /* @__PURE__ */ jsxs62("div", { className: "ad-paper__top", children: [
+      date && /* @__PURE__ */ jsx70("h2", { className: "ad-paper__date", children: date }),
+      day && /* @__PURE__ */ jsx70("span", { className: "ad-paper__day", children: day })
+    ] }),
+    legend && /* @__PURE__ */ jsx70("div", { className: "ad-paper__key", children: legend }),
     /* @__PURE__ */ jsx70("div", { className: "ad-paper__body", children }),
     /* @__PURE__ */ jsxs62("footer", { className: "ad-paper__foot", children: [
-      /* @__PURE__ */ jsx70("span", { children: date }),
-      /* @__PURE__ */ jsx70("i", { className: "ad-paper__mark", role: "img", "aria-label": "loudbox" }),
-      /* @__PURE__ */ jsx70("span", { children: page })
+      /* @__PURE__ */ jsx70("span", {}),
+      /* @__PURE__ */ jsx70("span", { className: "ad-paper__conf", children: confidential }),
+      /* @__PURE__ */ jsxs62("span", { children: [
+        version,
+        " | ",
+        page
+      ] })
     ] })
   ] });
 }

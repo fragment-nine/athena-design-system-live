@@ -327,8 +327,7 @@
   --w-wide: 680px;
   --w-paper: 816px;
   --h-paper: 1056px;
-  --paper-edge: 72px;
-  --w-paper-logo: 144px;
+  --paper-edge: 48px;
   --w-sheet: 880px;
   --w-dialog-full: 1500px;
   --w-side: 228px;
@@ -695,6 +694,7 @@
   --text-xs: 12px;
   --text-11: 11px;
   --text-base: 14px;
+  --text-15: 15px;
   --text-17: 17px;
   --text-20: 20px;
   --text-28: 28px;
@@ -3430,42 +3430,84 @@ button.ad-steps__press:focus-visible { outline: none; }
 .ad-fact-sign--held { visibility: hidden; }
 
 /* src/components/PrintedPage/PrintedPage.css */
-/* The printed page: everything an app prints. US letter, the header (the client's logo, the client and project, what the page is, the
-   coral X), the footer (the date, the loudbox wordmark, the page number) and the type on it. PrintedPage draws it; a page written as plain
+/* The printed page: everything an app prints. US letter, drawn as the screen is: one face, four jobs (the day, a heading, words, small
+   words), a step smaller than on screen. What is on the page keeps half an inch all round; the project, what the page is and the X sit in
+   the margin above it, and CONFIDENTIAL, the version and the page number in the margin below. PrintedPage draws it; a page written as plain
    HTML (a print window's own document) wears the same classes. The type classes also dress a page published for people outside. */
 @page ad-paper { size: letter portrait; margin: 0; }
 @page ad-paper-wide { size: letter landscape; margin: 0; }
-.ad-paper { page: ad-paper; position: relative; box-sizing: border-box; display: flex; flex-direction: column; width: var(--w-paper); height: var(--h-paper); margin: 0; padding: var(--paper-edge) var(--paper-edge) var(--space-12); overflow: hidden; break-after: page; background: var(--print-paper); }
+.ad-paper { page: ad-paper; position: relative; box-sizing: border-box; display: flex; flex-direction: column; width: var(--w-paper); height: var(--h-paper); margin: 0; padding: var(--paper-edge); overflow: hidden; break-after: page; background: var(--print-paper); }
 .ad-paper:last-child { break-after: auto; }
 .ad-paper--wide { page: ad-paper-wide; width: var(--h-paper); height: var(--w-paper); }
-.ad-paper { font: var(--type-detail); color: var(--print-ink); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.ad-paper { font: var(--type-detail); color: var(--print-ink); font-variant-numeric: tabular-nums; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 /* A page published for people outside: read on a screen, so in the app's own words size. */
 .ad-paper-words { font: var(--type-name); line-height: var(--lh-normal); color: var(--text-primary); }
 :is(.ad-paper, .ad-paper-words) b { font-weight: 600; }
 
-.ad-paper__head { flex: none; box-sizing: border-box; display: flex; justify-content: flex-end; align-items: flex-start; gap: var(--space-3); height: var(--space-12); text-align: right; color: var(--print-ink); }
-.ad-paper__logo { flex: none; width: var(--w-paper-logo); height: 100%; margin-right: auto; object-fit: contain; object-position: left center; }
+/* The margin above: the client and project, what the page is, the X. */
+.ad-paper__head { position: absolute; top: var(--space-6); left: var(--paper-edge); right: var(--paper-edge); display: flex; justify-content: flex-end; align-items: center; gap: var(--space-3); text-align: right; color: var(--print-ink); }
 .ad-paper__names { min-width: 0; }
-.ad-paper__name { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: var(--type-title); font-size: var(--text-20); text-transform: uppercase; }
-/* A long name steps down so it keeps its one line; the longest takes two, in the same height. */
-.ad-paper__name--long { font: var(--type-title); font-size: var(--text-17); line-height: calc(var(--text-20) * var(--lh-tight)); }
-.ad-paper__name--longest { font: var(--type-title); font-size: var(--text-base); line-height: var(--lh-none); white-space: normal; }
-.ad-paper__title { display: block; font: var(--type-title); font-size: var(--text-17); line-height: var(--lh-tight); text-transform: uppercase; color: var(--accent); }
-.ad-paper__x { flex: none; width: var(--space-12); height: var(--space-12); background: url('assets/logos/loudbox-x.png') center / contain no-repeat; }
+.ad-paper__name, .ad-paper__title { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: var(--type-name); font-size: var(--text-15); font-weight: 600; line-height: calc(var(--space-4) + var(--space-1)); }
+.ad-paper__x { flex: none; width: calc(var(--space-8) + var(--space-1)); height: calc(var(--space-8) + var(--space-1)); background: url('assets/logos/loudbox-x.png') center / contain no-repeat; }
 
-.ad-paper__body { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; margin: var(--space-4) 0 var(--space-6); }
-.ad-paper__foot { flex: none; display: flex; align-items: center; height: var(--space-4); font: var(--type-data); font-size: var(--text-11); line-height: var(--lh-none); color: var(--print-ink); }
-.ad-paper__foot > span { flex: 1; }
+/* The day (or the month) and its name on one line in the middle, then the colours' key at the left. */
+.ad-paper__top { flex: none; display: flex; justify-content: center; align-items: baseline; gap: var(--space-3); height: calc(var(--space-4) + var(--space-1)); margin-top: var(--space-2); white-space: nowrap; }
+.ad-paper__date { margin: 0; font: var(--type-name); font-size: var(--text-15); font-weight: 600; text-transform: uppercase; }
+.ad-paper__day { overflow: hidden; text-overflow: ellipsis; font: var(--type-name); font-size: var(--text-15); font-weight: 600; color: var(--print-ink-3); }
+.ad-paper__key { flex: none; margin-top: var(--space-1); }
+.ad-paper__key .ad-chart-key { flex-wrap: nowrap; gap: var(--space-3); white-space: nowrap; font: var(--type-detail); font-size: var(--text-11); color: var(--print-ink-3); }
+
+.ad-paper__body { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; margin-top: var(--space-2); }
+.ad-paper__top + .ad-paper__body { margin-top: var(--space-4); }
+/* The margin below. */
+.ad-paper__foot { position: absolute; bottom: var(--space-6); left: var(--paper-edge); right: var(--paper-edge); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: var(--space-3); font: var(--type-detail); font-size: var(--text-11); line-height: var(--lh-none); color: var(--print-ink-3); white-space: nowrap; }
 .ad-paper__foot > :last-child { text-align: right; }
-/* The wordmark, as wide as its own drawing (606 by 144) makes it at that height. */
-.ad-paper__mark { flex: none; aspect-ratio: 606 / 144; height: var(--space-6); background: url('assets/logos/loudbox-wordmark.png') center / contain no-repeat; }
+.ad-paper__conf { font: var(--type-detail); font-weight: 600; line-height: var(--lh-none); text-transform: uppercase; color: color-mix(in srgb, var(--print-paper) var(--tint-cat-deep), var(--status-error)); }
 
 /* The type on it. */
-.ad-paper__date { margin: 0; font: var(--type-title); font-size: var(--text-17); line-height: var(--lh-tight); text-transform: uppercase; color: var(--accent); }
-.ad-paper__heading { margin: 0; font: var(--type-title); font-size: var(--text-base); line-height: var(--lh-tight); text-transform: uppercase; }
+.ad-paper__heading { margin: 0; font: var(--type-detail); font-weight: 600; color: inherit; }
 .ad-paper__figure { font: var(--type-title); font-size: var(--text-20); line-height: var(--lh-tight); }
-.ad-paper__small { font-size: var(--text-11); line-height: var(--lh-tight); }
-.ad-paper__code { font: var(--type-data); font-size: var(--text-11); line-height: var(--lh-tight); }
+.ad-paper__small { font: var(--type-detail); font-size: var(--text-11); color: var(--print-ink-3); }
+.ad-paper__code { font: var(--type-detail); font-size: var(--text-11); color: var(--print-ink-3); }
+
+/* A day: its hours, a column a crew, and beside them the day's sections (calls, places, meals), each under a hairline. */
+.ad-paper__split { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) calc(var(--space-16) * 4); grid-template-rows: minmax(0, 1fr); gap: var(--space-6); }
+.ad-paper__split > * { min-width: 0; min-height: 0; overflow: hidden; }
+/* The hours are the calendar's own TimeGrid and Booking, never a copy: here is only their size, face and inks on paper. The hours share one
+   height, however many there are; a block says its name, then its hours small beside it, then the rest. */
+.ad-paper .ad-time-grid { --ad-hour: calc(var(--space-16) * 10 / var(--ad-hours)); --ad-under: var(--print-paper); font: var(--type-detail); }
+.ad-paper .ad-time-grid__column { border-left-color: var(--print-line); }
+.ad-paper .ad-time-grid__hour { border-top-color: var(--print-line); }
+.ad-paper .ad-time-grid__hour-label { left: 0; right: auto; font: var(--type-detail); font-size: var(--text-11); color: var(--print-ink-3); white-space: nowrap; }
+.ad-paper .ad-time-grid .ad-time-grid__head { height: var(--space-6); padding: var(--space-hair) var(--space-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ad-paper .ad-booking { --ad-bar: var(--print-plane-3); display: block; padding: var(--space-hair) var(--space-1) 0 calc(var(--w-stripe) + var(--space-1)); font: var(--type-detail); color: var(--print-ink); overflow-wrap: anywhere; }
+.ad-paper .ad-booking--narrow { white-space: nowrap; text-overflow: ellipsis; }
+.ad-paper .ad-booking__name::after { content: " "; }
+.ad-paper :is(.ad-booking__time, .ad-booking__meta) { visibility: visible; font: var(--type-detail); font-size: var(--text-11); color: var(--print-ink-3); }
+.ad-paper .ad-booking__time { white-space: nowrap; }
+.ad-paper .ad-booking__meta { overflow: visible; white-space: normal; }
+.ad-paper .ad-booking__meta > .ad-paper__small { display: block; }
+.ad-paper .ad-booking__mark { color: var(--print-ink); }
+.ad-paper .ad-booking:has(> .ad-booking__mark) { padding-right: calc(var(--icon-sm) + var(--space-1)); }
+.ad-paper .ad-booking:has(> .ad-booking__mark) > .ad-booking__name { padding-right: 0; }
+.ad-paper__section { padding: var(--space-1) 0 calc(var(--space-1) + var(--space-hair)); border-top: var(--border-w) solid var(--print-line); overflow-wrap: anywhere; }
+.ad-paper__section:first-child { border-top: 0; padding-top: 0; }
+.ad-paper__section > * { margin: 0; }
+.ad-paper__section > .ad-paper__heading { margin-bottom: var(--space-1); }
+.ad-paper__section > .ad-paper__line ~ .ad-paper__line { margin-top: var(--space-1); }
+.ad-paper__section > .ad-paper__small { display: block; }
+/* What it is at the left, its time or its word at the right. */
+.ad-paper__line { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-2); }
+.ad-paper__line > :last-child:not(:first-child) { flex: none; }
+
+/* A table to hand someone: a day a row, a column a thing. */
+.ad-paper__table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.ad-paper__table :is(th, td) { padding: var(--space-2) var(--space-3) var(--space-2) 0; border-bottom: var(--border-w) solid var(--print-line); text-align: left; vertical-align: top; font: var(--type-detail); color: inherit; overflow-wrap: anywhere; }
+.ad-paper__table th { font: var(--type-detail); font-weight: 600; color: inherit; }
+.ad-paper__table thead th { padding-top: 0; border-bottom-color: var(--print-ink); }
+.ad-paper__table tr { break-inside: avoid; }
+.ad-paper__table .ad-paper__small { display: block; }
+
 /* The kind of thing it is, as an edge in its colour (the host sets --ad-stripe). */
 .ad-paper__edge { padding-left: var(--space-2); border-left: var(--w-stripe) solid var(--ad-stripe, var(--print-ink)); }
 /* A stretch of work: the edge, and its colour faint behind its words. */
@@ -3479,22 +3521,22 @@ button.ad-steps__press:focus-visible { outline: none; }
 
 /* A screen printed as it is: the header is a table heading, so the browser repeats it on every sheet; the footer sits in the paper's own
    margin, where the page number is known. While it prints the app puts ad-paper-screen on the body,
-   ad-paper-screen__body on what holds the screen, and the date in --ad-paper-date on the page itself (a paper margin
+   ad-paper-screen__body on what holds the screen, and the version in --ad-paper-version on the page itself (a paper margin
    reads only what is set there). */
-:root { --ad-paper-date: ""; }
+:root { --ad-paper-version: ""; }
 .ad-paper-screen__head { display: none; }
 @media print {
   @page ad-paper-screen {
-    /* In inches: a browser reads no variable for a paper margin. The page's own: its edge at the sides, half an inch above its header. */
-    margin: 0.5in 0.75in 0.75in;
-    @bottom-left { content: var(--ad-paper-date); font: var(--type-data); font-size: var(--text-11); color: var(--print-ink); }
-    @bottom-center { content: " "; width: calc(var(--space-6) * 5); background: url('assets/logos/loudbox-wordmark.png') center / auto var(--space-6) no-repeat; }
-    @bottom-right { content: counter(page); font: var(--type-data); font-size: var(--text-11); color: var(--print-ink); }
+    /* In inches: a browser reads no variable for a paper margin. The page's own half inch, and its header a quarter from the top. */
+    margin: 0.25in 0.5in 0.5in;
+    @bottom-left { content: " "; }
+    @bottom-center { content: "CONFIDENTIAL"; font: var(--type-detail); font-weight: 600; color: color-mix(in srgb, var(--print-paper) var(--tint-cat-deep), var(--status-error)); }
+    @bottom-right { content: var(--ad-paper-version) " | " counter(page); font: var(--type-detail); font-size: var(--text-11); color: var(--print-ink-3); }
   }
   .ad-paper-screen { page: ad-paper-screen; display: table !important; width: 100% !important; background: var(--print-paper) !important; color-scheme: light !important; }
   .ad-paper-screen__body { display: table-row-group !important; }
   .ad-paper-screen > .ad-paper-screen__head { display: table-header-group !important; break-inside: avoid; }
-  .ad-paper-screen__head .ad-paper__head { box-sizing: content-box; padding-bottom: var(--space-6); break-inside: avoid; }
+  .ad-paper-screen__head .ad-paper__head { position: static; padding-bottom: var(--space-4); break-inside: avoid; }
 }
 
 /* src/components/Row/Row.css */
