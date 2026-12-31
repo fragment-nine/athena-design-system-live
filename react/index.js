@@ -2546,7 +2546,7 @@ function GroupHeading({ children, number, rule = "above", needsYou, lead, end, c
   const Tag = `h${level}`;
   const num = number == null ? null : typeof number === "number" ? String(number).padStart(3, "0") : number;
   const inner = /* @__PURE__ */ jsxs6(Fragment4, { children: [
-    collapsible && /* @__PURE__ */ jsx8(Icon, { name: "caret-down", className: "ad-group-heading__chevron" }),
+    collapsible && /* @__PURE__ */ jsx8(Icon, { name: "caret-down", size: "sm", className: "ad-group-heading__chevron" }),
     num != null && /* @__PURE__ */ jsx8("span", { className: "ad-group-heading__numeral", children: num }),
     lead && /* @__PURE__ */ jsx8("span", { className: "ad-group-heading__lead", children: lead }),
     /* @__PURE__ */ jsx8("span", { className: "ad-group-heading__name", id, title: typeof children === "string" ? children : void 0, children })
@@ -3025,7 +3025,7 @@ function PageList({ ariaLabel, head, search, groups: given, current, onPick, onR
       lead && /* @__PURE__ */ jsx11("span", { className: "ad-page-list__lead", ...dataOnly(lead.hooks), children: /* @__PURE__ */ jsx11(IconButton, { label: lead.label, onClick: lead.onPress, children: slotIcon(lead.icon, { size: "lg", weight: "light" }) }) })
     ] }),
     head && /* @__PURE__ */ jsxs9("div", { className: "ad-page-list__head", children: [
-      head.eyebrow != null && /* @__PURE__ */ jsx11("span", { className: "ad-page-list__eyebrow ad-type-heading", children: head.eyebrow }),
+      head.eyebrow != null && /* @__PURE__ */ jsx11("span", { className: "ad-page-list__eyebrow ad-type-caption", children: head.eyebrow }),
       /* @__PURE__ */ jsx11("span", { ref: title.ref, className: "ad-page-list__title", "data-fit": title.step, tabIndex: titleTip.node ? 0 : void 0, ...titleTip.hover, children: head.title }),
       titleTip.node,
       head.sub != null && /* @__PURE__ */ jsx11("span", { className: "ad-page-list__sub", children: head.sub }),
@@ -3456,7 +3456,7 @@ function PopoverHeader({ eyebrow, title, chip, lead, description, onRename, rena
   const abandoned = useRef10(false);
   const id = useContext6(TitleId) ?? own;
   return /* @__PURE__ */ jsxs12("header", { className: "ad-popover__header", children: [
-    eyebrow && /* @__PURE__ */ jsx14("div", { id: title == null ? id : void 0, className: "ad-popover__eyebrow ad-type-heading", children: eyebrow }),
+    eyebrow && /* @__PURE__ */ jsx14("div", { id: title == null ? id : void 0, className: "ad-popover__eyebrow ad-type-caption", children: eyebrow }),
     chip != null && /* @__PURE__ */ jsx14("div", { className: "ad-popover__chip", children: chip }),
     (title != null || lead != null || action != null) && /* @__PURE__ */ jsxs12("div", { className: "ad-popover__title-row", children: [
       lead,
@@ -3512,7 +3512,7 @@ function PopoverSection({ label, children, end, collapsible, collapsed, onToggle
   return /* @__PURE__ */ jsxs12("section", { className: "ad-popover__section", children: [
     headed && /* @__PURE__ */ jsxs12("div", { className: "ad-popover__section-head", children: [
       collapsible && /* @__PURE__ */ jsx14(ButtonSizeScope, { size: "row", children: /* @__PURE__ */ jsx14(IconButton, { className: cx("ad-popover__section-fold", mark === "add" && "ad-popover__section-fold--add"), "aria-expanded": !shut, "aria-controls": bodyId, label: label != null ? String(label) : "Section", onClick: toggle, children: /* @__PURE__ */ jsx14(Icon, { job: shut ? mark === "add" ? "plus" : "chevron-right" : "chevron-down", size: "sm" }) }) }),
-      label != null && /* @__PURE__ */ jsx14("h3", { className: cx("ad-popover__section-label ad-type-heading", collapsible && "ad-popover__section-label--fold"), onClick: collapsible ? toggle : void 0, children: label }),
+      label != null && /* @__PURE__ */ jsx14("h3", { className: cx("ad-popover__section-label ad-type-label", collapsible && "ad-popover__section-label--fold"), onClick: collapsible ? toggle : void 0, children: label }),
       help && /* @__PURE__ */ jsx14(Help, { text: help }),
       end != null && /* @__PURE__ */ jsx14("div", { className: "ad-popover__section-end", children: end })
     ] }),
@@ -5520,7 +5520,7 @@ var CardFace = forwardRef7(function CardFace2({ title, headerLayout = "row", den
         look === "picture" && Array.isArray(cover) && cover.length > 0 && /* @__PURE__ */ jsx28("div", { className: "ad-card__cover", style: { ["--ad-cover-n"]: cover.length }, children: cover.map((c, i) => /* @__PURE__ */ jsx28("span", { className: "ad-card__cover-part", children: c }, i)) }),
         (title != null || end != null || onMore != null || lead != null || hasMoreItems) && /* @__PURE__ */ jsxs24("div", { className: "ad-card__head", children: [
           lead != null && /* @__PURE__ */ jsx28("span", { className: "ad-card__glyph", "aria-hidden": "true", children: slotIcon(lead, { size: "sm" }) }),
-          title != null && /* @__PURE__ */ jsx28("h3", { className: cx("ad-card__title", look === "department" ? "ad-type-name" : size === "widget" ? "ad-section-label" : "ad-type-heading", headerLayout === "inline" && "ad-sr"), children: onOpen ? /* @__PURE__ */ jsx28("button", { type: "button", className: "ad-card__title-open", onClick: (e) => {
+          title != null && /* @__PURE__ */ jsx28("h3", { className: cx("ad-card__title", size === "widget" ? "ad-section-label" : "ad-type-heading", headerLayout === "inline" && "ad-sr"), children: onOpen ? /* @__PURE__ */ jsx28("button", { type: "button", className: "ad-card__title-open", onClick: (e) => {
             e.stopPropagation();
             onOpen();
           }, children: title }) : title }),
@@ -6087,7 +6087,7 @@ function OverTime({ periods, currentId, grid: lines = [], size, kind = "columns"
 }
 function OneFigure({ label, value, unit, note, over, className }) {
   return /* @__PURE__ */ jsxs26("figure", { className: cx("ad-one-figure", className), children: [
-    /* @__PURE__ */ jsx30("figcaption", { className: "ad-one-figure__label ad-type-heading", children: label }),
+    /* @__PURE__ */ jsx30("figcaption", { className: "ad-one-figure__label ad-type-label", children: label }),
     /* @__PURE__ */ jsxs26("span", { className: cx("ad-one-figure__value ad-type-title ad-type-title--text-44", over && "ad-one-figure__value--over"), children: [
       value,
       unit && /* @__PURE__ */ jsx30("span", { className: "ad-one-figure__unit ad-type-detail", children: unit })
@@ -7345,7 +7345,7 @@ function Figures({ items, ariaLabel, layout = "strip", density, face = "data", c
     if (clocks) measure();
   });
   return /* @__PURE__ */ jsx40("dl", { ref: track, className: cx("ad-figures", density === "compact" && "ad-figures--dense", layout !== "strip" && "ad-figures--grid", layout === "compact" && "ad-figures--compact", layout === "rail" && "ad-figures--rail", layout === "readings" && "ad-figures--readings", layout === "clocks" && "ad-figures--clocks", face === "display" && "ad-figures--display", intrinsic && "ad-figures--intrinsic", clocks && !!columns && "ad-figures--set-columns", joins && "ad-figures--joins", align === "center" && "ad-figures--align-center", className), "aria-label": ariaLabel, style: clocks && !!columns ? { ["--ad-figures-columns"]: columns } : void 0, children: (layout !== "strip" ? items : items.slice(0, 4)).map((f) => /* @__PURE__ */ jsxs36("div", { className: "ad-figures__item", title: !shown && (layout === "rail" || layout === "readings") && typeof f.note === "string" ? f.note : void 0, children: [
-    /* @__PURE__ */ jsx40("dt", { className: cx("ad-figures__label ad-type-heading", layout === "clocks" && "ad-sr"), children: f.label }),
+    /* @__PURE__ */ jsx40("dt", { className: cx("ad-figures__label ad-type-label", layout === "clocks" && "ad-sr"), children: f.label }),
     /* @__PURE__ */ jsx40("dd", { className: cx("ad-figures__value", valueLines === 1 && !isAmount(f.value) && "ad-figures__value--one-line", valueLines === 2 && "ad-figures__value--two-lines", !shown && (layout === "rail" || layout === "clocks") && f.graphic != null && "ad-sr"), children: valueLines === 2 ? /* @__PURE__ */ jsx40("span", { className: cx("ad-figures__value-in", !isAmount(f.value) && "ad-figures__value-in--words"), children: valueBody(f) }) : valueBody(f) }),
     f.graphic != null && /* @__PURE__ */ jsx40("dd", { className: "ad-figures__graphic", children: f.graphic }),
     f.note != null && /* @__PURE__ */ jsx40("dd", { className: cx("ad-figures__note", !shown && (layout === "rail" || layout === "readings" || layout === "clocks") && "ad-sr"), children: f.note })

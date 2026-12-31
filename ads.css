@@ -6,7 +6,7 @@
 @font-face { font-family: 'IBM Plex Mono'; font-style: normal; font-weight: 400; font-display: swap; src: url('fonts/IBMPlexMono-400.woff2') format('woff2'); }
 @font-face { font-family: 'DSEG7 Classic Mini'; font-style: normal; font-weight: 400; font-display: swap; src: url('fonts/DSEG7ClassicMini-Regular.woff2') format('woff2'); }
 
-/* Athena Design System — tokens.css: every token as a CSS custom property, plus the six type rungs (--type-<rung> and .ad-type-<rung>). Plain CSS; no build step needed. Import order, once per app, all four: fonts.css, tokens.css, patterns.css, components.css. */
+/* Athena Design System — tokens.css: every token as a CSS custom property, plus the type rungs (--type-<rung> and .ad-type-<rung>). Plain CSS; no build step needed. Import order, once per app, all four: fonts.css, tokens.css, patterns.css, components.css. */
 :root, [data-theme="dark"] {
   color-scheme: dark;
   --bg-base: #09090b;
@@ -758,14 +758,18 @@
 /* DSEG7 Classic Mini 400: ../fonts/DSEG7ClassicMini-Regular.woff2 (see fonts/fonts.css) */
 :root {
   --type-title: 600 var(--text-20)/var(--lh-tight) var(--font-display);
-  --type-heading: 400 var(--text-xs)/var(--lh-tight) var(--font-mono);
+  --type-heading: 600 var(--text-base)/var(--lh-tight) var(--font-display);
+  --type-label: 600 var(--text-xs)/var(--lh-tight) var(--font-display);
+  --type-caption: 400 var(--text-xs)/var(--lh-tight) var(--font-mono);
   --type-name: 400 var(--text-base)/var(--lh-tight) var(--font-body);
   --type-body: 400 var(--text-base)/var(--lh-normal) var(--font-body);
   --type-detail: 400 var(--text-xs)/var(--lh-tight) var(--font-body);
   --type-data: 400 1em/var(--lh-tight) var(--font-mono);
 }
 .ad-type-title { font: var(--type-title); color: var(--text-primary); }
-.ad-type-heading { font: var(--type-heading); text-transform: uppercase; letter-spacing: var(--track-caps); color: var(--text-secondary); }
+.ad-type-heading { font: var(--type-heading); text-transform: uppercase; color: var(--text-primary); }
+.ad-type-label { font: var(--type-label); text-transform: uppercase; color: var(--text-primary); }
+.ad-type-caption { font: var(--type-caption); text-transform: uppercase; letter-spacing: var(--track-caps); color: var(--text-secondary); }
 .ad-type-name { font: var(--type-name); color: var(--text-primary); }
 .ad-type-body { font: var(--type-body); color: var(--text-secondary); }
 .ad-type-detail { font: var(--type-detail); color: var(--text-muted); }
@@ -850,9 +854,9 @@
 .ad-striped::before { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: var(--w-stripe); border-radius: var(--radius-page) 0 0 var(--radius-page); background: var(--ad-stripe); }
 /* A quiet small glyph beside words: the caret of a pick field, any glyph in a row's meta. */
 .ad-glyph-quiet, .ad-row__meta svg { width: var(--icon-sm); height: var(--icon-sm); color: var(--text-muted); flex: none; }
-/* A column head's sort button: the heading's own words, the primary ink under the cursor. It is the Heading rung itself (a button drops the
+/* A column head's sort button: the heading's own words, the primary ink under the cursor. It is the Label rung itself (a button drops the
    caps and the tracking of the heading it sits in unless it says them), so a heading that sorts reads exactly as one that does not. */
-.ad-sort-button { display: inline-flex; align-items: center; gap: var(--space-1); margin: 0; padding: 0; border: 0; background: transparent; font: var(--type-heading); text-transform: uppercase; letter-spacing: var(--track-caps); color: inherit; cursor: pointer; }
+.ad-sort-button { display: inline-flex; align-items: center; gap: var(--space-1); margin: 0; padding: 0; border: 0; background: transparent; font: var(--type-label); text-transform: uppercase; color: inherit; cursor: pointer; }
 .ad-sort-button:hover { color: var(--text-primary); }
 .ad-sort-button:focus-visible { outline: none; }
 :where(:root:not([data-ad-pointer])) .ad-sort-button:focus-visible { box-shadow: var(--ring-select); border-radius: var(--radius-page); }
@@ -969,7 +973,7 @@ tr[data-ad-drop="after"] > :is(td, th) { box-shadow: inset 0 calc(var(--bw-selec
 /* Board, BoardLane (DropLine's look is the one drop line, in base.css) */
 .ad-board { display: flex; gap: var(--space-4); overflow-x: auto; align-items: flex-start; }
 .ad-board-lane { width: var(--w-lane); flex: none; }
-.ad-board-lane__heading { display: flex; align-items: center; gap: var(--space-2); margin: 0 0 var(--space-3); padding-bottom: var(--space-2); border-bottom: var(--border-w) solid var(--border); font: var(--type-heading); text-transform: uppercase; color: var(--text-secondary); letter-spacing: var(--track-caps); }
+.ad-board-lane__heading { display: flex; align-items: center; gap: var(--space-2); margin: 0 0 var(--space-3); padding-bottom: var(--space-2); border-bottom: var(--border-w) solid var(--border); font: var(--type-heading); text-transform: uppercase; color: var(--text-primary); }
 .ad-board-lane__cards { display: flex; flex-direction: column; gap: var(--space-2); }
 .ad-board-lane__card-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); min-width: 0; }
 .ad-board-lane__card-meta > * { flex-shrink: 0; }
@@ -1127,6 +1131,7 @@ button.ad-booking:focus-visible { outline: none; }
 .ad-booking--unconfirmed { background: transparent; background-image: var(--hatch); box-shadow: inset 0 0 0 var(--border-w) var(--border); }
 .ad-booking--unconfirmed .ad-booking__name { align-self: flex-start; background: var(--ad-under); padding: 0 var(--space-1); border-radius: var(--radius-page); }
 .ad-booking__time[data-gone], .ad-booking__meta[data-gone] { visibility: hidden; } /* too short to hold it: gone whole, never on the block's edge */
+.ad-booking__name { font-weight: 500; }
 .ad-booking__time { font: var(--type-data); font-size: var(--text-xs); color: var(--text-secondary); }
 /* Now: the time in mono, white, and the dot sitting on the grid's left edge. */
 .ad-now { z-index: 1; display: inline-flex; align-items: center; gap: var(--space-1); font: var(--type-data); font-size: var(--text-xs); color: var(--text-primary); }
@@ -1157,7 +1162,7 @@ button.ad-booking:focus-visible { outline: none; }
 .ad-time-grid__marks { display: inline-flex; align-items: center; gap: var(--space-1); margin-left: var(--space-1); vertical-align: middle; }
 /* YearCalendar: twelve small months in a grid; days in mono, grey, a day that holds work in white with a dot under it, today ringed. */
 .ad-year { display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(var(--space-6) * 7), 1fr)); gap: var(--space-6); }
-.ad-year__name { margin-bottom: var(--space-2); font: var(--type-heading); text-transform: uppercase; color: var(--text-secondary); letter-spacing: var(--track-caps); }
+.ad-year__name { margin-bottom: var(--space-2); font: var(--type-heading); text-transform: uppercase; color: var(--text-primary); }
 .ad-year__days { display: grid; grid-template-columns: repeat(7, 1fr); gap: var(--space-hair); }
 .ad-year__day { position: relative; display: grid; place-items: center; height: var(--space-6); padding: 0; border: 0; border-radius: var(--radius-page); background: transparent; font: var(--type-data); font-size: var(--text-xs); color: var(--text-muted); }
 .ad-year__day[data-busy] { color: var(--text-primary); }
@@ -1175,7 +1180,7 @@ button.ad-year__day:focus-visible { outline: none; }
 .ad-time-grid__hour--band { background: var(--ad-inset); }
 
 /* The day planner's asks: a block's second line; short and thin blocks; a dragged block lifts; a lit drop column; a capped height that scrolls. */
-.ad-booking__meta { display: block; font: var(--type-data); font-size: var(--text-xs); color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ad-booking__meta { display: block; font: var(--type-detail); color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ad-booking--fit .ad-booking__name, .ad-booking--narrow .ad-booking__name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ad-booking--selected, .ad-booking--selected:hover { box-shadow: var(--ring-current); }
 .ad-month__bar--selected, .ad-month__bar--selected:hover { box-shadow: var(--ring-current); }
@@ -1214,7 +1219,7 @@ button.ad-year__day:focus-visible { outline: none; }
 .ad-day-cell { --ad-where: transparent; --ad-ground: transparent; position: relative; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; align-self: stretch; flex: 1 1 0; min-width: 0; gap: var(--space-1); padding: var(--space-2) 0 0; border-radius: var(--radius-page); }
 /* A week of days: every cell one width whatever its name, exactly the column it is given however narrow (no floor of its own, so
    today's ground is one day wide), the date at the top so a row lines up; the name wraps inside it, never setting it. */
-.ad-day-cell__number { display: inline-flex; align-items: center; justify-content: center; width: min(var(--h-btn), 100%); height: var(--h-btn); border-radius: var(--radius-page); font: var(--type-data); font-size: var(--text-base); color: var(--text-primary); }
+.ad-day-cell__number { display: inline-flex; align-items: center; justify-content: center; width: min(var(--h-btn), 100%); height: var(--h-btn); border-radius: var(--radius-page); font: var(--type-data); font-size: var(--text-xs); color: var(--text-primary); }
 /* Today in a week of days: a quiet filled ground one tone lighter, edged as a card is (the one edge of a raised box), never a bright ring. */
 .ad-day-cell--today { background: var(--bg-raised); }
 .ad-day-cell--today:not(.ad-day-cell--compact) { box-shadow: inset 0 0 0 var(--border-w) var(--border); }
@@ -1351,6 +1356,8 @@ button.ad-year__day:focus-visible { outline: none; }
 .ad-time-grid__page--start { justify-content: flex-start; padding-left: var(--space-1); }
 .ad-time-grid__page--end { justify-content: flex-end; padding-right: var(--space-1); }
 :is(:is(.ad-section-frame, .ad-frame__work) .ad-section, .ad-card--widget) .ad-time-grid--across:not(.ad-card:not(.ad-card--widget) .ad-time-grid) :is(.ad-time-grid__gutter, .ad-time-grid__tail, .ad-time-grid__page) { background-image: var(--ad-section-plane, none); background-attachment: fixed; }
+/* Whose column it is, over its hours: a heading, so caps (Jeremy, 29 Dec 2026: "why not caps like I said in other places"). */
+.ad-time-grid__head .ad-group-band__title { font: var(--type-heading); text-transform: uppercase; }
 
 /* src/components/Card/Card.css */
 /* Card: a board tile, or a dashboard widget as the Dashboard card draws it (small caps title, More at the right in 600). */
@@ -1398,8 +1405,8 @@ button.ad-card__name:focus-visible { outline: none; }
 .ad-card__head:has(.ad-chart-key) > .ad-card__end { flex: 1 1 var(--card-min-sm); min-width: min(100%, var(--card-min-sm)); max-width: 100%; }
 .ad-card__head:has(.ad-chart-key) > .ad-card__more { position: absolute; top: 0; right: 0; margin: 0; }
 .ad-card__end > .ad-chart-key { min-width: 0; }
-/* A section's More: coral tracked caps with a short rule before it. A widget's is the rule alone (2026-11-07), its words read aloud, in a 24px target. */
-.ad-card__more { display: inline-flex; align-items: center; gap: var(--space-2); margin: 0 0 0 auto; padding: 0; border: 0; background: transparent; font: var(--type-heading); text-transform: uppercase; letter-spacing: var(--track-caps); color: var(--text-secondary); cursor: pointer; }
+/* A section's More: small bold coral caps with a short rule before it. A widget's is the rule alone (2026-11-07), its words read aloud, in a 24px target. */
+.ad-card__more { display: inline-flex; align-items: center; gap: var(--space-2); margin: 0 0 0 auto; padding: 0; border: 0; background: transparent; font: var(--type-label); text-transform: uppercase; color: inherit; cursor: pointer; }
 .ad-card__more::before { content: ""; display: inline-block; width: var(--space-6); height: var(--border-w); background: var(--accent); opacity: var(--opacity-dim); }
 .ad-card__more--line { position: relative; min-width: var(--target-min); min-height: var(--target-min); justify-content: flex-end; }
 /* Its words, read aloud, are held inside the line: at a widget's right edge they would otherwise poke 1px past it and scroll the widget. */
@@ -1515,9 +1522,6 @@ button.ad-picture:focus-visible { outline: none; }
 .ad-card--department > .ad-card__head > .ad-card__dots:not(.ad-card__end + .ad-card__dots) { margin-left: auto; }
 .ad-card--department .ad-card__name { margin-bottom: 0; }
 .ad-card--department > .ad-card__head > .ad-card__title { min-width: 0; }
-/* The title at the body size but the strong weight, so it reads over the notes under it (Jeremy, 2026-12-07: "the title of the card and the body
-   text basically look the same now"). */
-.ad-card--department > .ad-card__head > .ad-card__title { font-weight: 600; }
 .ad-card--department > .ad-card__stripe { top: 0; bottom: 0; left: 0; width: var(--w-stripe-bar); }
 .ad-card--min-regular { min-height: var(--h-card-dept); }
 .ad-card--min-wide { min-height: var(--h-card-dept-wide); }
@@ -1825,6 +1829,8 @@ button.ad-picture:focus-visible { outline: none; }
 /* src/components/Department/Department.css */
 /* Department: the glyph grey, coral under the cursor, its own colour only while Department colours is on. */
 .ad-dept { --ad-dept: var(--text-muted); display: inline-flex; align-items: center; gap: var(--space-1); min-width: 0; max-width: 100%; color: inherit; } /* never wider than what holds it: a long name ends in "…" there */
+/* In a column head it stands on the other heads' own line. */
+th .ad-dept { vertical-align: top; }
 .ad-dept .ad-icon { color: var(--text-muted); transition: color var(--dur-fast) var(--ease-out); }
 .ad-dept:hover .ad-icon { color: var(--accent); }
 .ad-dept--coloured .ad-icon { color: var(--ad-dept); }
@@ -2117,7 +2123,7 @@ button.ad-picture:focus-visible { outline: none; }
 
 /* src/components/Furniture/Furniture.css */
 /* Footer, Contents, Caption, DualUnit, Ground, Frame */
-.ad-footer { box-sizing: border-box; display: grid; grid-template-columns: max-content minmax(0, 1fr) minmax(0, 2fr) max-content; height: var(--h-footer); border-top: var(--border-w) solid var(--border); background: var(--bg-side); font: var(--type-heading); text-transform: uppercase; letter-spacing: var(--track-caps); color: var(--text-secondary); white-space: nowrap; }
+.ad-footer { box-sizing: border-box; display: grid; grid-template-columns: max-content minmax(0, 1fr) minmax(0, 2fr) max-content; height: var(--h-footer); border-top: var(--border-w) solid var(--border); background: var(--bg-side); font: var(--type-caption); text-transform: uppercase; letter-spacing: var(--track-caps); color: var(--text-secondary); white-space: nowrap; }
 .ad-footer__cell { display: flex; align-items: center; padding: 0 var(--space-4); border-right: var(--border-w) solid var(--border); }
 .ad-footer__code { gap: var(--space-2); min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 /* New since you were here: the unread mark after the code, pressed to open what is new; coral under the cursor. */
@@ -2194,9 +2200,9 @@ button.ad-picture:focus-visible { outline: none; }
 .ad-footer__sep { flex: none; width: var(--border-w); height: var(--icon-lg); margin: 0 var(--space-2); background: var(--border); }
 .ad-footer__now, .ad-footer__player-end > .ad-footer__now { flex: 0 1 auto; min-width: 0; max-width: 24ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ad-footer__clock { flex: none; }
-/* Every word of the player is the footer's one type, the Heading's mono caps, tracked, as its cells are (Jeremy, 2026-12-06: "only use
+/* Every word of the player is the footer's one type, the Caption's mono caps, tracked, as its cells are (Jeremy, 2026-12-06: "only use
    one font, the normal footer font, in the footer"); the time and the total keep their own ink (DataText dim), the idle words theirs (Hint). */
-.ad-footer__now, .ad-footer__clock { font: var(--type-heading); text-transform: uppercase; letter-spacing: var(--track-caps); }
+.ad-footer__now, .ad-footer__clock { font: var(--type-caption); text-transform: uppercase; letter-spacing: var(--track-caps); }
 :is(.ad-footer__now, .ad-footer__clock) :is(.ad-data-text, .ad-hint) { font: inherit; }
 /* The volume bar, always drawn beside the speaker (Jeremy, 2026-12-06: "in the transport at the bottom, show a volumne bar always"): the
    Slider at a short column's width, the row's height; it never shrinks, it steps out whole only in a very narrow window. */
@@ -2218,7 +2224,7 @@ button.ad-contents__button:focus-visible { outline: none; }
 .ad-contents__numeral { width: calc(var(--numeral-contents) * 1.6); flex: none; font: var(--type-data); font-size: var(--numeral-contents); line-height: var(--lh-none); color: var(--text-muted); }
 .ad-contents__entry[data-needs-you] .ad-contents__numeral { color: var(--text-primary); }
 .ad-contents__body { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
-.ad-contents__name { font: var(--type-heading); text-transform: uppercase; letter-spacing: var(--track-caps); }
+.ad-contents__name { font: var(--type-heading); text-transform: uppercase; }
 .ad-contents__summary { font: var(--type-body); color: var(--text-secondary); }
 .ad-caption { font: var(--type-data); font-size: var(--text-xs); text-transform: lowercase; color: var(--text-muted); }
 .ad-dual { font: var(--type-data); font-variant-numeric: tabular-nums; }
@@ -2322,26 +2328,27 @@ button.ad-contents__button:focus-visible { outline: none; }
 
 /* src/components/GroupHeading/GroupHeading.css */
 /* GroupHeading */
-/* Every section label reads the same: name text-primary, numeral text-muted, capitals whether or not it folds (a button's own text-transform is undone); needing you changes nothing here. */
-.ad-group-heading { display: flex; align-items: center; gap: var(--space-2); min-height: var(--h-btn); color: var(--text-secondary); }
+/* Every heading reads the same: Work Sans 600 at 14 in caps, name and numeral in one ink, "001 | NAME" (Jeremy, 29 Dec 2026: "Keep the vertical | between 001 and On Site"), capitals whether or not it folds (a button's own text-transform is undone); needing you changes nothing here. */
+.ad-group-heading { display: flex; align-items: center; gap: var(--space-2); min-height: var(--h-btn); color: var(--text-primary); }
 .ad-group-heading--rule-above { border-top: var(--border-w) solid var(--border); padding-top: var(--space-2); }
 .ad-group-heading--rule-below { border-bottom: var(--border-w) solid var(--border); padding-bottom: var(--space-2); }
-.ad-group-heading__title { display: flex; align-items: center; margin: 0; min-width: 0; font: var(--type-heading); text-transform: uppercase; letter-spacing: var(--track-caps); line-height: var(--lh-tight); color: inherit; }
-.ad-group-heading__button { display: inline-flex; align-items: center; gap: var(--space-2); margin: 0; padding: 0; border: 0; background: transparent; font: var(--type-heading); text-transform: uppercase; letter-spacing: var(--track-caps); color: inherit; cursor: pointer; border-radius: var(--radius-control); }
+.ad-group-heading__title { display: flex; align-items: center; margin: 0; min-width: 0; font: var(--type-heading); text-transform: uppercase; line-height: var(--lh-tight); color: inherit; }
+.ad-group-heading__button { display: inline-flex; align-items: center; gap: var(--space-2); margin: 0; padding: 0; border: 0; background: transparent; font: var(--type-heading); text-transform: uppercase; color: inherit; cursor: pointer; border-radius: var(--radius-control); }
 .ad-group-heading__button:hover { color: var(--text-primary); }
 .ad-group-heading__button:hover .ad-icon { color: var(--accent); }
 .ad-group-heading__button:focus-visible { outline: none; }
 :where(:root:not([data-ad-pointer])) .ad-group-heading__button:focus-visible { box-shadow: var(--ring-select); }
 .ad-group-heading__title > *, .ad-group-heading__button > * { flex: none; }
 .ad-group-heading__title { gap: var(--space-2); }
-.ad-group-heading__numeral { font: var(--type-data); font-size: var(--text-xs); color: var(--text-muted); }
+.ad-group-heading__numeral { font: inherit; color: inherit; }
+.ad-group-heading__numeral:not(:has(~ .ad-group-heading__name:empty))::after { content: "|" / ""; margin-left: var(--space-2); } /* a section with no name keeps its number alone */
 /* A name too long for its line ends in an ellipsis before what sits at the heading's end, never under it: the name is the one part
    that gives way; the numeral, the mark, the help and the end control keep their size. Its whole words are on hover. */
 .ad-group-heading__name { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ad-group-heading__button { min-width: 0; max-width: 100%; }
 .ad-group-heading > :not(.ad-group-heading__title) { flex: none; }
 .ad-group-heading__lead { display: inline-flex; align-items: center; }
-.ad-group-heading__chevron { width: var(--icon-sm); height: var(--icon-sm); transition: transform var(--dur-fast) var(--ease-out); }
+.ad-group-heading__chevron { transition: transform var(--dur-fast) var(--ease-out); }
 .ad-group-heading[data-collapsed="true"] .ad-group-heading__chevron { transform: rotate(-90deg); }
 .ad-group-heading__end { margin-left: auto; display: inline-flex; align-items: center; }
 /* A "…" (a menu's icon button) at the heading's end shows while the pointer is over the heading's group (the block the heading heads: its
@@ -2351,10 +2358,8 @@ button.ad-contents__button:focus-visible { outline: none; }
   :not(:hover, :focus-within) > .ad-group-heading > .ad-group-heading__end .ad-icon-button[aria-haspopup="menu"]:not([aria-expanded="true"]) { opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .ad-group-heading__chevron { transition: none; } }
-/* Inside a department's card a section's heading reads as a header over the eyebrow fields under it: the Name rung (the body face at 14) at 600, text-primary,
-   as written (no caps, no tracking), one step under the card's own name. */
-.ad-card--department .ad-group-heading { color: var(--text-primary); }
-.ad-card--department :is(.ad-group-heading__title, .ad-group-heading__button) { font: var(--type-name); font-weight: 600; text-transform: none; letter-spacing: normal; }
+/* Inside a department's card a section's heading is one step under the card's own name: the Label rung. */
+.ad-card--department :is(.ad-group-heading__title, .ad-group-heading__button) { font: var(--type-label); text-transform: uppercase; }
 
 /* src/components/Guidance/Guidance.css */
 /* TourStep and PixxBrief */
@@ -2550,7 +2555,7 @@ button.ad-contents__button:focus-visible { outline: none; }
    comes in by the section's own side padding, as each row inside it does, so a heading ends where its column's cells end. */
 :is(.ad-section-frame, .ad-frame__work) .ad-list-columns:not(.ad-card .ad-list-columns, .ad-section .ad-list-columns):has(> .ad-list > .ad-list-section) > .ad-list-columns__head { padding-inline: calc(var(--space-2) + var(--space-4)); }
 :is(.ad-section-frame, .ad-frame__work) .ad-list-columns:not(.ad-card .ad-list-columns, .ad-section .ad-list-columns):has(> .ad-list > .ad-list-section.ad-section--compact) > .ad-list-columns__head { padding-inline: calc(var(--space-2) + var(--space-3)); }
-.ad-list-columns__heading { position: relative; display: inline-flex; align-items: center; flex: none; width: var(--ad-col); padding: 0 var(--space-2); box-sizing: border-box; font: var(--type-heading); text-transform: uppercase; color: var(--text-secondary); white-space: nowrap; letter-spacing: var(--track-caps); }
+.ad-list-columns__heading { position: relative; display: inline-flex; align-items: center; flex: none; width: var(--ad-col); padding: 0 var(--space-2); box-sizing: border-box; font: var(--type-label); text-transform: uppercase; color: var(--text-primary); white-space: nowrap; }
 .ad-list-columns__heading[aria-sort] { color: var(--text-primary); }
 .ad-list-columns__edge { position: absolute; top: 0; right: 0; bottom: 0; width: var(--space-2); cursor: col-resize; }
 .ad-list-columns__edge:hover { box-shadow: inset calc(var(--border-w) * -1) 0 0 var(--text-muted); }
@@ -2954,17 +2959,17 @@ button:hover > .ad-project-pill:not(.ad-project-pill--current) { color: var(--te
 /* Short of its floor beside the title it drops under it (the wrap above), and there its floor never outgrows the room it is in:
    a floor wider than its parent hung out over the alerts line (2026-12-02). */
 .ad-page-header__aside { display: flex; flex-direction: column; gap: var(--space-1); flex: 1 1 min(var(--w-menu), 100%); min-width: min(var(--w-menu), 100%); }
-.ad-page-header__description { margin: 0; font: var(--type-heading); text-transform: uppercase; letter-spacing: var(--track-caps); line-height: var(--lh-tight); color: var(--text-secondary); }
+.ad-page-header__description { margin: 0; font: var(--type-label); text-transform: uppercase; line-height: var(--lh-tight); color: var(--text-muted); }
 .ad-page-header__countdown { margin: 0; font: var(--type-data); font-size: var(--text-xs); color: var(--text-muted); }
 .ad-tabs { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); }
-.ad-tab { display: inline-flex; align-items: baseline; gap: var(--space-2); margin: 0; padding: 0 0 var(--space-2); border: 0; border-bottom: var(--border-w) solid transparent; background: transparent; cursor: pointer; font: var(--type-heading); text-transform: uppercase; letter-spacing: var(--track-caps); color: var(--text-secondary); }
+.ad-tab { display: inline-flex; align-items: baseline; gap: var(--space-2); margin: 0; padding: 0 0 var(--space-2); border: 0; border-bottom: var(--border-w) solid transparent; background: transparent; cursor: pointer; font: var(--type-heading); text-transform: uppercase; }
 .ad-tab:not([aria-selected="true"]) { color: var(--text-secondary); }
 .ad-tab:hover { color: var(--text-primary); }
 .ad-tab:focus-visible { outline: none; }
 :where(:root:not([data-ad-pointer])) .ad-tab:focus-visible { box-shadow: var(--ring-select); border-radius: var(--radius-control); }
 /* The current tab is in the primary ink over a coral line: words are never coral (2026-12-06, Jeremy: "words should never be in coral."). */
 .ad-tab[aria-selected="true"] { color: var(--text-primary); border-bottom-color: var(--accent); }
-.ad-tab__numeral { font: var(--type-data); color: var(--text-muted); }
+.ad-tab__numeral { font: inherit; color: inherit; }
 .ad-tab:hover .ad-tab__numeral { color: var(--text-primary); }
 .ad-tab[aria-selected="true"] .ad-tab__numeral { color: var(--text-primary); opacity: var(--opacity-dim); }
 /* Back, on every screen: a bare chevron at the far left, before the title or its trail, on the title row, no words and no line of its own
@@ -3074,7 +3079,7 @@ button.ad-steps__press:focus-visible { outline: none; }
 .ad-picklist__over > .ad-picklist__control { visibility: visible; pointer-events: auto; }
 .ad-picklist__place { visibility: hidden; }
 /* A group's heading sits on the same left edge as the rows under it; it reads as a title, in the primary ink. */
-.ad-picklist__group { padding: var(--space-3) var(--space-2) var(--space-1); font: var(--type-heading); text-transform: uppercase; color: var(--text-secondary); letter-spacing: var(--track-caps); }
+.ad-picklist__group { padding: var(--space-3) var(--space-2) var(--space-1); font: var(--type-label); text-transform: uppercase; color: var(--text-primary); }
 /* One row height for every menu and pick list (h-btn), an even inset (space-2) at both ends. */
 .ad-picklist__option, .ad-picklist__over { display: flex; align-items: center; gap: var(--space-3); box-sizing: border-box; height: var(--h-btn); padding: 0 var(--space-2); border-radius: var(--radius-page); font: var(--type-name); color: var(--text-primary); cursor: pointer; }
 /* Coral is the light under the cursor only (DR Colour, DR Behaviour): the keyboard's active option keeps the tint, not the ink. */
@@ -3097,7 +3102,7 @@ button.ad-steps__press:focus-visible { outline: none; }
 .ad-datepicker__pick-date { margin-left: auto; font: var(--type-data); font-size: var(--text-xs); color: var(--text-muted); }
 .ad-datepicker__month { display: flex; align-items: center; justify-content: space-between; padding: var(--space-1) var(--space-2) var(--space-2); }
 .ad-datepicker__navs { display: inline-flex; align-items: center; }
-.ad-datepicker__month-name { font: var(--type-heading); text-transform: uppercase; letter-spacing: var(--track-caps); }
+.ad-datepicker__month-name { font: var(--type-heading); text-transform: uppercase; }
 .ad-datepicker__week { display: grid; grid-template-columns: repeat(7, var(--day-cell)); }
 .ad-datepicker__dow { height: var(--space-6); display: flex; align-items: center; justify-content: center; font: var(--type-data); font-size: var(--text-xs); color: var(--text-secondary); }
 .ad-datepicker__day { position: relative; display: flex; align-items: center; justify-content: center; width: var(--day-cell); height: var(--h-btn-bar); margin: 0; padding: 0; border: 0; border-radius: var(--radius-page); background: transparent; font: var(--type-data); font-size: var(--text-xs); color: var(--text-secondary); cursor: pointer; }
@@ -3551,6 +3556,26 @@ button.ad-steps__press:focus-visible { outline: none; }
   .ad-paper-screen > .ad-paper-screen__head { display: table-header-group !important; break-inside: avoid; }
   .ad-paper-screen__head .ad-paper__head { position: static; padding-bottom: var(--space-4); break-inside: avoid; }
 }
+/* A screen's own pieces on paper (a day's key, its hours, its side column), never a copy of them: all of it at one scale, so paper has the
+   screen's own steps between its sizes. Here is only what paper takes away (a fill, a scroll) and the room it has; `--ad-paper-side` is the
+   side column's own step down on a day too full for its page. */
+.ad-paper__screen { --ad-paper-scale: 0.78; --ad-paper-side: 1; --gap-section: var(--space-2); zoom: var(--ad-paper-scale); flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; gap: var(--space-1); margin-top: calc((var(--space-8) + var(--space-2)) / var(--ad-paper-scale)); font: var(--type-name); }
+.ad-paper__screen > .ad-paper__top { margin-top: 0; }
+.ad-paper__screen .ad-chart-key { flex-wrap: nowrap; white-space: nowrap; }
+.ad-paper__screen > .ad-columns { --ad-side: calc(var(--space-12) * 6 + var(--space-6)); flex: 1 1 0; min-height: 0; flex-wrap: nowrap; align-items: stretch; margin-top: var(--space-2); }
+.ad-paper__screen > .ad-columns > * { min-height: 0; overflow: hidden; }
+.ad-paper__screen > .ad-columns > .ad-columns__side > * { zoom: var(--ad-paper-side); height: 100%; overflow: hidden; }
+/* The hours share one height, however many there are. */
+.ad-paper__screen .ad-time-grid { --ad-hour: calc((var(--space-12) * 15 + var(--space-6)) / var(--ad-hours)); --ad-under: var(--print-paper); padding-top: 0; }
+/* Every crew's head is one height, with a place under its name or without. */
+.ad-paper__screen .ad-time-grid .ad-time-grid__head { height: calc(var(--space-12) - var(--space-hair)); min-height: 0; }
+.ad-paper__screen .ad-time-grid .ad-time-grid__gutter::before { height: calc(var(--space-12) - var(--space-hair)); }
+.ad-paper__screen .ad-time-grid__hour--band { background: transparent; }
+.ad-paper__screen :is(.ad-booking__time, .ad-booking__meta)[data-gone] { visibility: visible; }
+.ad-paper__screen .ad-booking__meta { white-space: normal; }
+/* The side column's lines, closer together. */
+.ad-paper__screen .ad-columns__side .ad-group-heading { min-height: calc(var(--space-6) + var(--space-hair)); margin: 0; }
+.ad-paper__screen .ad-columns__side .ad-row { min-height: 0; padding-top: var(--space-1); padding-bottom: var(--space-1); }
 
 /* src/components/Row/Row.css */
 /* Row, RowDate, TodoCheck */
@@ -3587,6 +3612,7 @@ button.ad-row__name:focus-visible { outline: none; }
 .ad-row__meta { display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-1); font: var(--type-detail); line-height: var(--lh-tight); color: var(--text-muted); min-width: 0; }
 .ad-row__status, .ad-row__dates, .ad-row__tags, .ad-row__people, .ad-row__trail { display: inline-flex; align-items: center; gap: var(--space-2); flex: none; }
 .ad-row__trail { gap: var(--space-1); }
+.ad-row__trail > .ad-data-text { font: var(--type-data); font-size: var(--text-xs); } /* a time or a date is 12 wherever it stands */
 /* An item's two dates, right after each other. */
 .ad-item-dates { display: inline-flex; align-items: baseline; gap: var(--space-2); white-space: nowrap; }
 /* The two fixed slots (`layout="columns"`), each a date's width, so dates line up down a list. */
@@ -3765,11 +3791,9 @@ button.ad-row__name:focus-visible { outline: none; }
 /* A labelled group outside the page's work and any frame (a form's own in a pop-over or a pane) has no fill to stand on: its heading keeps a strong rule over it. */
 .ad-section > .ad-group-heading--rule-above { border-top: var(--border-w) solid var(--line-strong); padding-top: var(--space-2); }
 :is(.ad-section-frame, .ad-frame__work) .ad-section > .ad-group-heading--rule-above, .ad-card .ad-section > .ad-group-heading--rule-above, .ad-section .ad-section > .ad-group-heading--rule-above { border-top: 0; padding-top: 0; }
-/* The section label: a section on its fill is named in the caption voice, the Heading rung (Plex Mono caps, tracked, at 12), in
-   white; a Dashboard widget's title is the same label (.ad-section-label). The numeral before the name, three digits (001), is the
-   same type and the same ink as the name, so the pair read as one line. Inside a card or under another section the label is the
-   Heading in its own grey, its numeral Data. */
-.ad-section-label, .ad-section:not(.ad-card .ad-section, .ad-section .ad-section) > .ad-group-heading :is(.ad-group-heading__title, .ad-group-heading__button, .ad-group-heading__numeral) { font: var(--type-heading); text-transform: uppercase; letter-spacing: var(--track-caps); }
+/* The section label is the Heading rung, as every heading is; a Dashboard widget's title is the same label (.ad-section-label). The
+   numeral before the name, three digits (001), is the same type and ink, a bar after it, so the two read as one line. */
+.ad-section-label, .ad-section:not(.ad-card .ad-section, .ad-section .ad-section) > .ad-group-heading :is(.ad-group-heading__title, .ad-group-heading__button, .ad-group-heading__numeral) { font: var(--type-heading); text-transform: uppercase; }
 .ad-section-label, .ad-section:not(.ad-card .ad-section, .ad-section .ad-section) > .ad-group-heading .ad-group-heading__title { color: var(--text-primary); }
 .ad-section:not(.ad-card .ad-section, .ad-section .ad-section) > .ad-group-heading .ad-group-heading__numeral { font-variant-numeric: tabular-nums; color: inherit; }
 /* The body: the section's groups, 16 apart. */
@@ -3811,14 +3835,14 @@ button.ad-row__name:focus-visible { outline: none; }
 /* src/components/Segmented/Segmented.css */
 /* Segmented: pick one of 2 to 5. The choices sit loose and the current one sits on a bg-raised tile, as the view switch draws
  it. space-hair between the choices: tight neighbours. */
-/* Studio glass: the tray is a glass box with a hairline edge (none in a toolbar, as the header icon box); the choices are tracked mono caps; the current one a square-ish tile. */
+/* Studio glass: the tray is a glass box with a hairline edge (none in a toolbar, as the header icon box); the choices are the Label rung; the current one a square-ish tile. */
 .ad-segmented {
   gap: var(--space-hair);
 }
 /* The tray: the view switch's, the zoom's, and the toolbar's bar. Never outlined, wherever it sits, and rounded as the header's icon box is (radius-page):
    the fill alone. It never runs past its box: its choices give way first. */
 .ad-segmented, .ad-zoom, .ad-toolbar__end { display: inline-flex; align-items: center; width: max-content; min-width: 0; max-width: 100%; box-sizing: border-box; height: var(--h-btn); padding: calc(var(--space-hair) + var(--border-w)); border: 0; border-radius: var(--radius-page); background: var(--bg-surface); }
-.ad-segmented__option { flex: 0 1 auto; min-width: 0; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); height: var(--h-seg); padding: 0 var(--space-3); margin: 0; border: 0; border-radius: var(--radius-control); background: transparent; font: var(--type-heading); text-transform: uppercase; letter-spacing: var(--track-caps); line-height: var(--lh-none); cursor: pointer; }
+.ad-segmented__option { flex: 0 1 auto; min-width: 0; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); height: var(--h-seg); padding: 0 var(--space-3); margin: 0; border: 0; border-radius: var(--radius-control); background: transparent; font: var(--type-label); text-transform: uppercase; line-height: var(--lh-none); cursor: pointer; }
 .ad-segmented__option:hover { color: var(--text-primary); }
 .ad-segmented__option:hover .ad-icon { color: var(--accent); }
 .ad-segmented__option:not([aria-checked="true"]) { color: var(--text-secondary); }
@@ -3890,7 +3914,7 @@ button.ad-row__name:focus-visible { outline: none; }
   color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   padding: var(--hair-offset) calc(var(--space-hair) + var(--hair-offset)) var(--space-1);
 }
-.ad-show-strip__name > .ad-data-text { font: var(--type-data); font-size: var(--text-11); }
+.ad-show-strip__name > .ad-data-text { font: var(--type-detail); }
 .ad-show-strip__card[data-current] .ad-show-strip__name { color: var(--text-primary); }
 /* The playing song's playhead: a hairline down the card, never in the way of a press. */
 .ad-show-strip__playhead {
@@ -3939,7 +3963,7 @@ button.ad-row__name:focus-visible { outline: none; }
    scrolling by itself. It fills the pane's height, so the pane never scrolls; only its body does. */
 .ad-side-panel { display: flex; flex-direction: column; box-sizing: border-box; height: 100%; min-height: 0; min-width: 0; border-radius: var(--radius-page); background: var(--bg-surface); --ad-under: var(--bg-float); --ad-inset: var(--bg-surface); }
 .ad-side-panel__head { flex: none; display: flex; align-items: center; gap: var(--space-2); min-height: var(--h-row); padding: 0 var(--space-2) 0 var(--space-4); }
-.ad-side-panel__title { flex: 1; min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: var(--type-heading); text-transform: uppercase; letter-spacing: var(--track-caps); }
+.ad-side-panel__title { flex: 1; min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: var(--type-heading); text-transform: uppercase; }
 /* Its name in white, as a section label on its fill. */
 .ad-side-panel__head > .ad-side-panel__title { color: var(--text-primary); }
 /* With help: the question mark right after the name, the More and the X still at the right. */
@@ -4060,7 +4084,7 @@ button.ad-row__name:focus-visible { outline: none; }
 .ad-table--fixed .ad-table__meta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* The tick column keeps its own width under `fixed`: never cut to "☑…". */
 .ad-table--fixed .ad-table__pick { box-sizing: border-box; width: calc(var(--check-size) + 2 * var(--space-2)); overflow: visible; text-overflow: clip; }
-.ad-table th[scope="col"] { position: sticky; top: 0; z-index: 1; height: calc(var(--h-strip) - var(--border-w)); padding: 0 var(--space-2); text-align: left; white-space: nowrap; background: var(--ad-under); box-shadow: inset 0 calc(-1 * var(--border-w)) 0 0 var(--line-strong); font: var(--type-heading); text-transform: uppercase; color: var(--text-secondary); letter-spacing: var(--track-caps); }
+.ad-table th[scope="col"] { position: sticky; top: 0; z-index: 1; height: calc(var(--h-strip) - var(--border-w)); padding: 0 var(--space-2); text-align: left; white-space: nowrap; background: var(--ad-under); box-shadow: inset 0 calc(-1 * var(--border-w)) 0 0 var(--line-strong); font: var(--type-label); text-transform: uppercase; color: var(--text-primary); }
 /* In a section or a dashboard widget the heading row paints the section's own look, the ground and its washes under the section's fill, held to the
    window, as a pinned Ruler does: no darker bar behind the headings wherever the section is in the window. In a card it keeps the card's plane. */
 :is(:is(.ad-section-frame, .ad-frame__work) .ad-section, .ad-card--widget) .ad-table:not(.ad-card:not(.ad-card--widget) .ad-table) th[scope="col"] { background-image: var(--ad-section-plane, none); background-attachment: fixed; }
@@ -4084,7 +4108,7 @@ button.ad-row__name:focus-visible { outline: none; }
 .ad-table :is(td, th[scope="row"]) > * { vertical-align: middle; }
 .ad-table .ad-mono { font: var(--type-data); font-size: var(--text-xs); color: var(--text-secondary); }
 .ad-table .ad-num { text-align: right; font: var(--type-data); font-size: var(--text-xs); color: var(--text-secondary); font-variant-numeric: tabular-nums; }
-.ad-table th[scope="col"].ad-num { text-align: right; font: var(--type-heading); text-transform: uppercase; letter-spacing: var(--track-caps); }
+.ad-table th[scope="col"].ad-num { text-align: right; font: var(--type-label); text-transform: uppercase; }
 /* A heading the person names by typing keeps their words as typed ("Trim / 9m"), at rest and while typing: the caps are for
    headings the app writes, never for what someone typed, where a case can change the meaning (metres, not millimetres). */
 .ad-table th[scope="col"] :is(input, textarea, .ad-inline-edit, [contenteditable="true"]) { text-transform: none; }
@@ -5099,7 +5123,7 @@ button.ad-milestone:focus-visible { outline: none; }
 .ad-alert-bar__head:focus-visible { outline: none; }
 :where(:root:not([data-ad-pointer])) .ad-alert-bar__head:focus-visible { box-shadow: var(--ring-select); }
 .ad-alert-bar__caret { width: var(--icon-sm); height: var(--icon-sm); color: var(--text-muted); }
-.ad-alert-bar__word { margin-right: var(--space-1); font: var(--type-heading); text-transform: uppercase; letter-spacing: var(--track-caps); }
+.ad-alert-bar__word { margin-right: var(--space-1); font: var(--type-caption); text-transform: uppercase; letter-spacing: var(--track-caps); }
 .ad-count-pill { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; height: var(--h-pill); min-width: var(--space-8); padding: 0 var(--space-2); border-radius: var(--radius-pill); font: var(--type-data); font-size: var(--text-xs); color: var(--on-signal); font-variant-numeric: tabular-nums; }
 .ad-count-pill--p1 { background: var(--priority-p1); }
 .ad-count-pill--p2 { background: var(--priority-p2); }
@@ -5235,7 +5259,7 @@ button.ad-notification:focus-visible { outline: none; }
 /* The understood-word pill, Todoist's: a deep red box (word-pill) as tall as the line it is on, corners 4, 4 of room each side of
  the word, the word in word-pill-ink. One look in the todo box, a todo's title and the filter line. */
 .ad-token { display: inline-block; padding: 0 var(--space-1); border-radius: var(--word-pill-corner); background: var(--word-pill); color: var(--word-pill-ink); font: inherit; white-space: nowrap; }
-.ad-note-label { margin: 0 0 var(--space-2); font: var(--type-heading); text-transform: uppercase; color: var(--text-secondary); letter-spacing: var(--track-caps); }
+.ad-note-label { margin: 0 0 var(--space-2); font: var(--type-label); text-transform: uppercase; color: var(--text-primary); }
 .ad-note-box { display: block; box-sizing: border-box; width: 100%; min-height: calc(var(--h-row) * 1.5); margin: 0; padding: var(--space-3) var(--space-3); border: 0; border-radius: var(--radius-page); background: var(--bg-raised); color: var(--text-secondary); font: var(--type-body); line-height: var(--lh-normal); resize: none; overflow: hidden; }
 .ad-note-box::placeholder { color: var(--text-muted); }
 .ad-note-box:focus { outline: none; background: var(--bg-hover); }
