@@ -4253,7 +4253,7 @@ button.ad-row__name:focus-visible { outline: none; }
 .ad-table :is(td, th[scope="row"]) .ad-label-block { height: var(--ad-cell-in); line-height: var(--ad-cell-in); }
 /* A place to type in a compact cell keeps a hair inside the row and the column lines (Jeremy, 2026-12-06: "probably B"): its fill a hair
    short of the cell on every side, its words where the cell's words start. */
-.ad-table.ad-table--compact :is(td, th[scope="row"]) { --ad-compact-in: calc(var(--space-1) - var(--space-hair)); --ad-compact-start: var(--ad-compact-in); --ad-compact-end: var(--ad-compact-in); --ad-compact-field: calc(var(--h-strip) - var(--space-1) - var(--border-w) - var(--space-hair) * 2); }
+.ad-table.ad-table--compact :is(td, th[scope="row"]) { --ad-compact-in: calc(var(--space-1) - var(--space-hair)); --ad-compact-start: var(--ad-compact-in); --ad-compact-end: var(--ad-compact-in); --ad-compact-field: calc(var(--h-strip) - var(--space-1) - var(--border-w) * 2 - var(--space-hair) * 2); }
 .ad-table.ad-table--compact :is(td, th[scope="row"]) .ad-inline-edit:not(.ad-inline-edit__box > *, .ad-inline-edit--wrap, .ad-inline-edit--title) { margin-inline: calc(var(--ad-compact-start) * -1) calc(var(--ad-compact-end) * -1); padding-inline: var(--ad-compact-start) var(--ad-compact-end); line-height: var(--ad-compact-field); }
 .ad-table.ad-table--compact :is(td, th[scope="row"]) .ad-inline-edit--figure { width: calc(100% + var(--ad-compact-start) + var(--ad-compact-end)); }
 .ad-table.ad-table--compact :is(td, th[scope="row"]) .ad-inline-edit__box { margin-inline: calc(var(--ad-compact-start) * -1) calc(var(--ad-compact-end) * -1); padding-right: var(--ad-compact-end); }
