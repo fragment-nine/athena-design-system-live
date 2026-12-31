@@ -96,6 +96,7 @@ import {
   queryTokens,
   queryWords,
   readDate,
+  readDateBox,
   relative,
   renderPhrase,
   roundQuarter,
@@ -121,7 +122,7 @@ import {
   zoneAbbr,
   zoneHint,
   zonedWeekdayHour
-} from "../chunk-FJDBUCJJ.js";
+} from "../chunk-I324DFJE.js";
 
 // src/language/queryAssist.ts
 function recognizeQuery(text, vocab = {}) {
@@ -288,6 +289,7 @@ export {
   queryTokens,
   queryWords,
   readDate,
+  readDateBox,
   recognizeQuery,
   relative,
   renderPhrase,

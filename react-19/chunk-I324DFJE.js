@@ -1737,6 +1737,24 @@ function readDate(text, today, opts = {}) {
   if (r.dueDate) return { date: r.dueDate, readback: monoDate(r.dueDate, w) };
   return null;
 }
+var NUMERIC_DATE = /^(\d{1,2})\/(\d{1,2})(?:\/(\d{4}|\d{2}))?$/;
+var A_WEEKDAY = `(?:${ENGLISH.weekdays.flatMap((n) => [n, n.slice(0, 3)]).join("|")}|tues|thurs?|weds)`;
+var WEEKDAY_FIRST = new RegExp(`^${A_WEEKDAY}\\.?,?\\s+(?=\\S)`, "i");
+var A_MONTH = new RegExp(`\\b(?:${ENGLISH.months.flatMap((n) => [n, n.slice(0, 3)]).join("|")}|sept)\\b`, "i");
+function readDateBox(text, today, saved, opts = {}) {
+  const asTyped = readDate(text, today, opts);
+  if (asTyped) return asTyped;
+  const said = text.trim().replace(WEEKDAY_FIRST, "");
+  const n = said.match(NUMERIC_DATE);
+  const month = n && ENGLISH.months[Number(n[1]) - 1];
+  if (n && !month) return null;
+  const words2 = n ? `${month.slice(0, 3)} ${n[2]}${n[3] ? ` ${n[3].length === 2 ? `20${n[3]}` : n[3]}` : ""}` : said;
+  if (!A_MONTH.test(words2)) return null;
+  const r = readDate(words2, today, opts);
+  if (!r?.date) return null;
+  const farYear = saved && saved.getMonth() === r.date.getMonth() && saved.getFullYear() > r.date.getFullYear() && !/\d{4}/.test(words2);
+  return farYear ? readDate(`${words2} ${saved.getFullYear()}`, today, opts) : r;
+}
 
 // src/language/timeParse.ts
 var escapeRe2 = (s) => s.replace(/[.*+?^${}()|[\]\\/-]/g, "\\$&");
@@ -1945,6 +1963,7 @@ export {
   querySplitter,
   queryTokens,
   readDate,
+  readDateBox,
   parseTimeOfDay,
   formatTimeOfDay,
   toHHMM,
@@ -1952,4 +1971,4 @@ export {
   parseDurationHours,
   formatDurationHours
 };
-//# sourceMappingURL=chunk-FJDBUCJJ.js.map
+//# sourceMappingURL=chunk-I324DFJE.js.map
