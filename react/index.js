@@ -6323,7 +6323,7 @@ function AddRow({ label, onAdd, icon, files }) {
       }
     )
   ] });
-  return inList ? /* @__PURE__ */ jsx31("div", { role: "listitem", children: button }) : button;
+  return inList ? /* @__PURE__ */ jsx31("div", { role: "listitem", className: "ad-add-item", children: button }) : button;
 }
 var NAME_NOISE = [22, 17, 26];
 var META_NOISE = [14, 10, 12];
@@ -9136,6 +9136,7 @@ function longestWord(m) {
   return text.split(/[\s\/\-]+/).reduce((w, word) => Math.max(w, measureCtx.measureText(word).width), 0);
 }
 var BESIDE_LINES_WIDE = 8;
+var BESIDE_LINES_MIN = 3;
 var measuring;
 function measurer() {
   if (measuring === void 0) measuring = typeof document !== "undefined" ? document.createElement("canvas").getContext?.("2d") ?? null : null;
@@ -9145,7 +9146,7 @@ function cueNumber(words2) {
   const m = /^([A-Za-z]?\d+(?:[.-]\d+)*[A-Za-z]?)(?=\s|\||$)[\s|·:–-]*\S?/.exec(words2);
   return m && { number: m[1], more: m[0] };
 }
-function CueBlock({ name, meta, time, picture, pictures, media: mediaGiven, mediaLabel = "Has pictures or videos", stripe, selected, ghost, dim, ends, blockProps, style }) {
+function CueBlock({ name, meta, time, picture, pictures, media: mediaGiven, mediaLabel = "Has pictures or videos", stripe, selected, split, ghost, dim, ends, blockProps, style }) {
   const hooks = strip3(blockProps);
   const { drawn, free } = useFreeColour(stripe);
   const media = !!mediaGiven && !!pictures;
@@ -9169,24 +9170,42 @@ function CueBlock({ name, meta, time, picture, pictures, media: mediaGiven, medi
         return n2;
       };
       let roomFull = 0, wideFull = false, over = 0;
-      let picTake = 0, picKeep = 0;
+      let picTake = 0, picKeep = 0, sideRoom = 0;
       if (pictures === "show" && nm && top) {
         const cs = getComputedStyle(el), ts = getComputedStyle(top);
-        const band = parseFloat(cs.getPropertyValue("--h-row")) || 40;
-        const picW = band * 16 / 9;
-        const gapPic = parseFloat(cs.getPropertyValue("--space-1")) || 4;
+        const MIN_PIC = 16;
         const hair = parseFloat(cs.getPropertyValue("--space-hair")) || 2;
         const lhMeta = m ? parseFloat(getComputedStyle(m).lineHeight) || 0 : 0;
         const empty = picture == null || picture === false;
         const inner = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-        const need = parseFloat(cs.paddingTop) + parseFloat(ts.paddingTop) + (lhName || nm.offsetHeight) + parseFloat(ts.paddingBottom) + lhMeta + gapPic + band + hair + parseFloat(cs.paddingBottom);
-        const on = !empty && el.clientHeight + 0.5 >= need && inner + 0.5 >= picW;
-        el.toggleAttribute("data-pic-on", on);
-        if (on) {
-          picTake = band + gapPic;
-          picKeep = lhMeta;
+        const need = parseFloat(cs.paddingTop) + parseFloat(ts.paddingTop) + (lhName || nm.offsetHeight) + parseFloat(ts.paddingBottom) + lhMeta + hair + parseFloat(cs.paddingBottom);
+        const left = Math.floor(el.clientHeight - need);
+        const on = !empty && left >= MIN_PIC && inner >= MIN_PIC;
+        const full = left + Math.floor(lhMeta);
+        const tall = !empty && full >= MIN_PIC && inner >= MIN_PIC;
+        el.style.setProperty("--ad-cue-pic-fill", `${Math.max(0, full)}px`);
+        el.toggleAttribute("data-pic-on", tall);
+        const picW = tall && m && lhMeta > 0 ? el.querySelector(":scope > .ad-cue-block__picture")?.offsetWidth ?? 0 : 0;
+        const room2 = picW > 0 ? inner - picW - (parseFloat(cs.getPropertyValue("--space-2")) || 8) : 0;
+        if (m && room2 >= Math.max(lhMeta * BESIDE_LINES_MIN, longestWord(m))) sideRoom = room2;
+        el.toggleAttribute("data-pic-side", sideRoom > 0);
+        if (sideRoom > 0) {
+          el.style.setProperty("--ad-cue-pic-w", `${picW}px`);
+          picTake = full;
+        } else if (tall && m && longestWord(m) > inner) {
+          picTake = full;
+        } else {
+          el.style.setProperty("--ad-cue-pic-fill", `${Math.max(0, left)}px`);
+          el.toggleAttribute("data-pic-on", on);
+          if (on) {
+            picTake = left;
+            picKeep = lhMeta;
+          }
         }
-      } else el.removeAttribute("data-pic-on");
+      } else {
+        el.removeAttribute("data-pic-on");
+        el.removeAttribute("data-pic-side");
+      }
       const words2 = (nm?.textContent ?? "").trim();
       const num = cueNumber(words2);
       let gone = false, clip = false;
@@ -9295,7 +9314,8 @@ function CueBlock({ name, meta, time, picture, pictures, media: mediaGiven, medi
       const wide = !!pic2 && wideFull;
       setBeside((p) => p === wide ? p : wide);
       let n = 0;
-      if (wide) {
+      if (sideRoom > 0) n = lh > 0 ? Math.max(0, Math.floor((picTake + 0.5) / lh)) : 0;
+      else if (wide) {
         n = pic2 && lh > 0 ? Math.max(0, Math.floor((pic2.offsetHeight - nm.offsetHeight + 0.5) / lh)) : 0;
       } else {
         const paddingBottom = parseFloat(getComputedStyle(el).paddingBottom) || 0;
@@ -9304,7 +9324,7 @@ function CueBlock({ name, meta, time, picture, pictures, media: mediaGiven, medi
         const available = el.clientHeight - above - paddingBottom - spaceHair - picTake;
         n = lh > 0 ? Math.max(0, Math.floor(available / lh)) : 0;
       }
-      const across = wide ? room : top.clientWidth;
+      const across = sideRoom > 0 ? sideRoom : wide ? room : top.clientWidth;
       if (n > 0 && longestWord(m) > across) n = 0;
       setLines((p) => p === n ? p : n);
     };
@@ -9331,6 +9351,7 @@ function CueBlock({ name, meta, time, picture, pictures, media: mediaGiven, medi
       "data-coloured": drawn ? "" : void 0,
       "data-free": free || void 0,
       "data-pictures": pictures,
+      "data-split": split ? "" : void 0,
       className: cx("ad-cue-block", selected && "ad-cue-block--selected", ghost && "ad-cue-block--ghost", dim && "ad-cue-block--dim"),
       style: { ...style, ...drawn ? { ["--ad-stripe"]: drawn } : {} },
       children: !ghost && /* @__PURE__ */ jsxs51(Fragment28, { children: [
