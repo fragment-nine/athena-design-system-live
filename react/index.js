@@ -13901,15 +13901,31 @@ function ShowTodos({ rows, vocabulary, today, weekStart = 1, view, onViewChange,
     onViewChange({ ...view, order: rest });
   };
   const wrap = useRef53(null);
+  const turns = useRef53(0);
   const measureNames = () => {
-    const cut = (who) => Array.from(wrap.current?.querySelectorAll(`input[data-show-person="${who}"]`) ?? []).some((el) => {
-      if (!el.value || !el.clientWidth || el === el.ownerDocument.activeElement) return false;
-      const face = el.parentElement?.querySelector(".ad-pick-field__lead");
-      const room = el.clientWidth + (face ? face.offsetWidth + (parseFloat(getComputedStyle(el.parentElement).columnGap) || 0) : 0);
-      return el.scrollWidth > room + 1;
+    const cut = (who, was) => {
+      const inputs = Array.from(wrap.current?.querySelectorAll(`input[data-show-person="${who}"]`) ?? []);
+      const typing2 = inputs.some((el) => el === el.ownerDocument.activeElement);
+      const long = inputs.some((el) => {
+        const field = el.parentElement;
+        if (!el.value || !field?.clientWidth || el === el.ownerDocument.activeElement) return false;
+        const look = getComputedStyle(field);
+        const gap = parseFloat(look.columnGap) || 0;
+        const others = Array.from(field.children).filter((c) => c !== el && !c.classList.contains("ad-pick-field__lead") && c.getClientRects().length > 0);
+        const taken = others.reduce((w, c) => w + c.getBoundingClientRect().width + gap, 0);
+        const room = field.clientWidth - parseFloat(look.paddingLeft) - parseFloat(look.paddingRight) - taken;
+        return el.scrollWidth > Math.max(room, 0) + 1;
+      });
+      return long || typing2 && was;
+    };
+    const next = { to: cut("to", faces.to), from: cut("from", faces.from) };
+    if (next.to === faces.to && next.from === faces.from) return;
+    if (turns.current >= 2) return;
+    if (!turns.current) requestAnimationFrame(() => {
+      turns.current = 0;
     });
-    const next = { to: cut("to"), from: cut("from") };
-    setFaces((was) => was.to === next.to && was.from === next.from ? was : next);
+    turns.current += 1;
+    setFaces(next);
   };
   const measure = useRef53(measureNames);
   measure.current = measureNames;
