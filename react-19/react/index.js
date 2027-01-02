@@ -92,21 +92,21 @@ function useSaveAsYouGo(saved, save, words2 = {}) {
   const [failed, setFailed] = useState(null);
   const sentence = words2.failed ?? SAVE_FAILED;
   const last = useRef(saved);
-  const turn = useRef(0);
+  const turn2 = useRef(0);
   useEffect(() => {
     last.current = saved;
     setValue(saved);
   }, [saved]);
   const set = useCallback((next) => {
-    const mine = ++turn.current;
+    const mine = ++turn2.current;
     setValue(next);
     setFailed(null);
     save(next).then(
       () => {
-        if (mine === turn.current) last.current = next;
+        if (mine === turn2.current) last.current = next;
       },
       () => {
-        if (mine === turn.current) {
+        if (mine === turn2.current) {
           setValue(last.current);
           setFailed(sentence);
         }
@@ -277,6 +277,7 @@ function wholeHeight(f) {
 }
 var PLACE_BURST = 3;
 var PLACE_FLIP_MS = 100;
+var PLACE_LIFTS = 10;
 var now = () => typeof performance !== "undefined" ? performance.now() : Date.now();
 function usePlacement(open, anchor, floating, placement, within) {
   const [pos, setPos] = useState2(null);
@@ -394,6 +395,17 @@ function usePlacement(open, anchor, floating, placement, within) {
     }) : 0;
     place.current();
   };
+  const lifts = useRef2([]);
+  const onContents = () => {
+    const g = guard.current, t = now();
+    lifts.current = lifts.current.filter((at) => t - at <= 1e3);
+    if ((g.halted || g.history.length > 0) && lifts.current.length < PLACE_LIFTS) {
+      lifts.current.push(t);
+      g.halted = false;
+      g.history = [];
+    }
+    onObserved();
+  };
   const watched = useRef2(null);
   useIsoLayoutEffect(() => {
     if (!open) return;
@@ -404,7 +416,7 @@ function usePlacement(open, anchor, floating, placement, within) {
       watched.current?.mo?.disconnect();
       const ro = new ResizeObserver(onObserved);
       ro.observe(el);
-      const mo = typeof MutationObserver !== "undefined" ? new MutationObserver(onObserved) : void 0;
+      const mo = typeof MutationObserver !== "undefined" ? new MutationObserver(onContents) : void 0;
       mo?.observe(el, { childList: true, subtree: true, characterData: true });
       watched.current = { el, ro, mo };
     }
@@ -4125,7 +4137,7 @@ function PickCard({ label, words: words2, placeholder, icon, title, children, wi
     ] })
   ] });
 }
-function PickFromList({ options: given, value, onPick: pickGiven, label, header, icon, disabled, className, trigger, marks, footer, typed, onTyped, compact, small, fill, onAdd, addLabel, onClear, clearLabel, sign, readOnly, fallback, hideLead, placeholder, quiet: grey, lead, id, "aria-labelledby": labelledBy, ...rest }) {
+function PickFromList({ options: given, value, onPick: pickGiven, label, header, icon, disabled, className, trigger, marks, footer, typed, onTyped, faceOnly, compact, small, fill, onAdd, addLabel, onClear, clearLabel, sign, readOnly, fallback, hideLead, placeholder, quiet: grey, lead, id, "aria-labelledby": labelledBy, ...rest }) {
   const data = Object.fromEntries(Object.entries(rest).filter(([k]) => k.startsWith("data-")));
   const clearing = !!onClear && !Array.isArray(value);
   const options = clearing ? [{ id: CLEAR_ROW, label: clearLabel ?? `No ${label.toLowerCase()}` }, ...given] : given;
@@ -4209,9 +4221,11 @@ function PickFromList({ options: given, value, onPick: pickGiven, label, header,
             field.focus({ preventScroll: true });
             setOpen(true);
           },
-          className: cx("ad-field", "ad-pick-field", "ad-pick-field--typed", compact && "ad-pick-field--compact", small && "ad-pick-field--small", fill && "ad-field--fill", disabled && "ad-field--disabled", className),
+          title: faceOnly && words2 ? words2 : void 0,
+          className: cx("ad-field", "ad-pick-field", "ad-pick-field--typed", faceOnly && face?.lead != null && draft == null && "ad-pick-field--face", compact && "ad-pick-field--compact", small && "ad-pick-field--small", fill && "ad-field--fill", disabled && "ad-field--disabled", className),
           children: [
             icon && /* @__PURE__ */ jsx18(Icon, { job: icon, size: "md", className: "ad-pick-field__icon" }),
+            faceOnly && face?.lead != null && draft == null && /* @__PURE__ */ jsx18("span", { className: "ad-pick-field__lead", "aria-hidden": "true", children: face.lead }),
             /* @__PURE__ */ jsx18(
               "input",
               {
@@ -5318,7 +5332,7 @@ function Department({ dept: given, name, glyphOnly, onPress, pressLabel }) {
 }
 
 // src/components/List/List.tsx
-import React, { createContext as createContext11, useContext as useContext13, useEffect as useEffect14, useId as useId10, useLayoutEffect as useLayoutEffect11, useRef as useRef22, useState as useState19 } from "react";
+import React, { createContext as createContext12, useContext as useContext13, useEffect as useEffect14, useId as useId10, useLayoutEffect as useLayoutEffect11, useRef as useRef22, useState as useState19 } from "react";
 
 // src/components/Toolbar/Sort.tsx
 import { useRef as useRef18, useState as useState15 } from "react";
@@ -5350,7 +5364,7 @@ function SortButton({ keys, value, onKey, direction, onDirection, label = "Sort"
 import { forwardRef as forwardRef8, useContext as useContext12, useEffect as useEffect13, useRef as useRef21, useState as useState18 } from "react";
 
 // src/components/Card/Card.tsx
-import { createContext as createContext10, forwardRef as forwardRef7, useContext as useContext11, useEffect as useEffect12, useId as useId9, useLayoutEffect as useLayoutEffect10, useRef as useRef20, useState as useState17 } from "react";
+import { createContext as createContext11, forwardRef as forwardRef7, useContext as useContext11, useEffect as useEffect12, useId as useId9, useLayoutEffect as useLayoutEffect10, useRef as useRef20, useState as useState17 } from "react";
 
 // src/components/Text/Eyebrow.tsx
 import { jsx as jsx26 } from "react/jsx-runtime";
@@ -5416,9 +5430,15 @@ function watchLoop(el, src) {
 }
 
 // src/components/Section/Section.tsx
-import { createContext as createContext9, forwardRef as forwardRef5, useContext as useContext10, useId as useId8, useLayoutEffect as useLayoutEffect9, useRef as useRef19, useState as useState16 } from "react";
+import { createContext as createContext10, forwardRef as forwardRef5, useCallback as useCallback4, useContext as useContext10, useId as useId8, useLayoutEffect as useLayoutEffect9, useMemo as useMemo4, useRef as useRef19, useState as useState16 } from "react";
+
+// src/components/Section/sectionEnd.ts
+import { createContext as createContext9 } from "react";
+var SectionEndCtx = createContext9(null);
+
+// src/components/Section/Section.tsx
 import { Fragment as Fragment12, jsx as jsx27, jsxs as jsxs22 } from "react/jsx-runtime";
-var Ctx = createContext9(null);
+var Ctx = createContext10(null);
 function useSectionFrame() {
   const f = useContext10(Ctx);
   return f ? { level: f.level, numbering: f.numbering } : null;
@@ -5462,7 +5482,28 @@ var FrameSection = forwardRef5(function FrameSection2({ title, day, beside, chil
     const next = all.indexOf(el);
     if (next !== index) setIndex(next);
   });
+  const [lentTo, setLentTo] = useState16(null);
+  const [slot, setSlot] = useState16(null);
+  const holder = useRef19(null);
+  const isDay = !!day;
+  const claim = useCallback4((el) => {
+    if (isDay || el.closest(".ad-section")?.querySelector(":scope > .ad-section__body")?.id !== body || holder.current && holder.current !== el) return false;
+    holder.current = el;
+    setLentTo(el);
+    return true;
+  }, [isDay, body]);
+  const release2 = useCallback4((el) => {
+    if (holder.current === el) {
+      holder.current = null;
+      setLentTo(null);
+    }
+  }, []);
+  const lent = useMemo4(() => ({ slot, claim, release: release2 }), [slot, claim, release2]);
   const bare = !day && title == null && lead == null && end == null && !onMore && !collapsible;
+  const ends = lentTo ? /* @__PURE__ */ jsxs22(Fragment12, { children: [
+    end,
+    /* @__PURE__ */ jsx27("span", { ref: setSlot, className: "ad-section__lent", hidden: collapsible ? shut : void 0 })
+  ] }) : end;
   const number = day ? void 0 : frame.numbering === "numbers" ? index + 1 : frame.numbering === "letters" ? String.fromCharCode(65 + index) : void 0;
   return /* @__PURE__ */ jsxs22(
     "section",
@@ -5481,11 +5522,11 @@ var FrameSection = forwardRef5(function FrameSection2({ title, day, beside, chil
           /* @__PURE__ */ jsx27(DayHeading, { day: day.day, today: day.today, level: frame.level === 2 ? 2 : frame.level === 3 ? 3 : 4 }),
           beside,
           end != null && /* @__PURE__ */ jsx27("span", { className: "ad-section__day-end", children: end })
-        ] }) : bare ? null : /* @__PURE__ */ jsx27(GroupHeading, { number, level: frame.level, controls: collapsible ? body : void 0, rule, needsYou, lead, end: onMore ? /* @__PURE__ */ jsxs22(Fragment12, { children: [
-          end,
+        ] }) : bare ? lentTo ? /* @__PURE__ */ jsx27("div", { className: "ad-section__line", children: ends }) : null : /* @__PURE__ */ jsx27(GroupHeading, { number, level: frame.level, controls: collapsible ? body : void 0, rule, needsYou, lead, end: onMore ? /* @__PURE__ */ jsxs22(Fragment12, { children: [
+          ends,
           /* @__PURE__ */ jsx27("button", { type: "button", className: "ad-card__more", onClick: onMore, children: moreLabel })
-        ] }) : end, help, collapsible, collapsed: shut, onToggle: toggle, children: title }),
-        /* @__PURE__ */ jsx27("div", { id: body, className: "ad-section__body", hidden: collapsible ? shut : void 0, children })
+        ] }) : ends, help, collapsible, collapsed: shut, onToggle: toggle, children: title }),
+        /* @__PURE__ */ jsx27("div", { id: body, className: "ad-section__body", hidden: collapsible ? shut : void 0, children: /* @__PURE__ */ jsx27(SectionEndCtx.Provider, { value: lent, children }) })
       ]
     }
   );
@@ -5551,7 +5592,7 @@ var PictureTile = forwardRef6(function PictureTile2({ src, video, alt, fit, focu
 
 // src/components/Card/Card.tsx
 import { jsx as jsx29, jsxs as jsxs24 } from "react/jsx-runtime";
-var OpenCard = createContext10(void 0);
+var OpenCard = createContext11(void 0);
 var Card = forwardRef7(function Card2({ size, ...props }, ref) {
   if (size === "widget") return /* @__PURE__ */ jsx29(Section, { widget: true, ref, ...props });
   return /* @__PURE__ */ jsx29(CardFace, { ref, size, ...props });
@@ -6227,10 +6268,100 @@ function Verdict({ word, sentence }) {
   ] });
 }
 
+// src/components/CloudArt/cloudField.ts
+var HEX = /^#[0-9a-f]{6}$/i;
+function readPalette(root) {
+  const ink = root.getPropertyValue("--text-primary").trim();
+  const coral = root.getPropertyValue("--cloud-coral").trim();
+  return HEX.test(ink) && HEX.test(coral) ? { ink, coral } : null;
+}
+function cubeLattice(n) {
+  const out = new Float32Array(n * n * n * 3);
+  const step = n > 1 ? 2 / (n - 1) : 0;
+  let i = 0;
+  for (let x = 0; x < n; x++) for (let y = 0; y < n; y++) for (let z = 0; z < n; z++) {
+    out[i++] = n > 1 ? -1 + x * step : 0;
+    out[i++] = n > 1 ? -1 + y * step : 0;
+    out[i++] = n > 1 ? -1 + z * step : 0;
+  }
+  return out;
+}
+var CUBE_FIELD = {
+  radius: 0.4,
+  // how wide the cursor's tunnel is, in lattice units (marks sit 0.18 apart on the big cube)
+  push: 7,
+  // outward shove at the ray's centre
+  swirl: 11,
+  // sideways shove round the ray, so marks orbit rather than just part
+  spring: 38,
+  // pull back to the lattice spot
+  damp: 4.2,
+  // how quickly the wobble dies (low enough to overshoot once or twice)
+  drift: 0.022,
+  // the idle wander, in lattice units
+  knocked: 0.35,
+  // how hard a shove (0–1, strongest at the ray's centre) counts as fully hot
+  cool: 0.7,
+  // heat lost per second
+  still: 0.05,
+  // speed below which a mark does not tumble (the idle wander is slower)
+  settle: 2.5
+  // how quickly a tumbled mark turns back upright
+};
+var bit = (i, row, tick) => {
+  const h = Math.imul((i + 1) * 2654435761 + (row + 1) * 40503 + tick * 97, 2246822519) >>> 0;
+  return h >>> 13 & 1 ? 1 : 0;
+};
+var QUARTER = Math.PI / 2;
+var fract = (x) => x - Math.floor(x);
+var hash = (i) => fract(Math.sin(i * 12.9898 + 78.233) * 43758.5453);
+function makeSwarm(home) {
+  const n = home.length / 3, seed = new Float32Array(n);
+  for (let i = 0; i < n; i++) seed[i] = hash(i);
+  return { home, pos: home.slice(), vel: new Float32Array(home.length), heat: new Float32Array(n), spin: new Float32Array(n), seed };
+}
+function stepSwarm(s, probe, dt, t, { field = CUBE_FIELD } = {}) {
+  const { home, pos, vel, heat, spin, seed } = s, F = field, R2 = F.radius * F.radius, fade = Math.exp(-F.damp * dt);
+  for (let i = 0, j = 0; i < seed.length; i++, j += 3) {
+    const q = seed[i] * Math.PI * 2;
+    const hx = home[j], hy = home[j + 1], hz = home[j + 2];
+    let fx = (hx + F.drift * Math.sin(t * 0.7 + q) - pos[j]) * F.spring;
+    let fy = (hy + F.drift * Math.sin(t * 0.53 + q * 1.7) - pos[j + 1]) * F.spring;
+    let fz = (hz + F.drift * Math.sin(t * 0.61 + q * 2.3) - pos[j + 2]) * F.spring;
+    let touched = 0;
+    if (probe) {
+      const { o, d } = probe;
+      const vx = pos[j] - o[0], vy = pos[j + 1] - o[1], vz = pos[j + 2] - o[2];
+      const a = vx * d[0] + vy * d[1] + vz * d[2];
+      const px3 = vx - d[0] * a, py2 = vy - d[1] * a, pz = vz - d[2] * a;
+      const r2 = px3 * px3 + py2 * py2 + pz * pz;
+      if (r2 < R2) {
+        const r = Math.sqrt(r2) || 1e-4, f = 1 - r / F.radius;
+        touched = f;
+        const ux = px3 / r, uy = py2 / r, uz = pz / r;
+        fx += (ux * F.push + (d[1] * uz - d[2] * uy) * F.swirl) * f;
+        fy += (uy * F.push + (d[2] * ux - d[0] * uz) * F.swirl) * f;
+        fz += (uz * F.push + (d[0] * uy - d[1] * ux) * F.swirl) * f;
+      }
+    }
+    vel[j] = (vel[j] + fx * dt) * fade;
+    vel[j + 1] = (vel[j + 1] + fy * dt) * fade;
+    vel[j + 2] = (vel[j + 2] + fz * dt) * fade;
+    pos[j] += vel[j] * dt;
+    pos[j + 1] += vel[j + 1] * dt;
+    pos[j + 2] += vel[j + 2] * dt;
+    heat[i] = Math.max(Math.min(1, touched / F.knocked), heat[i] - F.cool * dt);
+    const speed = Math.sqrt(vel[j] * vel[j] + vel[j + 1] * vel[j + 1] + vel[j + 2] * vel[j + 2]);
+    spin[i] += Math.max(0, speed - F.still) * dt * (seed[i] > 0.5 ? 9 : -9);
+    const upright = Math.round(spin[i] / QUARTER) * QUARTER;
+    spin[i] += (upright - spin[i]) * (1 - Math.exp(-F.settle * dt));
+  }
+}
+
 // src/components/List/List.tsx
 import { Fragment as Fragment15, jsx as jsx32, jsxs as jsxs27 } from "react/jsx-runtime";
-var InList2 = createContext11(false);
-var ListShown = createContext11(null);
+var InList2 = createContext12(false);
+var ListShown = createContext12(null);
 function useShownMark() {
   const shown = useRef22({ current: false, seen: false }).current;
   useEffect14(() => {
@@ -6267,7 +6398,7 @@ function useLeaving(children) {
   }
   return merged;
 }
-var ListColumns = createContext11(null);
+var ListColumns = createContext12(null);
 function List({ children, ariaLabel, columns, density, className }) {
   const shown = useShownMark();
   const items = useLeaving(children);
@@ -6481,11 +6612,7 @@ function AddRow({ label, onAdd, icon, files, onName, refuse, placeholder, typing
 }
 var NAME_NOISE = [22, 17, 26];
 var META_NOISE = [14, 10, 12];
-var noise = (n, row, tick) => Array.from({ length: n }, (_, i) => {
-  if (i % 6 === 5) return " ";
-  const h = Math.imul((i + 1) * 2654435761 + (row + 1) * 40503 + tick * 97, 2246822519) >>> 0;
-  return h >>> 13 & 1 ? "1" : "0";
-}).join("");
+var noise = (n, row, tick) => Array.from({ length: n }, (_, i) => i % 6 === 5 ? " " : bit(i, row, tick)).join("");
 function LoadingRows({ label, rows = 3, oneLine, delay }) {
   const [shown, setShown] = useState19(delay === 0);
   const [tick, setTick] = useState19(0);
@@ -6924,9 +7051,9 @@ function Slider({ value, onChange, min = 0, max = 100, step = 1, ariaLabel, disp
 
 // src/components/Pickers/ColourPicker.tsx
 import { jsx as jsx38, jsxs as jsxs33 } from "react/jsx-runtime";
-var HEX = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i;
+var HEX2 = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i;
 function readHex(words2) {
-  const m = HEX.exec(words2.trim());
+  const m = HEX2.exec(words2.trim());
   if (!m) return null;
   const h = m[1].length === 3 ? m[1].split("").map((c) => c + c).join("") : m[1];
   return `#${h.toUpperCase()}`;
@@ -7083,7 +7210,7 @@ function ColourPicker({ value, onChange, label, colours = pickColours, noFree, d
 }
 
 // src/components/Pickers/DatePicker.tsx
-import { useContext as useContext14, useEffect as useEffect18, useId as useId15, useMemo as useMemo4, useRef as useRef28, useState as useState23 } from "react";
+import { useContext as useContext14, useEffect as useEffect18, useId as useId15, useMemo as useMemo5, useRef as useRef28, useState as useState23 } from "react";
 import { Fragment as Fragment20, jsx as jsx39, jsxs as jsxs34 } from "react/jsx-runtime";
 var EN = { today: "Today", tomorrow: "Tomorrow", nextWeek: "Next week", inTwoWeeks: "In two weeks", previousMonth: "Previous month", nextMonth: "Next month", previousYear: "Previous year", nextYear: "Next year", noDate: "No date", repeat: "Repeat" };
 function DroppedDatePicker({ open, anchor, onClose, repeatEditor, backLabel, ...picker }) {
@@ -7163,7 +7290,7 @@ function DatePickerBody({ value, onChange, today: todayIn, weekStart = 1, locale
   const lead = (first.getDay() - weekStart + 7) % 7;
   const start = addDays(first, -lead);
   const weeks = 6;
-  const days = useMemo4(() => Array.from({ length: weeks * 7 }, (_, i) => addDays(start, i)), [formatISO(start), weeks]);
+  const days = useMemo5(() => Array.from({ length: weeks * 7 }, (_, i) => addDays(start, i)), [formatISO(start), weeks]);
   const weekdays = days.slice(0, 7).map((d) => ({ short: d.toLocaleDateString(locale, { weekday: "narrow" }), long: d.toLocaleDateString(locale, { weekday: "long" }) }));
   const monthName = first.toLocaleDateString(locale, { month: "long", year: "numeric" });
   const monthShown = yearly ? first.toLocaleDateString(locale, { month: "short", year: "numeric" }) : monthName;
@@ -7456,7 +7583,7 @@ function TimeRange({ start, end, onChange, startLabel = "Starts", endLabel = "En
 import { useEffect as useEffect20, useRef as useRef31 } from "react";
 
 // src/components/Text/Text.tsx
-import { useCallback as useCallback4, useLayoutEffect as useLayoutEffect12, useRef as useRef30 } from "react";
+import { useCallback as useCallback5, useLayoutEffect as useLayoutEffect12, useRef as useRef30 } from "react";
 import { Fragment as Fragment21, jsx as jsx41, jsxs as jsxs36 } from "react/jsx-runtime";
 function DataText({ children, dim, small, size, estimate, className }) {
   return /* @__PURE__ */ jsx41("span", { className: cx("ad-type-data", "ad-data-text", small && "ad-data-text--small", size === "large" && !small && "ad-data-text--large", size === "medium" && !small && "ad-data-text--medium", dim && "ad-data-text--dim", estimate && "ad-figure-estimate", className), children });
@@ -7485,7 +7612,7 @@ function Figures({ items, ariaLabel, layout = "strip", density, face = "data", c
   const clocks = layout === "clocks";
   const intrinsic = (clocks || layout === "rail") && onIntrinsicWidth != null;
   const told = useRef30(null);
-  const measure = useCallback4(() => {
+  const measure = useCallback5(() => {
     const el = track.current;
     if (!el) return;
     let width;
@@ -7700,7 +7827,7 @@ function UpdateNotice({ version, lines = [], onReload, collapsed, onCollapse, ki
 import { useEffect as useEffect24, useId as useId18, useLayoutEffect as useLayoutEffect15, useRef as useRef37, useState as useState31 } from "react";
 
 // src/components/ShowOptions/Appearance.tsx
-import { useCallback as useCallback5, useState as useState26 } from "react";
+import { useCallback as useCallback6, useState as useState26 } from "react";
 import { jsx as jsx45 } from "react/jsx-runtime";
 function AppearanceRow({ value, onChange, labels: l = {} }) {
   const name = l.appearance ?? "Appearance";
@@ -7739,7 +7866,7 @@ function applyAppearance(value, storageKey) {
 }
 function useAppearance({ storageKey } = {}) {
   const [value, setValue] = useState26(() => readAppearance(storageKey));
-  const set = useCallback5((next) => {
+  const set = useCallback6((next) => {
     setValue(next);
     applyAppearance(next, storageKey);
   }, [storageKey]);
@@ -7779,10 +7906,10 @@ function ShowOptionsGear({ value, onChange, options = [...showOrder], labels: l 
 }
 
 // src/components/Toolbar/Toolbar.tsx
-import { Children as Children2, createContext as createContext12, forwardRef as forwardRef10, useCallback as useCallback7, useContext as useContext15, useEffect as useEffect23, useId as useId17, useLayoutEffect as useLayoutEffect14, useMemo as useMemo5, useRef as useRef36, useState as useState30 } from "react";
+import { Children as Children2, createContext as createContext13, forwardRef as forwardRef10, useCallback as useCallback8, useContext as useContext15, useEffect as useEffect23, useId as useId17, useLayoutEffect as useLayoutEffect14, useMemo as useMemo6, useRef as useRef36, useState as useState30 } from "react";
 
 // src/components/Writing/Writing.tsx
-import { Fragment as Fragment23, forwardRef as forwardRef9, useCallback as useCallback6, useId as useId16, useRef as useRef34, useState as useState28 } from "react";
+import { Fragment as Fragment23, forwardRef as forwardRef9, useCallback as useCallback7, useId as useId16, useRef as useRef34, useState as useState28 } from "react";
 import { jsx as jsx47, jsxs as jsxs40 } from "react/jsx-runtime";
 function NoteBox({ heading = "Notes", className, value, ...rest }) {
   const { ref } = useGrowingBox(value);
@@ -7794,7 +7921,7 @@ function NoteBox({ heading = "Notes", className, value, ...rest }) {
 function Composer({ label, placeholder, value, onChange, onSubmit, submitLabel, hint, main, people, onMention, assignee, onAssign, internal, onInternal, footer, labels: l = {}, inputRef }) {
   const L = { assignee: "Assignee", unassigned: "Unassigned", internal: "Internal", people: "People", noMatch: "No one by that name", ...l };
   const { ref } = useGrowingBox(value);
-  const boxRef = useCallback6((el) => {
+  const boxRef = useCallback7((el) => {
     ref.current = el;
     if (typeof inputRef === "function") inputRef(el);
     else if (inputRef) inputRef.current = el;
@@ -8037,7 +8164,7 @@ function Toolbar({ children, end, pick, overflow = "wrap", moreLabel = "More too
     endGroup
   ] }) });
 }
-var FoldContext = createContext12(null);
+var FoldContext = createContext13(null);
 function ToolbarItem({ children, priority = 0, entries }) {
   const fold = useContext15(FoldContext);
   const id = useId17();
@@ -8057,13 +8184,13 @@ function FoldingToolbar({ children, end, moreLabel, ariaLabel, className }) {
   const [folded, setFolded] = useState30(() => /* @__PURE__ */ new Set());
   const [open, setOpen] = useState30(false);
   const [tick, setTick] = useState30(0);
-  const put = useCallback7((id, e) => {
+  const put = useCallback8((id, e) => {
     const had = items.current.get(id);
     if (e) items.current.set(id, e);
     else items.current.delete(id);
     if (!had || !e || had.priority !== e.priority) setTick((n) => n + 1);
   }, []);
-  const measure = useCallback7(() => {
+  const measure = useCallback8(() => {
     const box = start.current;
     if (!box) return;
     const gap = parseFloat(getComputedStyle(box).columnGap) || 0;
@@ -8115,7 +8242,7 @@ function FoldingToolbar({ children, end, moreLabel, ariaLabel, className }) {
     if (i > 0 && menu.length) menu.push({ kind: "separator", id: `__fold-${id}` });
     menu.push(...e);
   });
-  const fold = useMemo5(() => ({ folded, put }), [folded, put]);
+  const fold = useMemo6(() => ({ folded, put }), [folded, put]);
   return /* @__PURE__ */ jsx49("div", { className: cx("ad-toolbar", "ad-toolbar--fold", className), role: "group", "aria-label": ariaLabel, children: /* @__PURE__ */ jsxs42(ButtonSizeScope, { size: "bar", children: [
     /* @__PURE__ */ jsx49(FoldContext.Provider, { value: fold, children: /* @__PURE__ */ jsxs42("div", { ref: start, className: "ad-toolbar__start", children: [
       children,
@@ -9382,7 +9509,7 @@ function measurer() {
 }
 function cueNumber(words2) {
   const m = /^([A-Za-z]?\d+(?:[.-]\d+)*[A-Za-z]?)(?=\s|\||$)[\s|·:–-]*\S?/.exec(words2);
-  return m && { number: m[1], more: m[0] };
+  return m && { number: m[1], more: m[0], word: m[0] + (/^\S*/.exec(words2.slice(m[0].length))?.[0] ?? "") };
 }
 function CueBlock({ name, meta, time, picture, pictures, media: mediaGiven, mediaLabel = "Has pictures or videos", stripe, selected, split, ghost, dim, ends, blockProps, style }) {
   const hooks = strip3(blockProps);
@@ -9503,6 +9630,11 @@ function CueBlock({ name, meta, time, picture, pictures, media: mediaGiven, medi
         const pic3 = top?.querySelector(":scope > .ad-cue-block__picture");
         const room2 = besideNow ? pic3?.offsetHeight ?? 0 : el.clientHeight - nm.offsetTop - (parseFloat(getComputedStyle(el).paddingBottom) || 0) - hair - (pictures && top ? parseFloat(getComputedStyle(top).paddingBottom) || 0 : 0) - picTake;
         nameLines = el.hasAttribute("data-name-tight") ? 1 : Math.max(1, Math.min(wants, Math.floor((room2 + 0.5) / lhName)));
+        const words3 = nm.textContent ?? "", num2 = nameLines === 1 ? cueNumber(words3) : null, ctx2 = num2 ? measurer() : null;
+        if (num2 && ctx2) {
+          ctx2.font = getComputedStyle(nm).font;
+          if (ctx2.measureText(num2.word === words3 ? words3 : `${num2.word}\u2026`).width > nm.clientWidth + 0.5) el.setAttribute("data-name-tight", "");
+        }
         nm.style.setProperty("--ad-cue-name-lines", String(nameLines));
       }
       judge();
@@ -10982,7 +11114,8 @@ function ZoomCluster({
 }
 
 // src/components/Calendar/Calendar.tsx
-import { useEffect as useEffect28, useLayoutEffect as useLayoutEffect20, useRef as useRef46, useState as useState38 } from "react";
+import { useContext as useContext16, useEffect as useEffect28, useLayoutEffect as useLayoutEffect20, useRef as useRef46, useState as useState38 } from "react";
+import { createPortal as createPortal3 } from "react-dom";
 import { Fragment as Fragment31, jsx as jsx62, jsxs as jsxs54 } from "react/jsx-runtime";
 var code = (it) => it.code ? /* @__PURE__ */ jsx62(ProjectPill, { code: it.code, color: it.color?.startsWith("project-") ? it.color : void 0 }) : null;
 var hooksOf3 = (h) => {
@@ -11091,9 +11224,9 @@ function Booking({ name, time, unconfirmed, color, stripe, style, onOpen, bookin
     const read2 = () => {
       const room = el.clientHeight - parseFloat(getComputedStyle(el).paddingBottom);
       let g = 0;
-      [["ad-booking__time", 1], ["ad-booking__meta", 2]].forEach(([cls, bit]) => {
+      [["ad-booking__time", 1], ["ad-booking__meta", 2]].forEach(([cls, bit2]) => {
         const c = el.querySelector(`:scope > .${cls}`);
-        if (c && c.textContent?.trim() && c.offsetTop + c.offsetHeight > room + 0.5) g |= bit;
+        if (c && c.textContent?.trim() && c.offsetTop + c.offsetHeight > room + 0.5) g |= bit2;
       });
       setGone((p) => p === g ? p : g);
     };
@@ -11200,6 +11333,19 @@ function headContentHeight(head) {
 function TimeGrid({ headerEnd, startHour, endHour, bookings = [], columns, now: now2, hourLabel = clockHour, onOpen, itemProps, columnProps, ariaLabel, bandHours, onPressAt, over, visibleHours, scrollTo, asideWidth = "narrow", hourHeight = "compact", bandHeading, allDayContent, todayLine, columnsShown, pageStart, pageEnd, className }) {
   const hours = Math.max(1, endHour - startHour);
   const frame = useRef46(null);
+  const sectionEnd = useContext16(SectionEndCtx);
+  const claim = sectionEnd?.claim, release2 = sectionEnd?.release;
+  const wantsLine = headerEnd != null && (columns?.length ?? 1) > 1;
+  const [onLine, setOnLine] = useState38(false);
+  useLayoutEffect20(() => {
+    const el = frame.current;
+    if (!el || !wantsLine || !claim || !release2) return void 0;
+    setOnLine(claim(el));
+    return () => {
+      release2(el);
+      setOnLine(false);
+    };
+  }, [wantsLine, claim, release2]);
   const [barW, setBarW] = useState38(0);
   useEffect28(() => {
     const el = frame.current;
@@ -11365,9 +11511,10 @@ function TimeGrid({ headerEnd, startHour, endHour, bookings = [], columns, now: 
   const scrolls = !!visibleHours;
   const last = cols[cols.length - 1];
   const lastHeaded = !!last && (last.head != null || headBand || !!last.label);
-  const corner = headerEnd != null && !scrolls && lastHeaded ? /* @__PURE__ */ jsx62("span", { className: "ad-time-grid__corner", children: headerEnd }) : null;
+  const corner = headerEnd != null && !onLine && !scrolls && lastHeaded ? /* @__PURE__ */ jsx62("span", { className: "ad-time-grid__corner", children: headerEnd }) : null;
   const grid = /* @__PURE__ */ jsxs54("div", { ref: frame, className: cx("ad-time-grid", !!visibleHours && "ad-time-grid--scrolls", `ad-time-grid--aside-${asideWidth}`, hourHeight === "roomy" && "ad-time-grid--roomy", across && "ad-time-grid--across", className), role: "group", "aria-label": ariaLabel, tabIndex: visibleHours ? 0 : void 0, style: { ["--ad-hours"]: hours, ["--ad-allday-rows"]: allDayRows, ["--ad-column-count"]: cols.length, ["--ad-allday-content-h"]: `${contentH}px`, ...visibleHours ? { ["--ad-visible-hours"]: visibleHours } : {}, ...headH ? { ["--ad-head-h"]: `${headH}px` } : {}, ...asideWidth === "wide" && asideCap ? { ["--ad-aside"]: `${asideCap}px` } : {}, ...across ? { ["--ad-across"]: columnsShown, ...viewW ? { ["--ad-view-w"]: `${viewW}px` } : {} } : {} }, children: [
-    headerEnd != null && !scrolls && !lastHeaded && /* @__PURE__ */ jsx62("div", { className: "ad-time-grid__corner", children: headerEnd }),
+    onLine && sectionEnd?.slot && createPortal3(headerEnd, sectionEnd.slot),
+    headerEnd != null && !onLine && !scrolls && !lastHeaded && /* @__PURE__ */ jsx62("div", { className: "ad-time-grid__corner", children: headerEnd }),
     /* @__PURE__ */ jsxs54("div", { className: "ad-time-grid__gutter", "aria-hidden": pageStart != null && across ? void 0 : true, children: [
       across && pageStart != null && /* @__PURE__ */ jsx62("div", { className: "ad-time-grid__page ad-time-grid__page--start", children: pageStart }),
       anyBand && !headBand && /* @__PURE__ */ jsx62("div", { className: "ad-time-grid__band-space" }),
@@ -11437,7 +11584,7 @@ function TimeGrid({ headerEnd, startHour, endHour, bookings = [], columns, now: 
   if (headerEnd == null || !scrolls) return grid;
   return /* @__PURE__ */ jsxs54("div", { className: "ad-time-grid-frame", style: { ["--ad-bar-w"]: `${barW}px` }, children: [
     grid,
-    /* @__PURE__ */ jsx62("div", { className: "ad-time-grid__corner ad-time-grid__corner--pinned", children: headerEnd })
+    !onLine && /* @__PURE__ */ jsx62("div", { className: "ad-time-grid__corner ad-time-grid__corner--pinned", children: headerEnd })
   ] });
 }
 function DayCell({ day, today, where, whereLabel, away, travel, letter, ground, label, compact, picked, dayProps }) {
@@ -11475,7 +11622,7 @@ function PhaseBand({ label, color, unconfirmed }) {
 }
 
 // src/components/Map/Map.tsx
-import { useEffect as useEffect29, useMemo as useMemo6, useRef as useRef47, useState as useState39 } from "react";
+import { useEffect as useEffect29, useMemo as useMemo7, useRef as useRef47, useState as useState39 } from "react";
 
 // src/components/Map/worldGeo.ts
 var GEO_LAT_MAX = 84;
@@ -11545,7 +11692,7 @@ var LABEL_SOME_FROM = 380;
 var PICKS = new Set(pickColours);
 function WorldMap({ pins, at, ariaLabel, onPin, hoverCard, pinProps }) {
   const [hover, setHover] = useState39(null);
-  const night = useMemo6(() => nightPath(at), [at]);
+  const night = useMemo7(() => nightPath(at), [at]);
   const wrap = useRef47(null);
   const [w, setW] = useState39(0);
   useEffect29(() => {
@@ -11821,12 +11968,12 @@ function CommandSearch({ open, onClose, query, onQuery, results, onPick, label =
 }
 
 // src/components/Guidance/Guidance.tsx
-import { useCallback as useCallback8, useEffect as useEffect30, useLayoutEffect as useLayoutEffect21, useRef as useRef49, useState as useState40 } from "react";
+import { useCallback as useCallback9, useEffect as useEffect30, useLayoutEffect as useLayoutEffect21, useRef as useRef49, useState as useState40 } from "react";
 import { Fragment as Fragment33, jsx as jsx68, jsxs as jsxs59 } from "react/jsx-runtime";
 var useIsoLayoutEffect5 = typeof window === "undefined" ? useEffect30 : useLayoutEffect21;
 function TourStep({ open, anchor, heading, step, total, title, children, onBack, onNext, onExit, backLabel = "Back", nextLabel = "Next", backOff, nextOff, exitLabel = "Skip tour", progressLabel = (s, t) => `${s} of ${t}`, placement, side: older, onClose, closeLabel, cardRef }) {
   const card = useRef49(null);
-  const holdCard = useCallback8((el) => {
+  const holdCard = useCallback9((el) => {
     card.current = el;
     if (typeof cardRef === "function") cardRef(el);
     else if (cardRef) cardRef.current = el;
@@ -12002,11 +12149,11 @@ function PixxAssistant({ body, tail, face, unread = 0, open: held, onOpenChange,
   const open = held ?? own;
   const latest = useRef49({ held, onOpenChange });
   latest.current = { held, onOpenChange };
-  const setOpen = useCallback8((next) => {
+  const setOpen = useCallback9((next) => {
     if (latest.current.held === void 0) setOwn(next);
     latest.current.onOpenChange?.(next);
   }, []);
-  const close = useCallback8(() => setOpen(false), [setOpen]);
+  const close = useCallback9(() => setOpen(false), [setOpen]);
   const anchor = useRef49(null);
   const card = useRef49(null);
   const doc = useFloatingDocument();
@@ -12039,7 +12186,7 @@ function PixxAssistant({ body, tail, face, unread = 0, open: held, onOpenChange,
   useEffect30(() => {
     if (open) setTalking(false);
   }, [open]);
-  const talk = useCallback8(() => setTalking(true), []);
+  const talk = useCallback9(() => setTalking(true), []);
   const showTalk = talking && conversation != null;
   const talkBox = useRef49(null);
   useEffect30(() => {
@@ -12162,98 +12309,152 @@ function PixxMessage({ from, pending: pending2, thinkingLabel = "Pixx is thinkin
 // src/components/CloudArt/CloudArt.tsx
 import { useEffect as useEffect32, useRef as useRef51, useState as useState42 } from "react";
 
-// src/components/CloudArt/cloudField.ts
-var HEX2 = /^#[0-9a-f]{6}$/i;
-function readPalette(root) {
-  const ink = root.getPropertyValue("--text-primary").trim();
-  const coral = root.getPropertyValue("--cloud-coral").trim();
-  return HEX2.test(ink) && HEX2.test(coral) ? { ink, coral } : null;
-}
-function cubeLattice(n) {
-  const out = new Float32Array(n * n * n * 3);
-  const step = n > 1 ? 2 / (n - 1) : 0;
-  let i = 0;
-  for (let x = 0; x < n; x++) for (let y = 0; y < n; y++) for (let z = 0; z < n; z++) {
-    out[i++] = n > 1 ? -1 + x * step : 0;
-    out[i++] = n > 1 ? -1 + y * step : 0;
-    out[i++] = n > 1 ? -1 + z * step : 0;
-  }
-  return out;
-}
-var CUBE_FIELD = {
-  radius: 0.4,
-  // how wide the cursor's tunnel is, in lattice units (marks sit 0.18 apart on the big cube)
-  push: 7,
-  // outward shove at the ray's centre
-  swirl: 11,
-  // sideways shove round the ray, so marks orbit rather than just part
-  spring: 38,
-  // pull back to the lattice spot
-  damp: 4.2,
-  // how quickly the wobble dies (low enough to overshoot once or twice)
-  drift: 0.022,
-  // the idle wander, in lattice units
-  knocked: 0.35,
-  // how hard a shove (0–1, strongest at the ray's centre) counts as fully hot
-  cool: 0.7,
-  // heat lost per second
-  still: 0.05,
-  // speed below which a mark does not tumble (the idle wander is slower)
-  settle: 2.5
-  // how quickly a tumbled mark turns back upright
-};
-var QUARTER = Math.PI / 2;
-var fract = (x) => x - Math.floor(x);
-var hash = (i) => fract(Math.sin(i * 12.9898 + 78.233) * 43758.5453);
-function makeSwarm(home) {
-  const n = home.length / 3, seed = new Float32Array(n);
-  for (let i = 0; i < n; i++) seed[i] = hash(i);
-  return { home, pos: home.slice(), vel: new Float32Array(home.length), heat: new Float32Array(n), spin: new Float32Array(n), seed };
-}
-function stepSwarm(s, probe, dt, t, { field = CUBE_FIELD } = {}) {
-  const { home, pos, vel, heat, spin, seed } = s, F = field, R2 = F.radius * F.radius, fade = Math.exp(-F.damp * dt);
-  for (let i = 0, j = 0; i < seed.length; i++, j += 3) {
-    const q = seed[i] * Math.PI * 2;
-    const hx = home[j], hy = home[j + 1], hz = home[j + 2];
-    let fx = (hx + F.drift * Math.sin(t * 0.7 + q) - pos[j]) * F.spring;
-    let fy = (hy + F.drift * Math.sin(t * 0.53 + q * 1.7) - pos[j + 1]) * F.spring;
-    let fz = (hz + F.drift * Math.sin(t * 0.61 + q * 2.3) - pos[j + 2]) * F.spring;
-    let touched = 0;
-    if (probe) {
-      const { o, d } = probe;
-      const vx = pos[j] - o[0], vy = pos[j + 1] - o[1], vz = pos[j + 2] - o[2];
-      const a = vx * d[0] + vy * d[1] + vz * d[2];
-      const px3 = vx - d[0] * a, py2 = vy - d[1] * a, pz = vz - d[2] * a;
-      const r2 = px3 * px3 + py2 * py2 + pz * pz;
-      if (r2 < R2) {
-        const r = Math.sqrt(r2) || 1e-4, f = 1 - r / F.radius;
-        touched = f;
-        const ux = px3 / r, uy = py2 / r, uz = pz / r;
-        fx += (ux * F.push + (d[1] * uz - d[2] * uy) * F.swirl) * f;
-        fy += (uy * F.push + (d[2] * ux - d[0] * uz) * F.swirl) * f;
-        fz += (uz * F.push + (d[0] * uy - d[1] * ux) * F.swirl) * f;
+// src/components/CloudArt/bitCube.ts
+var SIDE = 12;
+var HALF = 0.85;
+var EYE = 5;
+var LENS = Math.tan(20 * Math.PI / 180);
+var SHEET = 64;
+var EDGES = [-1, 1].flatMap((a) => [-1, 1].flatMap((b) => [[[-1, a, b], [1, a, b]], [[a, -1, b], [a, 1, b]], [[a, b, -1], [a, b, 1]]]));
+var turn = () => 0.6 + performance.now() / 1e3 * 0.12;
+function drawBitCube(canvas, still) {
+  const pen = canvas.getContext("2d");
+  if (!pen) return () => {
+  };
+  const swarm = makeSwarm(cubeLattice(SIDE)), count = swarm.seed.length, tickMs = tokenMs("--tick-scramble", 30) * 3;
+  const order = Array.from({ length: count }, (_, i) => i), at = new Float32Array(count * 3);
+  let w = 1, h = 1, rx = 0.35, ry = still ? 0.6 : turn(), tx = 0, ty = 0, last = 0, clock = still ? 0 : performance.now() / 1e3, raf = 0;
+  let aim = null, ink = "", dots = 1, edges = 1, sheet = null;
+  const dress = () => {
+    const css = getComputedStyle(canvas), pal = readPalette(css), to = document.createElement("canvas"), s = to.getContext("2d");
+    if (!pal || !s) return;
+    ink = pal.ink;
+    dots = parseFloat(css.getPropertyValue("--cloud-dot-alpha")) || 1;
+    edges = parseFloat(css.getPropertyValue("--cloud-edge-alpha")) || 1;
+    to.width = SHEET * 2;
+    to.height = SHEET * 2;
+    s.font = `500 ${SHEET * 0.8}px ${css.getPropertyValue("--font-mono")}`;
+    s.textAlign = "center";
+    s.textBaseline = "middle";
+    [pal.ink, pal.coral].forEach((c, row) => {
+      s.fillStyle = c;
+      [0, 1].forEach((d) => s.fillText(String(d), SHEET * (d + 0.5), SHEET * (row + 0.5)));
+    });
+    sheet = to;
+  };
+  const size = () => {
+    const r = canvas.getBoundingClientRect(), px3 = Math.min(2, window.devicePixelRatio || 1);
+    w = Math.max(1, r.width);
+    h = Math.max(1, r.height);
+    canvas.width = w * px3;
+    canvas.height = h * px3;
+    pen.setTransform(px3, 0, 0, px3, 0, 0);
+  };
+  const paint = () => {
+    if (!sheet) return;
+    const cy = Math.cos(ry), sy = Math.sin(ry), cx2 = Math.cos(rx), sx = Math.sin(rx), lens = h / 2 / LENS;
+    const spot = (x, y, z) => {
+      const X2 = (x * cy + z * sy) * HALF, Z = (-x * sy + z * cy) * HALF, Y = y * HALF, far = EYE - (Y * sx + Z * cx2);
+      return [w / 2 + X2 * lens / far, h / 2 - (Y * cx2 - Z * sx) * lens / far, far];
+    };
+    pen.clearRect(0, 0, w, h);
+    pen.globalAlpha = edges;
+    pen.strokeStyle = ink;
+    pen.lineWidth = 1;
+    pen.beginPath();
+    for (const [a, b] of EDGES) {
+      const p = spot(a[0], a[1], a[2]), q = spot(b[0], b[1], b[2]);
+      pen.moveTo(p[0], p[1]);
+      pen.lineTo(q[0], q[1]);
+    }
+    pen.stroke();
+    for (let i = 0, j = 0; i < count; i++, j += 3) {
+      const p = spot(swarm.pos[j], swarm.pos[j + 1], swarm.pos[j + 2]);
+      at[j] = p[0];
+      at[j + 1] = p[1];
+      at[j + 2] = p[2];
+    }
+    order.sort((a, b) => at[b * 3 + 2] - at[a * 3 + 2]);
+    const tick = Math.floor(clock * 1e3 / tickMs), em = Math.min(w, h) * 0.105 / 0.8;
+    for (const i of order) {
+      const far = at[i * 3 + 2], heat = swarm.heat[i], side = em * (1 + heat * 0.5) / far;
+      const x = at[i * 3] - side / 2, y = at[i * 3 + 1] - side / 2, d = bit(Math.floor(i / (SIDE * SIDE)), i % (SIDE * SIDE), tick) * SHEET;
+      const a = dots * (1 - 0.62 * Math.min(1, Math.max(0, (far - 4) / 2)));
+      if (heat < 1) {
+        pen.globalAlpha = a * (1 - heat);
+        pen.drawImage(sheet, d, 0, SHEET, SHEET, x, y, side, side);
+      }
+      if (heat > 0.01) {
+        pen.globalAlpha = a * heat;
+        pen.drawImage(sheet, d, SHEET, SHEET, SHEET, x, y, side, side);
       }
     }
-    vel[j] = (vel[j] + fx * dt) * fade;
-    vel[j + 1] = (vel[j + 1] + fy * dt) * fade;
-    vel[j + 2] = (vel[j + 2] + fz * dt) * fade;
-    pos[j] += vel[j] * dt;
-    pos[j + 1] += vel[j + 1] * dt;
-    pos[j + 2] += vel[j + 2] * dt;
-    heat[i] = Math.max(Math.min(1, touched / F.knocked), heat[i] - F.cool * dt);
-    const speed = Math.sqrt(vel[j] * vel[j] + vel[j + 1] * vel[j + 1] + vel[j + 2] * vel[j + 2]);
-    spin[i] += Math.max(0, speed - F.still) * dt * (seed[i] > 0.5 ? 9 : -9);
-    const upright = Math.round(spin[i] / QUARTER) * QUARTER;
-    spin[i] += (upright - spin[i]) * (1 - Math.exp(-F.settle * dt));
+  };
+  const probe = () => {
+    if (!aim) return null;
+    const cy = Math.cos(ry), sy = Math.sin(ry), cx2 = Math.cos(rx), sx = Math.sin(rx);
+    const back = (x, y, z) => {
+      const Y = y * cx2 + z * sx, Z = -y * sx + z * cx2;
+      return [x * cy - Z * sy, Y, x * sy + Z * cy];
+    };
+    const dx = aim[0] * LENS * w / h, dy = aim[1] * LENS, l = Math.hypot(dx, dy, 1), o = back(0, 0, EYE / HALF);
+    return { o, d: back(dx / l, dy / l, -1 / l) };
+  };
+  const frame = (ms) => {
+    const dt = Math.min(1 / 30, last ? (ms - last) / 1e3 : 1 / 60), ease = 1 - Math.exp(-1.5 * dt);
+    last = ms;
+    clock = performance.now() / 1e3;
+    ry += (turn() + tx - ry) * ease;
+    rx += (0.35 + ty - rx) * ease;
+    stepSwarm(swarm, probe(), dt, clock, { field: CUBE_FIELD });
+    paint();
+    raf = requestAnimationFrame(frame);
+  };
+  const move = (e) => {
+    const r = canvas.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 2 - 1, y = 1 - (e.clientY - r.top) / r.height * 2;
+    aim = Math.abs(x) <= 1 && Math.abs(y) <= 1 ? [x, y] : null;
+    tx = x * 0.35;
+    ty = -y * 0.25;
+  };
+  const again = () => {
+    dress();
+    if (still) paint();
+  };
+  const room = new ResizeObserver(() => {
+    size();
+    paint();
+  }), theme = new MutationObserver(again), system = window.matchMedia?.("(prefers-color-scheme: light)");
+  room.observe(canvas);
+  theme.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "class"] });
+  system?.addEventListener?.("change", again);
+  let gone = false;
+  size();
+  dress();
+  paint();
+  void document.fonts?.load(`500 16px ${getComputedStyle(canvas).getPropertyValue("--font-mono")}`).then(() => {
+    if (!gone) again();
+  }, () => {
+  });
+  if (!still) {
+    window.addEventListener("pointermove", move);
+    raf = requestAnimationFrame(frame);
   }
+  return () => {
+    gone = true;
+    cancelAnimationFrame(raf);
+    room.disconnect();
+    theme.disconnect();
+    system?.removeEventListener?.("change", again);
+    window.removeEventListener("pointermove", move);
+  };
 }
 
 // src/components/CloudArt/loudboxX.ts
 var LOUDBOX_X = "data:image/png;base64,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";
 
 // src/components/Furniture/Furniture.tsx
-import { createContext as createContext13, useContext as useContext16, useEffect as useEffect31, useId as useId22, useLayoutEffect as useLayoutEffect22, useMemo as useMemo7, useRef as useRef50, useState as useState41 } from "react";
-import { createPortal as createPortal3 } from "react-dom";
+import { createContext as createContext14, useContext as useContext17, useEffect as useEffect31, useId as useId22, useLayoutEffect as useLayoutEffect22, useMemo as useMemo8, useRef as useRef50, useState as useState41 } from "react";
+import { createPortal as createPortal4 } from "react-dom";
 import { Fragment as Fragment34, jsx as jsx69, jsxs as jsxs60 } from "react/jsx-runtime";
 function useUndoTime(undo, held) {
   const dismiss = useRef50(undo?.onDismiss);
@@ -12284,7 +12485,7 @@ function useFooterMessage(message) {
 var REPEAT_SAID = { off: "Loop is off", all: "Looping the whole list", one: "Looping this song" };
 var REPEAT_NEXT = { off: "all", all: "one", one: "off" };
 var REPEAT_PRESS = { off: "off", all: "the whole list", one: "this song" };
-var FooterPlayerSlots = createContext13(null);
+var FooterPlayerSlots = createContext14(null);
 function tipWhenCut2(e) {
   const t = e.target instanceof HTMLElement ? e.target : null;
   const el = t?.closest(".ad-footer__cell, .ad-footer__now, .ad-footer__venue-words, .ad-footer__description, .ad-footer__page") ?? null;
@@ -12321,7 +12522,7 @@ function FooterTransport({
   volume,
   extra
 }) {
-  const slots = useContext16(FooterPlayerSlots);
+  const slots = useContext17(FooterPlayerSlots);
   const [volOpen, setVolOpen] = useState41(false);
   const volAnchor = useRef50(null);
   const volId = useId22();
@@ -12403,9 +12604,9 @@ function FooterTransport({
     ] })
   ] });
   if (slots) return /* @__PURE__ */ jsxs60(Fragment34, { children: [
-    extra != null && slots.start && createPortal3(extra, slots.start),
+    extra != null && slots.start && createPortal4(extra, slots.start),
     buttons,
-    slots.end && createPortal3(now2, slots.end)
+    slots.end && createPortal4(now2, slots.end)
   ] });
   return /* @__PURE__ */ jsxs60(Fragment34, { children: [
     extra,
@@ -12421,9 +12622,43 @@ function Footer({ code: code2, number, venue, description, countdown: countdown2
   useEffect31(() => {
     if (!undo) setHeld(false);
   }, [!!undo]);
+  const toastRef = useRef50(null);
+  const toasting = !!(undo || message);
+  useLayoutEffect22(() => {
+    const el = toastRef.current;
+    const foot = el?.closest(".ad-footer");
+    if (!toasting || !el || !foot) return void 0;
+    const doc = el.ownerDocument;
+    const win = doc.defaultView ?? window;
+    let frame = 0;
+    const place = () => {
+      const base = foot.getBoundingClientRect().top;
+      const own = el.getBoundingClientRect();
+      let rise = 0;
+      doc.querySelectorAll(".ad-selection-bar, [data-ad-foot-bar]").forEach((bar) => {
+        const b = bar.getBoundingClientRect();
+        if (b.height && b.right > own.left && b.left < own.right && b.top < base && b.bottom > base - b.height * 2) rise = Math.max(rise, base - b.top);
+      });
+      el.style.setProperty("--ad-toast-rise", `${Math.round(rise)}px`);
+    };
+    const later = () => {
+      win.cancelAnimationFrame(frame);
+      frame = win.requestAnimationFrame(place);
+    };
+    place();
+    const seen2 = new MutationObserver(later);
+    seen2.observe(doc.body, { childList: true, subtree: true });
+    win.addEventListener("resize", later);
+    return () => {
+      win.cancelAnimationFrame(frame);
+      seen2.disconnect();
+      win.removeEventListener("resize", later);
+      el.style.removeProperty("--ad-toast-rise");
+    };
+  }, [toasting, undo?.message, message]);
   const [playerStart, setPlayerStart] = useState41(null);
   const [playerEnd, setPlayerEnd] = useState41(null);
-  const slots = useMemo7(() => ({ start: playerStart, end: playerEnd }), [playerStart, playerEnd]);
+  const slots = useMemo8(() => ({ start: playerStart, end: playerEnd }), [playerStart, playerEnd]);
   const footerRef = useRef50(null);
   const hasTransport = transport != null;
   useLayoutEffect22(() => {
@@ -12510,6 +12745,7 @@ function Footer({ code: code2, number, venue, description, countdown: countdown2
       /* @__PURE__ */ jsx69(
         "span",
         {
+          ref: toastRef,
           className: "ad-footer__undo",
           "data-ad-layer": "",
           role: "status",
@@ -12552,6 +12788,7 @@ function Footer({ code: code2, number, venue, description, countdown: countdown2
     /* @__PURE__ */ jsx69(
       "span",
       {
+        ref: toastRef,
         className: "ad-footer__undo",
         "data-ad-layer": "",
         role: "status",
@@ -12746,9 +12983,18 @@ function CloudArt({ quiet = false, glow = true, caption, className }) {
     !quiet && caption != null && /* @__PURE__ */ jsx70("span", { className: "ad-cloud-art__fig", children: /* @__PURE__ */ jsx70(Caption, { children: caption }) })
   ] });
 }
-function LoadingScreen({ children, caption }) {
-  return /* @__PURE__ */ jsxs61("div", { className: "ad-ground ad-loading-screen", role: "status", "aria-live": "polite", children: [
-    /* @__PURE__ */ jsx70(CloudArt, { caption }),
+function LoadingScreen({ label, children }) {
+  const art = useRef51(null);
+  useEffect32(() => {
+    if (!art.current) return;
+    return drawBitCube(art.current, window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false);
+  }, []);
+  return /* @__PURE__ */ jsxs61("div", { className: "ad-ground ad-loading-screen", role: "status", "aria-live": "polite", "aria-busy": "true", children: [
+    /* @__PURE__ */ jsxs61("div", { className: "ad-cloud-art", "aria-hidden": "true", children: [
+      /* @__PURE__ */ jsx70(CloudGlow, {}),
+      /* @__PURE__ */ jsx70("div", { className: "ad-cloud-art__stage", children: /* @__PURE__ */ jsx70("canvas", { ref: art }) })
+    ] }),
+    /* @__PURE__ */ jsx70("span", { className: "ad-sr", children: label }),
     children != null && /* @__PURE__ */ jsx70("div", { className: "ad-loading-screen__line ad-type-body", children })
   ] });
 }
@@ -12872,7 +13118,7 @@ function draw(THREE, el, pal, quiet, still) {
 }
 
 // src/runtime/AdsProvider.tsx
-import { useContext as useContext17, useEffect as useEffect33, useMemo as useMemo8 } from "react";
+import { useContext as useContext18, useEffect as useEffect33, useMemo as useMemo9 } from "react";
 import { jsx as jsx71 } from "react/jsx-runtime";
 var MODE = typeof process !== "undefined" && process.env && process.env.NODE_ENV || "development";
 var pending = [];
@@ -12916,19 +13162,19 @@ function AdsProvider({ strict = false, show, children }) {
       document.removeEventListener("focusin", look, true);
     };
   }, [on]);
-  const outer = useContext17(HueSwitches);
+  const outer = useContext18(HueSwitches);
   const o = { ...SHOW_DEFAULTS, ...show ?? {} };
   const project = o.projectColours === true;
   const item = o.itemColours === true;
   const department = o.departmentColours === true;
-  const value = useMemo8(() => ({ project, item, department, inProject: outer.inProject }), [project, item, department, outer.inProject]);
+  const value = useMemo9(() => ({ project, item, department, inProject: outer.inProject }), [project, item, department, outer.inProject]);
   const key = JSON.stringify(o);
-  const options = useMemo8(() => o, [key]);
+  const options = useMemo9(() => o, [key]);
   return /* @__PURE__ */ jsx71(HueSwitches.Provider, { value, children: /* @__PURE__ */ jsx71(Show.Provider, { value: options, children }) });
 }
 function AdsScope({ project, children }) {
-  const outer = useContext17(HueSwitches);
-  const value = useMemo8(() => ({ ...outer, inProject: true }), [outer]);
+  const outer = useContext18(HueSwitches);
+  const value = useMemo9(() => ({ ...outer, inProject: true }), [outer]);
   return /* @__PURE__ */ jsx71(HueSwitches.Provider, { value, children: /* @__PURE__ */ jsx71("div", { "data-ads-project": project, style: { display: "contents" }, children }) });
 }
 
@@ -13001,10 +13247,10 @@ function ClockDigits({ time }) {
 }
 
 // src/components/ShowTodos/ShowTodos.tsx
-import { createContext as createContext14, useContext as useContext18, useMemo as useMemo10, useRef as useRef53, useState as useState44, useSyncExternalStore } from "react";
+import { createContext as createContext15, useContext as useContext19, useLayoutEffect as useLayoutEffect23, useMemo as useMemo11, useRef as useRef53, useState as useState44, useSyncExternalStore } from "react";
 
 // src/components/ShowTodos/TodoLine.tsx
-import { useEffect as useEffect34, useMemo as useMemo9, useRef as useRef52, useState as useState43 } from "react";
+import { useEffect as useEffect34, useMemo as useMemo10, useRef as useRef52, useState as useState43 } from "react";
 
 // src/components/ShowTodos/showTodosModel.ts
 function departmentWords(d) {
@@ -13184,9 +13430,9 @@ function TodoLine({ value, onChange, onSubmit, vocabulary, today, label, placeho
   const [navigated, setNavigated] = useState43(false);
   const [closed, setClosed] = useState43(false);
   const [caretTo, setCaretTo] = useState43();
-  const read2 = useMemo9(() => ({ kind: "todo", today, vocabulary: taskVocabularyOf(vocabulary), projectId: SHOW, fromSign: true }), [vocabulary, today]);
+  const read2 = useMemo10(() => ({ kind: "todo", today, vocabulary: taskVocabularyOf(vocabulary), projectId: SHOW, fromSign: true }), [vocabulary, today]);
   const at = signAt(value, caret);
-  const cands = useMemo9(() => {
+  const cands = useMemo10(() => {
     if (!at) return [];
     const q = at.query;
     if (at.sign === "$") return vocabulary.tracks.filter((t) => wordsStart(t.title, q)).map((t) => ({ key: t.id, insert: `$${t.title}`, label: t.title, icon: "kind-track" }));
@@ -13360,9 +13606,9 @@ function liveStore() {
     }
   };
 }
-var Live = createContext14(null);
+var Live = createContext15(null);
 function LiveCell({ rowKey, col, base, render, vocabulary, today }) {
-  const store = useContext18(Live);
+  const store = useContext19(Live);
   const read2 = () => store.get(rowKey);
   const words2 = useSyncExternalStore(store.subscribe, read2, read2);
   if (words2 === null) return base ? /* @__PURE__ */ jsx75(Fragment36, { children: render(base) }) : null;
@@ -13513,7 +13759,7 @@ function QuickAdd({ create, vocabulary, today, words: W }) {
 }
 function ShowTodos({ rows, vocabulary, today, weekStart = 1, view, onViewChange, onCreate, onEdit, onArchive, onOpen, rowMenu, canCreate = true, canEdit = () => true, canArchive = () => !!onArchive, extraColumns = [], sheet, frame, selection, density, words: given }) {
   const W = { ...SHOW_TODOS_WORDS, ...given, columns: { ...SHOW_TODOS_WORDS.columns, ...given?.columns } };
-  const live = useMemo10(liveStore, []);
+  const live = useMemo11(liveStore, []);
   const [respondingTo, setRespondingTo] = useState44(null);
   const [lingering, setLingering] = useState44(() => /* @__PURE__ */ new Set());
   const tick = (t) => {
@@ -13527,11 +13773,11 @@ function ShowTodos({ rows, vocabulary, today, weekStart = 1, view, onViewChange,
     }
     onEdit(t.id, { done: !t.done });
   };
-  const visible2 = useMemo10(() => rows.filter((t) => (!view.track || t.trackId === view.track) && (view.showDone || !t.done || lingering.has(t.id))), [rows, view.showDone, view.track, lingering]);
+  const visible2 = useMemo11(() => rows.filter((t) => (!view.track || t.trackId === view.track) && (view.showDone || !t.done || lingering.has(t.id))), [rows, view.showDone, view.track, lingering]);
   const todayKey = dayKey(today.getTime());
-  const trackOptions = useMemo10(() => vocabulary.tracks.map((t) => ({ id: t.id, label: t.title })), [vocabulary]);
-  const deptOptions = useMemo10(() => vocabulary.departments.map((d) => ({ id: d.id, label: d.name, also: departmentWords(d), lead: d.glyph ? /* @__PURE__ */ jsx75(Department, { dept: d.glyph, name: d.name, glyphOnly: true }) : void 0 })), [vocabulary]);
-  const personOptions = useMemo10(() => vocabulary.people.map((p) => ({ id: p.id, label: p.name, lead: /* @__PURE__ */ jsx75(Avatar, { name: p.name, initials: p.initials, src: p.src, size: "sm" }) })), [vocabulary]);
+  const trackOptions = useMemo11(() => vocabulary.tracks.map((t) => ({ id: t.id, label: t.title })), [vocabulary]);
+  const deptOptions = useMemo11(() => vocabulary.departments.map((d) => ({ id: d.id, label: d.name, also: departmentWords(d), lead: d.glyph ? /* @__PURE__ */ jsx75(Department, { dept: d.glyph, name: d.name, glyphOnly: true }) : void 0 })), [vocabulary]);
+  const personOptions = useMemo11(() => vocabulary.people.map((p) => ({ id: p.id, label: p.name, lead: /* @__PURE__ */ jsx75(Avatar, { name: p.name, initials: p.initials, src: p.src, size: "sm" }) })), [vocabulary]);
   const create = (text, groupKey) => {
     const { title, patch } = readShowTodoLine(text, vocabulary, today);
     if (!title.trim() && !Object.keys(patch).length) return;
@@ -13550,7 +13796,8 @@ function ShowTodos({ rows, vocabulary, today, weekStart = 1, view, onViewChange,
     }
     onCreate({ text, title, patch: p, groupKey });
   };
-  const pick = (t, key, options, label, clearLabel, value) => /* @__PURE__ */ jsx75(
+  const [faces, setFaces] = useState44({ to: false, from: false });
+  const pick = (t, key, options, label, clearLabel, value, person) => /* @__PURE__ */ jsx75(
     PickField,
     {
       small: true,
@@ -13562,6 +13809,7 @@ function ShowTodos({ rows, vocabulary, today, weekStart = 1, view, onViewChange,
       options,
       label,
       clearLabel,
+      ...person ? { faceOnly: faces[person], "data-show-person": person } : {},
       onTyped: (w) => {
         const id = firstMatch(options, w);
         if (id) onEdit(t.id, { [key]: id });
@@ -13584,8 +13832,8 @@ function ShowTodos({ rows, vocabulary, today, weekStart = 1, view, onViewChange,
     ] }) },
     { id: "track", label: W.columns.track, minWidth: "calc(var(--h-btn) * 3)", width: "10%", sortValue: (t) => trackOptions.find((o) => o.id === t.trackId)?.label ?? null, cell: (t) => pick(t, "trackId", trackOptions, W.columns.track, W.noTrack, t.trackId) },
     { id: "dept", label: W.columns.dept, minWidth: "calc(var(--h-btn) * 3)", width: "14%", sortValue: (t) => deptOptions.find((o) => o.id === t.dept)?.label ?? null, cell: (t) => pick(t, "dept", deptOptions, W.columns.dept, W.noDept, t.dept) },
-    { id: "to", label: W.columns.to, minWidth: "calc(var(--h-btn) * 3)", width: "9%", sortValue: (t) => personOptions.find((o) => o.id === t.to)?.label ?? null, cell: (t) => pick(t, "to", personOptions, W.columns.to, W.nobody, t.to) },
-    { id: "from", label: W.columns.from, minWidth: "calc(var(--h-btn) * 3)", width: "9%", sortValue: (t) => personOptions.find((o) => o.id === t.from)?.label ?? null, cell: (t) => pick(t, "from", personOptions, W.columns.from, W.nobody, t.from) },
+    { id: "to", label: W.columns.to, minWidth: "calc(var(--h-btn) * 3)", width: "9%", sortValue: (t) => personOptions.find((o) => o.id === t.to)?.label ?? null, cell: (t) => pick(t, "to", personOptions, W.columns.to, W.nobody, t.to, "to") },
+    { id: "from", label: W.columns.from, minWidth: "calc(var(--h-btn) * 3)", width: "9%", sortValue: (t) => personOptions.find((o) => o.id === t.from)?.label ?? null, cell: (t) => pick(t, "from", personOptions, W.columns.from, W.nobody, t.from, "from") },
     { id: "priority", label: W.columns.priority, minWidth: "calc(var(--h-btn) * 4)", width: "12%", sortValue: (t) => t.priority || null, cell: priority },
     ...extraColumns.map((c) => ({ id: c.id, label: c.label, width: c.width ?? "8%", sortValue: c.sortValue, cell: c.cell })),
     { id: "date", label: W.columns.date, mono: true, width: "8%", sortValue: (t) => t.takenAt, cell: (t) => /* @__PURE__ */ jsx75(
@@ -13629,9 +13877,9 @@ function ShowTodos({ rows, vocabulary, today, weekStart = 1, view, onViewChange,
   const known = all.map((c) => c.id);
   const order = [...(view.order ?? []).filter((id) => known.includes(id)), ...known.filter((id) => !(view.order ?? []).includes(id))];
   const columns = order.map((id) => all.find((c) => c.id === id)).filter((c) => c.id === "title" || c.id === "menu" || !hidden.has(c.id) && c.id !== grouped).sort((a, b) => a.id === "title" ? -1 : b.id === "title" ? 1 : a.id === "menu" ? 1 : b.id === "menu" ? -1 : 0).map((c) => view.widths?.[c.id] ? { ...c, width: `${view.widths[c.id]}px` } : c);
-  const sorted = useMemo10(() => sortShowTodos(visible2, view.sort, vocabulary), [visible2, view.sort, vocabulary]);
-  const groups = useMemo10(() => groupShowTodos(sorted, visible2, view.group, vocabulary, today), [sorted, visible2, view.group, vocabulary, today]);
-  const tableRows = useMemo10(() => showTodosRows(groups, view.group), [groups, view.group]);
+  const sorted = useMemo11(() => sortShowTodos(visible2, view.sort, vocabulary), [visible2, view.sort, vocabulary]);
+  const groups = useMemo11(() => groupShowTodos(sorted, visible2, view.group, vocabulary, today), [sorted, visible2, view.group, vocabulary, today]);
+  const tableRows = useMemo11(() => showTodosRows(groups, view.group), [groups, view.group]);
   const groupName = (key) => {
     if (view.group === "day") return /* @__PURE__ */ jsx75(DayHeading, { day: dayOfKey(key), today, level: 3 });
     if (view.group === "dept") return key ? vocabulary.departments.find((d) => d.id === key)?.name ?? key : W.noDept;
@@ -13644,7 +13892,7 @@ function ShowTodos({ rows, vocabulary, today, weekStart = 1, view, onViewChange,
     sortValue: sortValue2 && ((r) => r.add ? null : sortValue2(r.todo)),
     cell: (r) => r.add ? c.id === "title" ? canCreate ? /* @__PURE__ */ jsx75(AddLine, { groupKey: r.groupKey, label: W.addTodo, placeholder: W.typeLine, vocabulary, today, onAdd: create, live }) : null : /* @__PURE__ */ jsx75(LiveCell, { rowKey: `add:${r.groupKey}`, col: c.id, base: null, render: cell, vocabulary, today }) : c.id === "title" || c.id === "menu" ? cell(r.todo) : /* @__PURE__ */ jsx75(LiveCell, { rowKey: r.todo.id, col: c.id, base: r.todo, render: cell, vocabulary, today })
   }));
-  const ids = useMemo10(() => tableRows.flatMap((r) => r.todo ? [r.todo.id] : []), [tableRows]);
+  const ids = useMemo11(() => tableRows.flatMap((r) => r.todo ? [r.todo.id] : []), [tableRows]);
   const moveColumn = (from, to, after) => {
     const now2 = columns.map((c) => c.id).filter((id) => id !== "title" && id !== "menu");
     const rest = order.filter((id) => id !== from);
@@ -13653,6 +13901,32 @@ function ShowTodos({ rows, vocabulary, today, weekStart = 1, view, onViewChange,
     onViewChange({ ...view, order: rest });
   };
   const wrap = useRef53(null);
+  const measureNames = () => {
+    const cut = (who) => Array.from(wrap.current?.querySelectorAll(`input[data-show-person="${who}"]`) ?? []).some((el) => {
+      if (!el.value || !el.clientWidth || el === el.ownerDocument.activeElement) return false;
+      const face = el.parentElement?.querySelector(".ad-pick-field__lead");
+      const room = el.clientWidth + (face ? face.offsetWidth + (parseFloat(getComputedStyle(el.parentElement).columnGap) || 0) : 0);
+      return el.scrollWidth > room + 1;
+    });
+    const next = { to: cut("to"), from: cut("from") };
+    setFaces((was) => was.to === next.to && was.from === next.from ? was : next);
+  };
+  const measure = useRef53(measureNames);
+  measure.current = measureNames;
+  useLayoutEffect23(() => {
+    measure.current();
+  });
+  useLayoutEffect23(() => {
+    const box = wrap.current;
+    if (!box || typeof ResizeObserver === "undefined") return void 0;
+    const watch = new ResizeObserver(() => measure.current());
+    watch.observe(box);
+    ["to", "from"].forEach((who) => {
+      const cell = box.querySelector(`input[data-show-person="${who}"]`)?.closest("td");
+      if (cell) watch.observe(cell);
+    });
+    return () => watch.disconnect();
+  }, [view, ids.length]);
   const resizeColumn = (id, width) => {
     const widths = { ...view.widths ?? {} };
     wrap.current?.querySelectorAll("th[data-head-id]").forEach((th) => {
